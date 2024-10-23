@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th10 23, 2024 lúc 05:31 PM
+-- Thời gian đã tạo: Th10 23, 2024 lúc 05:48 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.2.12
 
@@ -230,37 +230,6 @@ INSERT INTO `favourite_products` (`id`, `user_id`, `product_id`, `created_at`, `
 (8, 5, 9, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
 (9, 5, 8, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
 (10, 4, 6, '2024-10-22 10:04:04', '2024-10-22 10:04:04');
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `galleries`
---
-
-CREATE TABLE `galleries` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `path` text NOT NULL,
-  `type` enum('image','video') NOT NULL,
-  `product_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Đang đổ dữ liệu cho bảng `galleries`
---
-
-INSERT INTO `galleries` (`id`, `path`, `type`, `product_id`, `created_at`, `updated_at`) VALUES
-(1, 'https://via.placeholder.com/640x480.png/006666?text=products+eligendi', 'image', 8, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
-(2, 'https://via.placeholder.com/640x480.png/004444?text=products+tempore', 'video', 7, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
-(3, 'https://via.placeholder.com/640x480.png/0022ff?text=products+inventore', 'image', 5, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
-(4, 'https://via.placeholder.com/640x480.png/003366?text=products+enim', 'video', 9, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
-(5, 'https://via.placeholder.com/640x480.png/0099bb?text=products+possimus', 'image', 4, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
-(6, 'https://via.placeholder.com/640x480.png/0044ee?text=products+dignissimos', 'video', 7, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
-(7, 'https://via.placeholder.com/640x480.png/002288?text=products+debitis', 'video', 6, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
-(8, 'https://via.placeholder.com/640x480.png/006611?text=products+molestias', 'video', 9, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
-(9, 'https://via.placeholder.com/640x480.png/0011dd?text=products+excepturi', 'video', 2, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
-(10, 'https://via.placeholder.com/640x480.png/00dd99?text=products+necessitatibus', 'image', 3, '2024-10-22 10:04:04', '2024-10-22 10:04:04');
 
 -- --------------------------------------------------------
 
@@ -961,13 +930,6 @@ ALTER TABLE `favourite_products`
   ADD KEY `favourite_products_product_id_foreign` (`product_id`);
 
 --
--- Chỉ mục cho bảng `galleries`
---
-ALTER TABLE `galleries`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `galleries_product_id_foreign` (`product_id`);
-
---
 -- Chỉ mục cho bảng `inventories`
 --
 ALTER TABLE `inventories`
@@ -1166,12 +1128,6 @@ ALTER TABLE `favourite_products`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=221;
 
 --
--- AUTO_INCREMENT cho bảng `galleries`
---
-ALTER TABLE `galleries`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=221;
-
---
 -- AUTO_INCREMENT cho bảng `inventories`
 --
 ALTER TABLE `inventories`
@@ -1309,12 +1265,6 @@ ALTER TABLE `carts`
 ALTER TABLE `favourite_products`
   ADD CONSTRAINT `favourite_products_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `favourite_products_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
-
---
--- Các ràng buộc cho bảng `galleries`
---
-ALTER TABLE `galleries`
-  ADD CONSTRAINT `galleries_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL;
 
 --
 -- Các ràng buộc cho bảng `inventories`
