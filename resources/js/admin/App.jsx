@@ -5,11 +5,11 @@ import DefaultLayout from './layout/DefaultLayout'
 
 function App() {
   return (
-    <DefaultLayout>
       <Routes>
-        <Route path='/' element={<>acb</>} />
+        <Route path='/admin' element={<DefaultLayout />} >
+          <Route path='categories' element={<>cate</>}/>
+        </Route>
       </Routes>
-    </DefaultLayout>
   )
 }
 
