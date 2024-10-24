@@ -168,16 +168,15 @@ function Sidebar() {
                                     <span className="sidebar-item-text fs-14px fw-semibold">Category</span>
                                 </Link>
                             </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <a href="#sellers"
+                            <li id='user' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
+                                <Link to="/admin/user" onClick={() => setActive('user')} role='button'
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                    data-bs-toggle="collapse" aria-expanded="false" title="Sellers">
+                                >
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
                                         <i className="fas fa-users"></i>
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Sellers</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
-                                </a>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">User</span>
+                                </Link>
                                 <div className="collapse menu-collapse" id="sellers">
                                     <ul className="sub-menu list-unstyled">
                                         <li className="sidebar-item">
