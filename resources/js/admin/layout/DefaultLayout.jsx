@@ -1,9 +1,10 @@
-import React from 'react'
-import Sidebar from '../components/Sidebar'
-import Header from '../components/Header'
 import { Outlet } from 'react-router-dom'
+import Footer from '../components/Footer'
+import Header from '../components/Header'
+import Sidebar from '../components/Sidebar'
 
 function DefaultLayout() {
+    console.log('render')
     return (
         <div className="wrapper dashboard-wrapper">
             <div className="d-flex flex-wrap flex-xl-nowrap">
@@ -16,6 +17,7 @@ function DefaultLayout() {
                             <Outlet />
                             {/* /Content */}
                         </div>
+                        <Footer />
                     </main>
                 </div>
             </div>

@@ -17,7 +17,7 @@ function Header() {
                                 <div className="input-group-append fs-14">
                                     <button
                                         className="btn btn-hover-bg-primary btn-hover-border-primary rounded-0 rounded-end border-start border-0 h-100 px-8 py-5">
-                                        <i className="far fa-search"></i>
+                                        <i className="fa-solid fa-magnifying-glass"></i>
                                     </button>
                                 </div>
                             </div>
@@ -76,7 +76,7 @@ function Header() {
                             <a href="#"
                                 className="dropdown-toggle fs-5 text-decoration-none fw-500 lh-1 animation-shake position-relative"
                                 data-bs-toggle="dropdown">
-                                <i className="far fa-bell"></i>
+                                <i className="fa-solid fa-bell"></i>
                                 <span className="badge text-bg-dark rounded-circle">4</span>
                             </a>
                             <div className="dropdown-menu dropdown-menu-end">
@@ -86,11 +86,12 @@ function Header() {
                             </div>
                         </div>
                         <a href="#" className="request-full-screen d-block px-4 mx-3 fs-5" title="Full screen">
-                            <i className="far fa-rss-square"></i>
+                            <i className="fa-solid fa-square-rss"></i>
                         </a>
                         <div className="dropdown px-4 mx-3 py-2 dropdown-language">
-                            <a href="#" className="dropdown-toggle fs-5" data-bs-toggle="dropdown"><i
-                                className="far fa-globe-americas"></i></a>
+                            <a href="#" className="dropdown-toggle fs-5" data-bs-toggle="dropdown">
+                                <i className="fa-solid fa-earth-americas"></i>
+                            </a>
                             <div className="dropdown-menu dropdown-menu-end">
                                 <a className="dropdown-item text-brand" href="#">
                                     <img src={flagUS} alt="English" />English</a>

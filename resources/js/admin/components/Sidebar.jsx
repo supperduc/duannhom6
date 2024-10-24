@@ -1,11 +1,28 @@
-import React from 'react'
-import logo from '@/images/others/logo.png'
 import logoWhite from '@/images/others/logo-white.png'
+import logo from '@/images/others/logo.png'
+import { AppstoreFilled } from '@ant-design/icons'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 function Sidebar() {
+    const location = useLocation();
+    const [active, setActive] = useState(location.pathname.split('/')[2])
+
+    useEffect(() => {
+        for (const element of document.getElementsByClassName('list-group-item')) {
+            element.classList.remove('active')
+        };
+
+        if (active == undefined){
+            document.getElementById('dashboard').classList.add('active');
+        } else document.getElementById(active).classList.add('active');
+        
+    }, [active])
+
     return (
         <div className="db-sidebar bg-body">
-            <aside className="navbar navbar-expand-xl navbar-light d-block px-0 header-sticky dashboard-nav py-0">
+            <aside className="navbar navbar-expand-xl navbar-light d-block px-0 dashboard-nav py-0">
                 <div className="sticky-area border-right">
                     <div className="d-flex px-6 px-xl-10 w-100 border-bottom py-7 justify-content-between">
                         <a href="../index-2.html" className="navbar-brand py-4">
@@ -67,7 +84,7 @@ function Sidebar() {
                                     <a href="#"
                                         className="dropdown-toggle text-body-emphasis fs-5 fw-500 lh-1 position-relative"
                                         data-bs-toggle="dropdown">
-                                        <i className="far fa-bell"></i>
+                                        <i className="fa-solid fa-bell"></i>
                                         <span
                                             className="badge bg-primary rounded-pill position-absolute fw-bold fs-13px bottom-100 start-100 translate-middle-x">1</span>
                                     </a>
@@ -93,21 +110,21 @@ function Sidebar() {
                                     placeholder="Search Item" />
                                 <div className="input-group-append fs-14px px-6 border-start border-2x ">
                                     <button className="bg-transparent border-0 outline-none py-5">
-                                        <i className="far fa-search"></i>
+                                        <i className="fa-solid fa-magnifying-glass"></i>
                                     </button>
                                 </div>
                             </div>
                         </form>
                         <ul className="list-group list-group-flush list-group-no-border w-100 p-6">
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 border-0">
-                                <a href="dashboard.html"
+                            <li id='dashboard' className="list-group-item px-0 py-0 sidebar-item mb-3 border-0">
+                                <Link to="/admin" onClick={() => setActive('dashboard')} role='button'
                                     className="text-heading text-decoration-none lh-1 sidebar-link py-5 px-6 d-flex align-items-center"
-                                    title="Dashboard">
+                                >
                                     <span className="sidebar-item-icon w-40px d-inline-block text-muted">
                                         <i className="fas fa-home-lg-alt"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Dashboard</span>
-                                </a>
+                                </Link>
                             </li>
                             <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
                                 <a href="#product"
@@ -117,8 +134,7 @@ function Sidebar() {
                                         <i className="fas fa-shopping-bag"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Products</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i
-                                        className="far fa-angle-down"></i></span>
+                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
                                 </a>
                                 <div className="collapse menu-collapse" id="product">
                                     <ul className="sub-menu list-unstyled">
@@ -142,33 +158,15 @@ function Sidebar() {
                                     </ul>
                                 </div>
                             </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <a href="#order"
+                            <li id='category' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
+                                <Link to="/admin/category" onClick={() => setActive('category')} role='button'
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                    data-bs-toggle="collapse" aria-expanded="false" title="Order">
+                                >
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fas fa-shopping-cart"></i>
+                                        <AppstoreFilled />
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Order</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i
-                                        className="far fa-angle-down"></i></span>
-                                </a>
-                                <div className="collapse menu-collapse" id="order">
-                                    <ul className="sub-menu list-unstyled">
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="order-list.html" title="Order List 1">Order List 1</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="order-list-2.html" title="Order List 2">Order List 2</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="order-detail.html" title="Order detail">Order detail</a>
-                                        </li>
-                                    </ul>
-                                </div>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Category</span>
+                                </Link>
                             </li>
                             <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
                                 <a href="#sellers"
@@ -178,8 +176,7 @@ function Sidebar() {
                                         <i className="fas fa-users"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Sellers</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i
-                                        className="far fa-angle-down"></i></span>
+                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
                                 </a>
                                 <div className="collapse menu-collapse" id="sellers">
                                     <ul className="sub-menu list-unstyled">
@@ -207,8 +204,7 @@ function Sidebar() {
                                         <i className="fas fa-plus-square"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Add Product</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i
-                                        className="far fa-angle-down"></i></span>
+                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
                                 </a>
                                 <div className="collapse menu-collapse" id="add_product">
                                     <ul className="sub-menu list-unstyled">
@@ -239,8 +235,7 @@ function Sidebar() {
                                         <i className="fas fa-circle-dollar-to-slot"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Transactions</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i
-                                        className="far fa-angle-down"></i></span>
+                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
                                 </a>
                                 <div className="collapse menu-collapse" id="transaction">
                                     <ul className="sub-menu list-unstyled">
@@ -263,8 +258,7 @@ function Sidebar() {
                                         <i className="fas fa-user"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Account</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i
-                                        className="far fa-angle-down"></i></span>
+                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
                                 </a>
                                 <div className="collapse menu-collapse" id="account">
                                     <ul className="sub-menu list-unstyled">
@@ -308,8 +302,7 @@ function Sidebar() {
                                         <i className="fas fa-cog"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Setting</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i
-                                        className="far fa-angle-down"></i></span>
+                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
                                 </a>
                                 <div className="collapse menu-collapse" id="setting">
                                     <ul className="sub-menu list-unstyled">
