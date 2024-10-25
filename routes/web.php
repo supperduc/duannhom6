@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,17 +14,16 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::controller(\App\Http\Controllers\ProductController::class)
-    ->name('products.')
-    ->prefix('products/')
-    ->group(function (){
-        Route::get('/','index')->name('index');
-        Route::get('create','create')->name('create');
-        Route::post('store','store')->name('store');
-        Route::get('edit/{id}','edit')->name('edit')
-            ->where('id','[0-9]+');
-        Route::put('update/{id}','update')->name('update')
-            ->where('id','[0-9]+');
-        Route::delete('destroy/{id}','destroy')->name('destroy')
-            ->where('id','[0-9]+');
-    });
+Route::group(
+    [
+        'prefix'=>'products',
+        'as'=>'products.'
+    ],function(){
+        Route::get('/',[ProductController::class,'listProduct'])->name('listProduct');
+        Route::get('/add-product',[ProductController::class,'addProduct'])->name('addProduct');
+        Route::post('/add-product',[ProductController::class,'addPostProduct'])->name('addPostProduct');
+        Route::get('/update-product/{id}',[ProductController::class,'updateProduct'])->name('updateProduct');
+        Route::put('/update-product/{id}',[ProductController::class,'updatePutProduct'])->name('updatePutProduct');
+        Route::delete('/delete-product/{id}', [ProductController::class, 'delete'])->name('delete');  
+    }
+);

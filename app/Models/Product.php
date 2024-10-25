@@ -27,32 +27,4 @@ class Product extends Model
         'updated_at',
         'deleted_at'
     ];
-    public function loadListProduct(){
-        $query = Product::query()
-            ->orderBy('id')
-            ->paginate(5);
-        return $query;
-    }
-
-    public function insertDataProduct($params){
-        $params['status'] = 1;
-        $params['created_at'] = date('Y-m-d H:i:s');
-        $res = Product::query()->create($params);
-        return $res;
-    }
-    public function loadIdProduct($id){
-        $query = Product::query()
-            ->find($id);
-        return $query;
-    }
-    public function updateDataProduct($params,$id){
-        $res = Product::query()->find($id)
-            ->update($params);
-        return $res;
-    }
-
-    public function deleteDataProduct($id){
-        $res = Product::query()->find($id)->delete();
-        return $res;
-    }
 }

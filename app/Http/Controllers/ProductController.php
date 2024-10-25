@@ -10,93 +10,85 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    private $view;
-    public function __construct()
-    {
-        $this->view = [];
-    }
-    public function index()
-    {
-        $objPro = new Product();
-        $this->view['listPro'] = $objPro->loadListProduct();
-        return view('product.index',$this->view);
+
+   public function listProduct(){
+    $listProduct = Product::all();
+    return view('list-product')->with(
+        ['listProduct' => $listProduct]
+    );
+   }
+   public function addProduct(){
+    return view('add-product');
+   }
+   public function addPostProduct(Request $request){
+    $path = null;
+    if($request->hasFile('image')){
+        $img =$request->file('image');
+        $newname=time() . '.' .$img->getClientOriginalExtension();
+        $path=$img->storeAs('imgs', $newname, 'public');
 
     }
-    public function create()
-    {
-        return view('product.create',$this->view);
+    $data = [
+        'name' => $request->name,
+        'product_code' => $request->product_code,
+        'image'=>$path,
+        'price' => $request->price,
+        'is_hot' => $request->is_hot,
+        'status' => $request->status,
+        'view' => $request->view,
+
+
+    ];
+    Product::create($data);
+    return redirect()->route('products.listProduct');
+}
+
+    public function updateProduct($id){
+        $product = Product::find($id);
+        return view('update-product')->with(
+            ['product' => $product]
+        );
     }
-    private function uploadFile($file){
-        $fileName = time().'_'.$file->getClientOriginalName();
-        return $file->storeAs('image_products',$fileName,'public');
-    }
-    public function store(StoreProductRequest $request)
-    {
-        $data= $request->except('image');
-        if($request->hasFile('image') && $request->file('image')->isValid()){
-            $data['image'] = $this->uploadFile($request->file('image'));
-        }
-        $objPro = new Product();
-        $res = $objPro->insertDataProduct($data);
-        if($res){
-            return redirect()->back()->with('success',"Sản phẩm thêm thành công");
-        }else{
-            return redirect()->back()->with('error',"Sản phẩm không thêm thành công");
-        }
-    }
-    public function show(string $id)
-    {
+    public function updatePutProduct($id, Request $request){
+
+
+        $product = Product::find($id);
+        $path = $product->image;
+
+    if($request->hasFile('image')){
+
+        Storage::disk('public')->delete($product->image);
+
+        $image =$request->file('image');
+        $newname=time() . '.' .$image->getClientOriginalExtension();
+        $path=$image->storeAs('images', $newname, 'public');
 
     }
-    public function edit(int $id)
-    {
-        $objPro = new Product();
-        $this->view['idPro']=$objPro->loadIdProduct($id);
-        return view('product.edit',$this->view);
-    }
+    $data = [
+        'name' => $request->name,
+        'product_code' => $request->product_code,
+        'image'=>$path,
+        'price' => $request->price,
+        'is_hot' => $request->is_hot,
+        'status' => $request->status,
+        'view' => $request->view,
 
-    public function update(UpdateProductRequest $request, int $id)
-    {
-        $objPro = new Product();
-        $idCheck = $objPro->loadIdProduct($id);
-        if($idCheck){
-            $data=$request->except('image');
-            if($request->hasFile('image') && $request->file('image')->isValid()){
-                $data['image']=$this->uploadFile($request->file('image'));
-                $imageOld= $idCheck->image;
-            }else{
-                $data['image'] = $idCheck->image;
-            }
-            $res = $objPro->updateDataProduct($data,$id);
-            if($res){
-                if ($request->hasFile('image') && Storage::disk('public')->exists($idCheck->image)){
-                    Storage::disk('public')->delete($imageOld);
-                }
-                return redirect()->back()->with('success','Chỉnh sửa thành công');
-            }else{
-                return redirect()->back()->with('error','Chỉnh sửa không thành công');
-            }
-        }else{
-            return redirect()->back()->with('error','Không tìm thấy id');
-        }
+    ];
+    $product->update($data);
+    return redirect()->route('products.listProduct');
     }
-    public function destroy(string $id)
-    {
-        $objPro = new Product();
-        $idCheck = $objPro->loadIdProduct($id);
-        $imageOld = $idCheck->image;
-        if($idCheck){
-            $res = $objPro->deleteDataProduct($id);
-            if($res){
-                if(Storage::disk('public')->exists($imageOld)){
-                    Storage::disk('public')->delete($imageOld);
-                }
-                return redirect()->back()->with('success','Xóa thông tin thành công');
-            }else{
-                return redirect()->back()->with('error','Xóa thông tin không thành công');
-            }
-        }else{
-            return redirect()->back()->with('error','Không tìm thấy id');
+    public function delete($id)
+{ 
+    $product = Product::find($id);
+    if ($product) {
+        if ($product->image && Storage::disk('public')->exists($product->image)) {
+            Storage::disk('public')->delete($product->image);
         }
+        $product->delete();
     }
+    return redirect()->route('products.listProduct');
+}
+
+
+
 }
