@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/admin', function () {
-    return view('admin');
+Route::prefix('admin')->group(function () {
+    Route::get('{any?}', function ($any = null) {
+        return view('admin');
+    })->where('any', '.*');
 });

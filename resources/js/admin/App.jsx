@@ -3,13 +3,17 @@ import { Route } from "react-router-dom";
 import { Routes } from "react-router-dom";
 import DefaultLayout from "./layout/DefaultLayout";
 import Product from "./product-list/Product";
+import ProductAdd from "./product-list/ProductAdd";
+
 
 function App() {
     return (
         <DefaultLayout>
             <Routes>
-                <Route path="/" element={<>acb</>} />
-                <Route path="/productList" element={<Product></Product>} />
+                <Route path="/admin" element={<>acb</>} />
+                <Route path="/admin/productList" element={<Product/>} />
+                <Route path="/admin/product/Add" element={<ProductAdd/>} />
+                               
             </Routes>
         </DefaultLayout>
     );
