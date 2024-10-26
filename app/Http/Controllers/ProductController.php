@@ -1,9 +1,6 @@
 <?php
 
 namespace App\Http\Controllers;
-
-use App\Http\Requests\StoreProductRequest;
-use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -11,11 +8,16 @@ use Illuminate\Support\Facades\Storage;
 class ProductController extends Controller
 {
 
-   public function listProduct(){
+   public function listProduct(Request $request){
     $listProduct = Product::all();
+     if ($request->wantsJson()) {
+            return response()->json(['message' => 'Product deleted successfully']);
+        }
+
     return view('list-product')->with(
         ['listProduct' => $listProduct]
     );
+
    }
    public function addProduct(){
     return view('add-product');
@@ -35,12 +37,16 @@ class ProductController extends Controller
         'price' => $request->price,
         'is_hot' => $request->is_hot,
         'status' => $request->status,
-        'view' => $request->view,
+        'view' => $request->view
 
 
     ];
     Product::create($data);
+    if ($request->wantsJson()) {
+        return response()->json(['message' => 'Product deleted successfully']);
+    }
     return redirect()->route('products.listProduct');
+
 }
 
     public function updateProduct($id){
@@ -75,16 +81,22 @@ class ProductController extends Controller
 
     ];
     $product->update($data);
+    if ($request->wantsJson()) {
+        return response()->json(['message' => 'Product deleted successfully']);
+    }
     return redirect()->route('products.listProduct');
     }
-    public function delete($id)
-{ 
+    public function delete($id, Request $request)
+{
     $product = Product::find($id);
     if ($product) {
         if ($product->image && Storage::disk('public')->exists($product->image)) {
             Storage::disk('public')->delete($product->image);
         }
         $product->delete();
+    }
+    if ($request->wantsJson()) {
+        return response()->json(['message' => 'Product deleted successfully']);
     }
     return redirect()->route('products.listProduct');
 }
