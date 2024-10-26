@@ -1,9 +1,6 @@
-import logoWhite from '@/images/others/logo-white.png'
-import logo from '@/images/others/logo.png'
 import { AppstoreFilled } from '@ant-design/icons'
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 function Sidebar() {
     const location = useLocation();
@@ -26,9 +23,9 @@ function Sidebar() {
                 <div className="sticky-area border-right">
                     <div className="d-flex px-6 px-xl-10 w-100 border-bottom py-7 justify-content-between">
                         <a href="../index-2.html" className="navbar-brand py-4">
-                            <img className="light-mode-img" src={logo} width="179"
+                            <img className="light-mode-img" src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png' width="179"
                                 height="26" alt="Glowing - Bootstrap 5 HTML Templates" />
-                            <img className="dark-mode-img" src={logoWhite} width="179"
+                            <img className="dark-mode-img" src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png' width="179"
                                 height="26" alt="Glowing - Bootstrap 5 HTML Templates" /></a>
                         <div className="ml-auto d-flex align-items-center ">
                             <div className="d-flex align-items-center d-xl-none">

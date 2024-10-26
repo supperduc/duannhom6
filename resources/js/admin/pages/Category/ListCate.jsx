@@ -19,10 +19,7 @@ function ListCate() {
             <div className="card mb-4 rounded-4 p-7">
                 <div className="card-header bg-transparent px-0 pt-0 pb-7">
                     <div className="row align-items-center justify-content-between">
-                        <div className="col-md-4 col-12 mr-auto mb-md-0 mb-6">
-                            <input type="text" className="form-control bg-input border-0" placeholder='Search by name' />
-                        </div>
-                        <div className="col-md-8 justify-content-end flex-nowrap d-flex">
+                        <div className="col-md-8">
                             <div className="col-lg-4 col-md-6 col-6">
                                 <button className='btn btn-primary px-5'>Delete selected items</button>
                             </div>
@@ -148,18 +145,6 @@ function ListCate() {
                     </div>
                 </div>
             </div>
-            <nav aria-label="Page navigation example" className="mt-6 mb-4">
-                <ul className="pagination justify-content-start">
-                    <li className="page-item active mx-3"><a className="page-link" href="#">01</a></li>
-                    <li className="page-item mx-3"><a className="page-link" href="#">02</a></li>
-                    <li className="page-item mx-3"><a className="page-link" href="#">03</a></li>
-                    <li className="page-item mx-3"><a className="page-link dot" href="#">...</a></li>
-                    <li className="page-item mx-3"><a className="page-link" href="#">16</a></li>
-                    <li className="page-item mx-3">
-                        <a className="page-link" href="#"><i className="fa-solid fa-chevron-right"></i></a>
-                    </li>
-                </ul>
-            </nav>
         </>
     )
 }

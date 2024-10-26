@@ -1,9 +1,3 @@
-import React from 'react'
-import avatar2 from '@/images/dashboard/avatar-2.png'
-import flagUS from '@/images/dashboard/flag-us.png'
-import flagCN from '@/images/dashboard/flag-cn.png'
-import flagJP from '@/images/dashboard/flag-jp.png'
-import flagFR from '@/images/dashboard/flag-fr.png'
 
 function Header() {
     return (
@@ -72,42 +66,11 @@ function Header() {
                                 </li>
                             </ul>
                         </div>
-                        <div className="dropdown no-caret px-4 mx-3 py-2">
-                            <a href="#"
-                                className="dropdown-toggle fs-5 text-decoration-none fw-500 lh-1 animation-shake position-relative"
-                                data-bs-toggle="dropdown">
-                                <i className="fa-solid fa-bell"></i>
-                                <span className="badge text-bg-dark rounded-circle">4</span>
-                            </a>
-                            <div className="dropdown-menu dropdown-menu-end">
-                                <a className="dropdown-item" href="#">Action</a>
-                                <a className="dropdown-item" href="#">Another action</a>
-                                <a className="dropdown-item" href="#">Something else here</a>
-                            </div>
-                        </div>
-                        <a href="#" className="request-full-screen d-block px-4 mx-3 fs-5" title="Full screen">
-                            <i className="fa-solid fa-square-rss"></i>
-                        </a>
-                        <div className="dropdown px-4 mx-3 py-2 dropdown-language">
-                            <a href="#" className="dropdown-toggle fs-5" data-bs-toggle="dropdown">
-                                <i className="fa-solid fa-earth-americas"></i>
-                            </a>
-                            <div className="dropdown-menu dropdown-menu-end">
-                                <a className="dropdown-item text-brand" href="#">
-                                    <img src={flagUS} alt="English" />English</a>
-                                <a className="dropdown-item" href="#">
-                                    <img src={flagFR} alt="Français" />Français</a>
-                                <a className="dropdown-item" href="#">
-                                    <img src={flagJP} alt="Français" />Français</a>
-                                <a className="dropdown-item" href="#">
-                                    <img src={flagCN} alt="Français" />Français</a>
-                            </div>
-                        </div>
                         <div className="dropdown pl-2 py-2">
                             <a href="#"
                                 className="dropdown-toggle text-heading pr-3 pr-sm-6 d-flex align-items-center justify-content-end"
                                 data-bs-toggle="dropdown">
-                                <img src={avatar2} alt="Ronald Hunter"
+                                <img src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png' alt="Ronald Hunter"
                                     className="rounded-circle" width="40" />
                             </a>
                             <div className="dropdown-menu dropdown-menu-end w-100">
