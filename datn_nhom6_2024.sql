@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th10 28, 2024 lúc 02:46 PM
+-- Thời gian đã tạo: Th10 28, 2024 lúc 03:19 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.2.12
 
@@ -142,11 +142,11 @@ CREATE TABLE `categories` (
 --
 
 INSERT INTO `categories` (`id`, `name`, `slug`, `created_at`, `updated_at`) VALUES
-(1, 'Giày chạy bộ', NULL, NULL, NULL),
-(2, 'Giày đá bóng', NULL, NULL, NULL),
-(3, 'Giày thời trang', NULL, NULL, NULL),
-(4, 'Giày bóng rổ', NULL, NULL, NULL),
-(5, 'Giày leo núi', NULL, NULL, NULL);
+(1, 'Giày chạy bộ', 'Giay-chay-bo', NULL, NULL),
+(2, 'Giày đá bóng', 'Giay-da-bong', NULL, NULL),
+(3, 'Giày thời trang', 'Giay-thoi-trang', NULL, NULL),
+(4, 'Giày bóng rổ', 'Giay-bong-ro', NULL, NULL),
+(5, 'Giày leo núi', 'Giay-leo-nui', NULL, NULL);
 
 -- --------------------------------------------------------
 
