@@ -8,17 +8,32 @@ import ListUser from './pages/User/ListUser'
 import AddUser from './pages/User/AddUser'
 import ListProduct from './pages/Product/ListProduct'
 import AddProduct from './pages/Product/AddProduct'
+import EditProduct from './pages/Product/EditProduct'
+import OrderList from './pages/Oder/OderList'
+import OrderDetail from './pages/Oder/OderDetail'
+import Reviews from './pages/Reviews/Reviews'
 
 function App() {
   return (
     <Routes>
       <Route path='/admin' element={<DefaultLayout />} >
 
-          {/* Cate */}
+          {/* product */}
         <Route path='product' element={<ListProduct />} />
         <Route path='product/add' element={<AddProduct />} />
-        <Route path='category/:id' element={<EditCate />} />
-        {/* /Cate */}
+        <Route path='product/edit/:id' element={<EditProduct />} />
+        {/* /product */}
+
+        {/* oder */}
+        <Route path='order' element={<OrderList />} />
+        <Route path='order-detail' element={<OrderDetail />} />
+
+        {/* /oder */}
+
+        {/* reviews */}
+        <Route path='reviews' element={<Reviews />} />
+        
+        {/* /reviews */}
 
         {/* Cate */}
         <Route path='category' element={<ListCate />} />

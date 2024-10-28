@@ -126,37 +126,15 @@ function Sidebar() {
                                     <span className="sidebar-item-text fs-14px fw-semibold">Dashboard</span>
                                 </Link>
                             </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <a href="#product"
+                            <li id='product' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
+                                <Link to="/admin/product" onClick={() => setActive('product')} role='button'
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                    data-bs-toggle="collapse" aria-expanded="false" title="Products">
+                                >
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fas fa-shopping-bag"></i>
+                                        <AppstoreFilled />
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Products</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
-                                </a>
-                                <div className="collapse menu-collapse" id="product">
-                                    <ul className="sub-menu list-unstyled">
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="product-list.html" title="Product List">Product List</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="product-grid.html" title="Product Grid">Product Grid</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="product-grid-02.html" title="Product Grid 2">Product Grid
-                                                2</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="product-categories.html" title="Categoried">Categoried</a>
-                                        </li>
-                                    </ul>
-                                </div>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Product</span>
+                                </Link>
                             </li>
                             <li id='category' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
                                 <Link to="/admin/category" onClick={() => setActive('category')} role='button'
@@ -168,6 +146,18 @@ function Sidebar() {
                                     <span className="sidebar-item-text fs-14px fw-semibold">Category</span>
                                 </Link>
                             </li>
+
+                            <li id='order' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
+                                <Link to="/admin/order" onClick={() => setActive('order')} role='button'
+                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
+                                >
+                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
+                                        <AppstoreFilled />
+                                    </span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Oder</span>
+                                </Link>
+                            </li>
+
                             <li id='user' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
                                 <Link to="/admin/user" onClick={() => setActive('user')} role='button'
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"

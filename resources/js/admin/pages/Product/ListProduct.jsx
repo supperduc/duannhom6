@@ -1,6 +1,12 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 function ListProduct() {
+    const navigate = useNavigate();
+
+    const handleEdit = () => {
+        navigate("/admin/product/add");
+    };
     return (
         <div className="dashboard-page-content">
             <div className="row mb-9 align-items-center justify-content-between">
@@ -95,9 +101,9 @@ function ListProduct() {
                                     <td>02.11.2021</td>
                                     <td className="text-center">
                                         <div className="d-flex flex-nowrap justify-content-center">
-                                            <a href="#" className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                                                <i className="far fa-pen me-2"></i> Edit
-                                            </a>
+                                    <button onClick={handleEdit} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+                                        <i className="far fa-pen me-2"></i> Edit
+                                    </button>
                                             <a href="#" className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
                                                 <i className="far fa-trash me-2"></i> Delete
                                             </a>
