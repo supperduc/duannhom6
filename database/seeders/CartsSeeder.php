@@ -15,15 +15,18 @@ class CartsSeeder extends Seeder
     public function run(): void
     {
         $faker = Faker::create();
-        for ($i = 0; $i < 5; $i++) {
+        $price = $faker->numberBetween(10000, 100000);
+        $quantity = $faker->numberBetween(1, 10);
+        $total_price = $price * $quantity;
+        for ($i = 0; $i < 3; $i++) {
             DB::table('carts')->insert([
                 'user_id' => $faker->numberBetween(1, 5),
                 'product_id' => $faker->numberBetween(1, 10),
                 // Sử dụng optional() để trả về null trong trường hợp sản phẩm không có biến thể 
-                'variant_id' => $faker->optional()->numberBetween(18, 27),
-                'quantity' => $faker->numberBetween(1, 10),
-                'price' => $faker->randomFloat(2, 100000, 10000000),
-                'total_price' => $faker->randomFloat(2, 100000, 10000000),
+                'variant_id' => $faker->optional()->numberBetween(1, 10),
+                'quantity' => $quantity,
+                'price' => $price,
+                'total_price' => $total_price,
                 'created_at' => now(),
                 'updated_at' => now(),
                 'deleted_at' => null
