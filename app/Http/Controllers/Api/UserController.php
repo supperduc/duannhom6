@@ -25,11 +25,12 @@ class UserController extends Controller
         $validate = Validator::make(
             $request->all(),
             [
-                'name' => ['required', 'min: 1', 'max: 255'],
+                'name' => ['required', 'min:1', 'max:255'],
                 'email' => ['required', 'email',],
-                'phone' => ['required', 'min: 10'],
-                'address' => ['required', 'max: 255'],
-                'password' => ['required', 'min: 4', 'max: 255']
+                'phone' => ['required', 'min:10'],
+                'address' => ['required', 'max:255'],
+                'password' => ['required', 'min:4', 'max:255'],
+                'role' => ['required', 'in:admin,employee,user']
             ],
 
             [
@@ -45,6 +46,8 @@ class UserController extends Controller
                 'password.required' => 'Mật khẩu không được để trống',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
+                'role.required' => 'Vai trò người dùng không được để trống',
+                'role.in' => 'Vai trò người dùng chỉ có thể là admin, employee hoặc user'
             ]
         );
 
@@ -112,11 +115,12 @@ class UserController extends Controller
         $validate = Validator::make(
             $request->all(),
             [
-                'name' => ['min: 1', 'max: 255'],
+                'name' => ['min:1', 'max:255'],
                 'email' => ['email',],
-                'phone' => ['min: 10'],
-                'address' => ['max: 255'],
-                'password' => ['min: 4', 'max: 255']
+                'phone' => ['min:10'],
+                'address' => ['max:255'],
+                'password' => ['min:4', 'max:255'],
+                'role' => ['in:admin,employee,user']
             ],
 
             [
@@ -127,6 +131,7 @@ class UserController extends Controller
                 'address.max' => 'Địa chỉ không quá 255 ký tự',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
+                'role.in' => 'Vai trò người dùng chỉ có thể là admin, employee hoặc user'
             ]
         );
 
