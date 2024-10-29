@@ -15,10 +15,16 @@ function ListProduct() {
                     <p>Lorem ipsum dolor sit amet.</p>
                 </div>
                 <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
-                    <a href="#" className="btn btn-outline-primary btn-hover-bg-primary me-4">
+                    <a
+                        href="#"
+                        className="btn btn-outline-primary btn-hover-bg-primary me-4"
+                    >
                         Export
                     </a>
-                    <a href="#" className="btn btn-outline-primary btn-hover-bg-primary me-4">
+                    <a
+                        href="#"
+                        className="btn btn-outline-primary btn-hover-bg-primary me-4"
+                    >
                         Import
                     </a>
                     <a href="#" className="btn btn-primary">
@@ -48,7 +54,10 @@ function ListProduct() {
                         <div className="col-md-8">
                             <div className="row justify-content-end flex-nowrap d-flex">
                                 <div className="col-lg-4 col-md-6 col-6">
-                                    <input type="date" className="form-control bg-input border-0" />
+                                    <input
+                                        type="date"
+                                        className="form-control bg-input border-0"
+                                    />
                                 </div>
                                 <div className="col-lg-4 col-md-6 col-6">
                                     <select className="form-select">
@@ -71,8 +80,15 @@ function ListProduct() {
                                 <tr>
                                     <td className="text-center">
                                         <div className="form-check">
-                                            <input className="form-check-input rounded-0 ms-0" type="checkbox" id="transactionCheck-0" />
-                                            <label className="form-check-label" htmlFor="transactionCheck-0"></label>
+                                            <input
+                                                className="form-check-input rounded-0 ms-0"
+                                                type="checkbox"
+                                                id="transactionCheck-0"
+                                            />
+                                            <label
+                                                className="form-check-label"
+                                                htmlFor="transactionCheck-0"
+                                            ></label>
                                         </div>
                                     </td>
                                     <td>
@@ -88,7 +104,9 @@ function ListProduct() {
                                                 />
                                             </a>
                                             <a href="#" className="ms-6">
-                                                <p className="fw-semibold text-body-emphasis mb-0">Flowers cotton dress</p>
+                                                <p className="fw-semibold text-body-emphasis mb-0">
+                                                    Flowers cotton dress
+                                                </p>
                                             </a>
                                         </div>
                                     </td>
@@ -101,11 +119,19 @@ function ListProduct() {
                                     <td>02.11.2021</td>
                                     <td className="text-center">
                                         <div className="d-flex flex-nowrap justify-content-center">
-                                    <button onClick={handleEdit} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                                        <i className="far fa-pen me-2"></i> Edit
-                                    </button>
-                                            <a href="#" className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                <i className="far fa-trash me-2"></i> Delete
+                                            <button
+                                                onClick={handleEdit}
+                                                className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"
+                                            >
+                                                <i className="fa-solid fa-pen me-2"></i>{" "}
+                                                Edit
+                                            </button>
+                                            <a
+                                                href="#"
+                                                className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4"
+                                            >
+                                                <i className="fa-solid fa-trash me-2"></i>{" "}
+                                                Delete
                                             </a>
                                         </div>
                                     </td>
@@ -117,20 +143,40 @@ function ListProduct() {
                 </div>
             </div>
             <nav aria-label="Page navigation example" className="mt-6 mb-4">
-							<ul className="pagination justify-content-start">
-								<li className="page-item active mx-3"><a className="page-link" href="#">01</a></li>
-								<li className="page-item mx-3"><a className="page-link" href="#">02</a></li>
-								<li className="page-item mx-3"><a className="page-link" href="#">03</a></li>
-								<li className="page-item mx-3"><a className="page-link dot" href="#">...</a></li>
-								<li className="page-item mx-3"><a className="page-link" href="#">16</a></li>
-								<li className="page-item mx-3">
-									<a className="page-link" href="#"><i className="far fa-chevron-right"></i></a>
-								</li>
-							</ul>
-						</nav>
+                <ul className="pagination justify-content-start">
+                    <li className="page-item active mx-3">
+                        <a className="page-link" href="#">
+                            01
+                        </a>
+                    </li>
+                    <li className="page-item mx-3">
+                        <a className="page-link" href="#">
+                            02
+                        </a>
+                    </li>
+                    <li className="page-item mx-3">
+                        <a className="page-link" href="#">
+                            03
+                        </a>
+                    </li>
+                    <li className="page-item mx-3">
+                        <a className="page-link dot" href="#">
+                            ...
+                        </a>
+                    </li>
+                    <li className="page-item mx-3">
+                        <a className="page-link" href="#">
+                            16
+                        </a>
+                    </li>
+                    <li className="page-item mx-3">
+                        <a className="page-link" href="#">
+                            <i className="far fa-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
         </div>
-
-        
     );
 }
 
