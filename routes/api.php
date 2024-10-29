@@ -6,8 +6,11 @@ use App\Http\Controllers\Api\PostsController;
 use App\Http\Controllers\Api\PostDetailsController;
 use App\Http\Controllers\Api\ReviewsController;
 use App\Http\Controllers\Api\UserController;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,6 +26,33 @@ use Illuminate\Support\Facades\Route;
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return $request->user();
 // });
+
+//TODO: API route tìm kiếm
+Route::get('search', [UserController::class, 'search']);
+
+//TODO: API token xác thực với Laravel Sanctum
+Route::post('/login', function (Request $request) {
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required|min:4',
+    ]);
+
+    $user = User::where('email', $request->email)->first();
+
+    if (!$user || !Hash::check($request->password, $user->password)) {
+        throw ValidationException::withMessages([
+            'email' => ['Thông tin không chính xác'],
+        ]);
+    }
+
+    return response()->json([
+        'token' => $user->createToken('API Token')->plainTextToken
+    ]);
+});
+// ĐỊnh nghĩa route yêu cầu xác thực với auth:sanctum
+Route::middleware('auth:sanctum')->get('/users', function (Request $request) {
+    return response()->json($request->user());
+});
 
 //TODO: API tài khoản người dùng
 Route::apiResource('users', UserController::class);
