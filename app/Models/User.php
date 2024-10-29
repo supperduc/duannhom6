@@ -30,6 +30,7 @@ class User extends Authenticatable
         'image',
         'address',
         'password',
+        'status',
         'role'
     ];
 

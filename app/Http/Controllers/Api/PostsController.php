@@ -59,13 +59,13 @@ class PostsController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        // Lấy dữ liệu yêu cầu ảnh và xử lí ảnh
         $data = $request->except('image');
+        $data['image'] = "";
 
-        // Xử lí ảnh
         if ($request->hasFile('image')) {
-            $path_img = $request->file('image');
-            $path_img_data = base64_encode(file_get_contents($path_img->getRealPath()));
-            $data['image'] = $path_img_data;
+            $path_img = $request->file('image')->store('images', 'public');
+            $data['image'] = $path_img;
         }
 
         // Lấy user_id với role_id là 1, 2
@@ -128,9 +128,13 @@ class PostsController extends Controller
 
         // Xử lí ảnh
         if ($request->hasFile('image')) {
-            $path_img = $request->file('image');
-            $path_img_data = base64_encode(file_get_contents($path_img->getRealPath()));
-            $data['image'] = $path_img_data;
+            $path_img = $request->file('image')->store('images', 'public');
+            $data['image'] = $path_img;
+        }
+
+        // xóa ảnh cũ khi có ảnh mới
+        if ($post->image) {
+            unlink(storage_path('app/public/' . $post->image));
         }
 
         // Lấy user_id với role_id là 1, 2
