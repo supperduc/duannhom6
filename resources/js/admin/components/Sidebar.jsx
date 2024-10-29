@@ -263,15 +263,15 @@ function Sidebar() {
                                     </ul>
                                 </div>
                             </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 border-0">
-                                <a href="reviews.html"
-                                    className="text-heading text-decoration-none lh-1 sidebar-link py-5 px-6 d-flex align-items-center"
-                                    title="Reivews">
-                                    <span className="sidebar-item-icon w-40px d-inline-block text-muted">
-                                        <i className="fas fa-comment-alt"></i>
+                            <li id='reviews' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
+                                <Link to="/admin/reviews" onClick={() => setActive('reviews')} role='button'
+                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
+                                >
+                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
+                                        <AppstoreFilled />
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Reivews</span>
-                                </a>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Reviews</span>
+                                </Link>
                             </li>
                             <li className="list-group-item px-0 py-0 sidebar-item mb-3 border-0">
                                 <a href="brands.html"

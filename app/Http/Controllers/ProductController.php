@@ -10,14 +10,11 @@ class ProductController extends Controller
 
    public function listProduct(Request $request){
     $listProduct = Product::all();
-     if ($request->wantsJson()) {
-            return response()->json(['message' => 'Product deleted successfully']);
-        }
+    return response()->json( $listProduct);
 
     return view('list-product')->with(
         ['listProduct' => $listProduct]
     );
-
    }
    public function addProduct(){
     return view('add-product');

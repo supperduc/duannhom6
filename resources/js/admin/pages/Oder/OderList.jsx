@@ -88,7 +88,7 @@ function OrderList() {
                                     </button>
                          <div className="dropdown no-caret">
                            <a href="#" data-bs-toggle="dropdown" className="dropdown-toggle btn btn-outline-primary btn-xs hover-white btn-hover-bg-primary py-4 px-5">
-                             <i className="far fa-ellipsis-h"></i>
+                             <i className="fa-solid fa-ellipsis-h"></i>
                            </a>
                            <div className="dropdown-menu dropdown-menu-end m-0">
                              <a className="dropdown-item" href="order-detail.html">View detail</a>

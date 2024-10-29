@@ -1,25 +1,27 @@
-// src/components/ProductDetail.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 
 const ProductDetail = () => {
     const { productId } = useParams(); // Lấy productId từ URL
-
-    
-    const product = {
-        id: productId,
-        name: "Giày Thể Thao Cao Cấp",
-        price: 1200000,
-        description: "Giày thể thao phong cách, thoải mái và bền bỉ.",
-        image: "https://example.com/image.jpg",
-        sizes: [38, 39, 40, 41, 42],
-        colors: ["Đen", "Trắng", "Xám"]
-    };
-
+    const [product, setProduct] = useState(null); // State để lưu chi tiết sản phẩm
     const [selectedSize, setSelectedSize] = useState(null);
     const [selectedColor, setSelectedColor] = useState(null);
 
+    useEffect(() => {
+        // Giả lập gọi API để lấy chi tiết sản phẩm theo productId
+        fetch(`/api/products/${productId}`)
+            .then(response => response.json())
+            .then(data =>console.log(data)) // Lưu chi tiết sản phẩm vào state
+            .catch(error => console.error('Lỗi khi lấy chi tiết sản phẩm:', error));
+    }, [productId]);
+
+    // dũ lieu chưa được tải
+    if (!product) return <p>Đang tải dữ liệu...</p>;
+
+    //  chọn kích cỡ
     const handleSizeSelect = (size) => setSelectedSize(size);
+
+    //  lý chọn màu sắc
     const handleColorSelect = (color) => setSelectedColor(color);
 
     return (
@@ -39,7 +41,7 @@ const ProductDetail = () => {
                     </p>
                     <p className="text-gray-700 mb-6">{product.description}</p>
 
-                     {/* kích cỡ  */}
+                    {/* Kích cỡ */}
                     <div className="mb-4">
                         <label className="font-semibold">Chọn kích cỡ:</label>
                         <div className="flex space-x-2 mt-2">
@@ -57,7 +59,7 @@ const ProductDetail = () => {
                         </div>
                     </div>
 
-                    {/* màu sắc */}
+                    {/* Màu sắc */}
                     <div className="mb-4">
                         <label className="font-semibold">Chọn màu sắc:</label>
                         <div className="flex space-x-2 mt-2">
@@ -79,10 +81,6 @@ const ProductDetail = () => {
                         <p>Kích cỡ đã chọn: <strong>{selectedSize || "Chưa chọn"}</strong></p>
                         <p>Màu sắc đã chọn: <strong>{selectedColor || "Chưa chọn"}</strong></p>
                     </div>
-
-                    <button className="bg-blue-500 text-white px-6 py-3 rounded font-semibold hover:bg-blue-600 focus:outline-none mt-6">
-                        ADD TO CARD
-                    </button>
                 </div>
             </div>
         </div>
