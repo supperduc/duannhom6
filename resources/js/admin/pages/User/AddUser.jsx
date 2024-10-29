@@ -24,18 +24,18 @@ function AddUser() {
                                 <form className="form-border-1">
                                     <div className='row mb-8'>
                                         <div className="col-lg-6">
-                                            <label for="product_title"
+                                            <label htmlFor="product_title"
                                                 className="mb-4 fs-13px ls-1 fw-bold text-uppercase">Name</label>
                                             <input type="text" placeholder="Type here" className="form-control" />
                                         </div>
                                         <div className="col-lg-6">
-                                            <label for="product_title"
+                                            <label htmlFor="product_title"
                                                 className="mb-4 fs-13px ls-1 fw-bold text-uppercase">Phone</label>
                                             <input type="number" placeholder="Type here" className="form-control" />
                                         </div>
                                     </div>
                                     <div className="mb-8">
-                                        <label for="product_title"
+                                        <label htmlFor="product_title"
                                             className="mb-4 fs-13px ls-1 fw-bold text-uppercase">Email</label>
                                         <input type="email" placeholder="Type here" className="form-control" />
                                     </div>
@@ -48,7 +48,7 @@ function AddUser() {
                                     <div className="row mb-8">
                                         <div className="col-lg-6">
                                             <label className="mb-4 fs-13px ls-1 fw-bold text-uppercase"
-                                                for="currency">Status</label>
+                                                htmlFor="currency">Status</label>
                                             <select className="form-select">
                                                 <option>Active</option>
                                                 <option>Deactive</option>
@@ -56,7 +56,7 @@ function AddUser() {
                                         </div>
                                         <div className="col-lg-6">
                                             <label className="mb-4 fs-13px ls-1 fw-bold text-uppercase"
-                                                for="currency">Role</label>
+                                                htmlFor="currency">Role</label>
                                             <select className="form-select">
                                                 <option>Customer</option>
                                                 <option>Staff</option>
@@ -77,7 +77,7 @@ function AddUser() {
                                 <div className="input-upload">
                                     <div className="mb-7">
                                         <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/upload.svg" width="102"
-                                            className="d-block mx-auto" alt />
+                                            className="d-block mx-auto" />
                                     </div>
                                     <input className="form-control" type="file" />
                                 </div>

@@ -11,10 +11,10 @@ function Sidebar() {
             element.classList.remove('active')
         };
 
-        if (active == undefined){
+        if (active == undefined) {
             document.getElementById('dashboard').classList.add('active');
         } else document.getElementById(active).classList.add('active');
-        
+
     }, [active])
 
     return (
@@ -77,22 +77,8 @@ function Sidebar() {
                                         </li>
                                     </ul>
                                 </div>
-                                <div className="dropdown no-caret py-4 px-3 d-flex align-items-center notice me-6">
-                                    <a href="#"
-                                        className="dropdown-toggle text-body-emphasis fs-5 fw-500 lh-1 position-relative"
-                                        data-bs-toggle="dropdown">
-                                        <i className="fa-solid fa-bell"></i>
-                                        <span
-                                            className="badge bg-primary rounded-pill position-absolute fw-bold fs-13px bottom-100 start-100 translate-middle-x">1</span>
-                                    </a>
-                                    <div className="dropdown-menu dropdown-menu-end">
-                                        <a className="dropdown-item" href="#">Action</a>
-                                        <a className="dropdown-item" href="#">Another action</a>
-                                        <a className="dropdown-item" href="#">Something else here</a>
-                                    </div>
-                                </div>
                             </div>
-                            <button className="navbar-toggler border-0 px-0" type="button" data-bs-toggle="collapse"
+                            <button className="navbar-toggler border-0 px-0 py-0 shadow-none" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#primaryMenuSidebar" aria-controls="primaryMenuSidebar"
                                 aria-expanded="false" aria-label="Toggle navigation">
                                 <span className="navbar-toggler-icon"></span>
@@ -101,17 +87,6 @@ function Sidebar() {
                     </div>
                     <div className="collapse navbar-collapse bg-body position-relative z-index-5"
                         id="primaryMenuSidebar">
-                        <form className="d-block d-xl-none pt-8 px-6">
-                            <div className="input-group position-relative bg-body-tertiary">
-                                <input type="text" className="form-control border-0 bg-transparent pl-4 shadow-none"
-                                    placeholder="Search Item" />
-                                <div className="input-group-append fs-14px px-6 border-start border-2x ">
-                                    <button className="bg-transparent border-0 outline-none py-5">
-                                        <i className="fa-solid fa-magnifying-glass"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
                         <ul className="list-group list-group-flush list-group-no-border w-100 p-6">
                             <li id='dashboard' className="list-group-item px-0 py-0 sidebar-item mb-3 border-0">
                                 <Link to="/admin" onClick={() => setActive('dashboard')} role='button'
@@ -165,6 +140,16 @@ function Sidebar() {
                                     <span className="sidebar-item-text fs-14px fw-semibold">Category</span>
                                 </Link>
                             </li>
+                            <li id='voucher' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
+                                <Link to="/admin/voucher" onClick={() => setActive('voucher')} role='button'
+                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
+                                >
+                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
+                                        <i className="bi bi-ticket-detailed-fill"></i>
+                                    </span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Voucher</span>
+                                </Link>
+                            </li>
                             <li id='user' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
                                 <Link to="/admin/user" onClick={() => setActive('user')} role='button'
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
@@ -174,155 +159,6 @@ function Sidebar() {
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">User</span>
                                 </Link>
-                                <div className="collapse menu-collapse" id="sellers">
-                                    <ul className="sub-menu list-unstyled">
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="sellers-cards.html" title="Sellers Cards">Sellers Cards</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="sellers-list.html" title="Sellers List">Sellers List</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="sellers-profile.html" title="Sellers Profile">Sellers
-                                                Profile</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <a href="#add_product"
-                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                    data-bs-toggle="collapse" aria-expanded="false" title="Add Product">
-                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fas fa-plus-square"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Add Product</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
-                                </a>
-                                <div className="collapse menu-collapse" id="add_product">
-                                    <ul className="sub-menu list-unstyled">
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="add-product-1.html" title="Add Product 1">Add Product 1</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="add-product-2.html" title="Add Product 2">Add Product 2</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="add-product-3.html" title="Add Product 3">Add Product 3</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="add-product-4.html" title="Add Product 4">Add Product 4</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <a href="#transaction"
-                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                    data-bs-toggle="collapse" aria-expanded="false" title="Transactions">
-                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fas fa-circle-dollar-to-slot"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Transactions</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
-                                </a>
-                                <div className="collapse menu-collapse" id="transaction">
-                                    <ul className="sub-menu list-unstyled">
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="transactions-1.html" title="Transactions 1">Transactions 1</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="transactions-2.html" title="Transactions 2">Transactions 2</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <a href="#account"
-                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                    data-bs-toggle="collapse" aria-expanded="false" title="Account">
-                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fas fa-user"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Account</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
-                                </a>
-                                <div className="collapse menu-collapse" id="account">
-                                    <ul className="sub-menu list-unstyled">
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="../user-login.html" title="User login">User login</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="../user-registration.html" title="User registration">User
-                                                registration</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 border-0">
-                                <a href="reviews.html"
-                                    className="text-heading text-decoration-none lh-1 sidebar-link py-5 px-6 d-flex align-items-center"
-                                    title="Reivews">
-                                    <span className="sidebar-item-icon w-40px d-inline-block text-muted">
-                                        <i className="fas fa-comment-alt"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Reivews</span>
-                                </a>
-                            </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 border-0">
-                                <a href="brands.html"
-                                    className="text-heading text-decoration-none lh-1 sidebar-link py-5 px-6 d-flex align-items-center"
-                                    title="Brand">
-                                    <span className="sidebar-item-icon w-40px d-inline-block text-muted">
-                                        <i className="fas fa-certificate"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Brand</span>
-                                </a>
-                            </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <a href="#setting"
-                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                    data-bs-toggle="collapse" aria-expanded="false" title="Setting">
-                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fas fa-cog"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Setting</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
-                                </a>
-                                <div className="collapse menu-collapse" id="setting">
-                                    <ul className="sub-menu list-unstyled">
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="profile-settings.html" title="Profile settings">Profile
-                                                settings</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="site-settings.html" title="Site settings">Site settings</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 border-0">
-                                <a href="starter-page.html"
-                                    className="text-heading text-decoration-none lh-1 sidebar-link py-5 px-6 d-flex align-items-center"
-                                    title="Starter page">
-                                    <span className="sidebar-item-icon w-40px d-inline-block text-muted">
-                                        <i className="fas fa-tag"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Starter page</span>
-                                </a>
                             </li>
                         </ul>
                     </div>

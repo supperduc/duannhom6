@@ -4,7 +4,6 @@ import Header from '../components/Header'
 import Sidebar from '../components/Sidebar'
 
 function DefaultLayout() {
-    console.log('render')
     return (
         <div className="wrapper dashboard-wrapper">
             <div className="d-flex flex-wrap flex-xl-nowrap">

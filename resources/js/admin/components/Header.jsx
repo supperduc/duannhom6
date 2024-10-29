@@ -1,22 +1,9 @@
 
 function Header() {
     return (
-        <header className="main-header bg-body position-relative d-none d-xl-block px-10 py-6">
+        <header className="main-header bg-body position-relative d-none d-xl-block px-10 py-6 border-bottom" style={{height: '85.6px'}}>
             <div className="container-fluid">
-                <nav className="navbar navbar-light py-0 row no-gutters px-3 px-lg-0">
-                    <div className="col-md-4 px-0 px-md-6 order-1 order-md-0">
-                        <form>
-                            <div className="input-group position-relative bg-input rounded">
-                                <input type="text" className="form-control border-1 pl-4 shadow-none" placeholder="Search Item" />
-                                <div className="input-group-append fs-14">
-                                    <button
-                                        className="btn btn-hover-bg-primary btn-hover-border-primary rounded-0 rounded-end border-start border-0 h-100 px-8 py-5">
-                                        <i className="fa-solid fa-magnifying-glass"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
+                <nav className="navbar navbar-light py-0 row no-gutters px-3 px-lg-0 justify-content-end">
                     <div
                         className="col-md-6 d-flex flex-wrap justify-content-md-end align-items-center order-0 order-md-1">
                         <div className="color-modes position-relative pe-4">
@@ -65,6 +52,9 @@ function Header() {
                                     </button>
                                 </li>
                             </ul>
+                        </div>
+                        <div className="pe-4">
+                            Hello User_Name!
                         </div>
                         <div className="dropdown pl-2 py-2">
                             <a href="#"

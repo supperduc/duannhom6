@@ -9,7 +9,7 @@ function ListUser() {
         <>
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-sm-6 mb-8 mb-sm-0">
-                    <h2 className="fs-4 mb-0">User List</h2>
+                    <h2 className="fs-4 mb-0">List User</h2>
                 </div>
                 <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
                     <button onClick={() => nav('add')} className="btn btn-primary">
@@ -57,13 +57,12 @@ function ListUser() {
                             <tbody>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-1.png"
                                                 alt="Mary Monasa" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Mary Monasa">Mary Monasa</a>
+                                                <div role='button'>Mary Monasa</div>
                                                 <span className="d-block fs-13px text-muted">User Code #407</span>
                                             </div>
                                         </div>
@@ -75,9 +74,9 @@ function ListUser() {
                                     </td>
                                     <td>Customer</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"
@@ -95,13 +94,12 @@ function ListUser() {
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png"
                                                 alt="Marvin McKinney" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Marvin McKinney">Marvin McKinney</a>
+                                                <div role='button'>Marvin Mcdivinney</div>
                                                 <span className="d-block fs-13px text-muted">User Code #478</span>
                                             </div>
                                         </div>
@@ -114,9 +112,9 @@ function ListUser() {
                                     </td>
                                     <td>Admin</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"
@@ -134,13 +132,13 @@ function ListUser() {
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-3.png"
                                                 alt="Jonatan Ive" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Jonatan Ive">Jonatan Ive</a>
+                                                <div
+                                                    title="Jonatan Ive">Jonatan Ive</div>
                                                 <span className="d-block fs-13px text-muted">User Code #407</span>
                                             </div>
                                         </div>
@@ -152,9 +150,9 @@ function ListUser() {
                                     </td>
                                     <td>Staff</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"
@@ -172,13 +170,12 @@ function ListUser() {
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-4.png"
                                                 alt="Alexandra Pena" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Alexandra Pena">Alexandra Pena</a>
+                                                <div role='button'>Alexandra divena</div>
                                                 <span className="d-block fs-13px text-muted">User Code #478</span>
                                             </div>
                                         </div>
@@ -190,9 +187,9 @@ function ListUser() {
                                     </td>
                                     <td>Customer</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"
@@ -210,13 +207,12 @@ function ListUser() {
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-1.png"
                                                 alt="Marvin McKinney" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Marvin McKinney">Marvin McKinney</a>
+                                                <div role='button'>Marvin Mcdivinney</div>
                                                 <span className="d-block fs-13px text-muted">User Code #407</span>
                                             </div>
                                         </div>
@@ -228,9 +224,9 @@ function ListUser() {
                                     </td>
                                     <td>Customer</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"
@@ -248,13 +244,12 @@ function ListUser() {
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png"
                                                 alt="Alexandra Pena" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Alexandra Pena">Alexandra Pena</a>
+                                                <div role='button'>Alexandra divena</div>
                                                 <span className="d-block fs-13px text-muted">User Code #478</span>
                                             </div>
                                         </div>
@@ -266,9 +261,9 @@ function ListUser() {
                                     </td>
                                     <td>Customer</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"
@@ -286,13 +281,12 @@ function ListUser() {
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-3.png"
                                                 alt="Marvin McKinney" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Marvin McKinney">Marvin McKinney</a>
+                                                <div role='button'>Marvin Mcdivinney</div>
                                                 <span className="d-block fs-13px text-muted">User Code #407</span>
                                             </div>
                                         </div>
@@ -304,9 +298,9 @@ function ListUser() {
                                     </td>
                                     <td>Staff</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"
@@ -324,13 +318,12 @@ function ListUser() {
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-4.png"
                                                 alt="Alexandra Pena" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Alexandra Pena">Alexandra Pena</a>
+                                                <div role='button'>Alexandra divena</div>
                                                 <span className="d-block fs-13px text-muted">User Code #478</span>
                                             </div>
                                         </div>
@@ -342,9 +335,9 @@ function ListUser() {
                                     </td>
                                     <td>Staff</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"
@@ -362,13 +355,12 @@ function ListUser() {
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-1.png"
                                                 alt="Marvin McKinney" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Marvin McKinney">Marvin McKinney</a>
+                                                <div role='button'>Marvin Mcdivinney</div>
                                                 <span className="d-block fs-13px text-muted">User Code #407</span>
                                             </div>
                                         </div>
@@ -380,9 +372,9 @@ function ListUser() {
                                     </td>
                                     <td>Admin</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"
@@ -400,13 +392,12 @@ function ListUser() {
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
+                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                             <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png"
                                                 alt="Alexandra Pena" width="60" height="60"
                                                 className="lazy-image rounded-pill" />
                                             <div className="ms-5">
-                                                <a href="dashboard/sellers-profile.html"
-                                                    title="Alexandra Pena">Alexandra Pena</a>
+                                                <div role='button'>Alexandra divena</div>
                                                 <span className="d-block fs-13px text-muted">User Code #478</span>
                                             </div>
                                         </div>
@@ -418,9 +409,9 @@ function ListUser() {
                                     </td>
                                     <td>Admin</td>
                                     <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-10'>
-                                            <button onClick={() => nav('1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"> View details</button>
+                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                            <button onClick={() => nav('edit/1')}
+                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
                                             <Popconfirm
                                                 title="Delete the task"
                                                 description="Are you sure to delete this task?"

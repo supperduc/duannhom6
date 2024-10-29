@@ -8,7 +8,7 @@ function ListCate() {
         <>
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
-                    <h2 className="fs-4 mb-0">Category List</h2>
+                    <h2 className="fs-4 mb-0">List Category</h2>
                 </div>
                 <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
                     <a role="button" onClick={() => nav("add")} className="btn btn-primary">
