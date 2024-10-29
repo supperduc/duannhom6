@@ -1,9 +1,23 @@
 import { Popconfirm } from 'antd'
-import React from 'react'
+import axios from 'axios'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import blankAvatar from '@/../public/images/avatar/blank_avatar.webp'
 
 function ListUser() {
     const nav = useNavigate()
+    const [users, setUsers] = useState([])
+
+    useEffect(() => {
+        (async () => {
+            try {
+                let { data } = await axios.get('/api/users')
+                setUsers(data)
+            } catch (error) {
+                console.log(error)
+            }
+        })()
+    }, [])
 
     return (
         <>
@@ -55,378 +69,55 @@ function ListUser() {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-1.png"
-                                                alt="Mary Monasa" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div role='button'>Mary Monasa</div>
-                                                <span className="d-block fs-13px text-muted">User Code #407</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>monalisa@example.com</td>
-                                    <td>
-                                        <span
-                                            className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">Active</span>
-                                    </td>
-                                    <td>Customer</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png"
-                                                alt="Marvin McKinney" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div role='button'>Marvin Mcdivinney</div>
-                                                <span className="d-block fs-13px text-muted">User Code #478</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>eleanor2020@example.com</td>
-                                    <td>
-                                        <span className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">
-                                            Active
-                                        </span>
-                                    </td>
-                                    <td>Admin</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-3.png"
-                                                alt="Jonatan Ive" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div
-                                                    title="Jonatan Ive">Jonatan Ive</div>
-                                                <span className="d-block fs-13px text-muted">User Code #407</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>mrjohn@example.com</td>
-                                    <td>
-                                        <span
-                                            className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-danger border-0 text-capitalize fs-12">Inactive</span>
-                                    </td>
-                                    <td>Staff</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-4.png"
-                                                alt="Alexandra Pena" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div role='button'>Alexandra divena</div>
-                                                <span className="d-block fs-13px text-muted">User Code #478</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>eleanor2020@example.com</td>
-                                    <td>
-                                        <span
-                                            className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">Active</span>
-                                    </td>
-                                    <td>Customer</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-1.png"
-                                                alt="Marvin McKinney" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div role='button'>Marvin Mcdivinney</div>
-                                                <span className="d-block fs-13px text-muted">User Code #407</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>eleanor2020@example.com</td>
-                                    <td>
-                                        <span
-                                            className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">Active</span>
-                                    </td>
-                                    <td>Customer</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png"
-                                                alt="Alexandra Pena" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div role='button'>Alexandra divena</div>
-                                                <span className="d-block fs-13px text-muted">User Code #478</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>monalisa@example.com</td>
-                                    <td>
-                                        <span
-                                            className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-danger border-0 text-capitalize fs-12">Inactive</span>
-                                    </td>
-                                    <td>Customer</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-3.png"
-                                                alt="Marvin McKinney" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div role='button'>Marvin Mcdivinney</div>
-                                                <span className="d-block fs-13px text-muted">User Code #407</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>eleanor2020@example.com</td>
-                                    <td>
-                                        <span
-                                            className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">Active</span>
-                                    </td>
-                                    <td>Staff</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-4.png"
-                                                alt="Alexandra Pena" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div role='button'>Alexandra divena</div>
-                                                <span className="d-block fs-13px text-muted">User Code #478</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>monalisa@example.com</td>
-                                    <td>
-                                        <span
-                                            className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">Active</span>
-                                    </td>
-                                    <td>Staff</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-1.png"
-                                                alt="Marvin McKinney" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div role='button'>Marvin Mcdivinney</div>
-                                                <span className="d-block fs-13px text-muted">User Code #407</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>eleanor2020@example.com</td>
-                                    <td>
-                                        <span
-                                            className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">Active</span>
-                                    </td>
-                                    <td>Admin</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
-                                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png"
-                                                alt="Alexandra Pena" width="60" height="60"
-                                                className="lazy-image rounded-pill" />
-                                            <div className="ms-5">
-                                                <div role='button'>Alexandra divena</div>
-                                                <span className="d-block fs-13px text-muted">User Code #478</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>monalisa@example.com</td>
-                                    <td>
-                                        <span
-                                            className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">Active</span>
-                                    </td>
-                                    <td>Admin</td>
-                                    <td className="text-center">
-                                        <div className='d-flex flex-nowrap justify-content-end gap-5'>
-                                            <button onClick={() => nav('edit/1')}
-                                                className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
-                                            <Popconfirm
-                                                title="Delete the task"
-                                                description="Are you sure to delete this task?"
-                                                onConfirm={() => console.log('delete')}
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </div>
-                                    </td>
-                                </tr>
+                                {users.map(item => {
+                                    return (
+                                        <tr key={item.id}>
+                                            <td>
+                                                <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
+                                                    <img src={item.image == '' ? blankAvatar : users.image}
+                                                        alt="Mary Monasa" width="60" height="60"
+                                                        className="lazy-image rounded-pill" />
+                                                    <div className="ms-5">
+                                                        <div role='button'>{item.name}</div>
+                                                        <span className="d-block fs-13px text-muted">{item.user_code}</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>{item.email}</td>
+                                            <td>
+                                                {item.status != 'active' ? <span className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-danger border-0 text-capitalize fs-12">Deactive</span> : <span className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">Active</span>}
+                                            </td>
+                                            <td>{item.role}</td>
+                                            <td className="text-center">
+                                                <div className='d-flex flex-nowrap justify-content-end gap-5'>
+                                                    <button onClick={() => nav(`edit/${item.id}`)}
+                                                        className="btn btn-primary fs-13px btn-xs py-4"><i className="fa-solid fa-pen me-2"></i> Edit</button>
+                                                    <Popconfirm
+                                                        title="Delete the task"
+                                                        description="Are you sure to delete this task?"
+                                                        onConfirm={async () => {
+                                                            try {
+                                                                let { data } = await axios.delete(`/api/users/${item.id}`)
+                                                                if (data.status == 'success') {
+                                                                    setUsers([...users.filter(e => e.id != item.id)])
+                                                                }
+                                                            } catch (error) {
+                                                                console.log(error)
+                                                            }
+                                                        }}
+                                                        okText="Yes"
+                                                        cancelText="No"
+                                                    >
+                                                        <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+                                                            <i className="fa-solid fa-trash me-2"></i>
+                                                            Delete
+                                                        </button>
+                                                    </Popconfirm>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )
+                                })}
                             </tbody>
                         </table>
                     </div>
