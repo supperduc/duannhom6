@@ -7,10 +7,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
+
+    // Xóa mềm
+    use SoftDeletes;
+    protected $dates = ['delete_at'];
 
     /**
      * The attributes that are mass assignable.
@@ -18,9 +23,14 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
+        'user_code',
         'name',
         'email',
+        'phone',
+        'image',
+        'address',
         'password',
+        'role'
     ];
 
     /**
@@ -41,4 +51,21 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+
+    // Khởi tạo thuộc tính, gán vai trò cho các tài khoản
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isEmployee()
+    {
+        return $this->role === 'employee';
+    }
+
+    public function isUser()
+    {
+        return $this->role === 'user';
+    }
 }
