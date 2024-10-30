@@ -12,6 +12,7 @@ function ListUser() {
         (async () => {
             try {
                 let { data } = await axios.get('/api/users')
+                console.log(data)
                 setUsers(data)
             } catch (error) {
                 console.log(error)

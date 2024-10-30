@@ -2,17 +2,41 @@ import axios from "axios"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 
+const getBase64 = (img, callback) => {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => callback(reader.result));
+    reader.readAsDataURL(img);
+};
+
 function AddUser() {
     const nav = useNavigate()
-    const [user, setUser] = useState({})
+    const [user, setUser] = useState({
+        role: 'user',
+        status: 'active'
+    })
+    const [avatar, setAvatar] = useState()
 
     const handleChange = (event) => {
         setUser({ ...user, [event.target.name]: event.target.value })
     }
 
+    const handleUpload = (event) => {
+        getBase64(event.target.files[0], (img) => {
+            document.getElementById('avatardemo').src = img
+        })
+        setAvatar(event.target.files[0])
+    }
+
     const handleSubmit = async () => {
+        let formData = new FormData()
+        for (const item in user) {
+            formData.append(item, user[item])     
+        }
+
+        formData.append('image', avatar)
+
         try {
-            await axios.post(`/api/users`, user);
+            await axios.post(`/api/users`, formData);
             nav('/admin/user')
         } catch (error) {
             console.log(error)
@@ -100,10 +124,10 @@ function AddUser() {
                             <div className="card-body p-7">
                                 <div className="input-upload">
                                     <div className="mb-7">
-                                        <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/upload.svg" width="102"
-                                            className="d-block mx-auto" />
+                                        <img id="avatardemo" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/upload.svg" width="102" height='102'
+                                            className="d-block mx-auto" style={{ objectFit: 'contain' }} />
                                     </div>
-                                    <input className="form-control" type="file" />
+                                    <input onChange={handleUpload} name="image" className="form-control" type="file" />
                                 </div>
                             </div>
                         </div>
