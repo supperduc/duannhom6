@@ -25,28 +25,24 @@ class UserController extends Controller
         $validate = Validator::make(
             $request->all(),
             [
-                'name' => ['required', 'min:1', 'max:255'],
+                'name' => ['min:1', 'max:255'],
                 'email' => ['required', 'email',],
-                'phone' => ['required', 'min:10'],
-                'address' => ['required', 'max:255'],
+                'phone' => ['min:10'],
+                'address' => ['max:255'],
                 'password' => ['required', 'min:4', 'max:255'],
-                'role' => ['required', 'in:admin,employee,user']
+                'role' => ['in:admin,employee,user']
             ],
 
             [
-                'name.required' => 'Tên người dùng không được để trống',
                 'name.min' => 'Tên người dùng phải có ít nhất 1 ký tự',
                 'name.max' => 'Tên người dùng không quá 255 ký tự',
                 'email.required' => 'Email không được để trống',
-                'email.email' => 'Email không đúng định dạng',
-                'phone.required' => 'Số điện thoại không được để trống',
+                'email.email' => 'Email không đúng định dạng "VD: abc@gmail.com"',
                 'phone.min' => 'Số điện thoại ít nhất là 10 số',
-                'address.required' => 'Địa chỉ không được để trống',
                 'address.max' => 'Địa chỉ không quá 255 ký tự',
                 'password.required' => 'Mật khẩu không được để trống',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
-                'role.required' => 'Vai trò người dùng không được để trống',
                 'role.in' => 'Vai trò người dùng chỉ có thể là admin, employee hoặc user'
             ]
         );
@@ -63,10 +59,8 @@ class UserController extends Controller
         $data['image'] = "";
 
         if ($request->hasFile('image')) {
-            // Chuyển đổi ảnh thành chuỗi base64 lưu lên database
-            $path_img = $request->file('image');
-            $path_img_data = base64_encode(file_get_contents($path_img->getRealPath()));
-            $data['image'] = $path_img_data;
+            $path_img = $request->file('image')->store('images', 'public');
+            $data['image'] = $path_img;
         }
 
         // Tạo mã user_code ngẫu nhiên và chuyển thành chuỗi in hoa với 'strtoupper'
@@ -74,6 +68,9 @@ class UserController extends Controller
 
         // Trường 'status' luôn là 'active'
         $data['status'] = 'active';
+
+        // Trường 'role' luôn là 'user'
+        $data['role'] = 'user';
 
         // Mã hóa mật khẩu trước khi lưu vào database
         $data['password'] = bcrypt($data['password']);
@@ -120,6 +117,7 @@ class UserController extends Controller
                 'phone' => ['min:10'],
                 'address' => ['max:255'],
                 'password' => ['min:4', 'max:255'],
+                'status' => ['in:active,deactive'],
                 'role' => ['in:admin,employee,user']
             ],
 
@@ -131,6 +129,7 @@ class UserController extends Controller
                 'address.max' => 'Địa chỉ không quá 255 ký tự',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
+                'status.in' => 'Trạng thái chỉ có thể là active hoặc deactive',
                 'role.in' => 'Vai trò người dùng chỉ có thể là admin, employee hoặc user'
             ]
         );
@@ -153,10 +152,13 @@ class UserController extends Controller
         $data = $request->except('image');
 
         if ($request->hasFile('image')) {
-            // Chuyển đổi ảnh thành chuỗi base64 và lưu lên database
-            $path_img = $request->file('image');
-            $path_img_data = base64_encode(file_get_contents($path_img->getRealPath()));
-            $data['image'] = $path_img_data;
+            $path_img = $request->file('image')->store('images', 'public');
+            $data['image'] = $path_img;
+        }
+
+        // Xóa ảnh cũ nếu có ảnh mới
+        if ($user->image) {
+            unlink(storage_path('app/public/' . $user->image));
         }
 
         // Mã hóa mật khẩu trước khi lưu vào database
