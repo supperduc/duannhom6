@@ -65,7 +65,4 @@ class ReviewsController extends Controller
             'message' => 'Không tìm thấy đánh giá phù hợp !!!'
         ], Response::HTTP_NOT_FOUND);
     }
-
-    // Chức năng phân loại bình luận theo số điểm star
-    public function commentByStar(Request $request) {}
 }

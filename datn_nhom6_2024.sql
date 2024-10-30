@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th10 28, 2024 lúc 03:19 PM
+-- Thời gian đã tạo: Th10 30, 2024 lúc 02:49 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.2.12
 
@@ -215,16 +215,16 @@ CREATE TABLE `inventories` (
 --
 
 INSERT INTO `inventories` (`id`, `product_id`, `variant_id`, `quantity`, `created_at`, `updated_at`) VALUES
-(1, 6, 8, 1, '2024-10-28 06:45:42', '2024-10-28 06:45:42'),
-(2, 7, 5, 3, '2024-10-28 06:45:42', '2024-10-28 06:45:42'),
-(3, 2, 9, 3, '2024-10-28 06:45:42', '2024-10-28 06:45:42'),
-(4, 4, 8, 1, '2024-10-28 06:45:42', '2024-10-28 06:45:42'),
-(5, 10, 3, 1, '2024-10-28 06:45:42', '2024-10-28 06:45:42'),
-(6, 1, 3, 3, '2024-10-28 06:45:42', '2024-10-28 06:45:42'),
-(7, 10, 3, 4, '2024-10-28 06:45:42', '2024-10-28 06:45:42'),
-(8, 3, 10, 3, '2024-10-28 06:45:42', '2024-10-28 06:45:42'),
-(9, 3, 2, 4, '2024-10-28 06:45:42', '2024-10-28 06:45:42'),
-(10, 2, 1, 1, '2024-10-28 06:45:42', '2024-10-28 06:45:42');
+(1, 3, 3, 5, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
+(2, 7, 5, 3, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
+(3, 4, 3, 1, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
+(4, 1, 6, 4, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
+(5, 9, 6, 4, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
+(6, 6, 8, 2, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
+(7, 8, 1, 4, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
+(8, 2, 9, 4, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
+(9, 1, 9, 5, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
+(10, 1, 7, 2, '2024-10-29 07:03:21', '2024-10-29 07:03:21');
 
 -- --------------------------------------------------------
 
@@ -283,7 +283,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (47, '2024_10_28_083219_create_variant_products_table', 22),
 (48, '2024_10_28_085913_create_order_item_table', 23),
 (49, '2024_10_28_132539_create_carts_table', 24),
-(50, '2024_10_28_134148_create_inventories_table', 25);
+(51, '2024_10_28_134148_create_inventories_table', 25);
 
 -- --------------------------------------------------------
 
@@ -382,6 +382,16 @@ CREATE TABLE `personal_access_tokens` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `personal_access_tokens`
+--
+
+INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `name`, `token`, `abilities`, `last_used_at`, `expires_at`, `created_at`, `updated_at`) VALUES
+(1, 'App\\Models\\User', 13, 'API Token', '95849aad45cd985148336ee0a92c8a3d4448a6af27e8a0041c9bfd5797ac8b78', '[\"*\"]', NULL, NULL, '2024-10-29 07:42:56', '2024-10-29 07:42:56'),
+(2, 'App\\Models\\User', 13, 'API Token', '53cfa184a6dd74d2effffab0b5c7af81da4df2953e165d4d13d09aa8a1452d5b', '[\"*\"]', NULL, NULL, '2024-10-29 07:48:07', '2024-10-29 07:48:07'),
+(3, 'App\\Models\\User', 13, 'API Token', '7e218bba1c353707f202b7dd6a45af2e5ffdf11ce022388169078233bfffce53', '[\"*\"]', NULL, NULL, '2024-10-29 07:49:30', '2024-10-29 07:49:30'),
+(4, 'App\\Models\\User', 13, 'API Token', '9087903d8a8033cdfc7765a939ce0dadae8d678ffdd33e4dc33d448f63457eed', '[\"*\"]', NULL, NULL, '2024-10-29 07:58:55', '2024-10-29 07:58:55');
 
 -- --------------------------------------------------------
 
@@ -498,7 +508,7 @@ CREATE TABLE `users` (
   `email` varchar(100) NOT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `phone` varchar(20) DEFAULT NULL,
-  `image` longblob DEFAULT NULL,
+  `image` text DEFAULT NULL,
   `address` varchar(255) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `status` enum('active','deactive') NOT NULL DEFAULT 'active',
@@ -521,7 +531,9 @@ INSERT INTO `users` (`id`, `user_code`, `name`, `email`, `email_verified_at`, `p
 (5, 'Optio est.', 'Alexzander Prohaska III', 'zula.feil@example.net', NULL, '+1 (308) 614-9199', '', '1568 Kohler Mountains\nPort Patrick, WV 97282-4378', '$2y$10$SSRAhX7YEw/pilw0RySTTuasB9ZO13Ugy4jipJawSQbA7j1bGToai', 'active', 'admin', 'ggWykt9bQu', '2024-10-22 09:36:12', '2024-10-22 09:36:12', NULL),
 (13, 'USER-BMC964', 'admin', 'admin@gmail.com', NULL, '0123456789', '', 'Hà Nội', '$2y$10$ANHRejTZCPfVzeWVcdrki.N2g8iYAaZp.RJ4TDdHqClAFC1WvMjOC', 'active', 'admin', NULL, '2024-10-26 09:49:37', '2024-10-26 09:49:37', NULL),
 (14, 'USER-YLM795', 'hihi', 'haha@gmail.com', NULL, '01222222222', '', 'HN', '$2y$10$1WmRQtxF3ADL1xYaW6KXd.79OUwjgowpvyNyKQH8xu6FfSfPN6OV2', 'active', 'admin', NULL, '2024-10-28 02:23:01', '2024-10-28 02:30:11', NULL),
-(16, 'USER-QLR565', 'hihi', 'hahha@gmail.com', NULL, '01222222222', '', 'HN', '$2y$10$NLv7WxXQKyxaQLuIO8u0g.NW6CxoP..FFoZcWh.J9d/rcH73OGHdO', 'active', 'employee', NULL, '2024-10-28 02:32:19', '2024-10-28 02:36:06', NULL);
+(16, 'USER-QLR565', 'hihi', 'hahha@gmail.com', NULL, '01222222222', '', 'HN', '$2y$10$NLv7WxXQKyxaQLuIO8u0g.NW6CxoP..FFoZcWh.J9d/rcH73OGHdO', 'active', 'employee', NULL, '2024-10-28 02:32:19', '2024-10-28 02:36:06', NULL),
+(17, 'USER-MRK343', 'phantun', 'phantuan@gmail.com', NULL, '02222222222', 'images/LjaLNaPoajDKUleSEay79GnQchXClgQociQkr8qc.png', 'hn', '$2y$10$3DlWksgGU.Pth/QOX.QeH.8/pw4gJo/vYV9.HmHRa/fWZdvHweFvS', 'active', 'user', NULL, '2024-10-29 10:14:16', '2024-10-29 10:14:16', NULL),
+(18, 'USER-LWA900', 'phantun', 'phantua3n@gmail.com', NULL, '02222222222', 'images/FfrrJzNE6gOh4hSMcxQPC88Z7r1N9HiWLA3kFpAU.png', 'hn', '$2y$10$uq/kpmWhEwm8/rYGekkc1eWTqiv7K2yfXD8WZofVfbUuidTodJvDi', 'active', 'user', NULL, '2024-10-29 10:30:58', '2024-10-29 10:30:58', NULL);
 
 -- --------------------------------------------------------
 
@@ -781,7 +793,7 @@ ALTER TABLE `inventories`
 -- AUTO_INCREMENT cho bảng `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
 
 --
 -- AUTO_INCREMENT cho bảng `orders`
@@ -799,7 +811,7 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT cho bảng `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT cho bảng `posts`
@@ -823,7 +835,7 @@ ALTER TABLE `reviews`
 -- AUTO_INCREMENT cho bảng `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT cho bảng `variant_products`
