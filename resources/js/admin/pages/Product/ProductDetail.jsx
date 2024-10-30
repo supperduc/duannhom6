@@ -6,14 +6,15 @@ const ProductDetail = () => {
     const [product, setProduct] = useState(null); // State để lưu chi tiết sản phẩm
     const [selectedSize, setSelectedSize] = useState(null);
     const [selectedColor, setSelectedColor] = useState(null);
+    console.log(productId);
 
     useEffect(() => {
-        // Giả lập gọi API để lấy chi tiết sản phẩm theo productId
-        fetch(`/api/products/${productId}`)
+        // sản phẩm theo productId
+        fetch(`/api/products/details-products/${productId}`)
             .then(response => response.json())
-            .then(data =>console.log(data)) // Lưu chi tiết sản phẩm vào state
+            .then(data =>setProduct(data)) // Lưu chi tiết sản phẩm vào state
             .catch(error => console.error('Lỗi khi lấy chi tiết sản phẩm:', error));
-    }, [productId]);
+    }, []);
 
     // dũ lieu chưa được tải
     if (!product) return <p>Đang tải dữ liệu...</p>;
@@ -41,42 +42,42 @@ const ProductDetail = () => {
                     </p>
                     <p className="text-gray-700 mb-6">{product.description}</p>
 
-                    {/* Kích cỡ */}
-                    <div className="mb-4">
-                        <label className="font-semibold">Chọn kích cỡ:</label>
-                        <div className="flex space-x-2 mt-2">
-                            {product.sizes.map((size) => (
-                                <button
-                                    key={size}
-                                    onClick={() => handleSizeSelect(size)}
-                                    className={`border px-4 py-2 rounded ${
-                                        selectedSize === size ? 'bg-blue-500 text-white' : 'border-gray-400 hover:bg-gray-200'
-                                    } focus:outline-none`}
-                                >
-                                    {size}
-                                </button>
-                            ))}
-                        </div>
+                 {/* Kích cỡ */}
+                <div className="mb-4">
+                    <label className="font-semibold">Chọn kích cỡ:</label>
+                    <div className="flex space-x-2 mt-2">
+                        {product.sizes && product.sizes.map((size) => (
+                            <button
+                                key={size}
+                                onClick={() => handleSizeSelect(size)}
+                                className={`border px-4 py-2 rounded ${
+                                    selectedSize === size ? 'bg-blue-500 text-white' : 'border-gray-400 hover:bg-gray-200'
+                                } focus:outline-none`}
+                            >
+                                {size}
+                            </button>
+                        ))}
                     </div>
+                </div>
 
-                    {/* Màu sắc */}
-                    <div className="mb-4">
-                        <label className="font-semibold">Chọn màu sắc:</label>
-                        <div className="flex space-x-2 mt-2">
-                            {product.colors.map((color) => (
-                                <button
-                                    key={color}
-                                    onClick={() => handleColorSelect(color)}
-                                    className={`border px-4 py-2 rounded ${
-                                        selectedColor === color ? 'bg-blue-500 text-white' : 'border-gray-400 hover:bg-gray-200'
-                                    } focus:outline-none`}
-                                >
-                                    {color}
-                                </button>
-                            ))}
-                        </div>
+                {/* Màu sắc */}
+                <div className="mb-4">
+                    <label className="font-semibold">Chọn màu sắc:</label>
+                    <div className="flex space-x-2 mt-2">
+                        {product.colors && product.colors.map((color) => (
+                            <button
+                                key={color}
+                                onClick={() => handleColorSelect(color)}
+                                className={`border px-4 py-2 rounded ${
+                                    selectedColor === color ? 'bg-blue-500 text-white' : 'border-gray-400 hover:bg-gray-200'
+                                } focus:outline-none`}
+                            >
+                                {color}
+                            </button>
+                        ))}
                     </div>
-
+                </div>
+                
                     <div className="my-4">
                         <p>Kích cỡ đã chọn: <strong>{selectedSize || "Chưa chọn"}</strong></p>
                         <p>Màu sắc đã chọn: <strong>{selectedColor || "Chưa chọn"}</strong></p>

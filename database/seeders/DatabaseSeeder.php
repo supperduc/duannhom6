@@ -18,5 +18,30 @@ class DatabaseSeeder extends Seeder
         //     'name' => 'Test User',
         //     'email' => 'test@example.com',
         // ]);
+        $this->call([
+            BonutsPointsSeeder::class,
+            BrandsSeeder::class,
+            CartsSeeder::class,
+            CategoriesSeeder::class,
+            ColorsSeeder::class,
+            FavouriteProductsSeeder::class,
+            GalleriesSeeder::class,
+            InventorySeeder::class,
+            OrdersDetailsSeeder::class,
+            OrdersSeeder::class,
+            PhotoLibariesSeeder::class,
+            PostDetailsSeeder::class,
+            PostsSeeder::class,
+            ProductsSeeder::class,
+            ReviewsSeeder::class,
+            RolesSeeder::class,
+            SizesSeeder::class,
+            SlidesSeeder::class,
+            SuppliersSeeder::class,
+            UsersSeeder::class,
+            VariantProductsSeeder::class,
+            VoucherSeeder::class,
+            VouchersUsersSeeder::class
+        ]);
     }
 }
