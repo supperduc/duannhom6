@@ -80,6 +80,8 @@ Route::middleware('auth:sanctum')->get('/users', function (Request $request) {
 
 //TODO: API tài khoản người dùng
 Route::apiResource('users', UserController::class);
+// Route update user
+Route::post('users/{id}', [UserController::class, 'update']);
 // Route khôi phục bản ghi khi xóa mềm
 Route::patch('users/restore/{id}', [UserController::class, 'restore']);
 
@@ -95,6 +97,8 @@ Route::patch('favourite_products/restore/{id}', action: [FavouriteProductsContro
 
 // TODO: API Quản lí bài viết
 Route::apiResource('posts', PostsController::class);
+// Route update post
+Route::post('posts/{id}', [PostsController::class, 'update']);
 // Route khôi phục bản ghi khi xóa mềm
 Route::patch('posts/restore/{id}', [PostsController::class, 'restore']);
 
