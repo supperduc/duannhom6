@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
 function OrderList() {
     const nav = useNavigate();
@@ -12,7 +12,7 @@ function OrderList() {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    axios.get('/api/order')
+    axios.get('/api/orders')
       .then((response) => setOrders(response.data))
       .catch((error) => console.error('Error fetching data:', error));
   }, []);
