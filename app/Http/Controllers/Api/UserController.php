@@ -58,13 +58,17 @@ class UserController extends Controller
         $data = $request->except('image');
         $data['image'] = "";
 
-        if ($request->hasFile('image')) {
-            $path_img = $request->file('image')->store('images', 'public');
-            $data['image'] = $path_img;
-        }
-
         // Tạo mã user_code ngẫu nhiên và chuyển thành chuỗi in hoa với 'strtoupper'
         $data['user_code'] = 'USER-' . strtoupper(Str::random(3)) . rand(100, 999);
+
+        if ($request->hasFile('image')) {
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào name và user_code
+            $avatarUser = $data['user_code'] . '_' . $data['name'] . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
+            $data['image'] = $path_img;
+        }
 
         // Trường 'status' luôn là 'active'
         $data['status'] = 'active';
@@ -152,13 +156,17 @@ class UserController extends Controller
         $data = $request->except('image');
 
         if ($request->hasFile('image')) {
-            $path_img = $request->file('image')->store('images', 'public');
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào name và user_code
+            $avatarUser = $data['user_code'] . '_' . $data['name'] . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
         }
 
         // Xóa ảnh cũ nếu có ảnh mới
         if ($user->image) {
-            unlink(storage_path('app/public/' . $user->image));
+            unlink(storage_path('app/public/images/avatar_users' . $user->image));
         }
 
         // Mã hóa mật khẩu trước khi lưu vào database

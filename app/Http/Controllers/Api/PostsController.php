@@ -64,12 +64,16 @@ class PostsController extends Controller
         $data['image'] = "";
 
         if ($request->hasFile('image')) {
-            $path_img = $request->file('image')->store('images', 'public');
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào tiêu đề bài viết (title)
+            $imagePosts = $data['title'] . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/posts_title_image', $imagePosts, 'public');
             $data['image'] = $path_img;
         }
 
-        // Lấy user_id với role_id là 1, 2
-        $user_ids = DB::table('users')->whereIn('role_id', [1, 2])->pluck('id')->toArray();
+        // Lấy user_id với role là admin hoặc employee 
+        $user_ids = DB::table('users')->whereIn('role', ['admin', 'employee'])->pluck('id')->toArray();
 
         // Nếu không có user_id nào
         if (empty($user_ids)) {
@@ -128,13 +132,17 @@ class PostsController extends Controller
 
         // Xử lí ảnh
         if ($request->hasFile('image')) {
-            $path_img = $request->file('image')->store('images', 'public');
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào tiêu đề bài viết (title)
+            $imagePosts = $data['title'] . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/posts_title_image', $imagePosts, 'public');
             $data['image'] = $path_img;
         }
 
         // xóa ảnh cũ khi có ảnh mới
         if ($post->image) {
-            unlink(storage_path('app/public/' . $post->image));
+            unlink(storage_path('app/public/images/posts_title_image' . $post->image));
         }
 
         // Lấy user_id với role_id là 1, 2
