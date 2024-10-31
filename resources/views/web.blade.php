@@ -25,7 +25,7 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css"/>
         @viteReactRefresh
-        @vite(['resources/js/admin/main.jsx'])
+        @vite(['resources/js/main.jsx'])
     </head>
     <body>
         <div id='root'></div>

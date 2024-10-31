@@ -1,26 +1,31 @@
 import { Route, Routes } from 'react-router-dom'
-import DefaultLayout from './layout/DefaultLayout'
-import AddCate from './pages/Category/AddCate'
-import EditCate from './pages/Category/EditCate'
-import ListCate from './pages/Category/ListCate'
-import OrderDetail from "./pages/Oder/OderDetail"
-import OrderList from "./pages/Oder/OderList"
-import AddProduct from "./pages/Product/AddProduct"
-import EditProduct from "./pages/Product/EditProduct"
-import ListProduct from "./pages/Product/ListProduct"
-import ProductDetail from "./pages/Product/ProductDetail"
-import Reviews from "./pages/Reviews/Reviews"
-import AddUser from './pages/User/AddUser'
-import EditUser from './pages/User/EditUser'
-import ListUser from './pages/User/ListUser'
-import UserDetail from './pages/User/UserDetail'
-import AddVoucher from './pages/Voucher/AddVoucher'
-import EditVoucher from './pages/Voucher/EditVoucher'
-import ListVoucher from './pages/Voucher/ListVoucher'
+import DefaultLayout from './layout/AdminLayout'
+import ClientLayout from './layout/ClientLayout'
+import AddCate from './pages/Admin/Category/AddCate'
+import EditCate from './pages/Admin/Category/EditCate'
+import ListCate from './pages/Admin/Category/ListCate'
+import OrderDetail from "./pages/Admin/Order/OrderDetail"
+import OrderList from "./pages/Admin/Order/OrderList"
+import AddProduct from "./pages/Admin/Product/AddProduct"
+import EditProduct from "./pages/Admin/Product/EditProduct"
+import ListProduct from "./pages/Admin/Product/ListProduct"
+import ProductDetail from "./pages/Admin/Product/ProductDetail"
+import Reviews from "./pages/Admin/Reviews/Reviews"
+import AddUser from './pages/Admin/User/AddUser'
+import EditUser from './pages/Admin/User/EditUser'
+import ListUser from './pages/Admin/User/ListUser'
+import UserDetail from './pages/Admin/User/UserDetail'
+import AddVoucher from './pages/Admin/Voucher/AddVoucher'
+import EditVoucher from './pages/Admin/Voucher/EditVoucher'
+import ListVoucher from './pages/Admin/Voucher/ListVoucher'
 
 function App() {
     return (
         <Routes>
+            <Route path='/' element={<ClientLayout />}>
+
+            </Route>
+            
             <Route path="/admin" element={<DefaultLayout />}>
                 {/* product */}
                 <Route path="product" element={<ListProduct />} />
@@ -29,15 +34,15 @@ function App() {
                 <Route path="product/detail/:id" element={<ProductDetail />} />
                 {/* /product */}
 
-                {/* oder */}
+                {/* Order */}
                 <Route path="order" element={<OrderList />} />
                 <Route path="order-detail" element={<OrderDetail />} />
 
-                {/* /oder */}
+                {/* /Order */}
 
-                {/* reviews */}
+                {/* Reviews */}
                 <Route path="reviews" element={<Reviews />} />
-                {/* /reviews */}
+                {/* /Reviews */}
 
                 {/* Cate */}
                 <Route path="category" element={<ListCate />} />

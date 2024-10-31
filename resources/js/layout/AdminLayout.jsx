@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom'
-import Footer from '../components/Footer'
-import Header from '../components/Header'
-import Sidebar from '../components/Sidebar'
+import Footer from '../components/Admin/Footer'
+import Header from '../components/Admin/Header'
+import Sidebar from '../components/Admin/Sidebar'
 
 function DefaultLayout() {
     return (
