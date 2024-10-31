@@ -11,4 +11,5 @@
         <textarea name="description">{{ $category->description }}</textarea>
         <button type="submit">Update</button>
     </form>
+</div>
 

@@ -1,13 +1,17 @@
-
-
-
-    <h1>Create New Category</h1>
+@section('content')
+<div class="container">
+    <h1>Create Category</h1>
     <form action="{{ route('categories.store') }}" method="POST">
         @csrf
-        <label for="name">Name:</label>
-        <input type="text" name="name" required>
-        <label for="description">Description:</label>
-        <textarea name="description"></textarea>
-        <button type="submit">Create</button>
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" class="form-control" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+            <label for="description">Description:</label>
+            <textarea class="form-control" id="description" name="description"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create</button>
     </form>
+</div>
 
