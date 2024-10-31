@@ -128,7 +128,16 @@ function Sidebar() {
                                     <span className="sidebar-item-text fs-14px fw-semibold">Voucher</span>
                                 </Link>
                             </li>
-
+                            <li id='reviews' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
+                                <Link to="/admin/reviews" onClick={() => setActive('reviews')} role='button'
+                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
+                                >
+                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
+                                        <AppstoreFilled />
+                                    </span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Reviews</span>
+                                </Link>
+                            </li>
                             <li id='order' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
                                 <Link to="/admin/order" onClick={() => setActive('order')} role='button'
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
@@ -136,7 +145,7 @@ function Sidebar() {
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
                                         <AppstoreFilled />
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Oder</span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Order</span>
                                 </Link>
                             </li>
 

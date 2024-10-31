@@ -1,12 +1,24 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Popconfirm } from "antd";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 function ListProduct() {
+    const [products, setProducts] = useState([]); // tao state để lưu 
+
+    useEffect(() => {
+        // Gọi API  lấy danh sách sản phẩm
+        fetch('/api/products') // URL  API
+            .then(response => response.json())
+            .then(data => setProducts(data)) // Luu sản phẩm vào state
+            .catch(error => console.error('Lỗi khi lấy danh sách sản phẩm:', error));
+    }, []);
+    
     const navigate = useNavigate();
 
     const handleEdit = () => {
         navigate("/admin/product/add");
     };
+
     return (
         <div className="dashboard-page-content">
             <div className="row mb-9 align-items-center justify-content-between">
@@ -45,10 +57,6 @@ function ListProduct() {
                                 <option>Computer & Office</option>
                                 <option>Consumer Electronics</option>
                                 <option>Jewelry & Accessories</option>
-                                <option>Home & Garden</option>
-                                <option>Luggage & Bags</option>
-                                <option>Shoes</option>
-                                <option>Mother & Kids</option>
                             </select>
                         </div>
                         <div className="col-md-8">
@@ -77,66 +85,73 @@ function ListProduct() {
                     <div className="table-responsive">
                         <table className="table table-hover align-middle table-nowrap mb-0">
                             <tbody>
-                                <tr>
-                                    <td className="text-center">
-                                        <div className="form-check">
-                                            <input
-                                                className="form-check-input rounded-0 ms-0"
-                                                type="checkbox"
-                                                id="transactionCheck-0"
-                                            />
-                                            <label
-                                                className="form-check-label"
-                                                htmlFor="transactionCheck-0"
-                                            ></label>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div className="d-flex align-items-center flex-nowrap">
-                                            <a href="#">
-                                                <img
-                                                    src="#"
-                                                    data-src="../assets/images/products/product-03-75x100.jpg"
-                                                    alt="Flowers cotton dress"
-                                                    className="lazy-image"
-                                                    width="60"
-                                                    height="80"
+                                {products.map((product) => (
+                                    <tr key={product.id}>
+                                        <td className="text-center">
+                                            <div className="form-check">
+                                                <input
+                                                    className="form-check-input rounded-0 ms-0"
+                                                    type="checkbox"
+                                                    id={`transactionCheck-${product.id}`} // Đảm bảo id duy nhất
                                                 />
-                                            </a>
-                                            <a href="#" className="ms-6">
-                                                <p className="fw-semibold text-body-emphasis mb-0">
-                                                    Flowers cotton dress
-                                                </p>
-                                            </a>
-                                        </div>
-                                    </td>
-                                    <td>$44.25</td>
-                                    <td>
-                                        <span className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-success border-0 text-capitalize fs-12">
-                                            Active
-                                        </span>
-                                    </td>
-                                    <td>02.11.2021</td>
-                                    <td className="text-center">
-                                        <div className="d-flex flex-nowrap justify-content-center">
-                                            <button
-                                                onClick={handleEdit}
-                                                className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"
-                                            >
-                                                <i className="fa-solid fa-pen me-2"></i>{" "}
-                                                Edit
-                                            </button>
-                                            <a
-                                                href="#"
-                                                className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4"
-                                            >
-                                                <i className="fa-solid fa-trash me-2"></i>{" "}
-                                                Delete
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                {/* thêm tiếp sản phẩm */}
+                                                <label
+                                                    className="form-check-label"
+                                                    htmlFor={`transactionCheck-${product.id}`}
+                                                ></label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className="d-flex align-items-center flex-nowrap">
+                                                <a href="#">
+                                                    <img
+                                                        src={product.image} // Sử dụng hình ảnh từ API
+                                                        alt={product.name}
+                                                        className="lazy-image"
+                                                        width="60"
+                                                        height="80"
+                                                    />
+                                                </a>
+                                                <Link to={`/admin/product/${product.id}`} className="ms-6">
+                                                    <p className="fw-semibold text-body-emphasis mb-0">
+                                                        {product.name} {/* Sử dụng tên sản phẩm từ API */}
+                                                    </p>
+                                                </Link>
+                                            </div>
+                                        </td>
+                                        <td>{product.price.toLocaleString('vi-VN')}₫</td>
+                                        <td>
+                                            <span className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${
+                                                product.isActive ? 'alert-success' : 'alert-danger'
+                                            }`}>
+                                                {product.isActive ? 'Active' : 'Inactive'} {/* Thay đổi trạng thái */}
+                                            </span>
+                                        </td>
+                                        <td>{new Date(product.createdAt).toLocaleDateString('vi-VN')}</td> {/* Hiển thị ngày tạo */}
+                                        <td className="text-center">
+                                            <div className="d-flex flex-nowrap justify-content-center">
+                                                <button
+                                                    onClick={() => handleEdit(product.id)} // Chuyển đến trang chỉnh sửa sản phẩm
+                                                    className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"
+                                                >
+                                                    <i className="fa-solid fa-pen me-2"></i>{" "}
+                                                    Edit
+                                                </button>
+                                                <Popconfirm
+                                                    title="Delete the task"
+                                                    description="Are you sure to delete this task?"
+                                                    onConfirm={() => console.log('delete', product.id)} // Xóa sản phẩm
+                                                    okText="Yes"
+                                                    cancelText="No"
+                                                >
+                                                    <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+                                                        <i className="fa-solid fa-trash me-2"></i> 
+                                                        Delete
+                                                    </button>
+                                                </Popconfirm>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                     </div>

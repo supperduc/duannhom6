@@ -31,7 +31,7 @@ function App() {
                 <Route path="product" element={<ListProduct />} />
                 <Route path="product/add" element={<AddProduct />} />
                 <Route path="product/edit/:id" element={<EditProduct />} />
-                <Route path="product/detail/:id" element={<ProductDetail />} />
+                <Route path="product/:productId" element={<ProductDetail />} />
                 {/* /product */}
 
                 {/* Order */}
