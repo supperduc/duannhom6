@@ -18,14 +18,15 @@ import UserDetail from './pages/Admin/User/UserDetail'
 import AddVoucher from './pages/Admin/Voucher/AddVoucher'
 import EditVoucher from './pages/Admin/Voucher/EditVoucher'
 import ListVoucher from './pages/Admin/Voucher/ListVoucher'
+import HomePage from './pages/Client/HomePage'
 
 function App() {
     return (
         <Routes>
             <Route path='/' element={<ClientLayout />}>
-
+                <Route path='' element={<HomePage />} />
             </Route>
-            
+
             <Route path="/admin" element={<DefaultLayout />}>
                 {/* product */}
                 <Route path="product" element={<ListProduct />} />
