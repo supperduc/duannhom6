@@ -30,10 +30,13 @@ function AddUser() {
     const handleSubmit = async () => {
         let formData = new FormData()
         for (const item in user) {
-            formData.append(item, user[item])     
+            formData.append(item, user[item])
         }
 
         formData.append('image', avatar)
+
+        console.log(formData)
+        console.log(avatar)
 
         try {
             await axios.post(`/api/users`, formData);
@@ -124,7 +127,10 @@ function AddUser() {
                             <div className="card-body p-7">
                                 <div className="input-upload">
                                     <div className="mb-7">
-                                        <img id="avatardemo" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/upload.svg" width="102" height='102'
+                                        <img
+                                            id="avatardemo"
+                                            src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/upload.svg"
+                                            width="102" height='102'
                                             className="d-block mx-auto" style={{ objectFit: 'contain' }} />
                                     </div>
                                     <input onChange={handleUpload} name="image" className="form-control" type="file" />

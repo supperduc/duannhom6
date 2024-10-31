@@ -1,18 +1,45 @@
 import axios from "axios"
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { useParams } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
+const { VITE_BASE_URL } = import.meta.env
+
+const getBase64 = async (img, callback) => {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => callback(reader.result));
+
+    if (typeof (img) != 'string') {
+        reader.readAsDataURL(img);
+    } else {
+        let res = await fetch(`${VITE_BASE_URL}/storage/${img}`)
+        let blob = await res.blob()
+        reader.readAsDataURL(blob)
+    }
+}
+
+function dataURLtoFile(dataurl, filename) {
+    var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1],
+        bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+    while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, { type: mime });
+}
 
 function EditUser() {
     const nav = useNavigate()
     const { id } = useParams()
     const [user, setUser] = useState({})
+    const [avatar, setAvatar] = useState()
 
     useEffect(() => {
         (async () => {
             try {
                 let { data } = await axios.get(`/api/users/${id}`)
                 setUser(data)
+                await getBase64(data.image, (dataUrl) => {
+                    let fileData = dataURLtoFile(dataUrl, "imageName.jpg");
+                    setAvatar(fileData)
+                })
             } catch (error) {
                 console.log(error)
             }
@@ -20,13 +47,27 @@ function EditUser() {
     }, [])
 
     const handleChange = (event) => {
-        setUser({...user, [event.target.name]: event.target.value})
+        setUser({ ...user, [event.target.name]: event.target.value })
+    }
+
+    const handleUpload = (event) => {
+        getBase64(event.target.files[0], (img) => {
+            document.getElementById('avatardemo').src = img
+        })
+        setAvatar(event.target.files[0])
     }
 
     const handleSubmit = async () => {
-        console.log(user)
+        let formData = new FormData()
+
+        for (const item in user) {
+            formData.append(item, user[item])
+        }
+
+        formData.append('image', avatar)
+
         try {
-            await axios.put(`/api/users/${id}`, user);
+            await axios.put(`/api/users/${id}`, formData);
             nav('/admin/user')
         } catch (error) {
             console.log(error)
@@ -110,10 +151,18 @@ function EditUser() {
                             <div className="card-body p-7">
                                 <div className="input-upload">
                                     <div className="mb-7">
-                                        <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/upload.svg" width="102"
+                                        <img
+                                            id="avatardemo"
+                                            src={
+                                                user.image == ''
+                                                    ? "https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/upload.svg"
+                                                    : `${VITE_BASE_URL}/storage/${user.image}`
+                                            }
+                                            width="102" height='102'
                                             className="d-block mx-auto" />
+
                                     </div>
-                                    <input className="form-control" type="file" />
+                                    <input onChange={handleUpload} name="image" className="form-control" type="file" />
                                 </div>
                             </div>
                         </div>
