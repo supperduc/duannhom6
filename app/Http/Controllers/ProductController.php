@@ -134,12 +134,11 @@ class ProductController extends Controller
         return response()->json($product);
     }
     public function getProductDetails($id)
-{
-    $product = Product::find($id);
-    if ($product) {
+    {
+        $product = Product::with('variants')->find($id);
+        if (!$product) {
+            return response()->json(['error' => 'Product not found'], 404);
+        }
         return response()->json($product);
     }
-    return response()->json( $product);
-}
-
 }

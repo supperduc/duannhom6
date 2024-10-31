@@ -6,7 +6,6 @@ const ProductDetail = () => {
     const [product, setProduct] = useState(null); // State để lưu chi tiết sản phẩm
     const [selectedSize, setSelectedSize] = useState(null);
     const [selectedColor, setSelectedColor] = useState(null);
-    console.log(productId);
 
     useEffect(() => {
         // sản phẩm theo productId
@@ -120,7 +119,7 @@ const ProductDetail = () => {
                                         <input className="form-check-input rounded-0 ms-0" type="checkbox"
                                             id="transactionCheck-0" />
                                         <label className="form-check-label"
-                                            for="transactionCheck-0"></label>
+                                            htmlFor="transactionCheck-0"></label>
                                     </div>
                                 </td>
                                 <td>
@@ -145,10 +144,10 @@ const ProductDetail = () => {
                                     <div className="d-flex flex-nowrap justify-content-center">
                                         <a href="add-product-1.html"
                                             className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"><i
-                                                className="far fa-pen me-2"></i> Edit</a>
+                                                className="fa-solid fa-pen me-2"></i> Edit</a>
                                         <a href="#"
                                             className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4"><i
-                                                className="far fa-trash me-2"></i> Delete</a>
+                                                className="fa-solid fa-trash me-2"></i> Delete</a>
                                     </div>
                                 </td>
                             </tr>
@@ -158,7 +157,7 @@ const ProductDetail = () => {
                                         <input className="form-check-input rounded-0 ms-0" type="checkbox"
                                             id="transactionCheck-0" />
                                         <label className="form-check-label"
-                                            for="transactionCheck-0"></label>
+                                            htmlFor="transactionCheck-0"></label>
                                     </div>
                                 </td>
                                 <td>
@@ -183,10 +182,10 @@ const ProductDetail = () => {
                                     <div className="d-flex flex-nowrap justify-content-center">
                                         <a href="add-product-1.html"
                                             className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"><i
-                                                className="far fa-pen me-2"></i> Edit</a>
+                                                className="fa-solid fa-pen me-2"></i> Edit</a>
                                         <a href="#"
                                             className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4"><i
-                                                className="far fa-trash me-2"></i> Delete</a>
+                                                className="fa-solid fa-trash me-2"></i> Delete</a>
                                     </div>
                                 </td>
                             </tr>
@@ -196,7 +195,7 @@ const ProductDetail = () => {
                                         <input className="form-check-input rounded-0 ms-0" type="checkbox"
                                             id="transactionCheck-0" />
                                         <label className="form-check-label"
-                                            for="transactionCheck-0"></label>
+                                            htmlFor="transactionCheck-0"></label>
                                     </div>
                                 </td>
                                 <td>
@@ -221,10 +220,10 @@ const ProductDetail = () => {
                                     <div className="d-flex flex-nowrap justify-content-center">
                                         <a href="add-product-1.html"
                                             className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"><i
-                                                className="far fa-pen me-2"></i> Edit</a>
+                                                className="fa-solid fa-pen me-2"></i> Edit</a>
                                         <a href="#"
                                             className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4"><i
-                                                className="far fa-trash me-2"></i> Delete</a>
+                                                className="fa-solid fa-trash me-2"></i> Delete</a>
                                     </div>
                                 </td>
                             </tr>

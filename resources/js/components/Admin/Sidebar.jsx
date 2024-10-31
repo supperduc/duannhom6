@@ -93,7 +93,7 @@ function Sidebar() {
                                     className="text-heading text-decoration-none lh-1 sidebar-link py-5 px-6 d-flex align-items-center"
                                 >
                                     <span className="sidebar-item-icon w-40px d-inline-block text-muted">
-                                        <i className="fas fa-home-lg-alt"></i>
+                                        <i className="fa-solid fa-home-lg-alt"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Dashboard</span>
                                 </Link>
@@ -103,7 +103,7 @@ function Sidebar() {
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
                                 >
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <AppstoreFilled />
+                                        <i className="fa-solid fa-shopping-bag"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Product</span>
                                 </Link>
@@ -133,7 +133,7 @@ function Sidebar() {
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
                                 >
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <AppstoreFilled />
+                                        <i className="fa-solid fa-comment-alt"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Reviews</span>
                                 </Link>
@@ -143,7 +143,7 @@ function Sidebar() {
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
                                 >
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <AppstoreFilled />
+                                        <i className="fa-solid fa-shopping-cart"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Order</span>
                                 </Link>
@@ -154,7 +154,7 @@ function Sidebar() {
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
                                 >
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fas fa-users"></i>
+                                        <i className="fa-solid fa-users"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">User</span>
                                 </Link>
