@@ -106,7 +106,7 @@ function EditUser() {
                                         <div className="col-lg-6">
                                             <label htmlFor="phone"
                                                 className="mb-4 fs-13px ls-1 fw-bold text-uppercase">Phone</label>
-                                            <input id="phone" name="phone" onChange={handleChange} type="text" defaultValue={user.phone} placeholder="Type here" className="form-control" />
+                                            <input id="phone" name="phone" onChange={handleChange} type="text" defaultValue={user.phone} placeholder="Type here" className="form-control"/>
                                         </div>
                                     </div>
                                     <div className="mb-8">
