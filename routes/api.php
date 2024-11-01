@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\OrderController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use App\Http\Controllers\ProductController;
 
 /*
 |--------------------------------------------------------------------------
@@ -30,7 +31,7 @@ use Illuminate\Validation\ValidationException;
 // });
 
 
-use App\Http\Controllers\ProductController;
+
 
 Route::group(
     [

@@ -168,7 +168,7 @@ function ListProduct() {
                     </li>
                     <li className="page-item mx-3">
                         <a className="page-link" href="#">
-                            <i className="far fa-chevron-right"></i>
+                            <i className="fa-solid fa-chevron-right"></i>
                         </a>
                     </li>
                 </ul>

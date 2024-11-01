@@ -66,11 +66,8 @@ function EditUser() {
 
         formData.append('image', avatar)
 
-        console.log(formData.image)
-
         try {
-            let data = await axios.put(`/api/users/${id}`, formData);
-            console.log(data)
+            await axios.post(`/api/users/${id}`, formData);
             nav('/admin/user')
         } catch (error) {
             console.log(error)

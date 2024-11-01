@@ -1803,7 +1803,7 @@ function index() {
                                     <h5 className="card-titletext-decoration-none fs-4 d-block fw-semibold"><a
                                         className="color-inherit text-decoration-none" href="#">Find a Store</a></h5>
                                     <a href="#" title="Shop now" className="btn btn-link fw-semibold text-body-emphasis">Our
-                                        Store <i className="far fa-arrow-right fs-14px ps-2 ms-1"></i></a>
+                                        Store <i className="fa-solid fa-arrow-right fs-14px ps-2 ms-1"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -1817,7 +1817,7 @@ function index() {
                                     <h5 className="card-titletext-decoration-none fs-4 d-block fw-semibold"><a
                                         className="color-inherit text-decoration-none" href="#">From Our Blog</a></h5>
                                     <a href="#" title="Shop now" className="btn btn-link fw-semibold text-body-emphasis">Read
-                                        more <i className="far fa-arrow-right fs-14px ps-2 ms-1"></i></a>
+                                        more <i className="fa-solid fa-arrow-right fs-14px ps-2 ms-1"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -1831,7 +1831,7 @@ function index() {
                                     <h5 className="card-titletext-decoration-none fs-4 d-block fw-semibold"><a
                                         className="color-inherit text-decoration-none" href="#">Our Story</a></h5>
                                     <a href="#" title="Shop now" className="btn btn-link fw-semibold text-body-emphasis">View
-                                        More <i className="far fa-arrow-right fs-14px ps-2 ms-1"></i></a>
+                                        More <i className="fa-solid fa-arrow-right fs-14px ps-2 ms-1"></i></a>
                                 </div>
                             </div>
                         </div>

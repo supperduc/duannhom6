@@ -133,7 +133,7 @@ function ListUser() {
                     <li className="page-item mx-3"><a className="page-link dot" href="#">...</a></li>
                     <li className="page-item mx-3"><a className="page-link" href="#">16</a></li>
                     <li className="page-item mx-3">
-                        <a className="page-link" href="#"><i className="far fa-chevron-right"></i></a>
+                        <a className="page-link" href="#"><i className="fa-solid fa-chevron-right"></i></a>
                     </li>
                 </ul>
             </nav>
