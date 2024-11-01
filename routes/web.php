@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\VoucherController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -29,4 +29,19 @@ Route::group(
         Route::get('/details-products/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
 
     }
+
 );
+
+
+Route::get('/vouchers', [VoucherController::class, 'listVoucher']);
+Route::post('/vouchers', [VoucherController::class, 'listVoucher']);
+Route::get('/vouchers/create', [VoucherController::class, 'createGetVoucher']);
+Route::post('/vouchers/create', [VoucherController::class, 'createVoucher']);
+Route::get('/vouchers/{id}', [VoucherController::class, 'show']);
+Route::get('/vouchers/update/{id}', [VoucherController::class, 'updateGet']);
+Route::put('/vouchers/update/{id}', [VoucherController::class, 'update']);
+Route::delete('/vouchers/delete/{id}', [VoucherController::class, 'delete']);
+Route::post('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
+Route::get('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
+
+
