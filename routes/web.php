@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CartsController;
+use App\Http\Controllers\ProductController;
+
+Route::resource('products', ProductController::class);
 
 Route::middleware('auth')->get('/cart', [CartsController::class, 'showCart'])->name('cart.show');
 Route::resource('categories', CategoryController::class);
