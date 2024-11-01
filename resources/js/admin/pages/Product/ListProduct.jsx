@@ -157,40 +157,6 @@ function ListProduct() {
                     </div>
                 </div>
             </div>
-            <nav aria-label="Page navigation example" className="mt-6 mb-4">
-                <ul className="pagination justify-content-start">
-                    <li className="page-item active mx-3">
-                        <a className="page-link" href="#">
-                            01
-                        </a>
-                    </li>
-                    <li className="page-item mx-3">
-                        <a className="page-link" href="#">
-                            02
-                        </a>
-                    </li>
-                    <li className="page-item mx-3">
-                        <a className="page-link" href="#">
-                            03
-                        </a>
-                    </li>
-                    <li className="page-item mx-3">
-                        <a className="page-link dot" href="#">
-                            ...
-                        </a>
-                    </li>
-                    <li className="page-item mx-3">
-                        <a className="page-link" href="#">
-                            16
-                        </a>
-                    </li>
-                    <li className="page-item mx-3">
-                        <a className="page-link" href="#">
-                            <i className="far fa-chevron-right"></i>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
         </div>
     );
 }

@@ -185,37 +185,7 @@ function Sidebar() {
                                     </ul>
                                 </div>
                             </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <a href="#add_product"
-                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                    data-bs-toggle="collapse" aria-expanded="false" title="Add Product">
-                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fas fa-plus-square"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Add Product</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
-                                </a>
-                                <div className="collapse menu-collapse" id="add_product">
-                                    <ul className="sub-menu list-unstyled">
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="add-product-1.html" title="Add Product 1">Add Product 1</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="add-product-2.html" title="Add Product 2">Add Product 2</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="add-product-3.html" title="Add Product 3">Add Product 3</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="add-product-4.html" title="Add Product 4">Add Product 4</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </li>
+                           
                             <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
                                 <a href="#transaction"
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
@@ -282,31 +252,7 @@ function Sidebar() {
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Brand</span>
                                 </a>
-                            </li>
-                            <li className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <a href="#setting"
-                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                    data-bs-toggle="collapse" aria-expanded="false" title="Setting">
-                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fas fa-cog"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Setting</span>
-                                    <span className="position-absolute top-50 end-5 translate-middle-y"><i className="fa-solid fa-angle-down"></i></span>
-                                </a>
-                                <div className="collapse menu-collapse" id="setting">
-                                    <ul className="sub-menu list-unstyled">
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="profile-settings.html" title="Profile settings">Profile
-                                                settings</a>
-                                        </li>
-                                        <li className="sidebar-item">
-                                            <a className="sidebar-link pe-5 ps-8 py-5 lh-1 text-decoration-none fs-14px fw-semibold"
-                                                href="site-settings.html" title="Site settings">Site settings</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </li>
+                            </li>                
                             <li className="list-group-item px-0 py-0 sidebar-item mb-3 border-0">
                                 <a href="starter-page.html"
                                     className="text-heading text-decoration-none lh-1 sidebar-link py-5 px-6 d-flex align-items-center"
