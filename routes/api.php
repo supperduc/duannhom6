@@ -82,7 +82,7 @@ Route::middleware('auth:sanctum')->get('/users', function (Request $request) {
 //TODO: API tài khoản người dùng
 Route::apiResource('users', UserController::class);
 // Route update user
-Route::put('users/{id}', [UserController::class, 'update']);
+Route::post('users/{id}', [UserController::class, 'update']);
 // Route khôi phục bản ghi khi xóa mềm
 Route::patch('users/restore/{id}', [UserController::class, 'restore']);
 
