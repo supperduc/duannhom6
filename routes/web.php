@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\BrandController;
+use App\Http\Controllers\VariantProductController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,9 +15,7 @@ use App\Http\Controllers\BrandController;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
-Route::get('/', function () {
-    return view('test');
-});
+
 Route::prefix('admin')->group(function () {
     Route::get('{any?}', function ($any = null) {
         return view('admin');
@@ -34,6 +33,7 @@ Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show'
 Route::get('/orders/{id}/edit-status', [OrderController::class, 'editStatus'])->name('orders.editStatus');
 Route::post('/orders/{id}/update-status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
 
+Route::resource('variants', VariantProductController::class);
 
 
 

@@ -3,7 +3,9 @@
 use Illuminate\Http\Request;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\VariantProductController;
 use Illuminate\Support\Facades\Route;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -29,3 +31,11 @@ Route::prefix('brands')->group(function () {
 Route::get('/orders', [OrderController::class, 'index'])->name('api.orders.index'); // Danh sách đơn hàng
 Route::get('/orders/{id}', [OrderController::class, 'show'])->name('api.orders.show'); // Chi tiết đơn hàng
 Route::post('/orders/{id}/update-status', [OrderController::class, 'updateStatus'])->name('api.orders.updateStatus'); // Cập nhật trạng thái đơn hàng
+
+Route::prefix('v1')->group(function () {
+    Route::get('/variants', [VariantProductController::class, 'index']); // Lấy danh sách biến thể
+    Route::post('/variants', [VariantProductController::class, 'store']); // Thêm biến thể
+    Route::get('/variants/{id}', [VariantProductController::class, 'show']); // Lấy thông tin biến thể
+    Route::put('/variants/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
+    Route::delete('/variants/{id}', [VariantProductController::class, 'destroy']); // Xóa biến thể
+});
