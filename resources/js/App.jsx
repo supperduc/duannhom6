@@ -19,12 +19,14 @@ import AddVoucher from './pages/Admin/Voucher/AddVoucher'
 import EditVoucher from './pages/Admin/Voucher/EditVoucher'
 import ListVoucher from './pages/Admin/Voucher/ListVoucher'
 import HomePage from './pages/Client/HomePage'
+import Cart from './pages/Client/Cart'
 
 function App() {
     return (
         <Routes>
             <Route path='/' element={<ClientLayout />}>
                 <Route path='' element={<HomePage />} />
+                <Route path='cart' element={<Cart />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>

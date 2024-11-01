@@ -1,6 +1,7 @@
 import React from 'react'
 
 function index() {
+    console.log('render')
     return (
         <>
             <section>

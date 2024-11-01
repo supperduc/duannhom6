@@ -1,55 +1,40 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 
 function Header() {
+    const nav = useNavigate()
     return (
         <header id="header" className="header header-sticky header-sticky-smart disable-transition-all z-index-5">
-            <div className="topbar bg-section-10">
-                <div className="container-xxl container">
-                    <p className="mb-0 text-body-emphasis text-center p-4 fs-15px fw-bold ls-1 text-uppercase">
-                        Free shipping on all U.S orders $50+
-                    </p>
-                </div>
-            </div>
             <div className="header-above">
                 <div className="container-xxl container d-none d-xl-block">
                     <div className="pt-8 d-flex">
-                        <div className="icons-actions d-flex justify-content-start w-xl-50 fs-28px text-body-emphasis">
-                            <form action="#" method="get" className="search-box-2 w-60">
-                                <div className="position-relative">
-                                    <input type="text" name="s" className="form-control form-control bg-transparent pe-12 lh-1 py-5" placeholder="Search product" />
-                                    <button className="position-absolute pos-fixed-right-center bg-transparent border-0 px-0 fs-4 px-6 top-0 bottom-0 end-0 my-auto z-index-3 text-body-emphasis" type="submit">
-                                        <svg className="icon fs-18px mt-n3">
-                                            <use xlinkHref="#search" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                        <a href="index-2.html" className="navbar-brand px-8 py-4 mx-auto">
+                        <div className="icons-actions d-flex justify-content-start w-xl-50 fs-28px text-body-emphasis"></div>
+                        <div role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
                             <img className="light-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
-                            <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" /></a>
+                            <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
+                        </div>
                         <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                             <div className="px-5 d-none d-xl-inline-block">
                                 <a className="lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="modal" data-bs-target="#signInModal">
                                     <svg className="icon icon-user-light">
-                                        <use xlinkHref="#icon-user-light" />
+                                        <use href="#icon-user-light" />
                                     </svg>
                                 </a>
                             </div>
                             <div className="px-5 d-none d-xl-inline-block">
                                 <a className="position-relative lh-1 color-inherit text-decoration-none" href="shop/wishlist.html">
                                     <svg className="icon icon-star-light">
-                                        <use xlinkHref="#icon-star-light" />
+                                        <use href="#icon-star-light" />
                                     </svg>
-                                    <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ squareSize: 18 }}>3</span>
+                                    <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: '18px', height: '18px' }}>3</span>
                                 </a>
                             </div>
                             <div className="px-5 d-none d-xl-inline-block">
                                 <a className="position-relative lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shoppingCart" aria-expanded="false">
                                     <svg className="icon icon-star-light">
-                                        <use xlinkHref="#icon-shopping-bag-open-light" />
+                                        <use href="#icon-shopping-bag-open-light" />
                                     </svg>
-                                    <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ squareSize: 18 }}>3</span>
+                                    <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: '18px', height: '18px' }}>3</span>
                                 </a>
                             </div>
                             <div className="color-modes position-relative ps-5">
@@ -108,15 +93,16 @@ function Header() {
                                 </button>
                             </div>
                             <div className="d-flex mx-auto">
-                                <a href="index-2.html" className="navbar-brand px-8 py-4 mx-auto">
+                                <div role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
                                     <img className="light-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
-                                    <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" /></a>
+                                    <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
+                                </div>
                             </div>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis w-72px">
                                 <div className="px-xl-5 d-inline-block">
                                     <a className="lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#searchModal" aria-controls="searchModal" aria-expanded="false">
-                                        <svg className="icon icon-magnifying-glass-light">
-                                            <use xlinkHref="#icon-magnifying-glass-light" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-search" viewBox="0 0 16 16">
+                                            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
                                         </svg>
                                     </a>
                                 </div>
@@ -533,90 +519,13 @@ function Header() {
                                     </ul>
                                 </li>
                                 <li className="nav-item transition-all-xl-1 py-xl-7 py-0 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                    <a className="nav-link d-flex justify-content-between position-relative py-xl-0 px-xl-0 fw-semibold ls-1 fs-6 fs-xl-15px text-body-emphasis dropdown-toggle" href="#" data-bs-toggle="dropdown" id="menu-item-blocks" aria-haspopup="true" aria-expanded="false">Blocks</a>
-                                    <div className="dropdown-menu mega-menu start-0 py-6 " aria-labelledby="menu-item-blocks" style={{ width: 800 }}>
-                                        <div className="megamenu-home container py-8 px-12">
-                                            <div className="row">
-                                                <div className="col">
-                                                    <h6 className="fs-18px">Group 1</h6>
-                                                    <ul className="list-unstyled">
-                                                        <li>
-                                                            <a href="blocks/blog.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Blog</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/banner.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Banner</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/call-to-action.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Call To Action</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/hero.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Hero</span></a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                                <div className="col">
-                                                    <h6 className="fs-18px">Group 2</h6>
-                                                    <ul className="list-unstyled">
-                                                        <li>
-                                                            <a href="blocks/products.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Products</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/products-slide.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Products Slide</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/product-tabs.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Product Tabs</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/news-letter.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">News Letter</span></a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                                <div className="col">
-                                                    <h6 className="fs-18px">Group 3</h6>
-                                                    <ul className="list-unstyled">
-                                                        <li>
-                                                            <a href="blocks/features.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Features</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/info.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Info</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/instagram.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Instagram</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/video.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Video</span></a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                                <div className="col">
-                                                    <h6 className="fs-18px">Group 4</h6>
-                                                    <ul className="list-unstyled">
-                                                        <li>
-                                                            <a href="blocks/team.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Team</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/testimonials.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Testimonials</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/header.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Header</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="blocks/footer.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Footer</span></a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </li>
-                                <li className="nav-item transition-all-xl-1 py-xl-7 py-0 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
                                     <a className="nav-link d-flex justify-content-between position-relative py-xl-0 px-xl-0 fw-semibold ls-1 fs-6 fs-xl-15px text-body-emphasis dropdown-toggle" href="#" data-bs-toggle="dropdown" id="menu-item-docs" aria-haspopup="true" aria-expanded="false">Docs</a>
                                     <div className="dropdown-menu mega-menu start-0 py-6 " aria-labelledby="menu-item-docs">
                                         <div className="menumega-docs px-8" style={{ minWidth: 250 }}>
                                             <a href="docs/usage/getting-started.html" className="d-flex text-decoration-none mb-4 mb-lg-0" title="Documentation">
                                                 <div className="flex-shrink-0 fs-5 lh-1 text-muted pt-2">
                                                     <svg className="icon">
-                                                        <use xlinkHref="#book" />
+                                                        <use href="#book" />
                                                     </svg>
                                                 </div>
                                                 <div className="flex-grow-1 ps-6">
@@ -628,7 +537,7 @@ function Header() {
                                             <a href="docs/components/accordion.html" className="d-flex text-decoration-none mb-4 mb-lg-0" title="UI Kit">
                                                 <div className="flex-shrink-0 fs-5 lh-1 text-muted pt-2">
                                                     <svg className="icon">
-                                                        <use xlinkHref="#layer-group" />
+                                                        <use href="#layer-group" />
                                                     </svg>
                                                 </div>
                                                 <div className="flex-grow-1 ps-6">
@@ -640,7 +549,7 @@ function Header() {
                                             <a href="docs/usage/changelog.html" className="d-flex text-decoration-none mb-4 mb-lg-0" title="Changelog">
                                                 <div className="flex-shrink-0 fs-5 lh-1 text-muted pt-2">
                                                     <svg className="icon">
-                                                        <use xlinkHref="#pen-to-square" />
+                                                        <use href="#pen-to-square" />
                                                     </svg>
                                                 </div>
                                                 <div className="flex-grow-1 ps-6">
@@ -652,7 +561,7 @@ function Header() {
                                             <a href="https://sp.g5plus.net/" className="d-flex text-decoration-none mb-4 mb-lg-0" title="Support" target="_blank">
                                                 <div className="flex-shrink-0 fs-5 lh-1 text-muted pt-2">
                                                     <svg className="icon">
-                                                        <use xlinkHref="#headset" />
+                                                        <use href="#headset" />
                                                     </svg>
                                                 </div>
                                                 <div className="flex-grow-1 ps-6">
