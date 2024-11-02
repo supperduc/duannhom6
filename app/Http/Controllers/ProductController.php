@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Variant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,33 +13,11 @@ class ProductController extends Controller
     public function listProduct(Request $request)
     {
         $listProduct = Product::all();
-
+        $listProduct = Product::with('variants')->get();
         return response()->json($listProduct);
     }
+    //list-product
 
-    public function addPostProduct(Request $request)
-    {
-        $path = null;
-        if ($request->hasFile('image')) {
-            $img = $request->file('image');
-            $newname = time() . '.' . $img->getClientOriginalExtension();
-            $path = $img->storeAs('imgs', $newname, 'public');
-        }
-        $data = [
-            'name' => $request->name,
-            'product_code' => $request->product_code,
-            'image' => $path,
-            'price' => $request->price,
-            'is_hot' => $request->is_hot,
-            'status' => $request->status,
-            'view' => $request->view
-
-
-        ];
-        Product::create($data);
-
-        return response()->json($data);
-    }
     public function addProduct(Request $request)
     {
         $path = null;
@@ -54,14 +33,30 @@ class ProductController extends Controller
             'price' => $request->price,
             'is_hot' => $request->is_hot,
             'status' => $request->status,
-            'view' => $request->view
+
 
 
         ];
-        Product::create($data);
 
-        return response()->json($data);
+        $product = Product::create($data);
+        //add-data-product
+        if ($request->has('variants')) {
+            foreach ($request->input('variants') as $index => $variantData) {
+                $variantImagePath = null;
+                if ($request->hasFile("variants.$index.image")) {
+                    $variantImage = $request->file("variants.$index.image");
+                    $variantNewName = time() . '_' . uniqid() . '.' . $variantImage->getClientOriginalExtension();
+                    $variantImagePath = $variantImage->storeAs('variant_imgs', $variantNewName, 'public');
+                    $variantData['image'] = $variantImagePath;
+                }
+                $variantData['product_id'] = $product->id;
+                Variant::create($variantData);
+            }
+        }
+        //add-variant
+        return response()->json($product->load('variants'));
     }
+    //add-product
 
     public function updateProduct($id, Request $request)
     {
@@ -71,12 +66,16 @@ class ProductController extends Controller
         $path = $product->image;
 
         if ($request->hasFile('image')) {
-
             Storage::disk('public')->delete($product->image);
-
             $image = $request->file('image');
             $newname = time() . '.' . $image->getClientOriginalExtension();
             $path = $image->storeAs('images', $newname, 'public');
+        } else {
+            if ($request->hasFile('image')) {
+                $img = $request->file('image');
+                $newname = time() . '.' . $img->getClientOriginalExtension();
+                $path = $img->storeAs('imgs', $newname, 'public');
+            }
         }
         $data = [
             'name' => $request->name,
@@ -85,42 +84,15 @@ class ProductController extends Controller
             'price' => $request->price,
             'is_hot' => $request->is_hot,
             'status' => $request->status,
-            'view' => $request->view,
+
 
         ];
         $product->update($data);
 
         return response()->json($data);
     }
-    public function updatePutProduct($id, Request $request)
-    {
+    //update-product
 
-
-        $product = Product::find($id);
-        $path = $product->image;
-
-        if ($request->hasFile('image')) {
-
-            Storage::disk('public')->delete($product->image);
-
-            $image = $request->file('image');
-            $newname = time() . '.' . $image->getClientOriginalExtension();
-            $path = $image->storeAs('images', $newname, 'public');
-        }
-        $data = [
-            'name' => $request->name,
-            'product_code' => $request->product_code,
-            'image' => $path,
-            'price' => $request->price,
-            'is_hot' => $request->is_hot,
-            'status' => $request->status,
-            'view' => $request->view,
-
-        ];
-        $product->update($data);
-
-        return response()->json($data);
-    }
     public function delete($id, Request $request)
     {
         $product = Product::find($id);
@@ -133,6 +105,8 @@ class ProductController extends Controller
 
         return response()->json($product);
     }
+    //delete-product
+
     public function getProductDetails($id)
     {
         $product = Product::with('variants')->find($id);
@@ -141,4 +115,5 @@ class ProductController extends Controller
         }
         return response()->json($product);
     }
+    //details-product
 }
