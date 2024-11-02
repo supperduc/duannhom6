@@ -1,8 +1,7 @@
 <?php
 
-use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\VoucherController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -13,7 +12,6 @@ use App\Http\Controllers\VoucherController;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
-
 
 Route::prefix('')->group(function () {
     Route::get('{any?}', function ($any = null) {
