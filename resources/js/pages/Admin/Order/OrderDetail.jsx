@@ -16,7 +16,7 @@ function OrderDetail() {
             <div className="row align-items-center">
               <div className="col-md-6 mb-lg-0 mb-6">
                 <span className="d-inline-block">
-                  <i className="far fa-calendar me-3"></i>Wed, Aug 13, 2020, 4:34PM 
+                  <i className="fa-solid fa-calendar me-3"></i>Wed, Aug 13, 2020, 4:34PM 
                 </span>
                 <br />
                 <small className="text-muted">Order ID: 3453012</small>
@@ -33,7 +33,7 @@ function OrderDetail() {
                 </div>
                 <a className="btn btn-primary my-3" href="#">Save</a>
                 <a className="btn btn-dark print ms-5 my-3" href="#">
-                  <i className="far fa-print"></i>
+                  <i className="fa-solid fa-print"></i>
                 </a>
               </div>
             </div>

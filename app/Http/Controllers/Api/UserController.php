@@ -155,6 +155,13 @@ class UserController extends Controller
 
         $data = $request->except('image');
 
+        // Chức năng xóa ảnh trong update khi người dùng muốn để ảnh trống
+        if (!$request->has('image')) {
+            // Xóa ảnh cũ
+            Storage::disk('public')->delete($user->image);
+            $data['image'] = null;  // Đặt ảnh về null
+        }
+
         // Gọi tới trường user_code và name trong bảng users
         $user_code = $user->user_code;
         $data['user_code'] = $user_code;
@@ -231,7 +238,7 @@ class UserController extends Controller
         return response()->json([
             'status' => false,
             'message' => 'Không tìm thấy bản ghi tương ứng'
-        ],  Response::HTTP_NOT_FOUND);
+        ], Response::HTTP_NOT_FOUND);
     }
 
     // Chức năng tìm kiếm 
@@ -241,9 +248,9 @@ class UserController extends Controller
 
         // Tìm kiếm theo từ khóa
         $search = User::where('user_code', 'LIKE', "%{$query}%")
-            ->orWhere('name',  'LIKE', "%{$query}%")
-            ->orWhere('address',  'LIKE', "%{$query}%")
-            ->orWhere('role',  'LIKE', "%{$query}%")
+            ->orWhere('name', 'LIKE', "%{$query}%")
+            ->orWhere('address', 'LIKE', "%{$query}%")
+            ->orWhere('role', 'LIKE', "%{$query}%")
             ->get();
 
         // Kiểm tra xem có kết quả nào không

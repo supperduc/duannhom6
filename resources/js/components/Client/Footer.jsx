@@ -102,7 +102,7 @@ function Footer() {
                 <div className="offcanvas-header fs-4">
                     <h4 className="offcanvas-title fw-semibold">Shopping Bag</h4>
                     <button id='btnCloseCart' type="button" className="btn-close btn-close-bg-none" data-bs-dismiss="offcanvas" aria-label="Close">
-                        <i className="far fa-times"></i>
+                        <i className="fa-solid fa-times"></i>
                     </button>
                 </div>
                 <div className="offcanvas-body me-xl-auto pt-0 mb-2 mb-xl-0">
@@ -111,7 +111,7 @@ function Footer() {
                             <thead>
                                 <tr className="fw-500">
                                     <td colSpan={3} className="border-bottom pb-6"><i
-                                        className="far fa-check fs-12px border me-4 px-2 py-1 text-body-emphasis border-dark rounded-circle"></i>
+                                        className="fa-solid fa-check fs-12px border me-4 px-2 py-1 text-body-emphasis border-dark rounded-circle"></i>
                                         Your cart is saved for the next <span className="text-body-emphasis">4m34s</span></td>
                                 </tr>
                             </thead>
@@ -119,7 +119,7 @@ function Footer() {
                                 {/* <tr className="position-relative">
                                     <td className="align-middle text-center">
                                         <a href="#" className="d-block clear-product">
-                                            <i className="far fa-times"></i>
+                                            <i className="fa-solid fa-times"></i>
                                         </a>
                                     </td>
                                     <td className="shop-product">
@@ -140,11 +140,11 @@ function Footer() {
                                     <td className="align-middle p-0">
                                         <div className="input-group position-relative shop-quantity">
                                             <a href="#" className="shop-down position-absolute z-index-2"><i
-                                                className="far fa-minus"></i></a>
+                                                className="fa-solid fa-minus"></i></a>
                                             <input name="number[]" type="number"
                                                 className="form-control form-control-sm px-6 py-4 fs-6 text-center border-0"
                                                 value="1" required />
-                                            <a href="#" className="shop-up position-absolute z-index-2"><i className="far fa-plus"></i>
+                                            <a href="#" className="shop-up position-absolute z-index-2"><i className="fa-solid fa-plus"></i>
                                             </a>
                                         </div>
                                     </td>
@@ -152,7 +152,7 @@ function Footer() {
                                 <tr className="position-relative">
                                     <td className="align-middle text-center">
                                         <a href="#" className="d-block clear-product">
-                                            <i className="far fa-times"></i>
+                                            <i className="fa-solid fa-times"></i>
                                         </a>
                                     </td>
                                     <td className="shop-product">
@@ -173,11 +173,11 @@ function Footer() {
                                     <td className="align-middle p-0">
                                         <div className="input-group position-relative shop-quantity">
                                             <a href="#" className="shop-down position-absolute z-index-2"><i
-                                                className="far fa-minus"></i></a>
+                                                className="fa-solid fa-minus"></i></a>
                                             <input name="number[]" type="number"
                                                 className="form-control form-control-sm px-6 py-4 fs-6 text-center border-0"
                                                 value="1" required />
-                                            <a href="#" className="shop-up position-absolute z-index-2"><i className="far fa-plus"></i>
+                                            <a href="#" className="shop-up position-absolute z-index-2"><i className="fa-solid fa-plus"></i>
                                             </a>
                                         </div>
                                     </td>

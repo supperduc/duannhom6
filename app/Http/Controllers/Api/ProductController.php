@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -92,21 +93,24 @@ class ProductController extends Controller
 
         return response()->json($data);
     }
-    public function updatePutProduct($id, Request $request)
+    public function updatePutProduct(Request $request, $id)
     {
 
 
         $product = Product::find($id);
         $path = $product->image;
+        
+
 
         if ($request->hasFile('image')) {
-
             Storage::disk('public')->delete($product->image);
-
-            $image = $request->file('image');
-            $newname = time() . '.' . $image->getClientOriginalExtension();
-            $path = $image->storeAs('images', $newname, 'public');
+            $img = $request->file('image');
+            $newname = time() . '.' . $img->getClientOriginalExtension();
+            $path = $img->storeAs('imgs', $newname, 'public');
         }
+
+
+
         $data = [
             'name' => $request->name,
             'product_code' => $request->product_code,
@@ -117,9 +121,11 @@ class ProductController extends Controller
             'view' => $request->view,
 
         ];
+
         $product->update($data);
 
         return response()->json($data);
+
     }
     public function delete($id, Request $request)
     {

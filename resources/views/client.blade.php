@@ -957,7 +957,7 @@
                             <div
                                 class="form-control-append position-absolute end-0 top-0 bottom-0 d-flex align-items-center">
                                 <button class="input-group-text bg-transparent border-0 px-0 me-6" type="submit">
-                                    <i class="far fa-search fs-5"></i>
+                                    <i class="fa-solid fa-search fs-5"></i>
                                 </button>
                             </div>
                         </div>
@@ -1267,13 +1267,13 @@
                                         <div class="input-group position-relative w-100 input-group-lg">
                                             <a href="#"
                                                 class="shop-down position-absolute translate-middle-y top-50 start-0 ps-7 product-info-2-minus"><i
-                                                    class="far fa-minus"></i></a>
+                                                    class="fa-solid fa-minus"></i></a>
                                             <input name="number" type="number" id="QuickViewNumber"
                                                 class="product-info-2-quantity form-control w-100 px-6 text-center"
                                                 value="1" required>
                                             <a href="#"
                                                 class="shop-up position-absolute translate-middle-y top-50 end-0 pe-7 product-info-2-plus"><i
-                                                    class="far fa-plus"></i>
+                                                    class="fa-solid fa-plus"></i>
                                             </a>
                                         </div>
                                     </div>

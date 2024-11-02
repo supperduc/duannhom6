@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 function AddProduct() {
     const [input, setInput] = useState({
         title: '',
         description: '',
-        price: '',    
-        status: '',
+        price: '',
+        status: false,
         images: null
     });
-    
+
     const navigate = useNavigate();
 
     const handleChange = (e) => {
@@ -21,12 +22,24 @@ function AddProduct() {
         }
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-       
-        navigate('/admin/product'); 
-    };
+    const handleSubmit = async (e) => {
+        e.preventDefault(); 
+        const formData = new FormData();
+        formData.append('title', input.title);
+        formData.append('description', input.description);
+        formData.append('price', input.price);
+        formData.append('status', input.status);
+        if (input.images) {
+            formData.append('images', input.images);
+        }
 
+        try {       
+            await axios.post('/api/products', formData);
+            navigate('/admin/product'); 
+        } catch (error) {
+            console.error('Lỗi khi thêm sản phẩm:', error);
+        }
+    };
     return (
         <div>
             <div className="dashboard-page-content">
@@ -106,14 +119,13 @@ function AddProduct() {
                                                 </div>
                                             </div>
                                             <label className="form-check mb-5" htmlFor="make-template">
-                                              
                                                 <input
                                                     className="form-check-input"
                                                     type="checkbox"
                                                     id="make-template"
                                                     name="status"
-                                                    value={input.status}
-                                                    onChange={handleChange}
+                                                    checked={input.status}
+                                                    onChange={(e) => setInput({ ...input, status: e.target.checked })}
                                                 />
                                                 <span className="form-check-label"> Make a template </span>
                                             </label>
