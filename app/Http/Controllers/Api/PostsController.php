@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PostsController extends Controller
 {
@@ -64,12 +65,16 @@ class PostsController extends Controller
         $data['image'] = "";
 
         if ($request->hasFile('image')) {
-            $path_img = $request->file('image')->store('images', 'public');
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào tiêu đề bài viết (title)
+            $imagePosts = $data['title'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/posts_title_image', $imagePosts, 'public');
             $data['image'] = $path_img;
         }
 
-        // Lấy user_id với role_id là 1, 2
-        $user_ids = DB::table('users')->whereIn('role_id', [1, 2])->pluck('id')->toArray();
+        // Lấy user_id với role là admin hoặc employee 
+        $user_ids = DB::table('users')->whereIn('role', ['admin', 'employee'])->pluck('id')->toArray();
 
         // Nếu không có user_id nào
         if (empty($user_ids)) {
@@ -99,13 +104,10 @@ class PostsController extends Controller
         $validate = Validator::make(
             $request->all(),
             [
-                'title' => ['required', 'max:255'],
-                'content' => ['required']
+                'title' => ['max:255']
             ],
             [
-                'title.required' => 'Tiêu đề không được để trống',
-                'title.max' => 'Tiêu đề không quá 255 ký tự',
-                'content.required' => 'Nội dung bài viết không được để trống',
+                'title.max' => 'Tiêu đề không quá 255 ký tự'
             ]
         );
 
@@ -126,30 +128,41 @@ class PostsController extends Controller
 
         $data = $request->except('image');
 
+        // Gọi tới trường title và content
+        $title = $post->title;
+        $data['title'] = $title;
+
         // Xử lí ảnh
         if ($request->hasFile('image')) {
-            $path_img = $request->file('image')->store('images', 'public');
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào tiêu đề bài viết (title)
+            $imagePosts = $data['title'] .  '_' . time() . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/posts_title_image', $imagePosts, 'public');
             $data['image'] = $path_img;
         }
 
         // xóa ảnh cũ khi có ảnh mới
         if ($post->image) {
-            unlink(storage_path('app/public/' . $post->image));
+            Storage::disk('public')->delete($post->image);
         }
 
-        // Lấy user_id với role_id là 1, 2
-        $user_ids = DB::table('users')->whereIn('role_id', [1, 2])->pluck('id')->toArray();
+        // // Lấy user_id với role_id là 1, 2
+        // $user_ids = DB::table('users')->whereIn('role_id', [1, 2])->pluck('id')->toArray();
 
-        // Nếu không có user_id nào
-        if (empty($user_ids)) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy người dùng để đăng bài viết'
-            ], Response::HTTP_FORBIDDEN);
-        }
+        // // Nếu không có user_id nào
+        // if (empty($user_ids)) {
+        //     return response()->json([
+        //         'status' => false,
+        //         'message' => 'Không tìm thấy người dùng để đăng bài viết'
+        //     ], Response::HTTP_FORBIDDEN);
+        // }
 
-        // Lấy ngẫu nhiên id của user_id từ mảng $user_ids
-        $data['user_id'] = $user_ids[array_rand($user_ids)];
+        // // Lấy ngẫu nhiên id của user_id từ mảng $user_ids
+        // $data['user_id'] = $user_ids[array_rand($user_ids)];
+
+        // Lấy role hiện tại của bài viết
+        $role_id = $post->role;
 
         // Lấy thời gian hiện tại với 'now()' khi tạo bài viết
         $data['posting_date'] = now();

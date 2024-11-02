@@ -66,6 +66,6 @@ class ReviewsController extends Controller
         ], Response::HTTP_NOT_FOUND);
     }
 
-    // Chức năng phân loại bình luận theo số điểm star
-    public function commentByStar(Request $request) {}
+    // Chức năng lọc bình luận theo số sao
+
 }

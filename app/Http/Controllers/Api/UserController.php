@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Str;
@@ -58,13 +59,17 @@ class UserController extends Controller
         $data = $request->except('image');
         $data['image'] = "";
 
-        if ($request->hasFile('image')) {
-            $path_img = $request->file('image')->store('images', 'public');
-            $data['image'] = $path_img;
-        }
-
         // Tạo mã user_code ngẫu nhiên và chuyển thành chuỗi in hoa với 'strtoupper'
         $data['user_code'] = 'USER-' . strtoupper(Str::random(3)) . rand(100, 999);
+
+        if ($request->hasFile('image')) {
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào name và user_code
+            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
+            $data['image'] = $path_img;
+        }
 
         // Trường 'status' luôn là 'active'
         $data['status'] = 'active';
@@ -113,14 +118,13 @@ class UserController extends Controller
             $request->all(),
             [
                 'name' => ['min:1', 'max:255'],
-                'email' => ['email',],
+                'email' => ['email'],
                 'phone' => ['min:10'],
                 'address' => ['max:255'],
                 'password' => ['min:4', 'max:255'],
                 'status' => ['in:active,deactive'],
                 'role' => ['in:admin,employee,user']
             ],
-
             [
                 'name.min' => 'Tên người dùng phải có ít nhất 1 ký tự',
                 'name.max' => 'Tên người dùng không quá 255 ký tự',
@@ -151,14 +155,25 @@ class UserController extends Controller
 
         $data = $request->except('image');
 
-        if ($request->hasFile('image')) {
-            $path_img = $request->file('image')->store('images', 'public');
-            $data['image'] = $path_img;
-        }
+        // Gọi tới trường user_code và name trong bảng users
+        $user_code = $user->user_code;
+        $data['user_code'] = $user_code;
 
-        // Xóa ảnh cũ nếu có ảnh mới
-        if ($user->image) {
-            unlink(storage_path('app/public/' . $user->image));
+        $name = $user->name;
+        $data['name'] = $name;
+
+        if ($request->hasFile('image')) {
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào name và user_code
+            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
+            $data['image'] = $path_img;
+
+            // Xóa ảnh cũ khi có ảnh mới
+            if ($user->image) {
+                Storage::disk('public')->delete($user->image);
+            }
         }
 
         // Mã hóa mật khẩu trước khi lưu vào database
@@ -168,7 +183,11 @@ class UserController extends Controller
             unset($data['password']);
         }
 
+        // Cập nhật dữ liệu
         $user->update($data);
+
+        // Tải lại dữ liệu người dùng
+        $user->refresh();
 
         return response()->json([
             'status' => 'success',
@@ -176,6 +195,7 @@ class UserController extends Controller
             'data' => $user
         ], Response::HTTP_OK);
     }
+
 
 
     public function destroy($id)
