@@ -16,3 +16,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+pnpm-lock.yaml
+package-lock.json
+datn_nhom6_2024.sql

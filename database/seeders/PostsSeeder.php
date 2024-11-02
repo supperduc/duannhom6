@@ -15,14 +15,17 @@ class PostsSeeder extends Seeder
     public function run(): void
     {
         $faker = Faker::create();
-        for ($i = 0; $i < 5; $i++) {
+        $user_ids = DB::table('users')->whereIn('role_id', [2])->pluck('id')->toArray();
+        for ($i = 0; $i < 2; $i++) {
             DB::table('posts')->insert([
-                'user_id' => $faker->numberBetween(1, 5),
-                'name' => $faker->name,
-                'description' => $faker->paragraph(3),
+                'user_id' => $faker->randomElement($user_ids),
+                'title' => $faker->sentence(),
+                'image' => "",
+                'content' => $faker->paragraphs(3, true),
+                'posting_date' => $faker->dateTime(),
                 'created_at' => now(),
                 'updated_at' => now(),
-                'deleted_at' => null
+                'deleted_at' => null,
             ]);
         }
     }

@@ -1,7 +1,18 @@
 <?php
 
+use App\Http\Controllers\Api\BonutsPointsController;
+use App\Http\Controllers\Api\FavouriteProductsController;
+use App\Http\Controllers\Api\PostsController;
+use App\Http\Controllers\Api\PostDetailsController;
+use App\Http\Controllers\Api\ReviewsController;
+use App\Http\Controllers\Api\UserController;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use App\Http\Controllers\Api\BrandController;
+use App\Http\Controllers\Api\OrderController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,6 +25,90 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+// Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+//     return $request->user();
+// });
+
+
+use App\Http\Controllers\ProductController;
+
+Route::group(
+    [
+        'prefix' => 'products',
+        'as' => 'products.'
+    ],
+    function () {
+        Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
+        Route::post('/', [ProductController::class, 'listProduct'])->name('listProduct');
+        Route::put('/',[ProductController::class,'listProduct'])->name('listProduct');
+        Route::get('/add-product', [ProductController::class, 'addProduct'])->name('addProduct');
+        Route::post('/add-product', [ProductController::class, 'addPostProduct'])->name('addPostProduct');
+        Route::get('/update-product/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
+        Route::put('/update-product/{id}', [ProductController::class, 'updatePutProduct'])->name('updatePutProduct');
+        Route::delete('/delete-product/{id}', [ProductController::class, 'delete'])->name('delete');
+        Route::get('/details-products/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
+        
+    }
+);
+
+//TODO: API route tìm kiếm
+Route::get('search', [UserController::class, 'search']);
+
+//TODO: API token xác thực với Laravel Sanctum
+Route::post('/login', function (Request $request) {
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required|min:4',
+    ]);
+
+    $user = User::where('email', $request->email)->first();
+
+    if (!$user || !Hash::check($request->password, $user->password)) {
+        throw ValidationException::withMessages([
+            'email' => ['Thông tin không chính xác'],
+        ]);
+    }
+
+    return response()->json([
+        'token' => $user->createToken('API Token')->plainTextToken
+    ]);
 });
+// ĐỊnh nghĩa route yêu cầu xác thực với auth:sanctum
+Route::middleware('auth:sanctum')->get('/users', function (Request $request) {
+    return response()->json($request->user());
+});
+
+//TODO: API tài khoản người dùng
+Route::apiResource('users', UserController::class);
+// Route khôi phục bản ghi khi xóa mềm
+Route::patch('users/restore/{id}', [UserController::class, 'restore']);
+
+//TODO: API điểm thưởng
+Route::apiResource('bonuts_points', BonutsPointsController::class);
+// Route khôi phục bản ghi khi xóa mềm
+Route::patch('bonuts_points/restore/{id}', [BonutsPointsController::class, 'restore']);
+
+//TODO: API sản phẩm yêu thích
+Route::apiResource('favourite_products', FavouriteProductsController::class);
+// Route khôi phục bản ghi khi xóa mềm
+Route::patch('favourite_products/restore/{id}', action: [FavouriteProductsController::class, 'restore']);
+
+// TODO: API Quản lí bài viết
+Route::apiResource('posts', PostsController::class);
+// Route khôi phục bản ghi khi xóa mềm
+Route::patch('posts/restore/{id}', [PostsController::class, 'restore']);
+
+// TODO: API Quản lí bình luận
+Route::apiResource('reviews', ReviewsController::class);
+// Route khôi phục bản ghi khi xóa mềm
+Route::patch('reviews/restore/{id}', [ReviewsController::class, 'restore']);
+Route::prefix('brands')->group(function () {
+    Route::get('/', [BrandController::class, 'index']); // Lấy danh sách thương hiệu
+    Route::post('/', [BrandController::class, 'store']); // Thêm mới thương hiệu
+    Route::get('/{id}', [BrandController::class, 'show']); // Lấy chi tiết thương hiệu
+    Route::put('/{id}', [BrandController::class, 'update']); // Cập nhật thương hiệu
+    Route::delete('/{id}', [BrandController::class, 'destroy']); // Xóa thương hiệu
+});
+Route::get('/orders', [OrderController::class, 'index'])->name('api.orders.index'); // Danh sách đơn hàng
+Route::get('/orders/{id}', [OrderController::class, 'show'])->name('api.orders.show'); // Chi tiết đơn hàng
+Route::post('/orders/{id}/update-status', [OrderController::class, 'updateStatus'])->name('api.orders.updateStatus'); // Cập nhật trạng thái đơn hàng

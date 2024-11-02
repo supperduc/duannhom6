@@ -4,64 +4,141 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    // Phương thức index để hiển thị danh sách sản phẩm
-    public function index()
+
+    public function listProduct(Request $request)
     {
-        $products = Product::all();
-        return view('product.index', compact('product'));
+        $listProduct = Product::all();
+
+        return response()->json($listProduct);
     }
 
-    // Phương thức create để hiển thị form tạo sản phẩm
-    public function create()
+    public function addPostProduct(Request $request)
     {
-        return view('product.create');
+        $path = null;
+        if ($request->hasFile('image')) {
+            $img = $request->file('image');
+            $newname = time() . '.' . $img->getClientOriginalExtension();
+            $path = $img->storeAs('imgs', $newname, 'public');
+        }
+        $data = [
+            'name' => $request->name,
+            'product_code' => $request->product_code,
+            'image' => $path,
+            'price' => $request->price,
+            'is_hot' => $request->is_hot,
+            'status' => $request->status,
+            'view' => $request->view
+
+
+        ];
+        Product::create($data);
+
+        return response()->json($data);
+    }
+    public function addProduct(Request $request)
+    {
+        $path = null;
+        if ($request->hasFile('image')) {
+            $img = $request->file('image');
+            $newname = time() . '.' . $img->getClientOriginalExtension();
+            $path = $img->storeAs('imgs', $newname, 'public');
+        }
+        $data = [
+            'name' => $request->name,
+            'product_code' => $request->product_code,
+            'image' => $path,
+            'price' => $request->price,
+            'is_hot' => $request->is_hot,
+            'status' => $request->status,
+            'view' => $request->view
+
+
+        ];
+        Product::create($data);
+
+        return response()->json($data);
     }
 
-    // Phương thức store để lưu sản phẩm mới
-    public function store(Request $request)
+    public function updateProduct($id, Request $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'price' => 'required|numeric',
-            'description' => 'nullable',
-        ]);
 
-        Product::create($request->all());
-        return redirect()->route('product.index')->with('success', 'Sản phẩm được tạo thành công.');
+
+        $product = Product::find($id);
+        $path = $product->image;
+
+        if ($request->hasFile('image')) {
+
+            Storage::disk('public')->delete($product->image);
+
+            $image = $request->file('image');
+            $newname = time() . '.' . $image->getClientOriginalExtension();
+            $path = $image->storeAs('images', $newname, 'public');
+        }
+        $data = [
+            'name' => $request->name,
+            'product_code' => $request->product_code,
+            'image' => $path,
+            'price' => $request->price,
+            'is_hot' => $request->is_hot,
+            'status' => $request->status,
+            'view' => $request->view,
+
+        ];
+        $product->update($data);
+
+        return response()->json($data);
     }
-
-    // Phương thức show để hiển thị chi tiết sản phẩm
-    public function show(Product $product)
+    public function updatePutProduct($id, Request $request)
     {
-        return view('product.show', compact('product'));
+
+
+        $product = Product::find($id);
+        $path = $product->image;
+
+        if ($request->hasFile('image')) {
+
+            Storage::disk('public')->delete($product->image);
+
+            $image = $request->file('image');
+            $newname = time() . '.' . $image->getClientOriginalExtension();
+            $path = $image->storeAs('images', $newname, 'public');
+        }
+        $data = [
+            'name' => $request->name,
+            'product_code' => $request->product_code,
+            'image' => $path,
+            'price' => $request->price,
+            'is_hot' => $request->is_hot,
+            'status' => $request->status,
+            'view' => $request->view,
+
+        ];
+        $product->update($data);
+
+        return response()->json($data);
     }
-
-    // Phương thức edit để hiển thị form chỉnh sửa sản phẩm
-    public function edit(Product $product)
+    public function delete($id, Request $request)
     {
-        return view('products.edit', compact('product'));
+        $product = Product::find($id);
+        if ($product) {
+            if ($product->image && Storage::disk('public')->exists($product->image)) {
+                Storage::disk('public')->delete($product->image);
+            }
+            $product->delete();
+        }
+
+        return response()->json($product);
     }
-
-    // Phương thức update để cập nhật sản phẩm
-    public function update(Request $request, Product $product)
+    public function getProductDetails($id)
     {
-        $request->validate([
-            'name' => 'required',
-            'price' => 'required|numeric',
-            'description' => 'nullable',
-        ]);
-
-        $product->update($request->all());
-        return redirect()->route('producs.index')->with('success', 'Sản phẩm được cập nhật thành công.');
-    }
-
-    // Phương thức destroy để xóa sản phẩm
-    public function destroy(Product $product)
-    {
-        $product->delete();
-        return redirect()->route('producs.index')->with('success', 'Sản phẩm đã được xóa.');
+        $product = Product::with('variants')->find($id);
+        if (!$product) {
+            return response()->json(['error' => 'Product not found'], 404);
+        }
+        return response()->json($product);
     }
 }
