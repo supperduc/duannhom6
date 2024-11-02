@@ -2,55 +2,68 @@
 
 namespace App\Http\Controllers;
 
-// app/Http/Controllers/InventoryController.php
 use App\Models\Inventory;
+use Illuminate\Http\Request;
 
 class InventoryController extends Controller
 {
     public function index()
-    {
-        $inventories = Inventory::with('product', 'variant')->get();
-        return view('inventory.index', compact('inventories'));
-    }
-
-    public function create()
-    {
-        return view('inventory.create');
-    }
-
-    public function store(Request $request)
-    {
-        $request->validate([
-            'product_id' => 'required|integer',
-            'quantity' => 'required|integer',
-        ]);
-
-        Inventory::create($request->all());
-
-        return redirect()->route('inventory.index')->with('success', 'Thêm kho hàng thành công');
-    }
-
-    public function edit(Inventory $inventory)
-    {
-        return view('inventory.edit', compact('inventory'));
-    }
-
-    public function update(Request $request, Inventory $inventory)
-    {
-        $request->validate([
-            'quantity' => 'required|integer',
-        ]);
-
-        $inventory->update($request->all());
-
-        return redirect()->route('inventory.index')->with('success', 'Cập nhật kho hàng thành công');
-    }
-
-    public function destroy(Inventory $inventory)
-    {
-        $inventory->delete();
-
-        return redirect()->route('inventory.index')->with('success', 'Xóa kho hàng thành công');
-    }
+{
+    $inventories = Inventory::all();
+    return view('inventories.index', compact('inventories'));
 }
 
+public function create()
+{
+    return view('inventories.create');
+}
+
+public function store(Request $request)
+{
+    $validated = $request->validate([
+        'product_id' => 'required|integer',
+        'variant_id' => 'nullable|integer',
+        'quantity' => 'required|integer',
+    ]);
+
+    Inventory::create($validated);
+
+    return redirect()->route('inventories.index');
+}
+
+public function show($id)
+{
+    $inventory = Inventory::findOrFail($id);
+    return view('inventories.show', compact('inventory'));
+}
+
+
+public function edit($id)
+{
+    $inventory = Inventory::findOrFail($id);
+    return view('inventories.edit', compact('inventory'));
+}
+
+public function update(Request $request, $id)
+{
+    $inventory = Inventory::findOrFail($id);
+
+    $validated = $request->validate([
+        'product_id' => 'required|integer',
+        'variant_id' => 'nullable|integer',
+        'quantity' => 'required|integer',
+    ]);
+
+    $inventory->update($validated);
+
+    return redirect()->route('inventories.index');
+}
+
+public function destroy($id)
+{
+    $inventory = Inventory::findOrFail($id);
+    $inventory->delete();
+
+    return redirect()->route('inventories.index');
+}
+}

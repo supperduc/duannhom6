@@ -1,5 +1,3 @@
-
-
 @section('content')
     <h1>Edit Category</h1>
     <form action="{{ route('categories.update', $category->id) }}" method="POST">
@@ -12,4 +10,3 @@
         <button type="submit">Update</button>
     </form>
 </div>
-
