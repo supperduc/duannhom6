@@ -3,7 +3,11 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
+<<<<<<< HEAD
 -- Thời gian đã tạo: Th10 03, 2024 lúc 03:27 AM
+=======
+-- Thời gian đã tạo: Th10 23, 2024 lúc 05:48 PM
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.2.12
 
@@ -34,14 +38,19 @@ CREATE TABLE `bonuts_points` (
   `purchase_point` int(11) DEFAULT NULL,
   `star_point` int(11) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
+<<<<<<< HEAD
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL
+=======
+  `updated_at` timestamp NULL DEFAULT NULL
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `bonuts_points`
 --
 
+<<<<<<< HEAD
 INSERT INTO `bonuts_points` (`id`, `user_id`, `total_points`, `purchase_point`, `star_point`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (2, 3, 460, 400, 60, '2024-10-22 09:37:44', '2024-10-26 19:51:44', NULL),
 (3, 2, 388, 441, 7, '2024-10-22 09:37:44', '2024-10-22 09:37:44', NULL),
@@ -57,6 +66,23 @@ INSERT INTO `bonuts_points` (`id`, `user_id`, `total_points`, `purchase_point`, 
 (13, NULL, 277, 375, 59, '2024-10-22 09:54:10', '2024-10-22 09:54:10', NULL),
 (14, 4, 201, 206, 7, '2024-10-22 09:54:10', '2024-10-26 19:03:29', NULL),
 (15, 5, 738, 391, 44, '2024-10-22 09:54:10', '2024-10-26 19:04:00', NULL);
+=======
+INSERT INTO `bonuts_points` (`id`, `user_id`, `total_points`, `purchase_point`, `star_point`, `created_at`, `updated_at`) VALUES
+(2, 3, 816, 324, 81, '2024-10-22 09:37:44', '2024-10-22 09:37:44'),
+(3, 2, 388, 441, 7, '2024-10-22 09:37:44', '2024-10-22 09:37:44'),
+(4, 5, 305, 172, 75, '2024-10-22 09:37:44', '2024-10-22 09:37:44'),
+(5, 4, 414, 288, 33, '2024-10-22 09:37:44', '2024-10-22 09:37:44'),
+(6, 4, 870, 198, 31, '2024-10-22 09:37:44', '2024-10-22 09:37:44'),
+(7, 4, 477, 350, 9, '2024-10-22 09:52:37', '2024-10-22 09:52:37'),
+(8, 5, 777, 466, 19, '2024-10-22 09:52:37', '2024-10-22 09:52:37'),
+(9, 2, 679, 163, 40, '2024-10-22 09:52:37', '2024-10-22 09:52:37'),
+(10, 2, 684, 271, 47, '2024-10-22 09:52:37', '2024-10-22 09:52:37'),
+(11, 1, 796, 221, 97, '2024-10-22 09:52:37', '2024-10-22 09:52:37'),
+(12, 5, 854, 479, 24, '2024-10-22 09:54:10', '2024-10-22 09:54:10'),
+(13, 1, 277, 375, 59, '2024-10-22 09:54:10', '2024-10-22 09:54:10'),
+(14, 4, 201, 206, 7, '2024-10-22 09:54:10', '2024-10-22 09:54:10'),
+(15, 5, 738, 391, 44, '2024-10-22 09:54:10', '2024-10-22 09:54:10');
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -82,7 +108,20 @@ INSERT INTO `brands` (`id`, `name`, `image`, `created_at`, `updated_at`) VALUES
 (3, 'Adidas', 'https://ipleader.vn/wp-content/uploads/2019/02/5-1.jpg', NULL, NULL),
 (4, 'Converse', 'https://drake.vn/image/catalog/H%C3%ACnh%20content/converse-chuck-taylor-all-star-logo-play/Converse-chuck-taylor-all-star-logo-play-7.jpg', NULL, NULL),
 (5, 'Puma', 'https://img.vuahanghieu.com/unsafe/1200x0/left/top/smart/filters:quality(90)/https://admin.vuahanghieu.com/upload/news/2021/01/tim-hieu-lich-su-ra-doi-va-phat-trien-cua-thuong-hieu-puma-05012021111158.jpg', NULL, NULL),
+<<<<<<< HEAD
 (6, 'New Blance', 'https://mediaelly.sgp1.digitaloceanspaces.com/uploads/2021/05/09222258/nhung-dieu-thu-vi-ve-giay-new-balance.2.jpg', NULL, NULL);
+=======
+(6, 'New Blance', 'https://mediaelly.sgp1.digitaloceanspaces.com/uploads/2021/05/09222258/nhung-dieu-thu-vi-ve-giay-new-balance.2.jpg', NULL, NULL),
+(109, 'Nike', 'https://icheck.com.vn/wp-content/uploads/2022/06/nhan-hieu-nike.jpg', NULL, NULL),
+(110, 'Bitis', 'https://cdn-copck.nitrocdn.com/WwybsgZzWtFojdWowVAajDJCKuMAXRVm/assets/images/optimized/rev-327d879/rubicmarketing.com/wp-content/uploads/2022/12/y-nghia-logo-bitis.jpg', NULL, NULL),
+(111, 'Adidas', 'https://ipleader.vn/wp-content/uploads/2019/02/5-1.jpg', NULL, NULL),
+(112, 'Converse', 'https://drake.vn/image/catalog/H%C3%ACnh%20content/converse-chuck-taylor-all-star-logo-play/Converse-chuck-taylor-all-star-logo-play-7.jpg', NULL, NULL),
+(113, 'Puma', 'https://img.vuahanghieu.com/unsafe/1200x0/left/top/smart/filters:quality(90)/https://admin.vuahanghieu.com/upload/news/2021/01/tim-hieu-lich-su-ra-doi-va-phat-trien-cua-thuong-hieu-puma-05012021111158.jpg', NULL, NULL),
+(114, 'New Blance', 'https://mediaelly.sgp1.digitaloceanspaces.com/uploads/2021/05/09222258/nhung-dieu-thu-vi-ve-giay-new-balance.2.jpg', NULL, NULL),
+(115, 'Nike', 'https://icheck.com.vn/wp-content/uploads/2022/06/nhan-hieu-nike.jpg', NULL, NULL),
+(116, 'Bitis', 'https://cdn-copck.nitrocdn.com/WwybsgZzWtFojdWowVAajDJCKuMAXRVm/assets/images/optimized/rev-327d879/rubicmarketing.com/wp-content/uploads/2022/12/y-nghia-logo-bitis.jpg', NULL, NULL),
+(117, 'Adidas', 'https://ipleader.vn/wp-content/uploads/2019/02/5-1.jpg', NULL, NULL);
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -103,6 +142,31 @@ CREATE TABLE `carts` (
   `deleted_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+<<<<<<< HEAD
+=======
+--
+-- Đang đổ dữ liệu cho bảng `carts`
+--
+
+INSERT INTO `carts` (`id`, `user_id`, `product_id`, `variant_id`, `quantity`, `price`, `total_price`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(2, 2, 8, NULL, 5, 6667651.92, 4519452.51, '2024-10-22 09:52:37', '2024-10-22 09:52:37', NULL),
+(4, 3, 6, NULL, 4, 533960.03, 7420286.62, '2024-10-22 09:54:10', '2024-10-22 09:54:10', NULL),
+(6, 3, 9, NULL, 5, 3141461.98, 3311397.54, '2024-10-22 09:59:25', '2024-10-22 09:59:25', NULL),
+(7, 2, 7, NULL, 3, 6615819.90, 5853458.58, '2024-10-22 09:59:25', '2024-10-22 09:59:25', NULL),
+(8, 3, 7, NULL, 6, 8203232.61, 8293063.76, '2024-10-22 09:59:25', '2024-10-22 09:59:25', NULL),
+(9, 1, 1, NULL, 1, 619153.20, 3207090.14, '2024-10-22 09:59:25', '2024-10-22 09:59:25', NULL),
+(11, 3, 4, 21, 3, 2441376.38, 3145227.69, '2024-10-22 10:04:04', '2024-10-22 10:04:04', NULL),
+(12, 2, 7, 23, 1, 5838919.15, 2638970.73, '2024-10-22 10:04:04', '2024-10-22 10:04:04', NULL),
+(13, 5, 5, 21, 8, 1839772.15, 406919.07, '2024-10-22 10:04:04', '2024-10-22 10:04:04', NULL),
+(14, 4, 8, 27, 6, 2498560.71, 5909197.34, '2024-10-22 10:04:04', '2024-10-22 10:04:04', NULL),
+(15, 4, 5, NULL, 1, 5389448.34, 1435211.00, '2024-10-22 10:04:04', '2024-10-22 10:04:04', NULL),
+(16, 1, 5, NULL, 7, 5730160.79, 6653051.62, '2024-10-22 10:05:38', '2024-10-22 10:05:38', NULL),
+(17, 3, 6, NULL, 8, 4699007.85, 2486399.25, '2024-10-22 10:05:38', '2024-10-22 10:05:38', NULL),
+(18, 5, 1, 26, 9, 2057984.70, 1390184.82, '2024-10-22 10:05:38', '2024-10-22 10:05:38', NULL),
+(19, 3, 7, NULL, 1, 4199351.34, 3327755.37, '2024-10-22 10:05:38', '2024-10-22 10:05:38', NULL),
+(20, 5, 3, NULL, 7, 4227754.31, 5320453.40, '2024-10-22 10:05:38', '2024-10-22 10:05:38', NULL);
+
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 -- --------------------------------------------------------
 
 --
@@ -112,7 +176,10 @@ CREATE TABLE `carts` (
 CREATE TABLE `categories` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `name` varchar(100) NOT NULL,
+<<<<<<< HEAD
   `slug` varchar(100) DEFAULT NULL,
+=======
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -121,12 +188,49 @@ CREATE TABLE `categories` (
 -- Đang đổ dữ liệu cho bảng `categories`
 --
 
+<<<<<<< HEAD
 INSERT INTO `categories` (`id`, `name`, `slug`, `created_at`, `updated_at`) VALUES
 (1, 'Giày chạy bộ', 'Giay-chay-bo', NULL, NULL),
 (2, 'Giày đá bóng', 'Giay-da-bong', NULL, NULL),
 (3, 'Giày thời trang', 'Giay-thoi-trang', NULL, NULL),
 (4, 'Giày bóng rổ', 'Giay-bong-ro', NULL, NULL),
 (5, 'Giày leo núi', 'Giay-leo-nui', NULL, NULL);
+=======
+INSERT INTO `categories` (`id`, `name`, `created_at`, `updated_at`) VALUES
+(1, 'Giày chạy bộ', NULL, NULL),
+(2, 'Giày đá bóng', NULL, NULL),
+(3, 'Giày thời trang', NULL, NULL),
+(4, 'Giày bóng rổ', NULL, NULL),
+(5, 'Giày leo núi', NULL, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `colors`
+--
+
+CREATE TABLE `colors` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `color_code` varchar(10) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `colors`
+--
+
+INSERT INTO `colors` (`id`, `name`, `color_code`) VALUES
+(1, 'Black', '#000000'),
+(2, 'White', '#FFFFFF'),
+(3, 'Red', '#FF0000'),
+(4, 'Blue', '#0000FF'),
+(5, 'Green', '#008000'),
+(6, 'Yellow', '#FFFF00'),
+(7, 'Orange', '#FFA500'),
+(8, 'Purple', '#800080'),
+(9, 'Pink', '#FFC0CB'),
+(10, 'Gray', '#808080');
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -155,14 +259,19 @@ CREATE TABLE `favourite_products` (
   `user_id` bigint(20) UNSIGNED DEFAULT NULL,
   `product_id` bigint(20) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
+<<<<<<< HEAD
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL
+=======
+  `updated_at` timestamp NULL DEFAULT NULL
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `favourite_products`
 --
 
+<<<<<<< HEAD
 INSERT INTO `favourite_products` (`id`, `user_id`, `product_id`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, NULL, NULL, '2024-10-22 10:04:04', '2024-10-26 20:12:37', NULL),
 (2, NULL, NULL, '2024-10-22 10:04:04', '2024-10-22 10:04:04', NULL),
@@ -174,6 +283,19 @@ INSERT INTO `favourite_products` (`id`, `user_id`, `product_id`, `created_at`, `
 (8, 5, NULL, '2024-10-22 10:04:04', '2024-10-22 10:04:04', NULL),
 (9, 5, NULL, '2024-10-22 10:04:04', '2024-10-22 10:04:04', NULL),
 (10, 4, NULL, '2024-10-22 10:04:04', '2024-10-22 10:04:04', NULL);
+=======
+INSERT INTO `favourite_products` (`id`, `user_id`, `product_id`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
+(2, 1, 7, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
+(3, 1, 1, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
+(4, 1, 9, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
+(5, 3, 6, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
+(6, 2, 5, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
+(7, 1, 2, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
+(8, 5, 9, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
+(9, 5, 8, '2024-10-22 10:04:04', '2024-10-22 10:04:04'),
+(10, 4, 6, '2024-10-22 10:04:04', '2024-10-22 10:04:04');
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -183,6 +305,11 @@ INSERT INTO `favourite_products` (`id`, `user_id`, `product_id`, `created_at`, `
 
 CREATE TABLE `inventories` (
   `id` bigint(20) UNSIGNED NOT NULL,
+<<<<<<< HEAD
+=======
+  `location` varchar(255) NOT NULL,
+  `provide_id` bigint(20) UNSIGNED DEFAULT NULL,
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   `product_id` bigint(20) UNSIGNED DEFAULT NULL,
   `variant_id` bigint(20) UNSIGNED DEFAULT NULL,
   `quantity` int(11) NOT NULL,
@@ -194,6 +321,7 @@ CREATE TABLE `inventories` (
 -- Đang đổ dữ liệu cho bảng `inventories`
 --
 
+<<<<<<< HEAD
 INSERT INTO `inventories` (`id`, `product_id`, `variant_id`, `quantity`, `created_at`, `updated_at`) VALUES
 (1, NULL, 3, 5, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
 (2, NULL, 5, 3, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
@@ -205,6 +333,19 @@ INSERT INTO `inventories` (`id`, `product_id`, `variant_id`, `quantity`, `create
 (8, NULL, 9, 4, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
 (9, NULL, 9, 5, '2024-10-29 07:03:21', '2024-10-29 07:03:21'),
 (10, NULL, 7, 2, '2024-10-29 07:03:21', '2024-10-29 07:03:21');
+=======
+INSERT INTO `inventories` (`id`, `location`, `provide_id`, `product_id`, `variant_id`, `quantity`, `created_at`, `updated_at`) VALUES
+(1, 'Expedita et aut dolores non. Dignissimos modi voluptatibus aut tempora et suscipit dolorem. Nulla qui quis tempora quidem voluptatem.', NULL, NULL, 19, 2, '2024-10-22 10:06:16', '2024-10-22 10:06:16'),
+(2, 'Itaque ut velit occaecati exercitationem eum tenetur placeat. Alias velit qui consequatur delectus iusto eos. Neque eos sit et ipsa omnis enim. In aliquid corrupti magni est quo accusamus. Perferendis optio quia blanditiis et et. Est ut eius qui aliquam.', NULL, 1, 24, 10, '2024-10-22 10:06:16', '2024-10-22 10:06:16'),
+(3, 'Dolore nobis blanditiis cumque assumenda. At veniam incidunt facere vel rerum qui id reprehenderit. Dolorum occaecati rerum iusto sed unde nobis. Placeat autem quia ab recusandae. Voluptates est nostrum aspernatur perferendis est.', NULL, NULL, 19, 3, '2024-10-22 10:06:16', '2024-10-22 10:06:16'),
+(4, 'Quo officia est et alias omnis pariatur. Velit placeat natus autem nihil quaerat quis deleniti. Expedita non sit earum consequatur distinctio.', NULL, NULL, 22, 9, '2024-10-22 10:06:16', '2024-10-22 10:06:16'),
+(5, 'Aut illo blanditiis ab nihil repellat velit. Repellendus consequatur voluptas beatae molestias accusantium. Cupiditate aut sunt maxime architecto ea et. Maxime id iure quas. Quo repellat est voluptas sit.', NULL, NULL, 27, 3, '2024-10-22 10:06:16', '2024-10-22 10:06:16'),
+(6, 'Sit quisquam natus similique consequatur et reprehenderit sint. Eum explicabo architecto dignissimos omnis vitae perspiciatis.', NULL, 8, 24, 2, '2024-10-22 10:06:16', '2024-10-22 10:06:16'),
+(7, 'Accusamus perferendis in ab porro dolor laudantium doloremque. Sed animi est temporibus non quam nostrum. Doloribus cumque debitis dolor quisquam similique qui et.', NULL, NULL, 26, 10, '2024-10-22 10:06:16', '2024-10-22 10:06:16'),
+(8, 'Quibusdam occaecati asperiores dolores ea ut. Esse illum magni facere libero. Sed incidunt eveniet doloremque odit qui dicta itaque quos. Perferendis qui dolorem laudantium et asperiores. Dolorum quia corporis quia dolorem officiis vel.', NULL, NULL, 24, 2, '2024-10-22 10:06:16', '2024-10-22 10:06:16'),
+(9, 'Qui voluptatibus laudantium laudantium quia eius qui quo. Nam et rerum aspernatur eum dolores. Aut sit quae at praesentium pariatur et doloribus numquam. Laudantium in unde ipsa aut.', NULL, NULL, 20, 3, '2024-10-22 10:06:16', '2024-10-22 10:06:16'),
+(10, 'Eligendi hic saepe quia. Et quibusdam eum ratione vel eveniet nesciunt. Excepturi et expedita neque laudantium. Qui qui ea necessitatibus nemo enim. Quo est omnis quia dignissimos non molestias ut. In magni illum eius id dicta.', NULL, NULL, 21, 5, '2024-10-22 10:06:16', '2024-10-22 10:06:16');
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -250,6 +391,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (25, '2024_10_22_143353_create_orders_table', 9),
 (26, '2024_10_22_150638_create_orders_details_table', 10),
 (27, '2024_10_22_145123_create_orders_histories_table', 11),
+<<<<<<< HEAD
 (29, '2024_10_22_164326_add_product_id_variant_products_table', 12),
 (32, '2024_10_26_063159_add_date_to_carts_table', 13),
 (33, '2024_10_26_064129_add_date_to_orders_table', 14),
@@ -264,6 +406,9 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (48, '2024_10_28_085913_create_order_item_table', 23),
 (49, '2024_10_28_132539_create_carts_table', 24),
 (51, '2024_10_28_134148_create_inventories_table', 25);
+=======
+(29, '2024_10_22_164326_add_product_id_variant_products_table', 12);
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -281,7 +426,10 @@ CREATE TABLE `orders` (
   `phone` varchar(20) DEFAULT NULL,
   `address` varchar(255) DEFAULT NULL,
   `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+<<<<<<< HEAD
   `date` datetime DEFAULT NULL,
+=======
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   `discount_id` bigint(20) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
@@ -291,6 +439,7 @@ CREATE TABLE `orders` (
 -- Đang đổ dữ liệu cho bảng `orders`
 --
 
+<<<<<<< HEAD
 INSERT INTO `orders` (`id`, `order_code`, `status`, `payment_method`, `name`, `email`, `phone`, `address`, `user_id`, `date`, `discount_id`, `created_at`, `updated_at`) VALUES
 (1, 'ABC28TL', 'dgh', 'cod', 'Everardo Marquardt', 'bayer.laverna@dibbert.com', '845-245-7749', '1086 Leola Motorway Suite 265\nShieldsmouth, MA 08739-2458', NULL, NULL, NULL, '2024-10-22 10:08:11', '2024-10-22 10:08:11'),
 (2, 'ABC97UZ', 'dgh', 'cod', 'Derrick Crona', 'xwolf@hotmail.com', '254.299.2723', '8629 Haley Plaza Suite 839\nVivienneshire, KY 91740', NULL, NULL, NULL, '2024-10-22 10:08:11', '2024-10-22 10:08:11'),
@@ -300,10 +449,23 @@ INSERT INTO `orders` (`id`, `order_code`, `status`, `payment_method`, `name`, `e
 (8, 'ABC33PP', 'clh', 'cod', 'Mr. Jackson Sanford I', 'lavern33@hermann.com', '+17065575506', '19310 Renner Mount Suite 281\nNew Isaifort, MT 28811', 3, NULL, NULL, '2024-10-22 10:10:00', '2024-10-22 10:10:00'),
 (9, 'ABC33LY', 'cxn', 'cod', 'Gust Davis Jr.', 'gokeefe@hotmail.com', '(223) 205-2954', '77780 Durgan Way\nWest Athena, CA 67395', NULL, NULL, NULL, '2024-10-22 10:10:00', '2024-10-22 10:10:00'),
 (10, 'ABC00WH', 'dh', 'cod', 'Bradford Kulas', 'garland.hegmann@tromp.net', '1-458-915-2188', '14033 Hertha Mountain Suite 895\nWest Emilio, VA 99794-6280', NULL, NULL, 4, '2024-10-22 10:17:20', '2024-10-22 10:17:20');
+=======
+INSERT INTO `orders` (`id`, `order_code`, `status`, `payment_method`, `name`, `email`, `phone`, `address`, `user_id`, `discount_id`, `created_at`, `updated_at`) VALUES
+(1, 'ABC28TL', 'dgh', 'cod', 'Everardo Marquardt', 'bayer.laverna@dibbert.com', '845-245-7749', '1086 Leola Motorway Suite 265\nShieldsmouth, MA 08739-2458', NULL, NULL, '2024-10-22 10:08:11', '2024-10-22 10:08:11'),
+(2, 'ABC97UZ', 'dgh', 'cod', 'Derrick Crona', 'xwolf@hotmail.com', '254.299.2723', '8629 Haley Plaza Suite 839\nVivienneshire, KY 91740', NULL, NULL, '2024-10-22 10:08:11', '2024-10-22 10:08:11'),
+(3, 'ABC53MQ', 'dh', 'cod', 'Miss Kiara Smith PhD', 'hhand@herman.info', '+1-628-538-4142', '8615 Magdalen Rapid Apt. 971\nHackettmouth, MA 28202', 1, NULL, '2024-10-22 10:08:11', '2024-10-22 10:08:11'),
+(5, 'ABC26YR', 'clh', 'cod', 'Dr. Clara Kuhlman', 'jacobson.hilton@yahoo.com', '985.681.3833', '6193 Albertha Union Suite 786\nSipesstad, OH 10796', 5, NULL, '2024-10-22 10:10:00', '2024-10-22 10:10:00'),
+(6, 'ABC07JQ', 'cxn', 'online', 'Ashly Gerhold', 'roberto90@gaylord.com', '+1 (740) 584-9233', '5181 Torphy Bridge\nPinkieview, OR 84252-9834', 2, 1, '2024-10-22 10:10:00', '2024-10-22 10:10:00'),
+(7, 'ABC00BF', 'dgh', 'online', 'Mr. Dejon Lockman DDS', 'lemuel.nikolaus@reichel.com', '+1-614-849-8688', '2182 O\'Hara Turnpike Suite 111\nDachland, TN 51886-9464', 2, NULL, '2024-10-22 10:10:00', '2024-10-22 10:10:00'),
+(8, 'ABC33PP', 'clh', 'cod', 'Mr. Jackson Sanford I', 'lavern33@hermann.com', '+17065575506', '19310 Renner Mount Suite 281\nNew Isaifort, MT 28811', 3, NULL, '2024-10-22 10:10:00', '2024-10-22 10:10:00'),
+(9, 'ABC33LY', 'cxn', 'cod', 'Gust Davis Jr.', 'gokeefe@hotmail.com', '(223) 205-2954', '77780 Durgan Way\nWest Athena, CA 67395', NULL, NULL, '2024-10-22 10:10:00', '2024-10-22 10:10:00'),
+(10, 'ABC00WH', 'dh', 'cod', 'Bradford Kulas', 'garland.hegmann@tromp.net', '1-458-915-2188', '14033 Hertha Mountain Suite 895\nWest Emilio, VA 99794-6280', NULL, 4, '2024-10-22 10:17:20', '2024-10-22 10:17:20');
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
 --
+<<<<<<< HEAD
 -- Cấu trúc bảng cho bảng `order_items`
 --
 
@@ -316,11 +478,29 @@ CREATE TABLE `order_items` (
   `price` int(11) NOT NULL,
   `quantity` int(11) NOT NULL,
   `total_price` int(11) NOT NULL,
+=======
+-- Cấu trúc bảng cho bảng `orders_details`
+--
+
+CREATE TABLE `orders_details` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `product_name` varchar(100) NOT NULL,
+  `product_variant_image` text NOT NULL,
+  `import_price` int(11) NOT NULL,
+  `listed_price` int(11) NOT NULL,
+  `sale_price` int(11) NOT NULL,
+  `quantity` int(11) NOT NULL,
+  `product_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `variant_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `order_id` bigint(20) UNSIGNED DEFAULT NULL,
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
+<<<<<<< HEAD
 -- Đang đổ dữ liệu cho bảng `order_items`
 --
 
@@ -328,6 +508,54 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `color`, `size`, `pri
 (1, 2, NULL, 'đen', 44, 50995, 8, 407960, '2024-10-28 02:11:06', '2024-10-28 02:11:06'),
 (3, 2, NULL, 'trắng', 41, 50995, 8, 407960, '2024-10-28 02:11:06', '2024-10-28 02:11:06'),
 (4, 1, NULL, 'đen', 36, 50995, 8, 407960, '2024-10-28 02:11:06', '2024-10-28 02:11:06');
+=======
+-- Đang đổ dữ liệu cho bảng `orders_details`
+--
+
+INSERT INTO `orders_details` (`id`, `product_name`, `product_variant_image`, `import_price`, `listed_price`, `sale_price`, `quantity`, `product_id`, `variant_id`, `user_id`, `order_id`, `created_at`, `updated_at`) VALUES
+(4, 'illum', 'https://via.placeholder.com/640x480.png/00ccdd?text=et', 302849, 988567, 437284, 2, NULL, 26, 3, 7, '2024-10-22 10:17:20', '2024-10-22 10:17:20'),
+(5, 'ipsa', 'https://via.placeholder.com/640x480.png/001144?text=magnam', 327388, 567299, 897631, 3, NULL, 19, 3, 5, '2024-10-22 10:17:20', '2024-10-22 10:17:20'),
+(6, 'corrupti', 'https://via.placeholder.com/640x480.png/0077bb?text=ut', 22207, 1879612, 868216, 8, 9, 27, 2, 6, '2024-10-22 10:17:20', '2024-10-22 10:17:20'),
+(7, 'nobis', 'https://via.placeholder.com/640x480.png/0011dd?text=voluptatem', 404560, 272023, 483913, 1, NULL, 24, 5, 1, '2024-10-22 10:17:20', '2024-10-22 10:17:20'),
+(8, 'nostrum', 'https://via.placeholder.com/640x480.png/00ff44?text=eligendi', 574413, 1812433, 92708, 7, 4, 22, 5, 1, '2024-10-22 10:17:20', '2024-10-22 10:17:20'),
+(9, 'nemo', 'https://via.placeholder.com/640x480.png/00dd66?text=pariatur', 857717, 646152, 668943, 2, 5, 24, 1, 9, '2024-10-22 10:18:54', '2024-10-22 10:18:54'),
+(10, 'aut', 'https://via.placeholder.com/640x480.png/005500?text=maiores', 601603, 1715512, 610581, 9, 2, 19, 2, NULL, '2024-10-22 10:18:54', '2024-10-22 10:18:54'),
+(11, 'et', 'https://via.placeholder.com/640x480.png/000077?text=sit', 641352, 821989, 811678, 1, 3, 21, 2, NULL, '2024-10-22 10:18:54', '2024-10-22 10:18:54'),
+(12, 'quod', 'https://via.placeholder.com/640x480.png/00ddcc?text=perferendis', 162168, 428258, 242384, 6, NULL, 25, 4, 1, '2024-10-22 10:18:54', '2024-10-22 10:18:54'),
+(13, 'itaque', 'https://via.placeholder.com/640x480.png/00aaee?text=voluptas', 997135, 1022634, 501893, 4, NULL, 25, 3, 8, '2024-10-22 10:18:54', '2024-10-22 10:18:54'),
+(14, 'voluptas', 'https://via.placeholder.com/640x480.png/005577?text=voluptate', 252218, 1373075, 663562, 6, 1, 26, 4, 6, '2024-10-22 10:21:02', '2024-10-22 10:21:02'),
+(15, 'ut', 'https://via.placeholder.com/640x480.png/0077aa?text=et', 122594, 30240, 624259, 5, NULL, 18, 2, 2, '2024-10-22 10:21:02', '2024-10-22 10:21:02');
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `orders_histories`
+--
+
+CREATE TABLE `orders_histories` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `from_status` varchar(255) NOT NULL,
+  `to_status` varchar(255) NOT NULL,
+  `note` text DEFAULT NULL,
+  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `bill_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `orders_histories`
+--
+
+INSERT INTO `orders_histories` (`id`, `from_status`, `to_status`, `note`, `user_id`, `bill_id`, `created_at`, `updated_at`) VALUES
+(2, 'sint', 'delectus', NULL, NULL, NULL, '2024-10-22 10:47:10', '2024-10-22 10:47:10'),
+(3, 'sit', 'exercitationem', NULL, 1, NULL, '2024-10-22 10:47:10', '2024-10-22 10:47:10'),
+(5, 'quos', 'dolores', NULL, NULL, 10, '2024-10-22 10:48:09', '2024-10-22 10:48:09'),
+(6, 'et', 'inventore', NULL, 1, NULL, '2024-10-22 10:48:09', '2024-10-22 10:48:09'),
+(7, 'aspernatur', 'facilis', 'Hic vitae commodi sunt quae. Aut illo et aut voluptatem velit.', NULL, NULL, '2024-10-22 10:48:09', '2024-10-22 10:48:09'),
+(8, 'sint', 'voluptate', 'Ducimus nihil libero dolor et autem aut quo. Eos placeat est ratione vel. Est placeat beatae quo sit quia.', NULL, NULL, '2024-10-22 10:48:09', '2024-10-22 10:48:09'),
+(9, 'asperiores', 'odit', NULL, 3, NULL, '2024-10-22 10:48:09', '2024-10-22 10:48:09');
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -360,6 +588,7 @@ CREATE TABLE `personal_access_tokens` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+<<<<<<< HEAD
 --
 -- Đang đổ dữ liệu cho bảng `personal_access_tokens`
 --
@@ -369,6 +598,43 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (2, 'App\\Models\\User', 13, 'API Token', '53cfa184a6dd74d2effffab0b5c7af81da4df2953e165d4d13d09aa8a1452d5b', '[\"*\"]', NULL, NULL, '2024-10-29 07:48:07', '2024-10-29 07:48:07'),
 (3, 'App\\Models\\User', 13, 'API Token', '7e218bba1c353707f202b7dd6a45af2e5ffdf11ce022388169078233bfffce53', '[\"*\"]', NULL, NULL, '2024-10-29 07:49:30', '2024-10-29 07:49:30'),
 (4, 'App\\Models\\User', 13, 'API Token', '9087903d8a8033cdfc7765a939ce0dadae8d678ffdd33e4dc33d448f63457eed', '[\"*\"]', NULL, NULL, '2024-10-29 07:58:55', '2024-10-29 07:58:55');
+=======
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `photo_libaries`
+--
+
+CREATE TABLE `photo_libaries` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `path` text NOT NULL,
+  `order` int(11) NOT NULL DEFAULT 1,
+  `type` enum('image','video') NOT NULL,
+  `product_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `slide_id` int(11) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `photo_libaries`
+--
+
+INSERT INTO `photo_libaries` (`id`, `path`, `order`, `type`, `product_id`, `slide_id`, `created_at`, `updated_at`) VALUES
+(4, 'https://via.placeholder.com/640x480.png/002288?text=products+sint', 1, 'image', 5, 5, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(5, 'https://via.placeholder.com/640x480.png/0011aa?text=products+qui', 1, 'image', 10, 1, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(6, 'https://via.placeholder.com/640x480.png/009955?text=products+quam', 1, 'image', 5, 1, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(7, 'https://via.placeholder.com/640x480.png/00cc55?text=products+temporibus', 1, 'video', 1, 1, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(8, 'https://via.placeholder.com/640x480.png/006633?text=products+aut', 1, 'image', 4, 4, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(9, 'https://via.placeholder.com/640x480.png/004411?text=products+quisquam', 1, 'video', 5, 4, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(10, 'https://via.placeholder.com/640x480.png/0011dd?text=products+ut', 1, 'image', 7, 2, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(11, 'https://via.placeholder.com/640x480.png/0000bb?text=products+cumque', 1, 'image', 1, 4, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(12, 'https://via.placeholder.com/640x480.png/001166?text=products+est', 1, 'image', 1, 2, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(13, 'https://via.placeholder.com/640x480.png/00ff77?text=products+deserunt', 1, 'video', 5, 1, '2024-10-22 10:21:22', '2024-10-22 10:21:22'),
+(14, 'https://via.placeholder.com/640x480.png/00aaff?text=products+consequatur', 1, 'video', 5, 5, '2024-10-22 10:21:39', '2024-10-22 10:21:39'),
+(15, 'https://via.placeholder.com/640x480.png/007755?text=products+aut', 1, 'video', 4, 1, '2024-10-22 10:21:39', '2024-10-22 10:21:39'),
+(16, 'https://via.placeholder.com/640x480.png/0099bb?text=products+harum', 1, 'image', 4, 2, '2024-10-22 10:21:39', '2024-10-22 10:21:39');
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -379,10 +645,15 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 CREATE TABLE `posts` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` bigint(20) UNSIGNED NOT NULL,
+<<<<<<< HEAD
   `title` varchar(255) NOT NULL,
   `image` longtext DEFAULT NULL,
   `content` longtext NOT NULL,
   `posting_date` timestamp NULL DEFAULT NULL,
+=======
+  `name` varchar(100) NOT NULL,
+  `description` longtext NOT NULL,
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL
@@ -392,6 +663,7 @@ CREATE TABLE `posts` (
 -- Đang đổ dữ liệu cho bảng `posts`
 --
 
+<<<<<<< HEAD
 INSERT INTO `posts` (`id`, `user_id`, `title`, `image`, `content`, `posting_date`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 2, 'abv', 'images/posts_title_image/abv.png', 'sjdnsncscn', '2024-10-31 00:06:26', '2024-10-27 02:12:46', '2024-10-31 00:06:26', NULL),
 (2, 2, 'Laboriosam necessitatibus aperiam consequatur blanditiis qui officiis atque facilis.', '', 'Fuga minus dolor quae qui in alias. Maiores dolore iure occaecati totam qui nostrum. Necessitatibus ullam qui consequuntur facere et. At est dicta veniam qui qui ut et.\n\nSoluta rem voluptatem nam error odit nihil. Consequatur est suscipit maiores. Qui consequatur molestiae nihil qui corrupti.\n\nQuaerat eum ut tempore et. Officia cupiditate reprehenderit quibusdam est animi. Est qui similique unde consequatur voluptatem numquam. Omnis nam dolore ea fugit commodi blanditiis dolor.', '2012-10-03 08:52:02', '2024-10-27 02:12:46', '2024-10-27 02:12:46', NULL),
@@ -405,6 +677,56 @@ INSERT INTO `posts` (`id`, `user_id`, `title`, `image`, `content`, `posting_date
 (8, 13, 'abc', NULL, 'ssssssssssssssssssss', '2024-10-27 02:58:35', '2024-10-27 02:58:35', '2024-10-27 03:04:25', NULL),
 (10, 13, 'phantunwscsw', 'images/posts_title_image/phantunwscsw.png', 'jnjsncvjsdcjsdncjnc', '2024-10-30 09:09:48', '2024-10-30 09:09:48', '2024-10-30 09:09:48', NULL),
 (11, 13, 'abvsd', 'images/posts_title_image/abvsd_1730358806.jpg', 'sjdnsncscnfdf', '2024-10-31 00:13:26', '2024-10-31 00:08:19', '2024-10-31 00:13:26', NULL);
+=======
+INSERT INTO `posts` (`id`, `user_id`, `name`, `description`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(1, 2, 'Jaeden Halvorson', 'Similique facere quia a ipsum ab. Eos omnis natus totam laborum omnis nobis. Odit minima veritatis doloremque excepturi.', '2024-10-22 10:23:26', '2024-10-22 10:23:26', NULL),
+(2, 4, 'Christelle DuBuque Jr.', 'Eaque qui facilis eius voluptas. Facilis minus laudantium qui aut. Est sint ut dolor voluptas dolorum qui repudiandae est. Quis atque est placeat optio.', '2024-10-22 10:23:26', '2024-10-22 10:23:26', NULL),
+(3, 1, 'Price Mayer', 'Aliquid sed est debitis perspiciatis officiis. Provident est sunt delectus eius perferendis delectus quia et. Sed atque atque excepturi maiores. Quos nobis a omnis velit rerum. Et consequatur saepe est suscipit earum saepe nulla.', '2024-10-22 10:23:26', '2024-10-22 10:23:26', NULL),
+(4, 4, 'Maya Kuvalis', 'Inventore aut quos adipisci eaque facere. Quo quo minima molestiae minus qui voluptatum rerum nostrum.', '2024-10-22 10:23:26', '2024-10-22 10:23:26', NULL),
+(5, 1, 'Gwen Huels', 'Harum fugit rerum sit reprehenderit voluptas aut. Est quia eos neque occaecati. Laborum architecto amet harum saepe perspiciatis ut. Quis sunt mollitia inventore libero dolor enim.', '2024-10-22 10:23:26', '2024-10-22 10:23:26', NULL),
+(6, 3, 'Miss Leola Jacobson Jr.', 'Eveniet est tempora et. Et tempore maiores aperiam voluptate pariatur recusandae. Est itaque magnam non eum qui repudiandae ut. Ut beatae autem excepturi.', '2024-10-22 10:23:29', '2024-10-22 10:23:29', NULL),
+(7, 3, 'Dr. Tyrique Bruen', 'Ducimus voluptatem non repellendus quod id voluptatum. Voluptatem eum repellat earum. Velit deserunt rem exercitationem libero.', '2024-10-22 10:23:29', '2024-10-22 10:23:29', NULL),
+(8, 5, 'Marian Trantow', 'Dolorem nisi eligendi doloribus. Exercitationem cupiditate officia voluptatem rem voluptatibus. Rerum rem sint deserunt assumenda nemo in.', '2024-10-22 10:23:29', '2024-10-22 10:23:29', NULL),
+(9, 4, 'Mr. Raheem Kling', 'Omnis sapiente unde quod ea occaecati beatae. Ratione est ab dicta dolore quisquam velit dolores. Nisi non veniam aut soluta et voluptatem.', '2024-10-22 10:23:29', '2024-10-22 10:23:29', NULL),
+(10, 4, 'Elnora Eichmann', 'Voluptas ea odio exercitationem at ducimus. Iste facilis provident qui ullam consequatur possimus. Non eum eius porro et tempore. Magni illo odit architecto eius.', '2024-10-22 10:23:29', '2024-10-22 10:23:29', NULL),
+(11, 2, 'Junius Feest', 'Quam animi explicabo veritatis eligendi. Repellendus ducimus sit aspernatur voluptas voluptas. In aut temporibus aut aperiam. Fuga voluptatum occaecati fuga alias quia ut.', '2024-10-22 10:30:04', '2024-10-22 10:30:04', NULL),
+(12, 3, 'Arne Rowe', 'Explicabo voluptates aut et. Quos animi tempore aut consequatur rerum. Voluptatem eos nihil et ut sunt rerum voluptas.', '2024-10-22 10:30:04', '2024-10-22 10:30:04', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `post_details`
+--
+
+CREATE TABLE `post_details` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `post_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `title` varchar(255) NOT NULL,
+  `content` longtext NOT NULL,
+  `image` varchar(255) NOT NULL,
+  `comment` longtext DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `post_details`
+--
+
+INSERT INTO `post_details` (`id`, `post_id`, `title`, `content`, `image`, `comment`, `created_at`, `updated_at`) VALUES
+(2, 5, 'Illum saepe quis veritatis odit libero ut omnis.', 'Illo est vitae recusandae nobis ducimus. Nihil alias voluptate enim magnam modi expedita quae. Temporibus doloribus nam et molestiae veniam rerum nostrum. Accusamus voluptas repellat qui similique.', 'https://via.placeholder.com/640x480.png/00dd55?text=photo_libaries+repudiandae', 'Dolorum ipsam rerum aut ipsum. Possimus est quia ab quibusdam sint. Autem aut aperiam dolorum.', '2024-10-22 10:23:29', '2024-10-22 10:23:29'),
+(3, 4, 'Rerum odit eum quia voluptas temporibus rerum magnam.', 'Numquam enim quae veritatis quam. Iste quidem expedita sed ut unde qui est quos. Debitis nobis architecto perferendis magnam deserunt distinctio.', 'https://via.placeholder.com/640x480.png/0022dd?text=photo_libaries+esse', 'Quae aut nemo facere. Ea nostrum error accusantium fuga.', '2024-10-22 10:23:29', '2024-10-22 10:23:29'),
+(4, 1, 'Dolorum dolorem adipisci voluptas fugiat eveniet vel.', 'Sed expedita harum ipsum nisi omnis. Aut omnis autem dolor ad accusamus eos odio tempora.', 'https://via.placeholder.com/640x480.png/00ee44?text=photo_libaries+delectus', 'Impedit nihil possimus ut nemo. Vel rerum dolorem culpa minima.', '2024-10-22 10:23:29', '2024-10-22 10:23:29'),
+(5, 3, 'Architecto esse quia vero.', 'Cupiditate ut autem dolor et. Reprehenderit dignissimos deserunt soluta magnam eligendi pariatur voluptatem. Reprehenderit est minima aut non.', 'https://via.placeholder.com/640x480.png/007744?text=photo_libaries+voluptatem', 'Nesciunt omnis veniam facilis occaecati quas laborum omnis. Eos ut repellendus minima.', '2024-10-22 10:23:29', '2024-10-22 10:23:29'),
+(6, 3, 'Doloremque itaque non asperiores assumenda quam neque.', 'Qui expedita temporibus sit. Dolor minima numquam ipsam quae. Tempore officiis minus odit rerum libero culpa. Optio architecto enim libero nisi hic iste dolore at. Dolor voluptatibus labore sapiente.', 'https://via.placeholder.com/640x480.png/00dd44?text=photo_libaries+voluptatibus', 'Eius iusto omnis impedit voluptatem earum. Id autem libero maiores sint necessitatibus.', '2024-10-22 10:23:29', '2024-10-22 10:23:29'),
+(7, 1, 'Aut libero similique facilis ab eos sed quis.', 'Ut distinctio earum dolor ut illo. Earum veritatis delectus et voluptatem est aperiam. A labore beatae esse tenetur molestiae pariatur. In et voluptatem perspiciatis et dignissimos qui omnis.', 'https://via.placeholder.com/640x480.png/00ff11?text=photo_libaries+est', 'Occaecati porro sed modi ad. Suscipit occaecati quia sint qui. Eum ea ut autem sit in.', '2024-10-22 10:30:04', '2024-10-22 10:30:04'),
+(8, 4, 'Dolorum incidunt tempora saepe porro temporibus voluptatem totam.', 'Accusantium molestiae impedit adipisci et. Aliquam eligendi labore similique eum sed quae. Deserunt a ut aut eius ut quis non repellat. Enim eaque debitis ut fugiat.', 'https://via.placeholder.com/640x480.png/004433?text=photo_libaries+eos', 'Dignissimos voluptatem aut possimus est sint. Laudantium eos quidem eaque.', '2024-10-22 10:30:04', '2024-10-22 10:30:04'),
+(9, 2, 'Et minima laudantium aspernatur incidunt.', 'Veritatis praesentium non laudantium nesciunt et laboriosam. Hic vitae placeat ullam fuga rem. Nihil quo nulla est in et assumenda.', 'https://via.placeholder.com/640x480.png/00cc33?text=photo_libaries+eaque', 'Atque iste qui error et tenetur numquam. Maiores ipsum placeat enim. Quo cum sit tenetur explicabo.', '2024-10-22 10:30:04', '2024-10-22 10:30:04'),
+(10, 4, 'Voluptatem porro perferendis qui labore quisquam animi.', 'Minus sit a corrupti occaecati illo fugiat. Nobis aperiam neque ad blanditiis. Mollitia et sequi cumque dolores inventore natus mollitia. Corporis maxime itaque debitis tempore voluptatum quos.', 'https://via.placeholder.com/640x480.png/0099bb?text=photo_libaries+molestiae', 'Quia iste quasi laborum non delectus. Ad corporis sit eaque inventore.', '2024-10-22 10:30:04', '2024-10-22 10:30:04'),
+(11, 3, 'Error aut aut voluptatibus nihil amet et.', 'Quis maiores voluptatem saepe unde maxime. Quibusdam rerum consequatur distinctio eius. Sit natus omnis tempora qui. Error et dicta et labore repellendus dolorem.', 'https://via.placeholder.com/640x480.png/003388?text=photo_libaries+at', 'Et autem nesciunt sit. Incidunt reiciendis modi sed illo quis. Cupiditate et et qui aut.', '2024-10-22 10:30:04', '2024-10-22 10:30:04'),
+(12, 5, 'Error omnis voluptatem dolorem eum neque magnam iste.', 'Animi sequi aliquam tenetur corporis qui. Porro id aut itaque dolorem corporis nisi. Nihil est dolor fugiat ut quae.', 'https://via.placeholder.com/640x480.png/00ee66?text=photo_libaries+hic', 'Deserunt quas odit hic sint at. Autem libero aut aut.', '2024-10-22 10:31:35', '2024-10-22 10:31:35'),
+(13, 2, 'Non beatae molestias sequi esse sed.', 'Consequatur sunt deserunt labore incidunt soluta vero est. Et voluptates et et dolores illum et sit veniam. Laudantium et voluptatum tempora dolor quos omnis esse.', 'https://via.placeholder.com/640x480.png/0066aa?text=photo_libaries+sunt', 'Omnis eligendi velit occaecati et. Non voluptas quo nihil. Quas accusantium sit eveniet fugit.', '2024-10-22 10:31:35', '2024-10-22 10:31:35');
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -435,6 +757,7 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `product_code`, `name`, `image`, `price`, `short_description`, `description`, `view`, `status`, `is_hot`, `category_id`, `brand_id`, `created_at`, `updated_at`, `deleted_at`) VALUES
+<<<<<<< HEAD
 (73, 'PRO-001', 'Giày Chạy Bộ Nam Nike Pegasus Easyon - Trắng', 'public/images_products/PRO-001.png', 3890000.00, 'Nhãn hiệu: Nike\r\nSKU: PRO-001', 'GIÀY CHẠY BỘ NAM NIKE PEGASUS EASYON\nGiày chạy bộ Nike Pegasus Easyon mang đến trải nghiệm thoải mái và năng động cho những cuộc chạy hàng ngày. Với đệm phản hồi tốt nhờ công nghệ Air Zoom và foam ReactX, giày giúp tiết kiệm trọng lượng và tối ưu hóa độ thông thoáng với phần lưới cải tiến. Thiết kế lấy cảm hứng từ Bill Bowerman, với logo Swoosh đốm và bản phác thảo chân bên trong, nhắc nhở chúng ta về hành trình đã qua trong khi tiếp tục tiến bước!', 0, 'active', 'yes', 1, 1, NULL, NULL, NULL),
 (74, 'PRO-002', 'Giày Chạy Bộ Nam Nike Invincible 3 - Trắng', 'public/images_products/PRO-002.png', 5809000.00, 'Nhãn hiệu: Nike\r\nSKU: PRO-002', 'GIÀY CHẠY BỘ NAM NIKE INVINCIBLE 3\nGiày chạy bộ Nike Invincible 3 với độ đệm tối đa cùng khả năng hỗ trợ hoàn hảo cho từng bước chuyển động mang đến cho bạn sự thoải mái vượt trội chưa từng có. Được thiết kế theo tiêu chuẩn của các vận động viên xuất sắc, lớp bọt ZoomX siêu nhẹ và nhạy bén giúp bạn tự tin bứt phá trên mọi cung đường. Sẵn sàng cho những cuộc đua tiếp theo với cảm giác tràn đầy năng lượng!', 0, 'active', 'yes', 1, 1, NULL, NULL, NULL),
 (75, 'PRO-003', 'Giày Chạy Bộ Nữ Nike Flex Experience Run 12 - Trắng', 'public/images_products/PRO-003.png', 1426000.00, 'Nhãn hiệu: Nike \r\nSKU: PRO-003\r\n                ', 'GIÀY CHẠY BỘ NỮ NIKE FLEX EXPERIENCE RUN 12 - TRẮNG\nGiày Chạy Bộ Nữ Nike Flex Experience Run 12 là sự lựa chọn hoàn hảo cho những bạn gái yêu thích cảm giác thoải mái, tự do trong khi chạy bộ. Nếu bạn đang tìm kiếm một đôi giày chạy bộ nhẹ nhàng, linh hoạt, hỗ trợ vừa đủ thì Giày Chạy Bộ Nữ Nike Flex Experience Run 12 chính là lựa chọn lý tưởng.\n\nTHÔNG SỐ\nThiết kế tối giản, gọn nhẹ, ôm vừa vặn theo hình dạng bàn chân\nRãnh linh hoạt trên đế ngoài giúp bàn chân chuyển động tự do hỗ trợ bám đường\nCấu trúc đế giữa có độ cao thấp giảm thiểu trọng lượng tổng thể\nThân giày mềm mại, ôm chân, thoáng khí\nMã sản phẩm: PRO-003', 0, 'active', 'yes', 1, 1, NULL, NULL, NULL),
@@ -455,6 +778,18 @@ INSERT INTO `products` (`id`, `product_code`, `name`, `image`, `price`, `short_d
 (90, 'PRO-018', 'Giày Chạy Bộ Nữ New Balance Fresh Foam X 860V12 - Đen', 'public/images_products/PRO-018.png', 1315000.00, 'Nhãn hiệu: Neu Balance \r\nSKU: PRO-018', 'GIÀY CHẠY BỘ NỮ NEW BALANCE FRESH FOAM X 860V12\nGiày chạy bộ nam 860v12 được thiết kế để hỗ trợ bền bỉ và thoải mái. Đế giữa của Fresh Foam cung cấp lớp đệm siêu mềm, kết hợp với các công nghệ vượt trội khác tạo nên một vẻ ngoài đầy thời trang, gọn nhẹ và hỗ trợ bạn tối đa trên mỗi chặng đường.\n\nTHÔNG SỐ \nĐệm đế giữa Fresh Foam được thiết kế mang lại một chuyến đi siêu êm ái và nhẹ nhàng\nPhần trên được thiết kế lưới kết hợp chi tiết thêu ở một số vị trí \nĐệm gót chân đúc ở đế ngoài giúp kiểm soát chuyển động của gót chân \nĐế ngoài phần bàn chân trước bằng cao su thổi \nChi tiết phản quang \nMã sản phẩm: PRO-018', 0, 'active', 'yes', 1, 6, NULL, NULL, NULL),
 (91, 'PRO-019', 'Giày Chạy Bộ Nữ New Balance Fresh Foam X 880V13 - Trắng', 'public/images_products/PRO-019.png', 2055000.00, 'Nhãn hiệu: Neu Balance \r\nSKU: PRO-019', 'GIÀY THỂ THAO NỮ NEW BALANCE FRESH FOAM X 880V13 / W880V13\nChuẩn bị trải nghiệm chạy độc đáo với Giày Thể Thao Nữ New Balance Fresh Foam X 880V13 / W880V13. Đôi giày này kết hợp sự thoải mái vượt trội từ đế giữa Fresh Foam X và độ bền cao su NDurance, giúp bạn luôn tự tin và thoải mái trong mọi bước chạy. Với thiết kế hiện đại và thanh lịch, đây chắc chắn là đôi giày hoàn hảo cho cả mục đích hàng ngày và chạy bộ.\n\nTHÔNG SỐ\nĐế giữa Fresh Foam X với khoảng 3% thành phần sinh học mang đến trải nghiệm đệm tốt nhất từ Fresh Foam cho sự thoải mái không giới hạn\nUpper được thiết kế bằng lưới kỹ thuật số mang đến cảm giác hiện đại, tối ưu hóa sự vừa vặn và thoải mái.\nCông nghệ đế ngoài cao su NDurance mang đến độ bền vượt trội ở các khu vực chịu áp lực cao để kéo dài tuổi thọ của đôi giày.\nKhoảng cách đế giữa 10mm (xấp xỉ)\nTrọng lượng 238 gram (8.4 oz)\nMã sản phẩm: PRO-019', 0, 'active', 'yes', 1, 6, NULL, NULL, NULL),
 (92, 'PRO-020', 'Giày Chạy Bộ Nam New Balance Fresh Foam Roav V2 - Đen', 'public/images_products/PRO-020.png', 737000.00, 'Nhãn hiệu: Neu Balance \r\nSKU: PRO-020', 'GIÀY CHẠY BỘ NAM NEW BALANCE FRESH FOAM ROAV V2\n\nCho dù bạn đang tập gym hay dạo phố, hãy nâng phong cách thể thao của bạn lên một tầm cao mới với giày sneaker nữ Fresh Foam Roav v2. Màu sắc năng động sẽ tạo sự mạnh mẽ cho bước đi của bạn, với chất liệu tổng hợp và lưới thoáng khí giúp bạn thoải mái suốt cả ngày dài. Đệm giữa Fresh Foam và đế ngoài bằng cao su mềm mại giúp bạn đi được quãng đường xa.\n\nTHÔNG SỐ \n\nĐệm đế giữa Ground Contact Fresh Foam với vỏ đế ngoài bằng cao su mang đến một chuyến đi siêu đệm, nhẹ trong khi cung cấp khả năng chống mài mòn khi cần thiết\nPhần trên (upper) đan sành điệu với các chi tiết bằng da\nGối hỗ trợ gót chân để mang cả ngày\nChênh lệch: 8 mm\nMã sản phẩm: PRO-020', 0, 'active', 'yes', 1, 6, NULL, NULL, NULL);
+=======
+(1, 'Ut quia.', 'Pariatur a aut.', '', 6660123.00, 'Asperiores soluta et inventore fugiat est omnis maiores aliquid itaque qui saepe sed non.', 'Earum aut quae eos repudiandae. Tempora eos exercitationem ipsum ut eos. Nostrum quasi accusamus repellendus at. Quia et culpa aut tempore aliquid.', 0, 'active', 'yes', 3, 6, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL),
+(2, 'Illo aut.', 'Temporibus aut debitis id ex.', '', 4998687.00, 'Rem accusamus saepe sunt qui est vitae quas eum.', 'Est iste ipsam reprehenderit labore id et eaque. Iusto amet consequuntur repellendus. Et omnis corrupti ut hic deleniti odit voluptas odio. Qui dolor ut libero quia odit excepturi laborum. Voluptates voluptatem explicabo quod voluptates perferendis architecto.', 0, 'active', 'yes', 5, 1, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL),
+(3, 'Sint qui.', 'Ut aut et qui.', '', 8675057.00, 'Explicabo eos nisi alias odit omnis illum dolor explicabo.', 'Voluptatem dignissimos commodi aut provident fuga cupiditate. Quia quos aliquam voluptatem voluptates quis omnis. Voluptatem temporibus impedit laboriosam modi animi possimus.', 0, 'active', 'no', 3, 1, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL),
+(4, 'Omnis non.', 'Et repellendus qui beatae.', '', 699161.00, 'Incidunt in explicabo qui sit inventore nesciunt repudiandae qui.', 'Tempore optio consequuntur est doloremque. Mollitia repellat nostrum est. Non quo tempora vel temporibus deleniti.', 0, 'active', 'yes', 5, 6, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL),
+(5, 'Vitae.', 'Sunt eaque doloribus.', '', 2102720.00, 'Aut impedit eos earum amet et dolorum.', 'Quo sunt et esse et. Nemo harum nobis vel ea mollitia fuga. Qui quaerat ipsum dolor reprehenderit aut aut. Autem aut dolore ea.', 0, 'active', 'no', 4, 5, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL),
+(6, 'Dolor.', 'Natus occaecati nulla et dolores.', '', 370978.00, 'Recusandae sit labore praesentium neque odio id.', 'Voluptatum officiis vel iusto repellendus omnis quaerat quo. Ab voluptatem earum eligendi alias beatae aut eos. Ipsa ut architecto rerum aliquid cumque ut est.', 0, 'active', 'no', 4, 2, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL),
+(7, 'Tenetur.', 'Nostrum eos repellendus pariatur.', '', 1902442.00, 'Vitae delectus mollitia accusamus omnis et non quisquam libero ut id rerum.', 'Doloribus dicta velit deserunt qui non culpa commodi debitis. Eaque voluptas optio aperiam est quasi. Alias cupiditate voluptates sit rem est deleniti est.', 0, 'active', 'yes', 4, 5, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL),
+(8, 'Qui.', 'Amet doloremque.', '', 9403703.00, 'Qui fugit natus voluptas ut dolor enim rem adipisci non quia tempora delectus consequatur.', 'Et dolores iure magni. Sit amet quo omnis reprehenderit neque laudantium. Neque ea ut velit et aperiam.', 0, 'active', 'yes', 4, 3, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL),
+(9, 'Cumque.', 'Ut aut et error veritatis.', '', 6193423.00, 'Maxime molestiae assumenda sunt officiis et in rerum doloribus qui reiciendis vitae voluptatum.', 'Et ad adipisci rerum consequatur aut doloremque rerum id. Assumenda nihil pariatur placeat numquam laborum quia nisi qui. Rerum quo delectus qui perferendis fugit commodi delectus dolores. Doloremque mollitia est eligendi dolor ut.', 0, 'active', 'yes', 3, 1, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL),
+(10, 'Aut.', 'Commodi numquam sint consectetur.', '', 8340342.00, 'Totam id ut distinctio voluptatum quas nisi quo illum aut.', 'Quisquam et et quasi sint ut consequatur. Quam est dolorum consequatur reprehenderit et distinctio quisquam velit. Quam maiores porro nesciunt in fugiat voluptatum. Perferendis aliquam nisi qui vitae autem autem. Eaque hic pariatur natus est error nobis.', 0, 'active', 'yes', 3, 5, '2024-10-22 09:40:04', '2024-10-22 09:40:04', NULL);
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -469,20 +804,155 @@ CREATE TABLE `reviews` (
   `user_id` bigint(20) UNSIGNED DEFAULT NULL,
   `product_id` bigint(20) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
+<<<<<<< HEAD
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL
+=======
+  `updated_at` timestamp NULL DEFAULT NULL
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `reviews`
 --
 
+<<<<<<< HEAD
 INSERT INTO `reviews` (`id`, `star`, `content`, `user_id`, `product_id`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (3, '1', 'Illum sit inventore magni veniam repudiandae ut aspernatur ex. Tempore distinctio in quis ipsam.', 4, NULL, '2024-10-22 10:38:47', '2024-10-22 10:38:47', NULL),
 (4, '5', 'Eius nobis quos enim dolor qui. Alias officiis laboriosam nulla delectus laudantium eos. Repellendus et qui neque aspernatur facilis voluptatem sed. Sit ab excepturi tenetur corrupti omnis sed.', 4, NULL, '2024-10-22 10:38:47', '2024-10-22 10:38:47', NULL),
 (5, '3', 'Maxime ipsum ratione atque enim consequatur ea voluptatum. Est et eligendi soluta ea. Eos numquam et totam. Eligendi earum quam ab excepturi ex.', 3, NULL, '2024-10-22 10:38:47', '2024-10-22 10:38:47', NULL),
 (6, '5', 'Rerum itaque veritatis eius. Delectus officia est velit sunt. Saepe voluptatem ab sunt eveniet commodi ut. Quibusdam velit quos eum facilis rerum.', NULL, NULL, '2024-10-22 10:38:47', '2024-10-22 10:38:47', NULL),
 (7, '5', 'Et rerum nihil delectus sed. Cumque et aut eligendi sint dolorem laborum. Aut rem repudiandae eos animi quo commodi laborum. Pariatur aspernatur minima occaecati nihil et.', 4, NULL, '2024-10-22 10:38:47', '2024-10-27 00:48:32', NULL);
+=======
+INSERT INTO `reviews` (`id`, `star`, `content`, `user_id`, `product_id`, `created_at`, `updated_at`) VALUES
+(3, '1', 'Illum sit inventore magni veniam repudiandae ut aspernatur ex. Tempore distinctio in quis ipsam.', 4, 2, '2024-10-22 10:38:47', '2024-10-22 10:38:47'),
+(4, '5', 'Eius nobis quos enim dolor qui. Alias officiis laboriosam nulla delectus laudantium eos. Repellendus et qui neque aspernatur facilis voluptatem sed. Sit ab excepturi tenetur corrupti omnis sed.', 4, 7, '2024-10-22 10:38:47', '2024-10-22 10:38:47'),
+(5, '3', 'Maxime ipsum ratione atque enim consequatur ea voluptatum. Est et eligendi soluta ea. Eos numquam et totam. Eligendi earum quam ab excepturi ex.', 3, 5, '2024-10-22 10:38:47', '2024-10-22 10:38:47'),
+(6, '5', 'Rerum itaque veritatis eius. Delectus officia est velit sunt. Saepe voluptatem ab sunt eveniet commodi ut. Quibusdam velit quos eum facilis rerum.', 1, 3, '2024-10-22 10:38:47', '2024-10-22 10:38:47'),
+(7, '5', 'Et rerum nihil delectus sed. Cumque et aut eligendi sint dolorem laborum. Aut rem repudiandae eos animi quo commodi laborum. Pariatur aspernatur minima occaecati nihil et.', 4, 7, '2024-10-22 10:38:47', '2024-10-22 10:38:47');
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `roles`
+--
+
+CREATE TABLE `roles` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(20) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `roles`
+--
+
+INSERT INTO `roles` (`id`, `name`, `created_at`, `updated_at`) VALUES
+(1, 'Admin', NULL, NULL),
+(2, 'Employee', NULL, NULL),
+(3, 'User', NULL, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `sizes`
+--
+
+CREATE TABLE `sizes` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `sizes`
+--
+
+INSERT INTO `sizes` (`id`, `name`) VALUES
+(1, '36'),
+(2, '37'),
+(3, '38'),
+(4, '39'),
+(5, '40'),
+(6, '41'),
+(7, '42'),
+(8, '43'),
+(9, '44'),
+(10, '45');
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `slides`
+--
+
+CREATE TABLE `slides` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `arrow` enum('on','off') NOT NULL,
+  `dots` enum('on','off') NOT NULL,
+  `auto_play` enum('on','off') NOT NULL,
+  `speed` int(11) NOT NULL DEFAULT 3000,
+  `fade` enum('on','off') NOT NULL,
+  `active` enum('on','off') NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `slides`
+--
+
+INSERT INTO `slides` (`id`, `name`, `arrow`, `dots`, `auto_play`, `speed`, `fade`, `active`, `created_at`, `updated_at`) VALUES
+(1, 'Minima itaque reprehenderit hic animi rem. Voluptatem nisi a quo porro debitis.', 'off', 'off', 'off', 3000, 'on', 'on', '2024-10-22 10:18:51', '2024-10-22 10:18:51'),
+(2, 'Ex nihil et veritatis et. Eius aut eius rem commodi ad veniam molestias.', 'on', 'on', 'on', 3000, 'off', 'on', '2024-10-22 10:18:51', '2024-10-22 10:18:51'),
+(3, 'Libero rerum sed dolorem quia nobis non. Pariatur consequatur eum eos commodi.', 'off', 'off', 'off', 3000, 'off', 'off', '2024-10-22 10:18:51', '2024-10-22 10:18:51'),
+(4, 'Tempore ut quia ea quis. Quas et et est quia dicta voluptatem aut. Iusto vel nobis sint.', 'off', 'on', 'off', 3000, 'off', 'on', '2024-10-22 10:18:51', '2024-10-22 10:18:51'),
+(5, 'Magnam et qui occaecati. Accusamus autem dolores et ullam esse vero. A ipsa qui omnis eos.', 'on', 'on', 'on', 3000, 'off', 'off', '2024-10-22 10:18:51', '2024-10-22 10:18:51'),
+(6, 'Modi dolor nobis quia dicta incidunt possimus dicta reiciendis. In illo eum quis molestiae.', 'on', 'off', 'on', 3000, 'on', 'on', '2024-10-22 10:38:47', '2024-10-22 10:38:47'),
+(7, 'Dolor sunt dolores ut porro. Maiores vitae quia magnam consequatur dolorum debitis ipsam harum.', 'on', 'on', 'on', 3000, 'on', 'on', '2024-10-22 10:38:47', '2024-10-22 10:38:47'),
+(8, 'Hic quis alias qui itaque quod quia autem repellat. Iste eaque repellat labore nisi laboriosam.', 'off', 'off', 'on', 3000, 'on', 'off', '2024-10-22 10:38:47', '2024-10-22 10:38:47'),
+(9, 'Voluptates ut excepturi atque consequatur. Dignissimos explicabo perferendis ut id ea soluta.', 'off', 'on', 'off', 3000, 'off', 'on', '2024-10-22 10:38:47', '2024-10-22 10:38:47'),
+(10, 'Soluta delectus ut dolores aperiam. A iure mollitia sed id fuga labore.', 'on', 'off', 'on', 3000, 'off', 'off', '2024-10-22 10:38:47', '2024-10-22 10:38:47');
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `suppliers`
+--
+
+CREATE TABLE `suppliers` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `image` varchar(255) NOT NULL,
+  `email` varchar(50) NOT NULL,
+  `phone` varchar(20) NOT NULL,
+  `address` varchar(255) NOT NULL,
+  `description` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `suppliers`
+--
+
+INSERT INTO `suppliers` (`id`, `name`, `image`, `email`, `phone`, `address`, `description`, `created_at`, `updated_at`) VALUES
+(1, 'Bartell, Prosacco and Anderson', '', 'alba.lemke@example.org', '(210) 232-7233', '35317 Kane Wall\nWest Luisaport, HI 45044-2580', 'Vitae totam vel reprehenderit distinctio eum sed. In est omnis consequatur qui reprehenderit sed soluta. Aspernatur asperiores cupiditate illo sint aut nam qui.', '2024-10-22 10:49:01', '2024-10-22 10:49:01'),
+(2, 'Auer-Abbott', '', 'judson.johnson@example.com', '+13143182847', '85155 Dicki Common\nEast Barney, FL 45173', 'Exercitationem qui quasi tenetur et. Voluptatem corrupti eum repudiandae nihil inventore dolorum optio. Itaque rem itaque maxime necessitatibus. Provident laudantium et assumenda.', '2024-10-22 10:49:01', '2024-10-22 10:49:01'),
+(3, 'Konopelski, Frami and Witting', '', 'pjones@example.org', '+16789476973', '309 Jacobson Cove Apt. 144\nBernhardside, VT 10728-4200', 'Non in ducimus nobis natus soluta eum doloribus. Nesciunt corrupti facere consequatur asperiores voluptas. Qui eaque sed omnis qui. Cupiditate enim eos id impedit quo vel in.', '2024-10-22 10:49:01', '2024-10-22 10:49:01'),
+(4, 'Kunze Group', '', 'verla.wolf@example.com', '1-256-962-0782', '60149 Effertz Junction\nPort Kieran, ND 54179', 'Non et suscipit veritatis distinctio. Veniam enim at itaque sit et.', '2024-10-22 10:49:01', '2024-10-22 10:49:01'),
+(5, 'Hermann-Boehm', '', 'alisha82@example.org', '+1.870.838.8101', '187 Boyle Corners\nKylietown, OH 40049-8595', 'Cumque sequi sed similique architecto. Nam dolorem nulla recusandae voluptas libero magnam. Doloremque ea aperiam tempore ratione harum suscipit.', '2024-10-22 10:49:22', '2024-10-22 10:49:22'),
+(6, 'Bednar-Schmidt', '', 'walker60@example.org', '480.375.1125', '43203 Ortiz Manor Suite 421\nNorth Dallaschester, CA 62821', 'Illum ducimus ut nam rerum dolorum. Quisquam perspiciatis odit quos voluptas qui possimus.', '2024-10-22 10:49:22', '2024-10-22 10:49:22'),
+(7, 'Stoltenberg, Sipes and Kling', '', 'florence37@example.net', '+1-308-843-8906', '21357 Edwina Walk Apt. 084\nNorth Eunaport, ID 22050', 'Temporibus cum cum iure doloribus. Recusandae atque architecto quia maiores natus.', '2024-10-22 10:49:22', '2024-10-22 10:49:22'),
+(8, 'Thompson Ltd', '', 'cebert@example.com', '1-218-801-2200', '5668 Clovis Knolls\nAngelinamouth, OR 65610-2970', 'Id aut quia sed et explicabo dolore. Rem voluptatem ea nisi quas qui.', '2024-10-22 10:49:22', '2024-10-22 10:49:22'),
+(9, 'Ullrich-Romaguera', '', 'ppfannerstill@example.org', '458-822-8841', '7850 Wellington Cliffs Suite 091\nLake Westleybury, NY 91139-6042', 'Hic quia iure blanditiis. Omnis expedita adipisci sit cupiditate rerum.', '2024-10-22 10:49:22', '2024-10-22 10:49:22'),
+(10, 'Hamill, Ebert and Rice', '', 'qdaugherty@example.com', '878.960.4751', '9650 Stehr Fields\nWolfffurt, WA 20275-2235', 'Molestiae praesentium nihil amet et iure. Autem assumenda reprehenderit iusto fugit vel corrupti. Aut suscipit eos minus neque voluptas.', '2024-10-22 10:49:22', '2024-10-22 10:49:22'),
+(11, 'Quigley, Kassulke and Simonis', '', 'marta36@example.net', '+1-304-688-6453', '7910 Kaylin Ferry\nFeeneybury, IN 42369-1906', 'Delectus veritatis delectus maiores eos et ea quod. Laborum vel qui numquam. Ab qui praesentium vel eum voluptatum sapiente. Sunt explicabo et minus voluptates.', '2024-10-22 10:49:22', '2024-10-22 10:49:22'),
+(12, 'Maggio Ltd', '', 'josiah57@example.net', '1-720-664-6382', '79781 Junior Glen Apt. 151\nKevinstad, WA 05664-7661', 'Id magnam mollitia esse ut ut dolores. Est magni iure deserunt soluta laboriosam. Molestias officia incidunt voluptatem.', '2024-10-22 10:49:22', '2024-10-22 10:49:22'),
+(13, 'Powlowski Ltd', '', 'zwitting@example.org', '+1.341.207.7765', '6940 Arnoldo Keys\nSouth Arthur, PA 62266', 'Ut deserunt minus eum eveniet. Et pariatur rem expedita omnis quidem. Voluptatem aut sunt aut voluptates odio. Atque voluptas nemo deleniti.', '2024-10-22 10:49:22', '2024-10-22 10:49:22'),
+(14, 'Koepp-Friesen', '', 'ned.mann@example.net', '1-407-220-9803', '3404 Leuschke Harbor\nEast Hector, LA 52631', 'Ut culpa id eaque in. Fuga numquam suscipit qui.', '2024-10-22 10:49:22', '2024-10-22 10:49:22');
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -501,7 +971,11 @@ CREATE TABLE `users` (
   `address` varchar(255) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `status` enum('active','deactive') NOT NULL DEFAULT 'active',
+<<<<<<< HEAD
   `role` enum('admin','employee','user') NOT NULL,
+=======
+  `role_id` enum('1','2','3') NOT NULL DEFAULT '3',
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   `remember_token` varchar(100) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -512,6 +986,7 @@ CREATE TABLE `users` (
 -- Đang đổ dữ liệu cho bảng `users`
 --
 
+<<<<<<< HEAD
 INSERT INTO `users` (`id`, `user_code`, `name`, `email`, `email_verified_at`, `phone`, `image`, `address`, `password`, `status`, `role`, `remember_token`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (13, 'USER-BMC964', 'admin', 'admin@gmail.com', NULL, '0123456789', '', 'Hà Nội', '$2y$10$ANHRejTZCPfVzeWVcdrki.N2g8iYAaZp.RJ4TDdHqClAFC1WvMjOC', 'active', 'admin', NULL, '2024-10-26 09:49:37', '2024-10-26 09:49:37', NULL),
 (14, 'USER-YLM795', 'hihi', 'haha@gmail.com', NULL, '01222222222', '', 'HN', '$2y$10$1WmRQtxF3ADL1xYaW6KXd.79OUwjgowpvyNyKQH8xu6FfSfPN6OV2', 'active', 'admin', NULL, '2024-10-28 02:23:01', '2024-10-28 02:30:11', NULL),
@@ -525,6 +1000,14 @@ INSERT INTO `users` (`id`, `user_code`, `name`, `email`, `email_verified_at`, `p
 (32, 'USER-HZV998', 'abc', 'acsc@gmail.coms', NULL, '00000000000', 'images/JtX1HVbPhCiZL6t3B5FjpDQ3b70kSnvdvENJ23EK.png', 'hnkh', '$2y$10$4rFLRKT5ysFtU54yFp/LseUDZF/tWh/659cMFRd8o4UmStp0lySo.', 'active', 'user', NULL, '2024-10-31 01:33:12', '2024-10-31 01:33:12', NULL),
 (34, 'USER-Z7P418', 'abc', 'acssc@gmail.coms', NULL, '00000000000', 'images/avatar_users/USER-Z7P418_abc_1730368866.png', 'hnkh', '$2y$10$.5MIfy7dGv7EuDk40SgH6usaqGZisAJ7pgAL4ZQ7CbH3I94dYxJr2', 'active', 'user', NULL, '2024-10-31 01:54:43', '2024-10-31 03:01:07', NULL),
 (36, 'USER-P11723', 'abc', 'acsspc@gmail.coms', NULL, '00000000000', NULL, 'hnkh', '$2y$10$36pUeqUBFYBsI84OSAtT6u2LgX7DwgxNRPFVjbAKvMTl4wPyoozqC', 'active', 'user', NULL, '2024-11-01 08:47:43', '2024-11-01 09:24:17', NULL);
+=======
+INSERT INTO `users` (`id`, `user_code`, `name`, `email`, `email_verified_at`, `phone`, `image`, `address`, `password`, `status`, `role_id`, `remember_token`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(1, 'Ut repellendus.', 'Mr. Zackary Walter', 'hill.eleanore@example.com', NULL, '928-755-7897', '', '20937 Bahringer Gardens\nNew Ardith, UT 62767-2560', '$2y$10$TMg0pTH1zPUo0ALHWw2D9e4VZ2DYcYSzhz.5W3BwfTTcCyRL4zUs6', 'active', '3', 'uvKJVAlibs', '2024-10-22 09:36:12', '2024-10-22 09:36:12', NULL),
+(2, 'Ea ut illum et.', 'Urban Upton', 'gmosciski@example.org', NULL, '1-803-514-3171', '', '4069 Lesch Stream\nWest Flavieville, AZ 60631-6231', '$2y$10$zI8sbDOuGyYYQ0mH649Ff.z82CoPD1K/Tico9R9saBF4utE/DrrDi', 'active', '2', 'PN7YU0NR5o', '2024-10-22 09:36:12', '2024-10-22 09:36:12', NULL),
+(3, 'Velit similique.', 'Prof. Gerda Reilly Jr.', 'tate69@example.net', NULL, '872-974-4177', '', '2973 Schmitt Prairie Apt. 156\nLake Shayne, AZ 59141', '$2y$10$7BdeQyiCHC0eBrjuOZ8yDOtyu1YVLmujwrohvop0OiKdvbpOshOYK', 'active', '3', 'OPV6RJf0EW', '2024-10-22 09:36:12', '2024-10-22 09:36:12', NULL),
+(4, 'Consequatur porro.', 'Anahi Cormier', 'effie40@example.com', NULL, '+1.878.784.4062', '', '468 Randy Mall\nErnieview, WY 27363', '$2y$10$rzj35KZcVH6711EfppJhmeAVRO2JzCyHWXZdBgQxJckQjyPWQM5oK', 'active', '1', '3XlV3GhgJw', '2024-10-22 09:36:12', '2024-10-22 09:36:12', NULL),
+(5, 'Optio est.', 'Alexzander Prohaska III', 'zula.feil@example.net', NULL, '+1 (308) 614-9199', '', '1568 Kohler Mountains\nPort Patrick, WV 97282-4378', '$2y$10$SSRAhX7YEw/pilw0RySTTuasB9ZO13Ugy4jipJawSQbA7j1bGToai', 'active', '1', 'ggWykt9bQu', '2024-10-22 09:36:12', '2024-10-22 09:36:12', NULL);
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -535,6 +1018,7 @@ INSERT INTO `users` (`id`, `user_code`, `name`, `email`, `email_verified_at`, `p
 CREATE TABLE `variant_products` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `image` text NOT NULL,
+<<<<<<< HEAD
   `sale_price` decimal(10,2) NOT NULL,
   `quantity` int(11) NOT NULL,
   `stock` int(11) NOT NULL,
@@ -543,6 +1027,18 @@ CREATE TABLE `variant_products` (
   `product_id` bigint(20) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+=======
+  `import_price` decimal(10,2) NOT NULL,
+  `listed_price` decimal(10,2) NOT NULL,
+  `sale_price` decimal(10,2) NOT NULL,
+  `quantity` int(11) NOT NULL,
+  `stock` int(11) NOT NULL,
+  `color_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `size_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `product_id` bigint(20) UNSIGNED NOT NULL,
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   `deleted_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -550,6 +1046,7 @@ CREATE TABLE `variant_products` (
 -- Đang đổ dữ liệu cho bảng `variant_products`
 --
 
+<<<<<<< HEAD
 INSERT INTO `variant_products` (`id`, `image`, `sale_price`, `quantity`, `stock`, `color`, `sizes`, `product_id`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, '', 6936624.00, 401, 11, 'đen', '45', NULL, '2024-10-28 01:48:24', '2024-10-28 01:48:24', NULL),
 (2, '', 3904167.00, 243, 39, 'trắng', '39', NULL, '2024-10-28 01:54:18', '2024-10-28 01:54:18', NULL),
@@ -562,6 +1059,19 @@ INSERT INTO `variant_products` (`id`, `image`, `sale_price`, `quantity`, `stock`
 (9, '', 2115348.00, 318, 13, 'trắng', '42', NULL, '2024-10-28 01:54:18', '2024-10-28 01:54:18', NULL),
 (10, '', 9034731.00, 135, 16, 'trắng', '38', NULL, '2024-10-28 01:54:18', '2024-10-28 01:54:18', NULL),
 (11, '', 1310225.00, 162, 15, 'đen', '36', NULL, '2024-10-28 01:54:18', '2024-10-28 01:54:18', NULL);
+=======
+INSERT INTO `variant_products` (`id`, `image`, `import_price`, `listed_price`, `sale_price`, `quantity`, `stock`, `color_id`, `size_id`, `created_at`, `updated_at`, `product_id`, `deleted_at`) VALUES
+(18, '', 5093490.00, 5143490.00, 4902438.00, 356, 47, 3, 6, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 10, NULL),
+(19, '', 6435529.00, 6485529.00, 6396839.00, 483, 11, 1, 9, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 8, NULL),
+(20, '', 537800.00, 587800.00, -171676.00, 483, 41, 9, 3, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 10, NULL),
+(21, '', 9949336.00, 9999336.00, 9122990.00, 282, 27, 9, 7, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 2, NULL),
+(22, '', 4441137.00, 4491137.00, 3658273.00, 80, 39, 3, 6, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 2, NULL),
+(23, '', 4162272.00, 4212272.00, 4047033.00, 450, 39, 9, 8, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 3, NULL),
+(24, '', 2074117.00, 2124117.00, 1496667.00, 464, 33, 4, 3, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 4, NULL),
+(25, '', 6797024.00, 6847024.00, 6217341.00, 115, 14, 4, 8, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 4, NULL),
+(26, '', 4536413.00, 4586413.00, 3664541.00, 335, 49, 7, 6, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 6, NULL),
+(27, '', 1731571.00, 1781571.00, 1307936.00, 187, 38, 2, 8, '2024-10-22 10:02:36', '2024-10-22 10:02:36', 1, NULL);
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 -- --------------------------------------------------------
 
@@ -572,6 +1082,10 @@ INSERT INTO `variant_products` (`id`, `image`, `sale_price`, `quantity`, `stock`
 CREATE TABLE `vouchers` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `discount_code` varchar(20) NOT NULL,
+<<<<<<< HEAD
+=======
+  `permanent` tinyint(1) DEFAULT NULL,
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   `percent` decimal(5,2) DEFAULT NULL,
   `condition` longtext NOT NULL,
   `status` enum('active','deactive') NOT NULL,
@@ -579,7 +1093,11 @@ CREATE TABLE `vouchers` (
   `end_date` date NOT NULL,
   `limit` text DEFAULT NULL,
   `product_ids` varchar(40) NOT NULL,
+<<<<<<< HEAD
   `user_ids` bigint(20) UNSIGNED DEFAULT NULL,
+=======
+  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -588,12 +1106,50 @@ CREATE TABLE `vouchers` (
 -- Đang đổ dữ liệu cho bảng `vouchers`
 --
 
+<<<<<<< HEAD
 INSERT INTO `vouchers` (`id`, `discount_code`, `percent`, `condition`, `status`, `start_date`, `end_date`, `limit`, `product_ids`, `user_ids`, `created_at`, `updated_at`) VALUES
 (1, 'ABC84WN', 23.31, 'Commodi reiciendis voluptatum expedita aut cum debitis et. Suscipit harum ut ratione cum.', 'active', '2024-10-22', '2024-11-14', '9', '2,5', 5, '2024-10-22 10:09:36', '2024-10-22 10:09:36'),
 (2, 'ABC80LW', 31.59, 'Quis eligendi voluptatibus amet. Nemo omnis quis id commodi.', 'active', '2024-10-22', '2024-11-01', '6', '5,2', 5, '2024-10-22 10:09:36', '2024-10-22 10:09:36'),
 (3, 'ABC27WP', 23.95, 'Eum velit quia et libero. Accusantium fuga amet et. Sequi et omnis quasi qui maiores et.', 'active', '2024-10-22', '2024-11-06', '7', '4', 4, '2024-10-22 10:09:36', '2024-10-22 10:09:36'),
 (4, 'ABC52ER', 6.61, 'Vero dicta est repellendus cumque atque. Deserunt excepturi iusto velit possimus illo.', 'active', '2024-10-22', '2024-11-04', '7', '2', 2, '2024-10-22 10:09:36', '2024-10-22 10:09:36'),
 (5, 'ABC17WS', 49.53, 'Ab itaque neque et aut eius. Velit sunt porro architecto itaque dignissimos.', 'active', '2024-10-22', '2024-11-07', '9', '5', 3, '2024-10-22 10:09:36', '2024-10-22 10:09:36');
+=======
+INSERT INTO `vouchers` (`id`, `discount_code`, `permanent`, `percent`, `condition`, `status`, `start_date`, `end_date`, `limit`, `product_ids`, `user_id`, `created_at`, `updated_at`) VALUES
+(1, 'ABC84WN', 1, 23.31, 'Commodi reiciendis voluptatum expedita aut cum debitis et. Suscipit harum ut ratione cum.', 'active', '2024-10-22', '2024-11-14', '9', '2,5', 5, '2024-10-22 10:09:36', '2024-10-22 10:09:36'),
+(2, 'ABC80LW', 0, 31.59, 'Quis eligendi voluptatibus amet. Nemo omnis quis id commodi.', 'active', '2024-10-22', '2024-11-01', '6', '5,2', 5, '2024-10-22 10:09:36', '2024-10-22 10:09:36'),
+(3, 'ABC27WP', 1, 23.95, 'Eum velit quia et libero. Accusantium fuga amet et. Sequi et omnis quasi qui maiores et.', 'active', '2024-10-22', '2024-11-06', '7', '4', 4, '2024-10-22 10:09:36', '2024-10-22 10:09:36'),
+(4, 'ABC52ER', 1, 6.61, 'Vero dicta est repellendus cumque atque. Deserunt excepturi iusto velit possimus illo.', 'active', '2024-10-22', '2024-11-04', '7', '2', 2, '2024-10-22 10:09:36', '2024-10-22 10:09:36'),
+(5, 'ABC17WS', 0, 49.53, 'Ab itaque neque et aut eius. Velit sunt porro architecto itaque dignissimos.', 'active', '2024-10-22', '2024-11-07', '9', '5', 3, '2024-10-22 10:09:36', '2024-10-22 10:09:36');
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `vouchers_users`
+--
+
+CREATE TABLE `vouchers_users` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `voucher_id` bigint(20) UNSIGNED NOT NULL,
+  `code` varchar(20) NOT NULL,
+  `start_date` date NOT NULL,
+  `end_date` date NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `vouchers_users`
+--
+
+INSERT INTO `vouchers_users` (`id`, `user_id`, `voucher_id`, `code`, `start_date`, `end_date`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(1, 4, 4, 'ABC81DO', '2024-10-22', '2025-06-29', '2024-10-22 10:44:02', '2024-10-22 10:44:02', NULL),
+(2, 4, 4, 'ABC56OC', '2024-10-22', '2025-06-28', '2024-10-22 10:44:02', '2024-10-22 10:44:02', NULL),
+(3, 3, 2, 'ABC91FF', '2024-10-22', '2025-05-21', '2024-10-22 10:44:02', '2024-10-22 10:44:02', NULL),
+(4, 3, 3, 'ABC58JL', '2024-10-22', '2024-12-02', '2024-10-22 10:44:02', '2024-10-22 10:44:02', NULL),
+(5, 4, 3, 'ABC40NX', '2024-10-22', '2025-07-06', '2024-10-22 10:44:02', '2024-10-22 10:44:02', NULL);
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- Chỉ mục cho các bảng đã đổ
@@ -628,6 +1184,15 @@ ALTER TABLE `categories`
   ADD PRIMARY KEY (`id`);
 
 --
+<<<<<<< HEAD
+=======
+-- Chỉ mục cho bảng `colors`
+--
+ALTER TABLE `colors`
+  ADD PRIMARY KEY (`id`);
+
+--
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 -- Chỉ mục cho bảng `failed_jobs`
 --
 ALTER TABLE `failed_jobs`
@@ -647,6 +1212,10 @@ ALTER TABLE `favourite_products`
 --
 ALTER TABLE `inventories`
   ADD PRIMARY KEY (`id`),
+<<<<<<< HEAD
+=======
+  ADD KEY `inventories_provide_id_foreign` (`provide_id`),
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   ADD KEY `inventories_product_id_foreign` (`product_id`),
   ADD KEY `inventories_variant_id_foreign` (`variant_id`);
 
@@ -666,12 +1235,31 @@ ALTER TABLE `orders`
   ADD KEY `orders_discount_id_foreign` (`discount_id`);
 
 --
+<<<<<<< HEAD
 -- Chỉ mục cho bảng `order_items`
 --
 ALTER TABLE `order_items`
   ADD PRIMARY KEY (`id`),
   ADD KEY `order_items_order_id_foreign` (`order_id`),
   ADD KEY `order_items_product_id_foreign` (`product_id`);
+=======
+-- Chỉ mục cho bảng `orders_details`
+--
+ALTER TABLE `orders_details`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `orders_details_product_id_foreign` (`product_id`),
+  ADD KEY `orders_details_variant_id_foreign` (`variant_id`),
+  ADD KEY `orders_details_user_id_foreign` (`user_id`),
+  ADD KEY `orders_details_order_id_foreign` (`order_id`);
+
+--
+-- Chỉ mục cho bảng `orders_histories`
+--
+ALTER TABLE `orders_histories`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `orders_histories_user_id_foreign` (`user_id`),
+  ADD KEY `orders_histories_bill_id_foreign` (`bill_id`);
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- Chỉ mục cho bảng `password_reset_tokens`
@@ -688,6 +1276,16 @@ ALTER TABLE `personal_access_tokens`
   ADD KEY `personal_access_tokens_tokenable_type_tokenable_id_index` (`tokenable_type`,`tokenable_id`);
 
 --
+<<<<<<< HEAD
+=======
+-- Chỉ mục cho bảng `photo_libaries`
+--
+ALTER TABLE `photo_libaries`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `photo_libaries_product_id_foreign` (`product_id`);
+
+--
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 -- Chỉ mục cho bảng `posts`
 --
 ALTER TABLE `posts`
@@ -695,6 +1293,16 @@ ALTER TABLE `posts`
   ADD KEY `posts_user_id_foreign` (`user_id`);
 
 --
+<<<<<<< HEAD
+=======
+-- Chỉ mục cho bảng `post_details`
+--
+ALTER TABLE `post_details`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `post_details_post_id_foreign` (`post_id`);
+
+--
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 -- Chỉ mục cho bảng `products`
 --
 ALTER TABLE `products`
@@ -712,6 +1320,33 @@ ALTER TABLE `reviews`
   ADD KEY `reviews_product_id_foreign` (`product_id`);
 
 --
+<<<<<<< HEAD
+=======
+-- Chỉ mục cho bảng `roles`
+--
+ALTER TABLE `roles`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Chỉ mục cho bảng `sizes`
+--
+ALTER TABLE `sizes`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Chỉ mục cho bảng `slides`
+--
+ALTER TABLE `slides`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Chỉ mục cho bảng `suppliers`
+--
+ALTER TABLE `suppliers`
+  ADD PRIMARY KEY (`id`);
+
+--
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 -- Chỉ mục cho bảng `users`
 --
 ALTER TABLE `users`
@@ -724,6 +1359,11 @@ ALTER TABLE `users`
 --
 ALTER TABLE `variant_products`
   ADD PRIMARY KEY (`id`),
+<<<<<<< HEAD
+=======
+  ADD KEY `variant_products_color_id_foreign` (`color_id`),
+  ADD KEY `variant_products_size_id_foreign` (`size_id`),
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   ADD KEY `variant_products_product_id_foreign` (`product_id`);
 
 --
@@ -732,7 +1372,20 @@ ALTER TABLE `variant_products`
 ALTER TABLE `vouchers`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `vouchers_discount_code_unique` (`discount_code`),
+<<<<<<< HEAD
   ADD KEY `vouchers_user_id_foreign` (`user_ids`);
+=======
+  ADD KEY `vouchers_user_id_foreign` (`user_id`);
+
+--
+-- Chỉ mục cho bảng `vouchers_users`
+--
+ALTER TABLE `vouchers_users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `vouchers_users_code_unique` (`code`),
+  ADD KEY `vouchers_users_user_id_foreign` (`user_id`),
+  ADD KEY `vouchers_users_voucher_id_foreign` (`voucher_id`);
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho các bảng đã đổ
@@ -754,7 +1407,11 @@ ALTER TABLE `brands`
 -- AUTO_INCREMENT cho bảng `carts`
 --
 ALTER TABLE `carts`
+<<<<<<< HEAD
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+=======
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=121;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho bảng `categories`
@@ -763,6 +1420,15 @@ ALTER TABLE `categories`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=116;
 
 --
+<<<<<<< HEAD
+=======
+-- AUTO_INCREMENT cho bảng `colors`
+--
+ALTER TABLE `colors`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=231;
+
+--
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 -- AUTO_INCREMENT cho bảng `failed_jobs`
 --
 ALTER TABLE `failed_jobs`
@@ -778,13 +1444,21 @@ ALTER TABLE `favourite_products`
 -- AUTO_INCREMENT cho bảng `inventories`
 --
 ALTER TABLE `inventories`
+<<<<<<< HEAD
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+=======
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=201;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho bảng `migrations`
 --
 ALTER TABLE `migrations`
+<<<<<<< HEAD
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
+=======
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho bảng `orders`
@@ -793,28 +1467,65 @@ ALTER TABLE `orders`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=90;
 
 --
+<<<<<<< HEAD
 -- AUTO_INCREMENT cho bảng `order_items`
 --
 ALTER TABLE `order_items`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+=======
+-- AUTO_INCREMENT cho bảng `orders_details`
+--
+ALTER TABLE `orders_details`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=84;
+
+--
+-- AUTO_INCREMENT cho bảng `orders_histories`
+--
+ALTER TABLE `orders_histories`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho bảng `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
+<<<<<<< HEAD
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+=======
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT cho bảng `photo_libaries`
+--
+ALTER TABLE `photo_libaries`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=134;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho bảng `posts`
 --
 ALTER TABLE `posts`
+<<<<<<< HEAD
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+=======
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
+
+--
+-- AUTO_INCREMENT cho bảng `post_details`
+--
+ALTER TABLE `post_details`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho bảng `products`
 --
 ALTER TABLE `products`
+<<<<<<< HEAD
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=93;
+=======
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=73;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho bảng `reviews`
@@ -823,16 +1534,51 @@ ALTER TABLE `reviews`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
+<<<<<<< HEAD
 -- AUTO_INCREMENT cho bảng `users`
 --
 ALTER TABLE `users`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+=======
+-- AUTO_INCREMENT cho bảng `roles`
+--
+ALTER TABLE `roles`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT cho bảng `sizes`
+--
+ALTER TABLE `sizes`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+
+--
+-- AUTO_INCREMENT cho bảng `slides`
+--
+ALTER TABLE `slides`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+
+--
+-- AUTO_INCREMENT cho bảng `suppliers`
+--
+ALTER TABLE `suppliers`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+
+--
+-- AUTO_INCREMENT cho bảng `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho bảng `variant_products`
 --
 ALTER TABLE `variant_products`
+<<<<<<< HEAD
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+=======
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- AUTO_INCREMENT cho bảng `vouchers`
@@ -841,6 +1587,15 @@ ALTER TABLE `vouchers`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
+<<<<<<< HEAD
+=======
+-- AUTO_INCREMENT cho bảng `vouchers_users`
+--
+ALTER TABLE `vouchers_users`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 -- Các ràng buộc cho các bảng đã đổ
 --
 
@@ -870,6 +1625,10 @@ ALTER TABLE `favourite_products`
 --
 ALTER TABLE `inventories`
   ADD CONSTRAINT `inventories_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL,
+<<<<<<< HEAD
+=======
+  ADD CONSTRAINT `inventories_provide_id_foreign` FOREIGN KEY (`provide_id`) REFERENCES `suppliers` (`id`) ON DELETE SET NULL,
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
   ADD CONSTRAINT `inventories_variant_id_foreign` FOREIGN KEY (`variant_id`) REFERENCES `variant_products` (`id`) ON DELETE SET NULL;
 
 --
@@ -880,11 +1639,34 @@ ALTER TABLE `orders`
   ADD CONSTRAINT `orders_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
+<<<<<<< HEAD
 -- Các ràng buộc cho bảng `order_items`
 --
 ALTER TABLE `order_items`
   ADD CONSTRAINT `order_items_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `order_items_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL;
+=======
+-- Các ràng buộc cho bảng `orders_details`
+--
+ALTER TABLE `orders_details`
+  ADD CONSTRAINT `orders_details_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `orders_details_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `orders_details_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `orders_details_variant_id_foreign` FOREIGN KEY (`variant_id`) REFERENCES `variant_products` (`id`) ON DELETE SET NULL;
+
+--
+-- Các ràng buộc cho bảng `orders_histories`
+--
+ALTER TABLE `orders_histories`
+  ADD CONSTRAINT `orders_histories_bill_id_foreign` FOREIGN KEY (`bill_id`) REFERENCES `orders_details` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `orders_histories_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+--
+-- Các ràng buộc cho bảng `photo_libaries`
+--
+ALTER TABLE `photo_libaries`
+  ADD CONSTRAINT `photo_libaries_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- Các ràng buộc cho bảng `posts`
@@ -893,6 +1675,15 @@ ALTER TABLE `posts`
   ADD CONSTRAINT `posts_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
+<<<<<<< HEAD
+=======
+-- Các ràng buộc cho bảng `post_details`
+--
+ALTER TABLE `post_details`
+  ADD CONSTRAINT `post_details_post_id_foreign` FOREIGN KEY (`post_id`) REFERENCES `posts` (`id`) ON DELETE CASCADE;
+
+--
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 -- Các ràng buộc cho bảng `products`
 --
 ALTER TABLE `products`
@@ -910,13 +1701,30 @@ ALTER TABLE `reviews`
 -- Các ràng buộc cho bảng `variant_products`
 --
 ALTER TABLE `variant_products`
+<<<<<<< HEAD
   ADD CONSTRAINT `variant_products_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL;
+=======
+  ADD CONSTRAINT `variant_products_color_id_foreign` FOREIGN KEY (`color_id`) REFERENCES `colors` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `variant_products_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
+  ADD CONSTRAINT `variant_products_size_id_foreign` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`) ON DELETE SET NULL;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 
 --
 -- Các ràng buộc cho bảng `vouchers`
 --
 ALTER TABLE `vouchers`
+<<<<<<< HEAD
   ADD CONSTRAINT `vouchers_user_id_foreign` FOREIGN KEY (`user_ids`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+=======
+  ADD CONSTRAINT `vouchers_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+--
+-- Các ràng buộc cho bảng `vouchers_users`
+--
+ALTER TABLE `vouchers_users`
+  ADD CONSTRAINT `vouchers_users_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `vouchers_users_voucher_id_foreign` FOREIGN KEY (`voucher_id`) REFERENCES `vouchers` (`id`) ON DELETE CASCADE;
+>>>>>>> a732303a31819f04be6bd3d74026a9e84e113f87
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

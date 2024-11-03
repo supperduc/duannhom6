@@ -16,6 +16,10 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\VoucherController;
+use App\Http\Controllers\Api\InventoryApiController;
+use App\Http\Controllers\Api\CartApiController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\Api\CategoryApiController;
 
 
 /*
@@ -132,4 +136,14 @@ Route::prefix('v1')->group(function () {
     Route::get('/variants/{id}', [VariantProductController::class, 'show']); // Lấy thông tin biến thể
     Route::put('/variants/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
     Route::delete('/variants/{id}', [VariantProductController::class, 'destroy']); // Xóa biến thể
+});
+
+Route::resource('inventories', InventoryApiController::class);
+Route::resource('cart', CartApiController::class);
+Route::resource('categories', CategoryApiController::class);
+
+Route::prefix('cart')->group(function () {
+    Route::post('/add', [CartController::class, 'add']);           // Thêm sản phẩm mới vào giỏ hàng
+    Route::put('/edit/{id}', [CartController::class, 'edit']);      // Sửa sản phẩm trong giỏ hàng theo ID
+    Route::delete('/delete/{id}', [CartController::class, 'delete']); // Xóa sản phẩm trong giỏ hàng theo ID
 });
