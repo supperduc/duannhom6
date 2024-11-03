@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cart;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
@@ -26,6 +25,22 @@ class CartController extends Controller
         }
 
         $cartItems = $query->get();
+
+        return view('cart.index', compact('cartItems'));
+    }
+
+    /**
+     * Lấy giỏ hàng của một người dùng cụ thể theo user_id.
+     */
+    public function getCartByUserId($userId)
+    {
+        // Lấy tất cả các sản phẩm trong giỏ hàng của người dùng dựa trên user_id
+        $cartItems = Cart::where('user_id', $userId)->get();
+
+        // Kiểm tra nếu giỏ hàng rỗng
+        if ($cartItems->isEmpty()) {
+            return redirect('/cart')->with('error', 'Giỏ hàng của người dùng này trống');
+        }
 
         return view('cart.index', compact('cartItems'));
     }

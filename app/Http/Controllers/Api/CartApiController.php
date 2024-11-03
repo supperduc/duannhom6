@@ -10,6 +10,24 @@ use Illuminate\Http\Request;
 
 class CartApiController extends Controller
 {
+    public function getCartByUserId($userId)
+    {
+        // Lấy tất cả các sản phẩm trong giỏ hàng của người dùng dựa trên user_id
+        $cartItems = Cart::where('user_id', $userId)->get();
+
+        // Kiểm tra nếu giỏ hàng rỗng
+        if ($cartItems->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Giỏ hàng của người dùng này trống'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'cartItems' => $cartItems
+        ]);
+    }
     /**
      * Display a listing of cart items with optional user search.
      */

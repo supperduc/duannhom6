@@ -36,4 +36,15 @@ class Cart extends Model
     {
         return $this->belongsTo(Variant::class);
     }
+
+    /**
+     * Lấy tất cả các sản phẩm trong giỏ hàng của một người dùng theo user_id.
+     *
+     * @param int $userId
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public static function getCartByUserId($userId)
+    {
+        return self::where('user_id', $userId)->get();
+    }
 }
