@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('address', 255)->nullable();
             $table->string('password', 255);
             $table->enum('status', ['active', 'deactive'])->default('active');
-            $table->enum('role_id', ['1', '2', '3'])->default('3');
+            $table->enum('role_id', ['1', '2', '3']);
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();

@@ -8,4 +8,24 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     use HasFactory;
+    protected $table = "products";
+    protected $fillable = [
+        'id',
+        'product_code',
+        'name',
+        'image',
+        'price',
+        'quantity',
+        'short_description',
+        'description',
+        'view',
+        'status',
+        'is_hot',
+        'category_id',
+        'brand_id',
+        'created_at',
+        'updated_at',
+        'deleted_at'
+    ];
+    public function variants() { return $this->hasMany(Variant::class,'product_id'); }
 }
