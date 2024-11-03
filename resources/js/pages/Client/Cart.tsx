@@ -1,6 +1,6 @@
 import React from 'react'
 
-function index() {
+function Cart() {
   return (
     <>
       <section className='z-index-2 position-relative pb-2 mb-12'>
@@ -336,4 +336,4 @@ function index() {
   )
 }
 
-export default index
+export default Cart

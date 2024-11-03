@@ -157,9 +157,11 @@ class UserController extends Controller
 
         // Chức năng xóa ảnh trong update khi người dùng muốn để ảnh trống
         if (!$request->has('image')) {
-            // Xóa ảnh cũ
-            Storage::disk('public')->delete($user->image);
-            $data['image'] = null;  // Đặt ảnh về null
+            if ($user->image) {
+                // Xóa ảnh cũ
+                Storage::disk('public')->delete($user->image);
+                $data['image'] = null;  // Đặt ảnh về null
+            }
         }
 
         // Gọi tới trường user_code và name trong bảng users

@@ -102,7 +102,7 @@ function ListProduct() {
                                                 </p>
                                             </div>
                                         </td>
-                                        <td>{product.price.toLocaleString('vi-VN')}₫</td>
+                                        <td>{product?.price?.toLocaleString('vi-VN')}₫</td>
                                         <td>
                                             <span className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${product.isActive ? 'alert-success' : 'alert-danger'}`}>
                                                 {product.isActive ? 'Active' : 'Inactive'}

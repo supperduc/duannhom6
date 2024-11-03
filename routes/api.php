@@ -45,7 +45,6 @@ Route::group(
         Route::post('/update-product/{id}', [ProductController::class, 'updatePutProduct'])->name('updatePutProduct');
         Route::delete('/delete-product/{id}', [ProductController::class, 'delete'])->name('delete');
         Route::get('/details-products/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
-
     }
 );
 
