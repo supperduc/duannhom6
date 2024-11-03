@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Variant;
 use Illuminate\Http\Request;
@@ -13,11 +14,22 @@ class ProductController extends Controller
     public function listProduct(Request $request)
     {
         $listProduct = Product::all();
-        $listProduct = Product::with('variants')->get();
+        $listProduct = Product::with('variants','category')->get();
         return response()->json($listProduct);
     }
     //list-product
 
+    protected function generateRandomProductCode($length = 8)
+    {
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $charactersLength = strlen($characters);
+        $randomString = '';
+        for ($i = 0; $i < $length; $i++) {
+            $randomString .= $characters[rand(0, $charactersLength - 1)];
+        }
+        return $randomString;
+    }
+    //random_product-code
     public function addProduct(Request $request)
     {
         $path = null;
@@ -26,13 +38,18 @@ class ProductController extends Controller
             $newname = time() . '.' . $img->getClientOriginalExtension();
             $path = $img->storeAs('imgs', $newname, 'public');
         }
+        $productCode = $this->generateRandomProductCode();
         $data = [
             'name' => $request->name,
-            'product_code' => $request->product_code,
+            'product_code' => $productCode,
             'image' => $path,
             'price' => $request->price,
             'is_hot' => $request->is_hot,
             'status' => $request->status,
+            'description' => $request->description,
+            'short_description' => $request->short_description,
+            'category_id' => $request->category_id
+
 
 
 
@@ -84,12 +101,15 @@ class ProductController extends Controller
             'price' => $request->price,
             'is_hot' => $request->is_hot,
             'status' => $request->status,
+            'description' => $request->description,
+            'short_description' => $request->short_description,
+            'category_id' => $request->category_id
 
 
         ];
         $product->update($data);
 
-        return response()->json($data);
+        return response()->json($product->load('variants', 'category'));
     }
     //update-product
 
@@ -109,7 +129,7 @@ class ProductController extends Controller
 
     public function getProductDetails($id)
     {
-        $product = Product::with('variants')->find($id);
+        $product = Product::with('variants','category')->find($id);
         if (!$product) {
             return response()->json(['error' => 'Product not found'], 404);
         }

@@ -28,5 +28,10 @@ class Product extends Model
         'deleted_at'
     ];
     public function variants() {
-        return $this->hasMany(Variant::class,'product_id'); }
+        return $this->hasMany(Variant::class,'product_id');
+    }
+    public function category()
+    {
+        return $this->belongsTo(Category::class,'category_id');
+    }
 }
