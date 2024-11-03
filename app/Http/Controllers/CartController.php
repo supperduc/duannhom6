@@ -3,17 +3,31 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cart;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
     /**
-     * Hiển thị danh sách sản phẩm trong giỏ hàng.
+     * Hiển thị danh sách sản phẩm trong giỏ hàng với tùy chọn tìm kiếm theo tên người dùng.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $cartItems = Cart::all(); // Lấy tất cả sản phẩm trong giỏ hàng
-        return view('cart.index', compact('cartItems')); // Trả về view giỏ hàng
+        $query = Cart::query();
+
+        // Kiểm tra nếu có tham số 'user_name' trong yêu cầu
+        if ($request->has('user_name')) {
+            $userName = $request->input('user_name');
+
+            // Tìm người dùng theo tên và lấy tất cả các giỏ hàng của người dùng đó
+            $query->whereHas('user', function($query) use ($userName) {
+                $query->where('name', 'LIKE', '%' . $userName . '%');
+            });
+        }
+
+        $cartItems = $query->get();
+
+        return view('cart.index', compact('cartItems'));
     }
 
     /**
@@ -21,7 +35,7 @@ class CartController extends Controller
      */
     public function create()
     {
-        return view('cart.create'); // Trả về view thêm sản phẩm
+        return view('cart.create');
     }
 
     /**
@@ -38,13 +52,23 @@ class CartController extends Controller
             'price' => 'required|numeric',
         ]);
 
-        // Tính tổng tiền dựa trên số lượng và giá
-        $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
+        // Kiểm tra xem sản phẩm đã tồn tại trong giỏ hàng của người dùng chưa
+        $cartItem = Cart::where('user_id', $validatedData['user_id'])
+                        ->where('product_id', $validatedData['product_id'])
+                        ->where('variant_id', $validatedData['variant_id'])
+                        ->first();
 
-        // Tạo sản phẩm mới trong giỏ hàng
-        $cartItem = Cart::create($validatedData);
+        if ($cartItem) {
+            // Nếu đã có, tăng số lượng và tính lại tổng giá
+            $cartItem->quantity += $validatedData['quantity'];
+            $cartItem->total_price = $cartItem->quantity * $cartItem->price;
+            $cartItem->save();
+        } else {
+            // Nếu chưa có, tính tổng giá và tạo bản ghi mới
+            $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
+            $cartItem = Cart::create($validatedData);
+        }
 
-        // Chuyển hướng về trang giỏ hàng với thông báo thành công
         return redirect('/cart')->with('success', 'Đã thêm sản phẩm vào giỏ hàng thành công');
     }
 
@@ -53,8 +77,8 @@ class CartController extends Controller
      */
     public function edit($id)
     {
-        $cartItem = Cart::findOrFail($id); // Tìm sản phẩm trong giỏ hàng theo ID
-        return view('cart.edit', compact('cartItem')); // Trả về view sửa sản phẩm
+        $cartItem = Cart::findOrFail($id);
+        return view('cart.edit', compact('cartItem'));
     }
 
     /**
@@ -62,10 +86,8 @@ class CartController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // Tìm sản phẩm trong giỏ hàng theo ID
         $cartItem = Cart::findOrFail($id);
 
-        // Kiểm tra dữ liệu đầu vào
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
             'product_id' => 'required|integer',
@@ -74,13 +96,10 @@ class CartController extends Controller
             'price' => 'required|numeric',
         ]);
 
-        // Cập nhật tổng tiền dựa trên số lượng và giá mới
         $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
 
-        // Cập nhật sản phẩm trong giỏ hàng
         $cartItem->update($validatedData);
 
-        // Chuyển hướng về trang giỏ hàng với thông báo thành công
         return redirect('/cart')->with('success', 'Cập nhật sản phẩm trong giỏ hàng thành công');
     }
 
@@ -89,13 +108,9 @@ class CartController extends Controller
      */
     public function delete($id)
     {
-        // Tìm sản phẩm trong giỏ hàng theo ID
         $cartItem = Cart::findOrFail($id);
-
-        // Xóa sản phẩm khỏi giỏ hàng
         $cartItem->delete();
 
-        // Chuyển hướng về trang giỏ hàng với thông báo thành công
         return redirect('/cart')->with('success', 'Đã xóa sản phẩm khỏi giỏ hàng thành công');
     }
 }
