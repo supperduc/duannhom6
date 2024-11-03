@@ -23,8 +23,8 @@ class ProductController extends Controller
     {
         $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
         $charactersLength = strlen($characters);
-        $randomString = '';
-        for ($i = 0; $i < $length; $i++) {
+        $randomString = 'PRO-';
+        for ($i = 0; $i < 3; $i++) {
             $randomString .= $characters[rand(0, $charactersLength - 1)];
         }
         return $randomString;
@@ -57,21 +57,21 @@ class ProductController extends Controller
 
         $product = Product::create($data);
         //add-data-product
-        if ($request->has('variants')) {
-            foreach ($request->input('variants') as $index => $variantData) {
-                $variantImagePath = null;
-                if ($request->hasFile("variants.$index.image")) {
-                    $variantImage = $request->file("variants.$index.image");
-                    $variantNewName = time() . '_' . uniqid() . '.' . $variantImage->getClientOriginalExtension();
-                    $variantImagePath = $variantImage->storeAs('variant_imgs', $variantNewName, 'public');
-                    $variantData['image'] = $variantImagePath;
-                }
-                $variantData['product_id'] = $product->id;
-                Variant::create($variantData);
-            }
-        }
+        // if ($request->has('variants')) {
+        //     foreach ($request->input('variants') as $index => $variantData) {
+        //         $variantImagePath = null;
+        //         if ($request->hasFile("variants.$index.image")) {
+        //             $variantImage = $request->file("variants.$index.image");
+        //             $variantNewName = time() . '_' . uniqid() . '.' . $variantImage->getClientOriginalExtension();
+        //             $variantImagePath = $variantImage->storeAs('variant_imgs', $variantNewName, 'public');
+        //             $variantData['image'] = $variantImagePath;
+        //         }
+        //         $variantData['product_id'] = $product->id;
+        //         Variant::create($variantData);
+        //     }
+        // }
         //add-variant
-        return response()->json($product->load('variants'));
+        return response()->json($product->load('variants','category'));
     }
     //add-product
 
