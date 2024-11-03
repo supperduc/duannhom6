@@ -153,10 +153,10 @@ class UserController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
-        $data = $request->except('image', 'remove_avatar');
+        $data = $request->except('image');
 
         // Chức năng xóa ảnh trong update khi người dùng muốn để ảnh trống
-        if ($request->has('remove_avatar') && $request->remove_avatar == true) {
+        if (!$request->has('image')) {
             if ($user->image) {
                 // Xóa ảnh cũ
                 Storage::disk('public')->delete($user->image);
