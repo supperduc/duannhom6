@@ -53,22 +53,8 @@ class ProductController extends Controller
         ];
 
         $product = Product::create($data);
-        //add-data-product
-        // if ($request->has('variants')) {
-        //     foreach ($request->input('variants') as $index => $variantData) {
-        //         $variantImagePath = null;
-        //         if ($request->hasFile("variants.$index.image")) {
-        //             $variantImage = $request->file("variants.$index.image");
-        //             $variantNewName = time() . '_' . uniqid() . '.' . $variantImage->getClientOriginalExtension();
-        //             $variantImagePath = $variantImage->storeAs('variant_imgs', $variantNewName, 'public');
-        //             $variantData['image'] = $variantImagePath;
-        //         }
-        //         $variantData['product_id'] = $product->id;
-        //         Variant::create($variantData);
-        //     }
-        // }
-        // //add-variant
-        return response()->json($product->load('variants'));
+        
+        return response()->json($product, 200);
     }
     //add-product
 
@@ -93,7 +79,6 @@ class ProductController extends Controller
         }
         $data = [
             'name' => $request->name,
-            'product_code' => $request->product_code,
             'image' => $path,
             'price' => $request->price,
             'is_hot' => $request->is_hot,
@@ -101,8 +86,6 @@ class ProductController extends Controller
             'description' => $request->description,
             'short_description' => $request->short_description,
             'category_id' => $request->category_id
-
-
         ];
         $product->update($data);
 

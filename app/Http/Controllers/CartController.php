@@ -11,12 +11,6 @@ class CartController extends Controller
     public function getUserCart($user_id)
     {
         $cartItems = Cart::where('user_id', $user_id)->get(); // Giả sử bạn có model là Cart
-        if ($cartItems->isEmpty()) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Không có sản phẩm nào trong giỏ hàng cho user_id này'
-            ], 404);
-        }
 
         return response()->json($cartItems, 200);
     }

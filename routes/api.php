@@ -125,10 +125,11 @@ Route::get('/orders', [OrderController::class, 'index'])->name('api.orders.index
 Route::get('/orders/{id}', [OrderController::class, 'show'])->name('api.orders.show'); // Chi tiết đơn hàng
 Route::post('/orders/{id}/update-status', [OrderController::class, 'updateStatus'])->name('api.orders.updateStatus'); // Cập nhật trạng thái đơn hàng
 
-Route::prefix('variants')->group(function () {
+Route::prefix('variants')->group(callback: function () {
     Route::get('/', [VariantProductController::class, 'index']); // Lấy danh sách biến thể
     Route::post('/', [VariantProductController::class, 'store']); // Thêm biến thể
     Route::get('/{id}', [VariantProductController::class, 'show']); // Lấy thông tin biến thể
+    Route::get('/product/{id}', [VariantProductController::class, 'findByProductId']); // Lấy thông tin biến thể
     Route::put('/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
     Route::delete('/{id}', [VariantProductController::class, 'destroy']); // Xóa biến thể
 });
