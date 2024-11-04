@@ -1,41 +1,41 @@
-import { Route, Routes } from 'react-router-dom'
-import DefaultLayout from './layout/AdminLayout'
-import ClientLayout from './layout/ClientLayout'
-import AddCate from './pages/Admin/Category/AddCate'
-import EditCate from './pages/Admin/Category/EditCate'
-import ListCate from './pages/Admin/Category/ListCate'
-import OrderDetail from "./pages/Admin/Order/OrderDetail"
-import OrderList from "./pages/Admin/Order/OrderList"
-import AddProduct from "./pages/Admin/Product/AddProduct"
-import EditProduct from "./pages/Admin/Product/EditProduct"
-import ListProduct from "./pages/Admin/Product/ListProduct"
-import ProductDetail from "./pages/Admin/Product/ProductDetail"
-import Reviews from "./pages/Admin/Reviews/Reviews"
-import AddUser from './pages/Admin/User/AddUser'
-import EditUser from './pages/Admin/User/EditUser'
-import ListUser from './pages/Admin/User/ListUser'
-import UserDetail from './pages/Admin/User/UserDetail'
-import AddVoucher from './pages/Admin/Voucher/AddVoucher'
-import EditVoucher from './pages/Admin/Voucher/EditVoucher'
-import ListVoucher from './pages/Admin/Voucher/ListVoucher'
-import HomePage from './pages/Client/HomePage'
-import Cart from './pages/Client/Cart'
-import Product from './pages/Client/Product'
+import { Route, Routes } from "react-router-dom";
+import DefaultLayout from "./layout/AdminLayout";
+import ClientLayout from "./layout/ClientLayout";
+import AddCate from "./pages/Admin/Category/AddCate";
+import EditCate from "./pages/Admin/Category/EditCate";
+import ListCate from "./pages/Admin/Category/ListCate";
+import OrderDetail from "./pages/Admin/Order/OrderDetail";
+import OrderList from "./pages/Admin/Order/OrderList";
+import AddProduct from "./pages/Admin/Product/AddProduct";
+import EditProduct from "./pages/Admin/Product/EditProduct";
+import ListProduct from "./pages/Admin/Product/ListProduct";
+import ProductDetail from "./pages/Admin/Product/ProductDetail";
+import Reviews from "./pages/Admin/Reviews/Reviews";
+import AddUser from "./pages/Admin/User/AddUser";
+import EditUser from "./pages/Admin/User/EditUser";
+import ListUser from "./pages/Admin/User/ListUser";
+import UserDetail from "./pages/Admin/User/UserDetail";
+import AddVoucher from "./pages/Admin/Voucher/AddVoucher";
+import EditVoucher from "./pages/Admin/Voucher/EditVoucher";
+import ListVoucher from "./pages/Admin/Voucher/ListVoucher";
+import HomePage from "./pages/Client/HomePage";
+import Cart from "./pages/Client/Cart";
+import Product from "./pages/Client/Product";
 
 function App() {
     return (
         <Routes>
-            <Route path='/' element={<ClientLayout />}>
-                <Route path='' element={<HomePage />} />
-                <Route path='cart' element={<Cart />} />
-                <Route path='product' element={<Product />} />
+            <Route path="/" element={<ClientLayout />}>
+                <Route path="" element={<HomePage />} />
+                <Route path="cart" element={<Cart />} />
+                <Route path="product" element={<Product />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>
                 {/* product */}
                 <Route path="product" element={<ListProduct />} />
                 <Route path="product/add" element={<AddProduct />} />
-                <Route path="product/edit/:id" element={<EditProduct />} />
+                <Route path="product/:id" element={<EditProduct />} />
                 <Route path="product/:productId" element={<ProductDetail />} />
                 {/* /product */}
 
@@ -58,14 +58,14 @@ function App() {
                 {/* User */}
                 <Route path="user" element={<ListUser />} />
                 <Route path="user/add" element={<AddUser />} />
-                <Route path='user/edit/:id' element={<EditUser />} />
+                <Route path="user/edit/:id" element={<EditUser />} />
                 <Route path="user/:id" element={<UserDetail />} />
                 {/* /User */}
 
                 {/* Voucer */}
-                <Route path='voucher' element={<ListVoucher />} />
-                <Route path='voucher/add' element={<AddVoucher />} />
-                <Route path='voucher/:id' element={<EditVoucher />} />
+                <Route path="voucher" element={<ListVoucher />} />
+                <Route path="voucher/add" element={<AddVoucher />} />
+                <Route path="voucher/:id" element={<EditVoucher />} />
                 {/* /Voucer */}
             </Route>
         </Routes>
