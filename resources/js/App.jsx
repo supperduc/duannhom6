@@ -20,6 +20,7 @@ import EditVoucher from './pages/Admin/Voucher/EditVoucher'
 import ListVoucher from './pages/Admin/Voucher/ListVoucher'
 import HomePage from './pages/Client/HomePage'
 import Cart from './pages/Client/Cart'
+import ProductDetailClient from './pages/Client/ProductDetal'
 
 function App() {
     return (
@@ -27,6 +28,7 @@ function App() {
             <Route path='/' element={<ClientLayout />}>
                 <Route path='' element={<HomePage />} />
                 <Route path='cart' element={<Cart />} />
+                <Route path='product/:id' element={<ProductDetailClient />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>

@@ -1,25 +1,28 @@
-import axios from 'axios'
-import React, { useEffect, useState } from 'react'
-import Slider from 'react-slick'
-const { VITE_BASE_URL } = import.meta.env
+import { setCart } from '@/js/redux/cart';
+import { notification } from 'antd';
+import axios from 'axios';
+import { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import Slider from 'react-slick';
+const { VITE_BASE_URL } = import.meta.env;
+
+let dragging = false;
 
 function HomePage() {
+  const nav = useNavigate()
+  const dispatch = useDispatch()
+  const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
   const [products, setProducts] = useState(undefined)
 
   const bestSellersSetting = {
     arrows: true,
     dots: false,
-    infinite: false,
+    infinite: true,
     speed: 500,
+    beforeChange: () => dragging = true,
+    afterChange: () => dragging = false,
     responsive: [
-      {
-        breakpoint: 1560,
-        settings: {
-          arrows: false,
-          dots: true,
-          slidesToShow: 5
-        }
-      },
       {
         breakpoint: 1200,
         settings: {
@@ -45,7 +48,17 @@ function HomePage() {
         }
       }
     ],
-    slidesToShow: 5
+    slidesToShow: 5,
+    slidesToScroll: 5
+  }
+
+  const addToCartNotifi = () => {
+    api['success']({
+      message: 'Add Success!',
+      description:
+        'The product has been add to your cart!',
+      duration: 1
+    });
   }
 
 
@@ -62,6 +75,7 @@ function HomePage() {
 
   return (
     <>
+      {contextHolder}
       <section>
         <div
           className='slick-slider hero hero-header-04 slick-slider-dots-inside container container-xxl mx-auto '
@@ -83,7 +97,7 @@ function HomePage() {
                 </div>
                 <a
                   href='#'
-                  
+
                   className='btn btn-dark rounded btn-hover-bg-primary btn-hover-border-primary'
                 >
                   Shop Now
@@ -115,7 +129,7 @@ function HomePage() {
                 </div>
                 <a
                   href='#'
-                  
+
                   className='btn btn-dark rounded btn-hover-bg-primary btn-hover-border-primary'
                 >
                   Shop Now
@@ -147,7 +161,7 @@ function HomePage() {
                 </div>
                 <a
                   href='#'
-                  
+
                   className='btn btn-dark rounded btn-hover-bg-primary btn-hover-border-primary'
                 >
                   Shop Now
@@ -283,25 +297,43 @@ function HomePage() {
             {products ? (
               <Slider {...bestSellersSetting}>
                 {products.map((item, index) => {
-                  if (index < 5) {
+                  if (index < 20) {
                     return (
                       <div key={item.id}>
                         <div className='card card-product grid-1 bg-transparent border-0'>
                           <figure className='card-img-top position-relative mb-7 overflow-hidden '>
-                            <a href='shop/product-details-v1.html' className='hover-zoom-in d-block' title="Test">
+                            <span onClick={() => {
+                              if (!dragging) {
+                                window.location.href = `/product/${item.id}`
+                              }
+                            }} className='hover-zoom-in d-block' title="Test">
                               <img
                                 src={`${VITE_BASE_URL}/../storage/${item.image}`}
                                 className='img-fluid w-100'
                                 alt='Shield Conditioner'
-                                width='330'
-                                height='440'
+                                style={{ width: 258, height: 258 }}
                                 loading='eager'
                               />
-                            </a>
+                            </span>
                             <div className='position-absolute d-flex z-index-2 product-actions  horizontal'>
                               <a
+                                role='button'
                                 className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm add_to_cart'
-                                href=''
+                                onClick={async () => {
+                                  try {
+                                    let { data } = await axios.post('/api/cart/add', {
+                                      user_id: 13,
+                                      product_id: item.id,
+                                      quantity: 1,
+                                      price: item.price,
+                                      variant_id: 1
+                                    })
+                                    addToCartNotifi()
+                                    dispatch(setCart([...data]))
+                                  } catch (error) {
+                                    console.log(error)
+                                  }
+                                }}
                                 data-bs-toggle='tooltip'
                                 data-bs-placement='top'
                                 data-bs-title='Add To Cart'
@@ -451,7 +483,7 @@ function HomePage() {
           <div
             className='slick-slider'
             data-slick-options='{&#34;arrows&#34;:true,&#34;dots&#34;:false,&#34;responsive&#34;:[{&#34;breakpoint&#34;:1560,&#34;settings&#34;:{&#34;arrows&#34;:false,&#34;dots&#34;:true,&#34;slidesToShow&#34;:5}},{&#34;breakpoint&#34;:1200,&#34;settings&#34;:{&#34;arrows&#34;:false,&#34;dots&#34;:true,&#34;slidesToShow&#34;:3}},{&#34;breakpoint&#34;:992,&#34;settings&#34;:{&#34;arrows&#34;:false,&#34;dots&#34;:true,&#34;slidesToShow&#34;:2}},{&#34;breakpoint&#34;:576,&#34;settings&#34;:{&#34;arrows&#34;:false,&#34;dots&#34;:true,&#34;slidesToShow&#34;:1}}],&#34;slidesToShow&#34;:5}'
-            
+
           >
             <div>
               <div className='card card-product grid-1 bg-transparent border-0' >

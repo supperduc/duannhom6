@@ -16,25 +16,22 @@ class VoucherController extends Controller
 
         return response()->json($voucher);
     }
-    public function createGetVoucher(Request $request)
-    {
+    //create-voucher
 
-        $voucher = new Voucher($request->all());
-        $voucher->save();
-
-        return response()->json($voucher);
-    }
     public function listVoucher(Request $request)
     {
         $listVoucher = Voucher::all();
 
         return response()->json($listVoucher);
     }
+    //list-voucher
+
     public function show($id)
     {
         $voucher = Voucher::findOrFail($id);
         return response()->json($voucher);
     }
+    //show-voucher
 
     public function update(Request $request, $id)
     {
@@ -43,13 +40,7 @@ class VoucherController extends Controller
 
         return response()->json($voucher);
     }
-    public function updateGet(Request $request, $id)
-    {
-        $voucher = Voucher::findOrFail($id);
-        $voucher->update($request->all());
-
-        return response()->json($voucher);
-    }
+    //update-voucher
 
     public function delete($id)
     {
@@ -58,6 +49,8 @@ class VoucherController extends Controller
 
         return response()->json($voucher);
     }
+    //delete-voucher
+
     public function applyVoucher(Request $request, $productId)
     {
         $voucher = Voucher::where('discount_code', $request->discount_code)->first();
@@ -76,4 +69,5 @@ class VoucherController extends Controller
         $product->save();
         return response()->json($product);
     }
+    //apply-voucher
 }
