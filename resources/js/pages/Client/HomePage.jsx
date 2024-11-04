@@ -105,11 +105,11 @@ function HomePage() {
               </div>
             </div>
             <div
-              className=' bg-overlay position-absolute z-index-1 w-100 h-100 light-mode-img'
+              className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 light-mode-img'
               data-bg-src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-02.jpg'
             ></div>
             <div
-              className=' bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
+              className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
               data-bg-src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-white-02-2.jpg'
             ></div>
           </div>
@@ -137,11 +137,11 @@ function HomePage() {
               </div>
             </div>
             <div
-              className=' bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
+              className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
               data-bg-src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-08.jpg'
             ></div>
             <div
-              className=' bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
+              className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
               data-bg-src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-white-08.jpg'
             ></div>
           </div>
@@ -169,11 +169,11 @@ function HomePage() {
               </div>
             </div>
             <div
-              className=' bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
+              className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
               data-bg-src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-09.jpg'
             ></div>
             <div
-              className=' bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
+              className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
               data-bg-src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-white-09.jpg'
             ></div>
           </div>

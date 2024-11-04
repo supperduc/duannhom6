@@ -153,6 +153,14 @@ function Cart() {
                       Countinue Shopping
                     </a>
                     <button
+                      onClick={async () => {
+                        try {
+                          await axios.delete(`/api/cart/deleteuser/13`);
+                          dispatch(setCart([...[]]))
+                        } catch (error) {
+                          console.log(error)
+                        }
+                      }}
                       type='submit'
                       value='Clear Shopping Cart'
                       className='btn btn-link p-0 border-0 border-bottom border-secondary text-decoration-none rounded-0 my-5 fw-semibold '

@@ -3,54 +3,55 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class CategoryController extends Controller
 {
     public function index()
     {
         $categories = Category::all();
-        return view('category.index', compact('categories'));
-    }
-    public function create()
-    {
-        return view('category.create');
+        return response()->json($categories, 200);
     }
 
     public function store(Request $request)
     {
         $request->validate([
             'name' => 'required',
-            'description' => 'nullable',
+            'slug' => 'required',
         ]);
 
         Category::create($request->all());
-        return redirect()->route('categories.index')->with('success', 'Category created successfully.');
+        return response()->json("Success", 200);
     }
 
-    public function show(Category $category)
+    public function update(Request $request, $id)
     {
-        return view('category.show', compact('category'));
-    }
 
-    public function edit(Category $category)
-    {
-        return view('category.edit', compact('category'));
-    }
+        $category = Category::findOrFail($id);
 
-    public function update(Request $request, Category $category)
-    {
         $request->validate([
             'name' => 'required',
-            'description' => 'nullable',
+            'slug' => 'required',
         ]);
 
         $category->update($request->all());
-        return redirect()->route('categories.index')->with('success', 'Category created successfully.');
+        return response()->json("Success", 200);
     }
 
-    public function destroy(Category $category) 
+    public function destroy($id) 
     {
-        $category->delete();
-        return redirect()->route('categories.index')->with('success', 'Category deleted successfully.');
+        $id = Category::query()->find($id);
+        if ($id) {
+            $id->delete();
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Xóa thành công !!!'
+            ], Response::HTTP_OK);
+        }
+
+        return response()->json([
+            'status' => false,
+            'message' => 'Không tìm thấy bản ghi tương ứng'
+        ], Response::HTTP_NOT_FOUND);
     }
 }

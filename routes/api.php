@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\PostsController;
 use App\Http\Controllers\Api\PostDetailsController;
 use App\Http\Controllers\Api\ReviewsController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\CategoryController;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -19,7 +20,6 @@ use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\Api\InventoryApiController;
 use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\CartController;
-use App\Http\Controllers\Api\CategoryApiController;
 
 
 /*
@@ -42,7 +42,7 @@ Route::group(
     function () {
         Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
         Route::post('/', [ProductController::class, 'listProduct'])->name('listProduct');
-        Route::put('/',[ProductController::class,'listProduct'])->name('listProduct');
+        Route::put('/', [ProductController::class, 'listProduct'])->name('listProduct');
         Route::get('/add', [ProductController::class, 'addProduct'])->name('addProduct');
         Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
         Route::get('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
@@ -53,16 +53,15 @@ Route::group(
     }
 );
 
-Route::get('/vouchers', [VoucherController::class, 'listVoucher']);
-Route::post('/vouchers', [VoucherController::class, 'listVoucher']);
-Route::get('/vouchers/create', [VoucherController::class, 'createVoucher']);
-Route::post('/vouchers/create', [VoucherController::class, 'createVoucher']);
-Route::get('/vouchers/{id}', [VoucherController::class, 'show']);
-Route::get('/vouchers/update/{id}', [VoucherController::class, 'update']);
-Route::put('/vouchers/update/{id}', [VoucherController::class, 'update']);
-Route::delete('/vouchers/delete/{id}', [VoucherController::class, 'delete']);
-Route::post('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
-Route::get('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
+Route::prefix('vouchers')->group(function () {
+    Route::get('/', [VoucherController::class, 'listVoucher']);
+    Route::post('/', [VoucherController::class, 'createVoucher']);
+    Route::get('/{id}', [VoucherController::class, 'show']);
+    Route::put('/update/{id}', [VoucherController::class, 'update']);
+    Route::delete('/delete/{id}', [VoucherController::class, 'delete']);
+    Route::post('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
+    Route::get('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
+});
 
 
 //TODO: API route tìm kiếm
@@ -120,6 +119,7 @@ Route::patch('posts/restore/{id}', [PostsController::class, 'restore']);
 Route::apiResource('reviews', ReviewsController::class);
 // Route khôi phục bản ghi khi xóa mềm
 Route::patch('reviews/restore/{id}', [ReviewsController::class, 'restore']);
+
 Route::prefix('brands')->group(function () {
     Route::get('/', [BrandController::class, 'index']); // Lấy danh sách thương hiệu
     Route::post('/', [BrandController::class, 'store']); // Thêm mới thương hiệu
@@ -127,6 +127,7 @@ Route::prefix('brands')->group(function () {
     Route::put('/{id}', [BrandController::class, 'update']); // Cập nhật thương hiệu
     Route::delete('/{id}', [BrandController::class, 'destroy']); // Xóa thương hiệu
 });
+
 Route::get('/orders', [OrderController::class, 'index'])->name('api.orders.index'); // Danh sách đơn hàng
 Route::get('/orders/{id}', [OrderController::class, 'show'])->name('api.orders.show'); // Chi tiết đơn hàng
 Route::post('/orders/{id}/update-status', [OrderController::class, 'updateStatus'])->name('api.orders.updateStatus'); // Cập nhật trạng thái đơn hàng
@@ -141,11 +142,18 @@ Route::prefix('v1')->group(function () {
 
 Route::resource('inventories', InventoryApiController::class);
 Route::resource('cart', CartApiController::class);
-Route::resource('categories', CategoryApiController::class);
 
 Route::prefix('cart')->group(function () {
     Route::get('/user/{user_id}', [CartController::class, 'getUserCart']);
     Route::post('/add', [CartController::class, 'add']);           // Thêm sản phẩm mới vào giỏ hàng
     Route::put('/edit/{id}', [CartController::class, 'update']);      // Sửa sản phẩm trong giỏ hàng theo ID
     Route::delete('/delete/{id}', [CartController::class, 'delete']); // Xóa sản phẩm trong giỏ hàng theo ID
+    Route::delete('/deleteuser/{user_id}', [CartController::class, 'deleteUserCart']); // Xóa sản phẩm trong giỏ hàng theo ID
+});
+
+Route::prefix('category')->group(function () {
+    Route::get('/', [CategoryController::class, 'index']);
+    Route::post('/', [CategoryController::class, 'store']);           // Thêm sản phẩm mới vào giỏ hàng
+    Route::post('/{id}', [CategoryController::class, 'update']);      // Sửa sản phẩm trong giỏ hàng theo ID
+    Route::delete('/{id}', [CategoryController::class, 'destroy']); // Xóa sản phẩm trong giỏ hàng theo ID
 });

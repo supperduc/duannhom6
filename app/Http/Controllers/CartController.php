@@ -100,4 +100,11 @@ class CartController extends Controller
             'message' => 'Không tìm thấy bản ghi tương ứng'
         ], Response::HTTP_NOT_FOUND);
     }
+
+    public function deleteUserCart($user_id)
+    {
+        $cartItems = Cart::where('user_id', $user_id)->delete(); // Giả sử bạn có model là Cart
+
+        return response()->json("Success", 200);
+    }
 }
