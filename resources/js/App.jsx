@@ -19,20 +19,24 @@ import AddVoucher from './pages/Admin/Voucher/AddVoucher'
 import EditVoucher from './pages/Admin/Voucher/EditVoucher'
 import ListVoucher from './pages/Admin/Voucher/ListVoucher'
 import HomePage from './pages/Client/HomePage'
+import Cart from './pages/Client/Cart'
+import ProductDetailClient from './pages/Client/ProductDetal'
 
 function App() {
     return (
         <Routes>
             <Route path='/' element={<ClientLayout />}>
                 <Route path='' element={<HomePage />} />
+                <Route path='cart' element={<Cart />} />
+                <Route path='product/:id' element={<ProductDetailClient />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>
                 {/* product */}
                 <Route path="product" element={<ListProduct />} />
                 <Route path="product/add" element={<AddProduct />} />
-                <Route path="product/edit/:id" element={<EditProduct />} />
-                <Route path="product/:productId" element={<ProductDetail />} />
+                <Route path="product/:id" element={<EditProduct />} />
+                <Route path="product/detail/:productId" element={<ProductDetail />} />
                 {/* /product */}
 
                 {/* Order */}
@@ -54,14 +58,14 @@ function App() {
                 {/* User */}
                 <Route path="user" element={<ListUser />} />
                 <Route path="user/add" element={<AddUser />} />
-                <Route path='user/edit/:id' element={<EditUser />} />
+                <Route path="user/edit/:id" element={<EditUser />} />
                 <Route path="user/:id" element={<UserDetail />} />
                 {/* /User */}
 
                 {/* Voucer */}
-                <Route path='voucher' element={<ListVoucher />} />
-                <Route path='voucher/add' element={<AddVoucher />} />
-                <Route path='voucher/:id' element={<EditVoucher />} />
+                <Route path="voucher" element={<ListVoucher />} />
+                <Route path="voucher/add" element={<AddVoucher />} />
+                <Route path="voucher/:id" element={<EditVoucher />} />
                 {/* /Voucer */}
             </Route>
         </Routes>

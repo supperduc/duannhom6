@@ -13,13 +13,17 @@
 
     <!-- Styles -->
     <link rel="icon" href="{{ URL::asset('favicon.ico') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/css/lightgallery-bundle.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/css/lightgallery-bundle.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.9.0/slick.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mapbox-gl/3.7.0/mapbox-gl.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap">
     <link rel="stylesheet" href="{{ URL::asset('css/theme.css') }}">
     @viteReactRefresh
     @vite(['resources/js/main.jsx'])
@@ -34,9 +38,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/waypoints/4.0.1/jquery.waypoints.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/lightgallery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/plugins/zoom/lg-zoom.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/plugins/thumbnail/lg-thumbnail.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/plugins/thumbnail/lg-thumbnail.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/plugins/video/lg-video.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/plugins/vimeoThumbnail/lg-vimeo-thumbnail.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/plugins/vimeoThumbnail/lg-vimeo-thumbnail.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.isotope/3.0.6/isotope.pkgd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.9.0/slick.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -957,7 +963,7 @@
                             <div
                                 class="form-control-append position-absolute end-0 top-0 bottom-0 d-flex align-items-center">
                                 <button class="input-group-text bg-transparent border-0 px-0 me-6" type="submit">
-                                    <i class="far fa-search fs-5"></i>
+                                    <i class="fa-solid fa-search fs-5"></i>
                                 </button>
                             </div>
                         </div>
@@ -1006,138 +1012,7 @@
             </nav>
         </div>
     </div>
-    <div id="shoppingCart" data-bs-scroll="false" class="offcanvas offcanvas-end">
-        <div class="offcanvas-header fs-4">
-            <h4 class="offcanvas-title fw-semibold">Shopping Bag</h4>
-            <button type="button" class="btn-close btn-close-bg-none" data-bs-dismiss="offcanvas" aria-label="Close">
-                <i class="far fa-times"></i>
-            </button>
-        </div>
-        <div class="offcanvas-body me-xl-auto pt-0 mb-2 mb-xl-0">
-            <form class="table-responsive-md shopping-cart pb-8 pb-lg-10">
-                <table class="table table-borderless">
-                    <thead>
-                        <tr class="fw-500">
-                            <td colspan="3" class="border-bottom pb-6"><i
-                                    class="far fa-check fs-12px border me-4 px-2 py-1 text-body-emphasis border-dark rounded-circle"></i>
-                                Your cart is saved for the next <span class="text-body-emphasis">4m34s</span></td>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="position-relative">
-                            <td class="align-middle text-center">
-                                <a href="#" class="d-block clear-product">
-                                    <i class="far fa-times"></i>
-                                </a>
-                            </td>
-                            <td class="shop-product">
-                                <div class="d-flex align-items-center">
-                                    <div class="me-6">
-                                        <img src="assets/images/products/product-03-75x100.jpg" width="60" height="80"
-                                            alt="natural coconut cleansing oil">
-                                    </div>
-                                    <div class>
-                                        <p class="card-text mb-1">
-                                            <span class="fs-13px fw-500 text-decoration-line-through pe-3">$39.00</span>
-                                            <span class="fs-15px fw-bold text-body-emphasis">$29.00</span>
-                                        </p>
-                                        <p class="fw-500 text-body-emphasis">Natural Coconut Cleansing Oil</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="align-middle p-0">
-                                <div class="input-group position-relative shop-quantity">
-                                    <a href="#" class="shop-down position-absolute z-index-2"><i
-                                            class="far fa-minus"></i></a>
-                                    <input name="number[]" type="number"
-                                        class="form-control form-control-sm px-6 py-4 fs-6 text-center border-0"
-                                        value="1" required>
-                                    <a href="#" class="shop-up position-absolute z-index-2"><i class="far fa-plus"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr class="position-relative">
-                            <td class="align-middle text-center">
-                                <a href="#" class="d-block clear-product">
-                                    <i class="far fa-times"></i>
-                                </a>
-                            </td>
-                            <td class="shop-product">
-                                <div class="d-flex align-items-center">
-                                    <div class="me-6">
-                                        <img src="assets/images/products/product-06-75x100.jpg" width="60" height="80"
-                                            alt="natural coconut cleansing oil">
-                                    </div>
-                                    <div class>
-                                        <p class="card-text mb-1">
-                                            <span class="fs-13px fw-500 text-decoration-line-through pe-3">$39.00</span>
-                                            <span class="fs-15px fw-bold text-body-emphasis">$29.00</span>
-                                        </p>
-                                        <p class="fw-500 text-body-emphasis">Super Pure</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="align-middle p-0">
-                                <div class="input-group position-relative shop-quantity">
-                                    <a href="#" class="shop-down position-absolute z-index-2"><i
-                                            class="far fa-minus"></i></a>
-                                    <input name="number[]" type="number"
-                                        class="form-control form-control-sm px-6 py-4 fs-6 text-center border-0"
-                                        value="1" required>
-                                    <a href="#" class="shop-up position-absolute z-index-2"><i class="far fa-plus"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr class="position-relative">
-                            <td class="align-middle text-center">
-                                <a href="#" class="d-block clear-product">
-                                    <i class="far fa-times"></i>
-                                </a>
-                            </td>
-                            <td class="shop-product">
-                                <div class="d-flex align-items-center">
-                                    <div class="me-6">
-                                        <img src="assets/images/products/product-09-75x100.jpg" width="60" height="80"
-                                            alt="natural coconut cleansing oil">
-                                    </div>
-                                    <div class>
-                                        <p class="card-text mb-1">
-                                            <span class="fs-13px fw-500 text-decoration-line-through pe-3">$39.00</span>
-                                            <span class="fs-15px fw-bold text-body-emphasis">$29.00</span>
-                                        </p>
-                                        <p class="fw-500 text-body-emphasis">Cleansing Balm</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="align-middle p-0">
-                                <div class="input-group position-relative shop-quantity">
-                                    <a href="#" class="shop-down position-absolute z-index-2"><i
-                                            class="far fa-minus"></i></a>
-                                    <input name="number[]" type="number"
-                                        class="form-control form-control-sm px-6 py-4 fs-6 text-center border-0"
-                                        value="1" required>
-                                    <a href="#" class="shop-up position-absolute z-index-2"><i class="far fa-plus"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </form>
-        </div>
-        <div class="offcanvas-footer flex-wrap">
-            <div class="d-flex align-items-center justify-content-between w-100 mb-5">
-                <span class="text-body-emphasis">Total price:</span>
-                <span class="cart-total fw-bold text-body-emphasis">$106.00</span>
-            </div>
-            <a href="https://templates.g5plus.net/shop/checkout.html" class="btn btn-dark w-100 mb-7"
-                title="Check Out">Check Out</a>
-            <a href="https://templates.g5plus.net/shop/shopping-cart.html" class="btn btn-outline-dark w-100"
-                title="View shopping cart">View shopping cart</a>
-        </div>
-    </div>
+
     <div class="modal" id="signInModal" tabindex="-1" aria-labelledby="signInModal" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
@@ -1398,13 +1273,13 @@
                                         <div class="input-group position-relative w-100 input-group-lg">
                                             <a href="#"
                                                 class="shop-down position-absolute translate-middle-y top-50 start-0 ps-7 product-info-2-minus"><i
-                                                    class="far fa-minus"></i></a>
+                                                    class="fa-solid fa-minus"></i></a>
                                             <input name="number" type="number" id="QuickViewNumber"
                                                 class="product-info-2-quantity form-control w-100 px-6 text-center"
                                                 value="1" required>
                                             <a href="#"
                                                 class="shop-up position-absolute translate-middle-y top-50 end-0 pe-7 product-info-2-plus"><i
-                                                    class="far fa-plus"></i>
+                                                    class="fa-solid fa-plus"></i>
                                             </a>
                                         </div>
                                     </div>

@@ -1,6 +1,7 @@
-import React from 'react'
+import { useNavigate } from 'react-router-dom'
 
 function Footer() {
+    const nav = useNavigate()
     return (
         <>
             <footer className="pt-15 pt-lg-20 pb-16 footer bg-section-4">
@@ -87,12 +88,12 @@ function Footer() {
                         </div>
                         <div className="col-sm-12 col-lg-4 text-md-center order-1 order-lg-2 ">
                             <a className="d-inline-block" href="index-2.html">
-                                <img className="lazy-image img-fluid light-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
-                                <img className="lazy-image dark-mode-img img-fluid" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
+                                <img className=" img-fluid light-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
+                                <img className=" dark-mode-img img-fluid" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
                             </a>
                         </div>
                         <div className="col-sm-12 col-md-6 col-lg-4 order-3 text-sm-start text-lg-end mt-8 mt-lg-0">
-                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/footer/img_1.png" width={313} height={28} alt="Paypal" className="img-fluid lazy-image" />
+                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/footer/img_1.png" width={313} height={28} alt="Paypal" className="img-fluid " />
                         </div>
                     </div>
                 </div>

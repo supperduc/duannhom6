@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Str;
@@ -65,7 +66,7 @@ class UserController extends Controller
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' . $data['name'] . '.' . $image->getClientOriginalExtension();
+            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
         }
@@ -117,14 +118,13 @@ class UserController extends Controller
             $request->all(),
             [
                 'name' => ['min:1', 'max:255'],
-                'email' => ['email',],
+                'email' => ['email'],
                 'phone' => ['min:10'],
                 'address' => ['max:255'],
                 'password' => ['min:4', 'max:255'],
                 'status' => ['in:active,deactive'],
                 'role' => ['in:admin,employee,user']
             ],
-
             [
                 'name.min' => 'Tên người dùng phải có ít nhất 1 ký tự',
                 'name.max' => 'Tên người dùng không quá 255 ký tự',
@@ -155,18 +155,34 @@ class UserController extends Controller
 
         $data = $request->except('image');
 
+        // Chức năng xóa ảnh trong update khi người dùng muốn để ảnh trống
+        if (!$request->has('image')) {
+            if ($user->image) {
+                // Xóa ảnh cũ
+                Storage::disk('public')->delete($user->image);
+                $data['image'] = null;  // Đặt ảnh về null
+            }
+        }
+
+        // Gọi tới trường user_code và name trong bảng users
+        $user_code = $user->user_code;
+        $data['user_code'] = $user_code;
+
+        $name = $user->name;
+        $data['name'] = $name;
+
         if ($request->hasFile('image')) {
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' . $data['name'] . '.' . $image->getClientOriginalExtension();
+            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
-        }
 
-        // Xóa ảnh cũ nếu có ảnh mới
-        if ($user->image) {
-            unlink(storage_path('app/public/images/avatar_users' . $user->image));
+            // Xóa ảnh cũ khi có ảnh mới
+            if ($user->image) {
+                Storage::disk('public')->delete($user->image);
+            }
         }
 
         // Mã hóa mật khẩu trước khi lưu vào database
@@ -176,7 +192,11 @@ class UserController extends Controller
             unset($data['password']);
         }
 
+        // Cập nhật dữ liệu
         $user->update($data);
+
+        // Tải lại dữ liệu người dùng
+        $user->refresh();
 
         return response()->json([
             'status' => 'success',
@@ -184,6 +204,7 @@ class UserController extends Controller
             'data' => $user
         ], Response::HTTP_OK);
     }
+
 
 
     public function destroy($id)
@@ -219,7 +240,7 @@ class UserController extends Controller
         return response()->json([
             'status' => false,
             'message' => 'Không tìm thấy bản ghi tương ứng'
-        ],  Response::HTTP_NOT_FOUND);
+        ], Response::HTTP_NOT_FOUND);
     }
 
     // Chức năng tìm kiếm 
@@ -229,9 +250,9 @@ class UserController extends Controller
 
         // Tìm kiếm theo từ khóa
         $search = User::where('user_code', 'LIKE', "%{$query}%")
-            ->orWhere('name',  'LIKE', "%{$query}%")
-            ->orWhere('address',  'LIKE', "%{$query}%")
-            ->orWhere('role',  'LIKE', "%{$query}%")
+            ->orWhere('name', 'LIKE', "%{$query}%")
+            ->orWhere('address', 'LIKE', "%{$query}%")
+            ->orWhere('role', 'LIKE', "%{$query}%")
             ->get();
 
         // Kiểm tra xem có kết quả nào không

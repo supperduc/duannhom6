@@ -1,7 +1,17 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 
 function EditCate() {
+    const {id} = useParams()
     const [input, setInput] = useState({})
+
+    const fetchCateDetail = async () => {
+
+    }
+
+    useEffect(() => {
+        fetchCateDetail()
+    }, [])
     
     return (
         <>
