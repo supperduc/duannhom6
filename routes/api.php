@@ -24,11 +24,7 @@ Route::group(
     ],
     function () {
         Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
-        Route::post('/', [ProductController::class, 'listProduct'])->name('listProduct');
-        Route::put('/',[ProductController::class,'listProduct'])->name('listProduct');
-        Route::get('/add', [ProductController::class, 'addProduct'])->name('addProduct');
         Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
-        Route::get('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
         Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
         Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
         Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
@@ -36,12 +32,9 @@ Route::group(
     }
 );
 Route::get('/vouchers', [VoucherController::class, 'listVoucher']);
-Route::post('/vouchers', [VoucherController::class, 'listVoucher']);
-Route::get('/vouchers/create', [VoucherController::class, 'createVoucher']);
 Route::post('/vouchers/create', [VoucherController::class, 'createVoucher']);
 Route::get('/vouchers/{id}', [VoucherController::class, 'show']);
-Route::get('/vouchers/update/{id}', [VoucherController::class, 'update']);
-Route::put('/vouchers/update/{id}', [VoucherController::class, 'update']);
+Route::post('/vouchers/update/{id}', [VoucherController::class, 'update']);
 Route::delete('/vouchers/delete/{id}', [VoucherController::class, 'delete']);
-Route::post('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
-Route::get('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
+// Route::post('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
+// Route::get('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);

@@ -13,8 +13,11 @@ class ProductController extends Controller
 
     public function listProduct(Request $request)
     {
-        $listProduct = Product::all();
-        $listProduct = Product::with('variants','category')->get();
+        $query = Product::with('variants', 'category');
+        if ($request->has('product_code')) {
+            $query->where('product_code', 'LIKE', '%' . $request->product_code . '%');
+        }
+        $listProduct = $query->paginate(10);
         return response()->json($listProduct);
     }
     //list-product
@@ -71,7 +74,7 @@ class ProductController extends Controller
         //     }
         // }
         //add-variant
-        return response()->json($product->load('variants','category'));
+        return response()->json($product->load('variants', 'category'));
     }
     //add-product
 
@@ -129,7 +132,7 @@ class ProductController extends Controller
 
     public function getProductDetails($id)
     {
-        $product = Product::with('variants','category')->find($id);
+        $product = Product::with('variants', 'category')->find($id);
         if (!$product) {
             return response()->json(['error' => 'Product not found'], 404);
         }
