@@ -2,13 +2,6 @@ import React, { useEffect, useState } from 'react';
 
 function Reviews() {
 
-  // const reviews = [
-  //   { id: 1, product: 'Giày Thể Thao', name: 'Nguyễn Văn A',content:'ththtt', rating: 5, date: '2024-10-28' },
-  //   { id: 2, product: 'Áo Thun', name: 'Trần Thị B', rating: 4, date: '2024-10-27' },
-  //   { id: 3, product: 'Quần Jean', name: 'Lê Văn C', rating: 3, date: '2024-10-26' },
-  //   // 
-  // ];
-
   const [reviews, setReviews] = useState([]);
 
   useEffect(() => {

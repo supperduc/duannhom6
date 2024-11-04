@@ -1,32 +1,44 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 function AddProduct() {
     const [input, setInput] = useState({
-        title: '',
-        description: '',
-        price: '',    
-        status: '',
-        images: null
+        name: "",
+        description: "",
+        price: Number,
+        image: null,
     });
-    
+
     const navigate = useNavigate();
 
     const handleChange = (e) => {
         const { name, value, type, files } = e.target;
-        if (type === 'file') {
+        if (type === "file") {
             setInput({ ...input, [name]: files[0] });
         } else {
             setInput({ ...input, [name]: value });
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        // Thêm logic lưu sản phẩm ở đây
-        navigate('/admin/product'); // Điều hướng đến trang danh sách sản phẩm sau khi thêm
-    };
+        const formData = new FormData();
+        formData.append("name", input.name);
+        formData.append("description", input.description);
+        formData.append("price", input.price);
+        if (input.image) {
+            formData.append("image", input.image);
+        }
+        console.log(input);
 
+        try {
+            await axios.post("/api/products/add-product", formData);
+            navigate("/admin/product");
+        } catch (error) {
+            console.error("Lỗi khi thêm sản phẩm:", error);
+        }
+    };
     return (
         <div>
             <div className="dashboard-page-content">
@@ -37,7 +49,10 @@ function AddProduct() {
                                 <h2 className="fs-4 mb-0">Add new Product</h2>
                             </div>
                             <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
-                                <button onClick={handleSubmit} className="btn btn-primary">
+                                <button
+                                    onClick={handleSubmit}
+                                    className="btn btn-primary"
+                                >
                                     ADD
                                 </button>
                             </div>
@@ -50,24 +65,29 @@ function AddProduct() {
                             <div className="col-lg-8">
                                 <div className="card mb-8 rounded-4">
                                     <div className="card-header p-7 bg-transparent">
-                                        <h4 className="fs-18 mb-0 font-weight-500">Basic</h4>
+                                        <h4 className="fs-18 mb-0 font-weight-500">
+                                            Basic
+                                        </h4>
                                     </div>
                                     <div className="card-body p-7">
-                                        <form className="form-border-1" onSubmit={handleSubmit}>
+                                        <form
+                                            className="form-border-1"
+                                            onSubmit={handleSubmit}
+                                        >
                                             <div className="mb-8">
                                                 <label
-                                                    htmlFor="product_title"
+                                                    htmlFor="name"
                                                     className="mb-4 fs-13px ls-1 fw-bold text-uppercase"
                                                 >
-                                                    Product title
+                                                    Product name
                                                 </label>
                                                 <input
                                                     type="text"
                                                     placeholder="Type here"
                                                     className="form-control"
-                                                    id="product_title"
-                                                    name="title"
-                                                    value={input.title}
+                                                    id="name"
+                                                    name="name"
+                                                    value={input.name}
                                                     onChange={handleChange}
                                                 />
                                             </div>
@@ -100,24 +120,13 @@ function AddProduct() {
                                                             id="promotional-price"
                                                             name="price"
                                                             value={input.price}
-                                                            onChange={handleChange}
+                                                            onChange={
+                                                                handleChange
+                                                            }
                                                         />
                                                     </div>
                                                 </div>
                                             </div>
-                                            <label className="form-check mb-5" htmlFor="make-template">
-                                              
-                                                <input
-                                                    className="form-check-input"
-                                                    type="checkbox"
-                                                    id="make-template"
-                                                    name="status"
-                                                    value={input.status}
-                                                    onChange={handleChange}
-                                                />
-                                                <span className="form-check-label"> Make a template </span>
-                                            </label>
-                                            <button type="submit" className="btn btn-primary">ADD</button>
                                         </form>
                                     </div>
                                 </div>
@@ -125,7 +134,9 @@ function AddProduct() {
                             <div className="col-lg-4">
                                 <div className="card mb-8 rounded-4">
                                     <div className="card-header p-7 bg-transparent">
-                                        <h4 className="fs-18px mb-0 font-weight-500">Media</h4>
+                                        <h4 className="fs-18px mb-0 font-weight-500">
+                                            Media
+                                        </h4>
                                     </div>
                                     <div className="card-body p-7">
                                         <div className="input-upload">
@@ -140,7 +151,7 @@ function AddProduct() {
                                             <input
                                                 className="form-control"
                                                 type="file"
-                                                name="images"
+                                                name="image"
                                                 onChange={handleChange}
                                             />
                                         </div>

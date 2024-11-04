@@ -72,41 +72,6 @@ function OrderList() {
                    </tr>
                  </thead>
                  <tbody>
-                   <tr>
-                     <td><a href="#">#901</a></td>
-                     <td className="text-body-emphasis">Marvin McKinney</td>
-                     <td>marvin@example.com</td>
-                     <td>$9.00</td>
-                     <td>
-                       <span className="badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-warning border-0 text-capitalize fs-12">Pending</span>
-                     </td>
-                     <td>03.12.2020</td>
-                     <td className="text-center">
-                       <div className="d-flex flex-nowrap justify-content-center">
-                       <button onClick={handleOnclick} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                                        <i className="fa-solid fa-pen me-2"></i> Detail
-                                    </button>
-                         <div className="dropdown no-caret">
-                           <a href="#" data-bs-toggle="dropdown" className="dropdown-toggle btn btn-outline-primary btn-xs hover-white btn-hover-bg-primary py-4 px-5">
-                             <i className="fa-solid fa-ellipsis-h"></i>
-                           </a>
-                           <div className="dropdown-menu dropdown-menu-end m-0">
-                             <a className="dropdown-item" href="order-detail.html">View detail</a>
-                             <a className="dropdown-item" href="#">Edit info</a>
-                             <a className="dropdown-item text-danger" href="#">Delete</a>
-                           </div>
-                         </div>
-                       </div>
-                     </td>
-                   </tr>
-                 </tbody>
-               </table>
-             </div>
-           </div>
-         </div>
-       </div>
-      }
-      <tbody>
         {orders.map((order) => (
           <tr key={order.id}>
             <td><Link to={`/order-detail/${order.id}`}>#{order.id}</Link></td>
@@ -128,6 +93,16 @@ function OrderList() {
           </tr>
         ))}
       </tbody>
+                 
+               </table>
+             </div>
+           </div>
+         </div>
+       </div>
+       
+      }
+      
+      
     </>
   );
 }

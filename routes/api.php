@@ -41,15 +41,10 @@ Route::group(
     ],
     function () {
         Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
-        Route::post('/', [ProductController::class, 'listProduct'])->name('listProduct');
-        Route::put('/', [ProductController::class, 'listProduct'])->name('listProduct');
-        Route::get('/add', [ProductController::class, 'addProduct'])->name('addProduct');
         Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
-        Route::get('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
         Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
         Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
         Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
-
     }
 );
 
@@ -59,8 +54,6 @@ Route::prefix('vouchers')->group(function () {
     Route::get('/{id}', [VoucherController::class, 'show']);
     Route::put('/update/{id}', [VoucherController::class, 'update']);
     Route::delete('/delete/{id}', [VoucherController::class, 'delete']);
-    Route::post('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
-    Route::get('/products/{id}/apply-voucher', [VoucherController::class, 'applyVoucher']);
 });
 
 
@@ -132,12 +125,12 @@ Route::get('/orders', [OrderController::class, 'index'])->name('api.orders.index
 Route::get('/orders/{id}', [OrderController::class, 'show'])->name('api.orders.show'); // Chi tiết đơn hàng
 Route::post('/orders/{id}/update-status', [OrderController::class, 'updateStatus'])->name('api.orders.updateStatus'); // Cập nhật trạng thái đơn hàng
 
-Route::prefix('v1')->group(function () {
-    Route::get('/variants', [VariantProductController::class, 'index']); // Lấy danh sách biến thể
-    Route::post('/variants', [VariantProductController::class, 'store']); // Thêm biến thể
-    Route::get('/variants/{id}', [VariantProductController::class, 'show']); // Lấy thông tin biến thể
-    Route::put('/variants/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
-    Route::delete('/variants/{id}', [VariantProductController::class, 'destroy']); // Xóa biến thể
+Route::prefix('variants')->group(function () {
+    Route::get('/', [VariantProductController::class, 'index']); // Lấy danh sách biến thể
+    Route::post('/', [VariantProductController::class, 'store']); // Thêm biến thể
+    Route::get('/{id}', [VariantProductController::class, 'show']); // Lấy thông tin biến thể
+    Route::put('/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
+    Route::delete('/{id}', [VariantProductController::class, 'destroy']); // Xóa biến thể
 });
 
 Route::resource('inventories', InventoryApiController::class);

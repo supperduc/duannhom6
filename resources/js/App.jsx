@@ -35,8 +35,8 @@ function App() {
                 {/* product */}
                 <Route path="product" element={<ListProduct />} />
                 <Route path="product/add" element={<AddProduct />} />
-                <Route path="product/edit/:id" element={<EditProduct />} />
-                <Route path="product/:productId" element={<ProductDetail />} />
+                <Route path="product/:id" element={<EditProduct />} />
+                <Route path="product/detail/:productId" element={<ProductDetail />} />
                 {/* /product */}
 
                 {/* Order */}
@@ -58,14 +58,14 @@ function App() {
                 {/* User */}
                 <Route path="user" element={<ListUser />} />
                 <Route path="user/add" element={<AddUser />} />
-                <Route path='user/edit/:id' element={<EditUser />} />
+                <Route path="user/edit/:id" element={<EditUser />} />
                 <Route path="user/:id" element={<UserDetail />} />
                 {/* /User */}
 
                 {/* Voucer */}
-                <Route path='voucher' element={<ListVoucher />} />
-                <Route path='voucher/add' element={<AddVoucher />} />
-                <Route path='voucher/:id' element={<EditVoucher />} />
+                <Route path="voucher" element={<ListVoucher />} />
+                <Route path="voucher/add" element={<AddVoucher />} />
+                <Route path="voucher/:id" element={<EditVoucher />} />
                 {/* /Voucer */}
             </Route>
         </Routes>
