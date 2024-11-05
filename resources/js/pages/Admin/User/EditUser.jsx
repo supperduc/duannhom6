@@ -97,7 +97,6 @@ function EditUser() {
                         name='addVoucher'
                         form={form}
                         layout='vertical'
-                        className="form-border-1"
                         onFinish={onFinish}
                     >
                         <div className="row">
@@ -116,7 +115,7 @@ function EditUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Input />
+                                                    <Input size="large" />
                                                 </Form.Item>
                                             </Col>
                                             <Col sm={12}>
@@ -127,7 +126,7 @@ function EditUser() {
                                                         { required: true },
                                                     ]}
                                                 >
-                                                    <InputNumber min={1} className='w-100' />
+                                                    <InputNumber size="large" min={1} className='w-100' />
                                                 </Form.Item>
                                             </Col>
                                         </Row>
@@ -140,7 +139,7 @@ function EditUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Input />
+                                                    <Input size="large" />
                                                 </Form.Item>
                                             </Col>
                                             <Col sm={8}>
@@ -151,7 +150,7 @@ function EditUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Select options={[
+                                                    <Select size="large" options={[
                                                         { value: 'active', label: "Active" },
                                                         { value: 'deactive', label: "Deactive" },
                                                     ]} />
@@ -165,7 +164,7 @@ function EditUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Select options={[
+                                                    <Select size="large" options={[
                                                         { value: 'user', label: "User" },
                                                         { value: 'employee', label: "Employee" },
                                                         { value: 'admin', label: "Admin" },
@@ -182,7 +181,7 @@ function EditUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Input.TextArea rows={2} style={{ resize: 'none' }} />
+                                                    <Input.TextArea size="large" rows={2} style={{ resize: 'none' }} />
                                                 </Form.Item>
                                             </Col>
                                         </Row>

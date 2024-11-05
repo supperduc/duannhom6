@@ -46,7 +46,7 @@ function AddUser() {
             <div className="row mb-9 align-items-center">
                 <div className="row">
                     <div className="col-sm-6 mb-8 mb-sm-0">
-                        <h2 className="fs-4 mb-0">Edit User</h2>
+                        <h2 className="fs-4 mb-0">Add User</h2>
                     </div>
                     <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
                         <button className="btn btn-primary" onClick={() => form.submit()}>
@@ -61,7 +61,6 @@ function AddUser() {
                         name='addVoucher'
                         form={form}
                         layout='vertical'
-                        className="form-border-1"
                         onFinish={onFinish}
                     >
                         <div className="row">
@@ -80,7 +79,7 @@ function AddUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Input />
+                                                    <Input size="large" />
                                                 </Form.Item>
                                             </Col>
                                             <Col sm={12}>
@@ -91,7 +90,7 @@ function AddUser() {
                                                         { required: true },
                                                     ]}
                                                 >
-                                                    <InputNumber min={1} className='w-100' />
+                                                    <InputNumber size="large" min={1} className='w-100' />
                                                 </Form.Item>
                                             </Col>
                                         </Row>
@@ -104,7 +103,7 @@ function AddUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Input />
+                                                    <Input size="large" />
                                                 </Form.Item>
                                             </Col>
                                             <Col sm={12}>
@@ -115,7 +114,7 @@ function AddUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Input.Password />
+                                                    <Input.Password size="large" />
                                                 </Form.Item>
                                             </Col>
                                         </Row>
@@ -128,7 +127,7 @@ function AddUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Select options={[
+                                                    <Select size="large" options={[
                                                         { value: 'active', label: "Active" },
                                                         { value: 'deactive', label: "Deactive" },
                                                     ]} />
@@ -142,7 +141,7 @@ function AddUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Select options={[
+                                                    <Select size="large" options={[
                                                         { value: 'user', label: "User" },
                                                         { value: 'employee', label: "Employee" },
                                                         { value: 'admin', label: "Admin" },
@@ -159,7 +158,7 @@ function AddUser() {
                                                         { required: true }
                                                     ]}
                                                 >
-                                                    <Input.TextArea rows={2} style={{ resize: 'none' }} />
+                                                    <Input.TextArea size="large" rows={2} style={{ resize: 'none' }} />
                                                 </Form.Item>
                                             </Col>
                                         </Row>

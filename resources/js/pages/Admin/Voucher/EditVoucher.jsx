@@ -45,7 +45,7 @@ function EditVoucher() {
             </div>
             <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
               <button onClick={() => form.submit()} className="btn btn-primary">
-                Publish
+                Save
               </button>
             </div>
           </div>
@@ -59,7 +59,6 @@ function EditVoucher() {
               onFinish={onFinish}
               form={form}
               layout='vertical'
-              className="form-border-1"
             >
               <Row gutter={[24, 24]}>
                 <Col sm={6}>

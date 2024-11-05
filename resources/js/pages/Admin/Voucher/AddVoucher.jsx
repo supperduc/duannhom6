@@ -23,7 +23,7 @@ function AddVoucher() {
                 <div>
                     <div className="row">
                         <div className="col-sm-6 mb-8 mb-sm-0 d-flex align-items-center">
-                            <h2 className="fs-4 mb-0">Add New Voucher</h2>
+                            <h2 className="fs-4 mb-0">Add Voucher</h2>
                         </div>
                         <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
                             <button onClick={() => form.submit()} className="btn btn-primary">
@@ -41,7 +41,6 @@ function AddVoucher() {
                             onFinish={onFinish}
                             form={form}
                             layout='vertical'
-                            className="form-border-1"
                         >
                             <Row gutter={[24, 24]}>
                                 <Col sm={6}>

@@ -127,6 +127,7 @@ Route::prefix('cart')->group(function () {
 
 Route::prefix('category')->group(function () {
     Route::get('/', [CategoryController::class, 'index']);
+    Route::get('/{id}', [CategoryController::class, 'show']);
     Route::post('/', [CategoryController::class, 'store']);           // Thêm sản phẩm mới vào giỏ hàng
     Route::post('/{id}', [CategoryController::class, 'update']);      // Sửa sản phẩm trong giỏ hàng theo ID
     Route::delete('/{id}', [CategoryController::class, 'destroy']); // Xóa sản phẩm trong giỏ hàng theo ID

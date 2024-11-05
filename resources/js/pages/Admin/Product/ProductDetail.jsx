@@ -1,8 +1,9 @@
 import axios from 'axios';
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 const ProductDetail = () => {
+    const nav = useNavigate(0)
     const { productId } = useParams(); // Lấy productId từ URL
     const [product, setProduct] = useState(null); // State để lưu chi tiết sản phẩm
 
@@ -14,15 +15,6 @@ const ProductDetail = () => {
     useEffect(() => {
         fetchProductDetail()
     }, []);
-
-    // dũ lieu chưa được tải
-    if (!product) return <p>Đang tải dữ liệu...</p>;
-
-    //  chọn kích cỡ
-    const handleSizeSelect = (size) => setSelectedSize(size);
-
-    //  lý chọn màu sắc
-    const handleColorSelect = (color) => setSelectedColor(color);
 
     return (
         <>
