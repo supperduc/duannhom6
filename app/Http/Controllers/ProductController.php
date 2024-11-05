@@ -13,10 +13,19 @@ class ProductController extends Controller
 
     public function listProduct(Request $request)
     {
-        $query = Product::with('variants', 'category');
+        $query = Product::with('variants', 'category','brand');
         if ($request->has('product_code')) {
             $query->where('product_code', 'LIKE', '%' . $request->product_code . '%');
         }
+        //tìm kiếm theo product_code
+        if ($request->has('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+        //lọc theo category_id
+        if ($request->has('brand_id')) {
+            $query->where('brand_id', $request->brand_id);
+        }
+        //lọc theo brand_id
         $listProduct = $query->paginate(10);
         return response()->json($listProduct);
     }
