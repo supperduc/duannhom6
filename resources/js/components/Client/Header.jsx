@@ -11,6 +11,7 @@ function Header() {
     const nav = useNavigate()
     const themeMode = useSelector(state => state.toggleMode.theme)
     const cart = useSelector(state => state.cart.userCart)
+    const headerCart = useSelector(state => state.cart.headerCart)
     const dispatch = useDispatch()
     const [products, setProducts] = useState()
 
@@ -430,14 +431,17 @@ function Header() {
                                         <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: 18, height: 18 }}>3</span>
                                     </a>
                                 </div>
-                                <div className="px-5 d-none d-xl-inline-block">
-                                    <a className="position-relative lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shoppingCart" aria-expanded="false">
-                                        <svg className="icon icon-star-light">
-                                            <use xlinkHref="#icon-shopping-bag-open-light" />
-                                        </svg>
-                                        <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: 18, height: 18 }}>{cart?.length}</span>
-                                    </a>
-                                </div>
+                                {headerCart ? (
+                                    <div className="px-5 d-none d-xl-inline-block">
+                                        <a className="position-relative lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shoppingCart" aria-expanded="false">
+                                            <svg className="icon icon-star-light">
+                                                <use xlinkHref="#icon-shopping-bag-open-light" />
+                                            </svg>
+                                            <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: 18, height: 18 }}>{cart?.length}</span>
+                                        </a>
+                                    </div>
+                                ) : ''}
+
                                 <div className="color-modes position-relative ps-5">
                                     <a className="bd-theme btn btn-link nav-link dropdown-toggle d-inline-flex align-items-center justify-content-center text-primary p-0 position-relative rounded-circle" href="#" aria-expanded="true" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme (light)">
                                         <svg className="bi my-1 theme-icon-active">

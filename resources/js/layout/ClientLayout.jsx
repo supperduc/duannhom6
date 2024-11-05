@@ -7,7 +7,7 @@ import "slick-carousel/slick/slick-theme.css";
 import "slick-carousel/slick/slick.css";
 import Footer from '../components/Client/Footer';
 import Header from '../components/Client/Header';
-import { setCart } from '../redux/cart';
+import { setCart, showHeaderCart } from '../redux/cart';
 
 function ClientLayout() {
   const dispatch = useDispatch()
@@ -18,6 +18,7 @@ function ClientLayout() {
   }
 
   useEffect(() => {
+    dispatch(showHeaderCart())
     fetchCart()
   }, [])
   return (

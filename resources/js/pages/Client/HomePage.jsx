@@ -282,15 +282,16 @@ function HomePage() {
               <h2 className='h3 mb-0'>Our Bestsellers</h2>
             </div>
             <div className='col-sm-4 text-sm-end' >
-              <a
-                href='#'
+              <span
+                role='button'
+                onClick={() => nav('/allproduct')}
                 className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
               >
                 Shop All Products{' '}
                 <svg className='icon'>
                   <use href='#icon-arrow-right'></use>
                 </svg>
-              </a>
+              </span>
             </div>
           </div>
           <div className="slider-container">

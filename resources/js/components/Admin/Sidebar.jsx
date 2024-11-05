@@ -22,11 +22,11 @@ function Sidebar() {
             <aside className="navbar navbar-expand-xl navbar-light d-block px-0 dashboard-nav py-0">
                 <div className="sticky-area border-right">
                     <div className="d-flex px-6 px-xl-10 w-100 border-bottom py-7 justify-content-between">
-                        <a href="../index-2.html" className="navbar-brand py-4">
+                        <span role='button' onClick={() => window.location.href = '/'} className="navbar-brand py-4">
                             <img className="light-mode-img" src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png' width="179"
                                 height="26" alt="Glowing - Bootstrap 5 HTML Templates" />
                             <img className="dark-mode-img" src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png' width="179"
-                                height="26" alt="Glowing - Bootstrap 5 HTML Templates" /></a>
+                                height="26" alt="Glowing - Bootstrap 5 HTML Templates" /></span>
                         <div className="ml-auto d-flex align-items-center ">
                             <div className="d-flex align-items-center d-xl-none">
                                 <div className="color-modes position-relative px-4">

@@ -1,27 +1,34 @@
-import { setCart } from '@/js/redux/cart';
-import { InputNumber } from 'antd';
-import { ConfigProvider } from 'antd';
+import { hideHeaderCart, setCart, showHeaderCart } from '@/js/redux/cart';
+import { ConfigProvider, InputNumber } from 'antd';
 import axios from 'axios';
-import React, { useEffect, useState } from 'react'
-import { useDispatch } from 'react-redux';
-import { useSelector } from 'react-redux'
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 const { VITE_BASE_URL } = import.meta.env
 
 function Cart() {
+  const nav = useNavigate()
   const dispatch = useDispatch()
   const themeMode = useSelector(state => state.toggleMode.theme)
   const cart = useSelector(state => state.cart.userCart);
   const [products, setProducts] = useState(undefined)
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
         setProducts(data)
+        dispatch(hideHeaderCart())
       } catch (error) {
         console.log(error)
       }
-    })()
+    })();
+
+    return () => {
+      console.log('clean')
+      dispatch(showHeaderCart())
+    }
   }, [])
 
   return (
@@ -32,9 +39,9 @@ function Cart() {
             <nav className='py-4 lh-30px' aria-label='breadcrumb'>
               <ol className='breadcrumb justify-content-center py-1 mb-0'>
                 <li className='breadcrumb-item'>
-                  <a title='Home' href='../index.html'>
+                  <span onClick={() => nav('/')} title='Home' role='button'>
                     Home
-                  </a>
+                  </span>
                 </li>
                 <li className='breadcrumb-item'>
                   <a title='Shop' href='shop-layout-v2.html'>
