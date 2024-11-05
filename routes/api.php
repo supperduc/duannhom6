@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BonutsPointsController;
 use App\Http\Controllers\Api\FavouriteProductsController;
 use App\Http\Controllers\Api\PostsController;
@@ -23,35 +24,26 @@ use Illuminate\Validation\ValidationException;
 |
 */
 
-// Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-//     return $request->user();
-// });
-
 //TODO: API route tìm kiếm
 Route::get('search', [UserController::class, 'search']);
 
-//TODO: API token xác thực với Laravel Sanctum
-Route::post('/login', function (Request $request) {
-    $request->validate([
-        'email' => 'required|email',
-        'password' => 'required|min:4',
-    ]);
-
-    $user = User::where('email', $request->email)->first();
-
-    if (!$user || !Hash::check($request->password, $user->password)) {
-        throw ValidationException::withMessages([
-            'email' => ['Thông tin không chính xác'],
-        ]);
-    }
-
-    return response()->json([
-        'token' => $user->createToken('API Token')->plainTextToken
-    ]);
+//TODO: API login/logout
+Route::prefix('/account')->group(function () {
+    // Route đăng nhập
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
+    // Route đăng ký
+    Route::post('/register', [AuthController::class, 'register']);
+    // Route quên mật khẩu
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    // Route đặt lại mật khẩu
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    // Route đăng xuất
+    Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
-// ĐỊnh nghĩa route yêu cầu xác thực với auth:sanctum
-Route::middleware('auth:sanctum')->get('/users', function (Request $request) {
-    return response()->json($request->user());
+
+//TODO: API token xác thực với Laravel Sanctum
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/users');
 });
 
 //TODO: API tài khoản người dùng
