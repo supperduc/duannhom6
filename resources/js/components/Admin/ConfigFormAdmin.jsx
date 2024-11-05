@@ -17,20 +17,20 @@ function ConfigFormAdmin({ children }) {
           },
           Input: {
             colorBgContainer: theme == 'dark' ? "#343a40" : '#f5f5f5',
-            colorText: theme == 'dark' ? 'white' : 'black'
+            colorText: theme == 'dark' ? 'white' : 'black',
           },
           InputNumber: {
             colorBgContainer: theme == 'dark' ? "#343a40" : '#f5f5f5',
-            colorText: theme == 'dark' ? 'white' : 'black'
+            colorText: theme == 'dark' ? 'white' : 'black',
+            hoverBorderColor: "#4096ff"
           },
           Select: {
             selectorBg: theme == 'dark' ? "#343a40" : '#f5f5f5',
             optionActiveBg: theme == 'dark' ? "#343a40" : '#f5f5f5',
             colorText: theme == 'dark' ? 'white' : 'black',
-            colorBorder: theme == 'dark' ? "#343a40" : '#f5f5f5',
             activeBorderColor: theme == 'dark' ? "#343a40" : '#f5f5f5',
             colorTextPlaceholder: theme == 'dark' ? 'white' : 'black',
-            colorBgElevated: theme == 'dark' ? "#343a40" : '#f5f5f5'
+            colorBgElevated: theme == 'dark' ? "#343a40" : '#f5f5f5',
           },
           DatePicker: {
             colorBgContainer: theme == 'dark' ? "#343a40" : '#f5f5f5',
@@ -40,6 +40,9 @@ function ConfigFormAdmin({ children }) {
             colorBgElevated: theme == 'dark' ? "#343a40" : '#f5f5f5',
             cellActiveWithRangeBg: theme == 'dark' ? 'gray' : '#e6f4ff',
             colorTextHeading: theme == 'dark' ? 'white' : 'black',
+          },
+          Upload: {
+            colorBorder: theme == 'dark' ? "#343a40" : '#f5f5f5'
           }
         },
       }}

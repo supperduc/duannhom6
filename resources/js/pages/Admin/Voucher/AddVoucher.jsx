@@ -63,7 +63,7 @@ function AddVoucher() {
                                             { required: true, message: 'Please input time use' },
                                         ]}
                                     >
-                                        <InputNumber size='large' min={1} className='w-100 border-0' />
+                                        <InputNumber size='large' min={1} className='w-100' />
                                     </Form.Item>
                                 </Col>
                                 <Col sm={6}>
@@ -75,7 +75,6 @@ function AddVoucher() {
                                         ]}
                                     >
                                         <Select
-                                            className='border-0'
                                             placeholder="Select a status"
                                             options={[
                                                 { value: 'active', label: <span>Active</span> },
@@ -98,9 +97,6 @@ function AddVoucher() {
                                 </Col>
                             </Row>
                             <Row gutter={[24, 24]}>
-
-                            </Row>
-                            <Row gutter={[24, 24]}>
                                 <Col sm={24}>
                                     <Form.Item
                                         name='condition'
@@ -109,7 +105,7 @@ function AddVoucher() {
                                             { required: true, message: 'Please input condition' }
                                         ]}
                                     >
-                                        <Input.TextArea className='border-0' rows={2} style={{ resize: 'none' }} />
+                                        <Input.TextArea rows={2} style={{ resize: 'none' }} />
                                     </Form.Item>
                                 </Col>
                             </Row>

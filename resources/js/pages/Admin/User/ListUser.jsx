@@ -77,7 +77,7 @@ function ListUser() {
                                             <td>
                                                 <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                                     <img
-                                                        src={item.image == '' ? blankAvatar : `${VITE_BASE_URL}/../storage/${item.image}`}
+                                                        src={item.image == '' || item.image == null ? blankAvatar : `${VITE_BASE_URL}/../storage/${item.image}`}
                                                         alt="Mary Monasa" width="60" height="60"
                                                         className="lazy-image rounded-pill" />
                                                     <div className="ms-5">

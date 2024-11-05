@@ -114,9 +114,6 @@ function EditVoucher() {
                 </Col>
               </Row>
               <Row gutter={[24, 24]}>
-
-              </Row>
-              <Row gutter={[24, 24]}>
                 <Col sm={24}>
                   <Form.Item
                     name='condition'
