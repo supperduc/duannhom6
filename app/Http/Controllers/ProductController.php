@@ -13,9 +13,9 @@ class ProductController extends Controller
 
     public function listProduct(Request $request)
     {
-        $query = Product::with('variants', 'category','brand');
-        if ($request->has('product_code')) {
-            $query->where('product_code', 'LIKE', '%' . $request->product_code . '%');
+        $query = Product::with('variants', 'category', 'brand');
+        if ($request->has('name')) {
+            $query->where('name', 'LIKE', '%' . $request->name . '%');
         }
         //tìm kiếm theo product_code
         if ($request->has('category_id')) {
