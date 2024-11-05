@@ -303,15 +303,15 @@ function HomePage() {
                       <div key={item.id}>
                         <div className='card card-product grid-1 bg-transparent border-0'>
                           <figure className='card-img-top position-relative mb-7 overflow-hidden '>
-                            <span onClick={() => {
+                            <span role='button' onClick={() => {
                               if (!dragging) {
                                 window.location.href = `/product/${item.id}`
                               }
-                            }} className='hover-zoom-in d-block' title="Test">
+                            }} className='hover-zoom-in d-block' title={item.name}>
                               <img
                                 src={`${VITE_BASE_URL}/../storage/${item.image}`}
                                 className='img-fluid w-100'
-                                alt='Shield Conditioner'
+                                alt={item.image}
                                 style={{ width: 258, height: 258 }}
                                 loading='eager'
                               />
