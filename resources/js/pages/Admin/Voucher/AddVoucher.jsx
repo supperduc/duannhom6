@@ -1,4 +1,5 @@
-import { Col, ConfigProvider, DatePicker, Form, Input, InputNumber, Row, Select, Slider } from 'antd';
+import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
+import { Col, DatePicker, Form, Input, InputNumber, Row, Select, Slider } from 'antd';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
@@ -26,7 +27,7 @@ function AddVoucher() {
                         </div>
                         <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
                             <button onClick={() => form.submit()} className="btn btn-primary">
-                                Publish
+                                Save
                             </button>
                         </div>
                     </div>
@@ -34,19 +35,7 @@ function AddVoucher() {
             </div>
             <div className="card mb-8 rounded-4">
                 <div className="card-body p-7">
-                    <ConfigProvider
-                        theme={{
-                            components: {
-                                Form: {
-                                    labelColor: 'white'
-                                },
-                                Slider: {
-                                    railBg: 'white',
-                                    railHoverBg: 'white'
-                                }
-                            },
-                        }}
-                    >
+                    <ConfigFormAdmin>
                         <Form
                             name='addVoucher'
                             onFinish={onFinish}
@@ -74,7 +63,7 @@ function AddVoucher() {
                                             { required: true, message: 'Please input time use' },
                                         ]}
                                     >
-                                        <InputNumber min={1} className='w-100' />
+                                        <InputNumber size='large' min={1} className='w-100 border-0' />
                                     </Form.Item>
                                 </Col>
                                 <Col sm={6}>
@@ -86,11 +75,13 @@ function AddVoucher() {
                                         ]}
                                     >
                                         <Select
+                                            className='border-0'
                                             placeholder="Select a status"
                                             options={[
                                                 { value: 'active', label: <span>Active</span> },
                                                 { value: 'deactive', label: <span>Deactive</span> }
                                             ]}
+                                            size='large'
                                         />
                                     </Form.Item>
                                 </Col>
@@ -102,7 +93,7 @@ function AddVoucher() {
                                             { required: true, message: 'Please pick date range' }
                                         ]}
                                     >
-                                        <DatePicker.RangePicker className='w-100' />
+                                        <DatePicker.RangePicker size='large' className='w-100' />
                                     </Form.Item>
                                 </Col>
                             </Row>
@@ -118,12 +109,12 @@ function AddVoucher() {
                                             { required: true, message: 'Please input condition' }
                                         ]}
                                     >
-                                        <Input.TextArea rows={2} style={{ resize: 'none' }} />
+                                        <Input.TextArea className='border-0' rows={2} style={{ resize: 'none' }} />
                                     </Form.Item>
                                 </Col>
                             </Row>
                         </Form>
-                    </ConfigProvider>
+                    </ConfigFormAdmin>
                 </div>
             </div>
         </>

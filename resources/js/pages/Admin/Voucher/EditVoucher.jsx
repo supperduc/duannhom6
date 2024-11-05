@@ -1,3 +1,4 @@
+import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import { Col, ConfigProvider, DatePicker, Form, Input, InputNumber, Row, Select, Slider } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -40,7 +41,7 @@ function EditVoucher() {
         <div>
           <div className="row">
             <div className="col-sm-6 mb-8 mb-sm-0 d-flex align-items-center">
-              <h2 className="fs-4 mb-0">Add New Voucher</h2>
+              <h2 className="fs-4 mb-0">Edit Voucher</h2>
             </div>
             <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
               <button onClick={() => form.submit()} className="btn btn-primary">
@@ -52,19 +53,7 @@ function EditVoucher() {
       </div>
       <div className="card mb-8 rounded-4">
         <div className="card-body p-7">
-          <ConfigProvider
-            theme={{
-              components: {
-                Form: {
-                  labelColor: 'white'
-                },
-                Slider: {
-                  railBg: 'white',
-                  railHoverBg: 'white'
-                }
-              },
-            }}
-          >
+          <ConfigFormAdmin>
             <Form
               name='addVoucher'
               onFinish={onFinish}
@@ -141,7 +130,7 @@ function EditVoucher() {
                 </Col>
               </Row>
             </Form>
-          </ConfigProvider>
+          </ConfigFormAdmin>
         </div>
       </div>
     </>
