@@ -409,13 +409,6 @@ function Header() {
                                 <img className="light-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
                                 <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" /></span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
-                                <div className="px-xl-5 d-inline-block">
-                                    <a className="lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#searchModal" aria-controls="searchModal" aria-expanded="false">
-                                        <svg className="icon icon-magnifying-glass-light">
-                                            <use xlinkHref="#icon-magnifying-glass-light" />
-                                        </svg>
-                                    </a>
-                                </div>
                                 <div className="px-5 d-none d-xl-inline-block">
                                     <a className="lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="modal" data-bs-target="#signInModal">
                                         <svg className="icon icon-user-light">

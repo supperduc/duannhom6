@@ -72,7 +72,7 @@ function OrderList() {
                    </tr>
                  </thead>
                  <tbody>
-        {orders.map((order) => (
+        {orders?.map((order) => (
           <tr key={order.id}>
             <td><Link to={`/order-detail/${order.id}`}>#{order.id}</Link></td>
             <td className="text-body-emphasis">{order.name}</td>
