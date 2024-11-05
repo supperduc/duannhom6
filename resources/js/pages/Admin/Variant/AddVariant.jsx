@@ -2,9 +2,8 @@ import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import { PercentageOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Col, Form, Image, Input, InputNumber, Row, Select, Upload } from "antd";
 import axios from "axios";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 
 const getBase64 = (img, callback) => {
   const reader = new FileReader();
@@ -19,7 +18,14 @@ function AddVariant() {
   const [imageFile, setImageFile] = useState();
   const [imageUrl, setImageUrl] = useState();
 
-  let sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45]
+  let sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
+
+  const colorOption = [
+    'red', 'orange', 'yellow', 'green', 'blue', 'purple',
+    'pink', 'brown', 'gray', 'black', 'white', 'cyan',
+    'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver',
+    'teal', 'indigo'
+  ];
 
   const handleChange = (info) => {
     setImageFile(info.file.originFileObj)
@@ -34,14 +40,16 @@ function AddVariant() {
       formData.append(key, values[key]);
     }
 
+    formData.append('product_id', productId)
+
     if (imageFile) formData.append('image', imageFile);
 
-    // try {
-    //   let res = await axios.post('/api/users/add', formData);
-    //   if (res.status == 201) nav('/admin/user')
-    // } catch (error) {
-    //   console.log(error)
-    // }
+    try {
+      let res = await axios.post('/api/variants', formData);
+      if (res.status == 201) nav(`/admin/product/detail/${productId}`)
+    } catch (error) {
+      console.log(error)
+    }
   }
 
   return (
@@ -65,6 +73,9 @@ function AddVariant() {
             form={form}
             layout='vertical'
             onFinish={onFinish}
+            initialValues={{
+              stock: 1
+            }}
           >
             <div className="row">
               <div className="col-lg-8">
@@ -93,7 +104,7 @@ function AddVariant() {
                             { required: true },
                           ]}
                         >
-                          <InputNumber size="large" min={1} defaultValue={1} className='w-100' />
+                          <InputNumber size="large" min={1} className='w-100' />
                         </Form.Item>
                       </Col>
                     </Row>
@@ -106,7 +117,10 @@ function AddVariant() {
                             { required: true }
                           ]}
                         >
-                          <Input size="large" />
+                          <Select size="large" options={colorOption.map(item => ({
+                            value: item,
+                            label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
+                          }))} />
                         </Form.Item>
                       </Col>
                       <Col sm={12}>

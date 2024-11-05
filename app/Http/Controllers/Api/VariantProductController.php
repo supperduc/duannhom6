@@ -21,9 +21,8 @@ class VariantProductController extends Controller
         $request->validate([
             'image' => 'nullable|image|max:2048',
             'sale_price' => 'required|numeric',
-            'quantity' => 'required|integer',
             'stock' => 'required|integer',
-            'color' => 'required|in:red,blue,green,yellow', // Enum values
+            'color' => 'required|string',
             'sizes' => 'required|string',
             'product_id' => 'required|exists:products,id', // Kiểm tra tồn tại trong bảng products
         ]);
@@ -38,22 +37,13 @@ class VariantProductController extends Controller
     public function findByProductId($id)
     {
         $variants = VariantProduct::where('product_id', $id)->get();
-
-        if ($variants->isEmpty()) {
-            return response()->json([
-                'message' => 'Không tìm thấy biến thể nào cho sản phẩm với product_id này.'
-            ], 404);
-        }
-
-        return response()->json([
-            'message' => 'Tìm kiếm thành công!',
-            'data' => $variants
-        ]);
+        return response()->json($variants);
     }
 
     // Lấy thông tin biến thể theo ID
     public function show($id)
     {
+
         $variant = VariantProduct::findOrFail($id);
         return response()->json($variant);
     }
@@ -64,9 +54,8 @@ class VariantProductController extends Controller
         $request->validate([
             'image' => 'nullable|image|max:2048',
             'sale_price' => 'required|numeric',
-            'quantity' => 'required|integer',
             'stock' => 'required|integer',
-            'color' => 'required|in:red,blue,green,yellow', // Enum values
+            'color' => 'required|string', // Enum values
             'sizes' => 'required|string',
             'product_id' => 'required|exists:products,id', // Kiểm tra tồn tại trong bảng products
         ]);
@@ -84,8 +73,6 @@ class VariantProductController extends Controller
     {
         $variant = VariantProduct::findOrFail($id);
         $variant->delete(); // Xóa biến thể
-        return response()->json([
-            'message' => 'Xóa biến thể thành công!'
-        ], 204); // Trả về mã trạng thái 204 No Content cùng thông báo thành công
+        return response()->json("", 200); // Trả về mã trạng thái 204 No Content cùng thông báo thành công
     }
 }
