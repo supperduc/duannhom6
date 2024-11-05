@@ -1,21 +1,18 @@
 <?php
-
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BonutsPointsController;
 use App\Http\Controllers\Api\FavouriteProductsController;
 use App\Http\Controllers\Api\PostsController;
 use App\Http\Controllers\Api\ReviewsController;
 use App\Http\Controllers\Api\UserController;
-use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\VariantProductController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\VoucherController;
-use App\Http\Controllers\Api\InventoryApiController;
-use App\Http\Controllers\CartController;
-
+use App\Http\Controllers\Api\VoucherController;
+use App\Http\Controllers\Api\CartController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,7 +24,6 @@ use App\Http\Controllers\CartController;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
-
 
 Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
@@ -44,7 +40,6 @@ Route::prefix('vouchers')->group(function () {
     Route::put('/update/{id}', [VoucherController::class, 'update']);
     Route::delete('/delete/{id}', [VoucherController::class, 'delete']);
 });
-
 
 //TODO: API login/logout
 Route::prefix('/account')->group(function () {
@@ -118,9 +113,9 @@ Route::prefix('brands')->group(function () {
 });
 
 Route::prefix('orders')->group(function () {
-    Route::get('/', [OrderController::class, 'index'])->name('api.orders.index'); // Danh sách đơn hàng
-    Route::get('/{id}', [OrderController::class, 'show'])->name('api.orders.show'); // Chi tiết đơn hàng
-    Route::post('/{id}/update-status', [OrderController::class, 'updateStatus'])->name('api.orders.updateStatus'); // Cập nhật trạng thái đơn hàng
+    Route::get('/', [OrderController::class, 'index']); // Danh sách đơn hàng
+    Route::get('/{id}', [OrderController::class, 'show']); // Chi tiết đơn hàng
+    Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
 });
 
 Route::prefix('variants')->group(callback: function () {
@@ -131,8 +126,6 @@ Route::prefix('variants')->group(callback: function () {
     Route::put('/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
     Route::delete('/{id}', [VariantProductController::class, 'destroy']); // Xóa biến thể
 });
-
-Route::resource('inventories', InventoryApiController::class);
 
 Route::prefix('cart')->group(function () {
     Route::get('/user/{user_id}', [CartController::class, 'getUserCart']);
