@@ -7,12 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Brand extends Model
 {
-
     use HasFactory;
-    protected $fillable = [
+    protected $table = "brands";
+    protected $fillable =
+    [
         'id',
         'name',
-        'image',
+        'image'
     ];
-    
+
+    public function product()
+    {
+        return $this->hasMany(Product::class);
+    }
 }

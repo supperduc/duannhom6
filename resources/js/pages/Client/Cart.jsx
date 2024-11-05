@@ -1,4 +1,4 @@
-import { hideHeaderCart, setCart, showHeaderCart } from '@/js/redux/cart';
+import { setCart } from '@/js/redux/cart';
 import { ConfigProvider, InputNumber } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
@@ -18,17 +18,11 @@ function Cart() {
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
-        setProducts(data)
-        dispatch(hideHeaderCart())
+        setProducts(data.data)
       } catch (error) {
         console.log(error)
       }
     })();
-
-    return () => {
-      console.log('clean')
-      dispatch(showHeaderCart())
-    }
   }, [])
 
   return (

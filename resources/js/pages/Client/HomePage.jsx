@@ -66,7 +66,7 @@ function HomePage() {
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
-        setProducts(data)
+        setProducts(data.data)
       } catch (error) {
         console.log(error)
       }

@@ -10,7 +10,7 @@ const getBase64 = async (img, callback) => {
     if (typeof (img) != 'string') {
         reader.readAsDataURL(img);
     } else {
-        let res = await fetch(`${VITE_BASE_URL}/storage/${img}`)
+        let res = await fetch(`${VITE_BASE_URL}/../storage/${img}`)
         let blob = await res.blob()
         reader.readAsDataURL(blob)
     }
@@ -36,10 +36,12 @@ function EditUser() {
             try {
                 let { data } = await axios.get(`/api/users/${id}`)
                 setUser(data)
-                await getBase64(data.image, (dataUrl) => {
-                    let fileData = dataURLtoFile(dataUrl, "imageName.jpg");
-                    setAvatar(fileData)
-                })
+                if (data.image) {
+                    await getBase64(data.image, (dataUrl) => {
+                        let fileData = dataURLtoFile(dataUrl, "imageName.jpg");
+                        setAvatar(fileData)
+                    })
+                }
             } catch (error) {
                 console.log(error)
             }
@@ -67,7 +69,7 @@ function EditUser() {
         formData.append('image', avatar)
 
         try {
-            await axios.post(`/api/users/${id}`, formData);
+            await axios.post(`/api/users/update/${id}`, formData);
             nav('/admin/user')
         } catch (error) {
             console.log(error)
@@ -106,7 +108,7 @@ function EditUser() {
                                         <div className="col-lg-6">
                                             <label htmlFor="phone"
                                                 className="mb-4 fs-13px ls-1 fw-bold text-uppercase">Phone</label>
-                                            <input id="phone" name="phone" onChange={handleChange} type="text" defaultValue={user.phone} placeholder="Type here" className="form-control"/>
+                                            <input id="phone" name="phone" onChange={handleChange} type="text" defaultValue={user.phone} placeholder="Type here" className="form-control" />
                                         </div>
                                     </div>
                                     <div className="mb-8">
@@ -156,7 +158,7 @@ function EditUser() {
                                             src={
                                                 user.image == ''
                                                     ? "https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/upload.svg"
-                                                    : `${VITE_BASE_URL}/storage/${user.image}`
+                                                    : `${VITE_BASE_URL}/../storage/${user.image}`
                                             }
                                             width="102" height='102'
                                             className="d-block mx-auto" />

@@ -8,17 +8,18 @@ const { VITE_BASE_URL } = import.meta.env
 function ListUser() {
     const nav = useNavigate()
     const [users, setUsers] = useState([])
+    const [search, setSearch] = useState('')
 
     useEffect(() => {
         (async () => {
             try {
-                let { data } = await axios.get('/api/users')
+                let { data } = await axios.get(`/api/users?name=${search}`)
                 setUsers(data)
             } catch (error) {
                 console.log(error)
             }
-        })()
-    }, [])
+        })();
+    }, [search])
 
     return (
         <>
@@ -36,7 +37,7 @@ function ListUser() {
                 <div className="card-header bg-transparent px-0 pt-0 pb-7">
                     <div className="row align-items-center justify-content-between">
                         <div className="col-md-4 col-12 mr-auto mb-md-0 mb-6">
-                            <input type="text" placeholder="Search..."
+                            <input onChange={(e) => setSearch(e.target.value)} type="text" placeholder="Search by name"
                                 className="form-control bg-input border-0" />
                         </div>
                         <div className="col-md-8">

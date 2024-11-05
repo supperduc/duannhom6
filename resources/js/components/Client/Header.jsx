@@ -11,13 +11,12 @@ function Header() {
     const nav = useNavigate()
     const themeMode = useSelector(state => state.toggleMode.theme)
     const cart = useSelector(state => state.cart.userCart)
-    const headerCart = useSelector(state => state.cart.headerCart)
     const dispatch = useDispatch()
     const [products, setProducts] = useState()
 
     const fetchProducts = async () => {
         let { data } = await axios.get('/api/products');
-        setProducts(data)
+        setProducts(data.data)
     }
 
     useEffect(() => {
@@ -424,17 +423,14 @@ function Header() {
                                         <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: 18, height: 18 }}>3</span>
                                     </a>
                                 </div>
-                                {headerCart ? (
-                                    <div className="px-5 d-none d-xl-inline-block">
-                                        <a className="position-relative lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shoppingCart" aria-expanded="false">
-                                            <svg className="icon icon-star-light">
-                                                <use xlinkHref="#icon-shopping-bag-open-light" />
-                                            </svg>
-                                            <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: 18, height: 18 }}>{cart?.length}</span>
-                                        </a>
-                                    </div>
-                                ) : ''}
-
+                                <div className="px-5 d-none d-xl-inline-block">
+                                    <a className="position-relative lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shoppingCart" aria-expanded="false">
+                                        <svg className="icon icon-star-light">
+                                            <use xlinkHref="#icon-shopping-bag-open-light" />
+                                        </svg>
+                                        <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: 18, height: 18 }}>{cart?.length}</span>
+                                    </a>
+                                </div>
                                 <div className="color-modes position-relative ps-5">
                                     <a className="bd-theme btn btn-link nav-link dropdown-toggle d-inline-flex align-items-center justify-content-center text-primary p-0 position-relative rounded-circle" href="#" aria-expanded="true" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme (light)">
                                         <svg className="bi my-1 theme-icon-active">
@@ -545,7 +541,7 @@ function Header() {
                                                         <InputNumber
                                                             className='border-0'
                                                             size='large'
-                                                            min={1} max={50} defaultValue={item.quantity} onChange={async (value) => {
+                                                            min={1} max={50} value={item.quantity} onChange={async (value) => {
                                                                 try {
                                                                     let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
                                                                         user_id: 13,
@@ -554,7 +550,7 @@ function Header() {
                                                                         price: product.price,
                                                                         variant_id: 1
                                                                     })
-                                                                    dispatch(setCart(data))
+                                                                    dispatch(setCart([...data]))
                                                                 } catch (error) {
                                                                     console.log(error)
                                                                 }
@@ -583,11 +579,13 @@ function Header() {
                     </div>
                     <a href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
                         title="Check Out">Check Out</a>
+                    {cart?.length != 0 ? (
                     <span role='button' onClick={() => {
                         nav('/cart')
                         document.getElementById('btnCloseCart').click()
                     }} className="btn btn-outline-dark w-100"
                         title="View shopping cart">View shopping cart</span>
+                    ): ''}
                 </div>
             </div>
         </>

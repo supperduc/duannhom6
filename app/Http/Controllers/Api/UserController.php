@@ -13,11 +13,13 @@ use Illuminate\Support\Str;
 class UserController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        // $users = User::query()->latest()->paginate(10);
-        $users = User::all();
-        return response()->json($users, Response::HTTP_OK);
+        $query = $request->input('name');
+
+        $search = User::where('name', 'LIKE', "%{$query}%")->get();
+        
+        return response()->json($search, Response::HTTP_OK);
     }
 
 
@@ -205,8 +207,6 @@ class UserController extends Controller
         ], Response::HTTP_OK);
     }
 
-
-
     public function destroy($id)
     {
         $id = User::query()->find($id);
@@ -241,32 +241,5 @@ class UserController extends Controller
             'status' => false,
             'message' => 'Không tìm thấy bản ghi tương ứng'
         ], Response::HTTP_NOT_FOUND);
-    }
-
-    // Chức năng tìm kiếm 
-    public function search(Request $request)
-    {
-        $query = $request->input('query');  // Lấy từ khóa tìm kiếm
-
-        // Tìm kiếm theo từ khóa
-        $search = User::where('user_code', 'LIKE', "%{$query}%")
-            ->orWhere('name', 'LIKE', "%{$query}%")
-            ->orWhere('address', 'LIKE', "%{$query}%")
-            ->orWhere('role', 'LIKE', "%{$query}%")
-            ->get();
-
-        // Kiểm tra xem có kết quả nào không
-        if ($search->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy kết quả nào'
-            ], Response::HTTP_NOT_FOUND);
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Kết quả tìm kiếm',
-            'data' => $search
-        ], Response::HTTP_OK);
     }
 }
