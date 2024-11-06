@@ -32,17 +32,20 @@ class VariantProductController extends Controller
             'sizes' => 'required|string',
             'product_id' => 'required|integer|exists:products,id',
         ]);
-
+    
         $variant = new VariantProduct($request->all());
-
+    
+        // Kiểm tra và lưu ảnh vào storage/app/public/images
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('images');
-            $variant->image = $path;
+            $path = $request->file('image')->store('images', 'public'); // Lưu vào storage/app/public/images
+            $variant->image = $path; // Lưu đường dẫn vào cơ sở dữ liệu
         }
-
+    
         $variant->save();
+    
         return redirect()->route('variants.index')->with('success', 'Biến thể đã được thêm thành công.');
     }
+    
 
     // Hiển thị form chỉnh sửa biến thể
     public function edit($id)
@@ -63,18 +66,21 @@ class VariantProductController extends Controller
             'sizes' => 'required|string',
             'product_id' => 'required|integer|exists:products,id',
         ]);
-
+    
         $variant = VariantProduct::findOrFail($id);
         $variant->fill($request->all());
-
+    
+        // Kiểm tra và lưu ảnh vào storage/app/public/images
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('images');
-            $variant->image = $path;
+            $path = $request->file('image')->store('images', 'public'); // Lưu vào storage/app/public/images
+            $variant->image = $path; // Cập nhật đường dẫn vào cơ sở dữ liệu
         }
-
+    
         $variant->save();
+    
         return redirect()->route('variants.index')->with('success', 'Biến thể đã được cập nhật thành công.');
     }
+    
 
     // Xóa biến thể
     public function destroy($id)

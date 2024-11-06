@@ -33,7 +33,7 @@
                 @foreach($variants as $variant)
                     <tr>
                         <td>{{ $variant->id }}</td>
-                        <td><img src="{{ asset('storage/' . $variant->image) }}" width="50" alt="Image"></td>
+                        <td><img src="{{ asset('storage/' . $variant->image) }}" width="50" alt="lỗi ko tìm đc"></td>
                         <td>{{ $variant->sale_price }}</td>
                         <td>{{ $variant->quantity }}</td>
                         <td>{{ $variant->stock }}</td>
