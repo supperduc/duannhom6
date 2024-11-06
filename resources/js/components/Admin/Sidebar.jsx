@@ -1,8 +1,9 @@
-import { AppstoreFilled } from '@ant-design/icons'
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { AppstoreFilled } from '@ant-design/icons';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 function Sidebar() {
+    const nav = useNavigate()
     const location = useLocation();
     const [active, setActive] = useState(location.pathname.split('/')[2])
 
@@ -22,7 +23,7 @@ function Sidebar() {
             <aside className="navbar navbar-expand-xl navbar-light d-block px-0 dashboard-nav py-0">
                 <div className="sticky-area border-right">
                     <div className="d-flex px-6 px-xl-10 w-100 border-bottom py-7 justify-content-between">
-                        <span role='button' onClick={() => window.location.href = '/'} className="navbar-brand py-4">
+                        <span role='button' onClick={() => nav('/')} className="navbar-brand py-4">
                             <img className="light-mode-img" src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png' width="179"
                                 height="26" alt="Glowing - Bootstrap 5 HTML Templates" />
                             <img className="dark-mode-img" src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png' width="179"

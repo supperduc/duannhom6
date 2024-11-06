@@ -131,7 +131,7 @@ function AddVariant() {
                             { required: true }
                           ]}
                         >
-                          <Select size="large" options={sizeOption.map(item => ({
+                          <Select mode="multiple" size="large" options={sizeOption.map(item => ({
                             value: item,
                             label: item
                           }))} />

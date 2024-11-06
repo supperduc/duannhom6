@@ -3,15 +3,29 @@ import { ConfigProvider, Form, InputNumber, notification } from 'antd'
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
+import Slider from 'react-slick'
 const { VITE_BASE_URL } = import.meta.env
 
 function ProductDetail() {
   const { id } = useParams()
+  const nav = useNavigate()
   const dispatch = useDispatch()
   const themeMode = useSelector(state => state.toggleMode.theme)
   const [product, setProduct] = useState([])
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
+
+  const sameSlideSetting = {
+    arrows: true,
+    centerMode: true,
+    centerPadding: "calc((100% - 1440px) / 2)",
+    dots: true,
+    responsive: [
+      {
+        
+      }
+    ]
+  }
 
   const fetchProduct = async (id) => {
     try {
@@ -45,8 +59,8 @@ function ProductDetail() {
             <div className="container">
               <nav className="py-4 lh-30px" aria-label="breadcrumb">
                 <ol className="breadcrumb justify-content-center py-1 mb-0">
-                  <li className="breadcrumb-item"><a title="Home" href="../index.html">Home</a></li>
-                  <li className="breadcrumb-item"><a title="Shop" href="shop-layout-v2.html">Shop</a></li>
+                  <li className="breadcrumb-item"><span title="Home" role='button' onClick={() => nav('/')}>Home</span></li>
+                  <li className="breadcrumb-item"><span title="All Product" role='button' onClick={() => nav('/allproduct')}>All Product</span></li>
                   <li className="breadcrumb-item active" aria-current="page">{product?.name}</li>
                 </ol>
               </nav>
@@ -286,7 +300,7 @@ function ProductDetail() {
           <div className="text-center">
             <h2 className="mb-12">You may also like</h2>
           </div>
-          <div className="slick-slider" data-slick-options="{&quot;arrows&quot;:true,&quot;centerMode&quot;:true,&quot;centerPadding&quot;:&quot;calc((100% - 1440px) / 2)&quot;,&quot;dots&quot;:true,&quot;infinite&quot;:true,&quot;responsive&quot;:[{&quot;breakpoint&quot;:1200,&quot;settings&quot;:{&quot;arrows&quot;:false,&quot;dots&quot;:false,&quot;slidesToShow&quot;:3}},{&quot;breakpoint&quot;:992,&quot;settings&quot;:{&quot;arrows&quot;:false,&quot;dots&quot;:false,&quot;slidesToShow&quot;:2}},{&quot;breakpoint&quot;:576,&quot;settings&quot;:{&quot;arrows&quot;:false,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1}}],&quot;slidesToShow&quot;:4}">
+          <Slider data-slick-options="{&quot;arrows&quot;:true,&quot;centerMode&quot;:true,&quot;centerPadding&quot;:&quot;calc((100% - 1440px) / 2)&quot;,&quot;dots&quot;:true,&quot;infinite&quot;:true,&quot;responsive&quot;:[{&quot;breakpoint&quot;:1200,&quot;settings&quot;:{&quot;arrows&quot;:false,&quot;dots&quot;:false,&quot;slidesToShow&quot;:3}},{&quot;breakpoint&quot;:992,&quot;settings&quot;:{&quot;arrows&quot;:false,&quot;dots&quot;:false,&quot;slidesToShow&quot;:2}},{&quot;breakpoint&quot;:576,&quot;settings&quot;:{&quot;arrows&quot;:false,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1}}],&quot;slidesToShow&quot;:4}">
             <div className="mb-6">
               <div className="card card-product grid-2 bg-transparent border-0">
                 <figure className="card-img-top position-relative mb-7 overflow-hidden">
@@ -1021,7 +1035,7 @@ function ProductDetail() {
                 </div>
               </div>
             </div>
-          </div>
+          </Slider>
         </section>
         <div className="border-top w-100 h-1px" />
         <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
