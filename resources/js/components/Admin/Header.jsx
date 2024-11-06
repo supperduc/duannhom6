@@ -1,7 +1,11 @@
+import { toggleMode } from "@/js/redux/toggleTheme"
+import { useDispatch } from "react-redux"
 
 function Header() {
+    const dispatch = useDispatch();
+
     return (
-        <header className="main-header bg-body position-relative d-none d-xl-block px-10 py-6 border-bottom" style={{height: '85.6px'}}>
+        <header className="main-header bg-body position-relative d-none d-xl-block px-10 py-6 border-bottom" style={{ height: '85.6px' }}>
             <div className="container-fluid">
                 <nav className="navbar navbar-light py-0 row no-gutters px-3 px-lg-0 justify-content-end">
                     <div
@@ -16,7 +20,7 @@ function Header() {
                             </a>
                             <ul className="dropdown-menu dropdown-menu-end fs-14px" data-bs-popper="static">
                                 <li>
-                                    <button type="button" className="dropdown-item d-flex align-items-center active"
+                                    <button onClick={() => dispatch(toggleMode('light'))} type="button" className="dropdown-item d-flex align-items-center active"
                                         data-bs-theme-value="light" aria-pressed="true">
                                         <svg className="bi me-4 opacity-50 theme-icon">
                                             <use href="#sun-fill"></use>
@@ -28,7 +32,7 @@ function Header() {
                                     </button>
                                 </li>
                                 <li>
-                                    <button type="button" className="dropdown-item d-flex align-items-center"
+                                    <button onClick={() => dispatch(toggleMode('dark'))} type="button" className="dropdown-item d-flex align-items-center"
                                         data-bs-theme-value="dark" aria-pressed="false">
                                         <svg className="bi me-4 opacity-50 theme-icon">
                                             <use href="#moon-stars-fill"></use>

@@ -30,7 +30,6 @@ function AddProduct() {
         if (input.image) {
             formData.append("image", input.image);
         }
-        console.log(input);
 
         try {
             await axios.post("/api/products/add-product", formData);

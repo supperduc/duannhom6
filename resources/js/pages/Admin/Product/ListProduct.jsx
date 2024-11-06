@@ -11,7 +11,7 @@ function ListProduct() {
     const fetchProducts = () => {
         fetch("/api/products")
             .then((response) => response.json())
-            .then((data) => setProducts(data))
+            .then((data) => setProducts(data.data))
             .catch((error) =>
                 console.error("Lỗi khi lấy danh sách sản phẩm:", error)
             );

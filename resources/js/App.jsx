@@ -15,13 +15,15 @@ import AddUser from './pages/Admin/User/AddUser'
 import EditUser from './pages/Admin/User/EditUser'
 import ListUser from './pages/Admin/User/ListUser'
 import UserDetail from './pages/Admin/User/UserDetail'
+import AddVariant from './pages/Admin/Variant/AddVariant'
 import AddVoucher from './pages/Admin/Voucher/AddVoucher'
 import EditVoucher from './pages/Admin/Voucher/EditVoucher'
 import ListVoucher from './pages/Admin/Voucher/ListVoucher'
+import AllProduct from './pages/Client/AllProduct'
 import Cart from './pages/Client/Cart'
 import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
-import AllProduct from './pages/Client/AllProduct'
+import EditVariant from './pages/Admin/Variant/EditVariant'
 
 function App() {
     return (
@@ -39,6 +41,8 @@ function App() {
                 <Route path="product/add" element={<AddProduct />} />
                 <Route path="product/:id" element={<EditProduct />} />
                 <Route path="product/detail/:productId" element={<ProductDetail />} />
+                <Route path="product/detail/:productId/add" element={<AddVariant />} />
+                <Route path="product/detail/:productId/edit/:variantId" element={<EditVariant />} />
                 {/* /product */}
 
                 {/* Order */}

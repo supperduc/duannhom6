@@ -37,8 +37,8 @@ Route::prefix('vouchers')->group(function () {
     Route::get('/', [VoucherController::class, 'listVoucher']);
     Route::post('/', [VoucherController::class, 'createVoucher']);
     Route::get('/{id}', [VoucherController::class, 'show']);
-    Route::put('/update/{id}', [VoucherController::class, 'update']);
-    Route::delete('/delete/{id}', [VoucherController::class, 'delete']);
+    Route::put('/{id}', [VoucherController::class, 'update']);
+    Route::delete('/{id}', [VoucherController::class, 'delete']);
 });
 
 //TODO: API login/logout
@@ -56,21 +56,11 @@ Route::prefix('/account')->group(function () {
 });
 
 Route::prefix('/users')->group(function () {
-    //TODO: API route tìm kiếm
-    Route::get('search', [UserController::class, 'search']);
-
-    //TODO: API token xác thực với Laravel Sanctum
-    Route::middleware(['auth:sanctum'])->group(function () {
-        Route::get('/');
-    });
-
-    //TODO: API tài khoản người dùng
-    Route::apiResource('/', UserController::class);
-
-    // Route update user
-    Route::post('/{id}', [UserController::class, 'update']);
-
-    // Route khôi phục bản ghi khi xóa mềm
+    Route::get('/', [UserController::class, 'index']);
+    Route::get('/{id}', [UserController::class, 'show']);
+    Route::post('/add', [UserController::class, 'store']);
+    Route::post('/update/{id}', [UserController::class, 'update']);
+    Route::delete('/{id}', [UserController::class, 'destroy']);
     Route::patch('/restore/{id}', [UserController::class, 'restore']);
 });
 
@@ -122,8 +112,8 @@ Route::prefix('variants')->group(callback: function () {
     Route::get('/', [VariantProductController::class, 'index']); // Lấy danh sách biến thể
     Route::post('/', [VariantProductController::class, 'store']); // Thêm biến thể
     Route::get('/{id}', [VariantProductController::class, 'show']); // Lấy thông tin biến thể
-    Route::get('/product/{id}', [VariantProductController::class, 'findByProductId']); // Lấy thông tin biến thể
-    Route::put('/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
+    Route::get('/product/{id}', [VariantProductController::class, 'findByProductId']);
+    Route::post('/update/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
     Route::delete('/{id}', [VariantProductController::class, 'destroy']); // Xóa biến thể
 });
 
@@ -137,6 +127,7 @@ Route::prefix('cart')->group(function () {
 
 Route::prefix('category')->group(function () {
     Route::get('/', [CategoryController::class, 'index']);
+    Route::get('/{id}', [CategoryController::class, 'show']);
     Route::post('/', [CategoryController::class, 'store']);           // Thêm sản phẩm mới vào giỏ hàng
     Route::post('/{id}', [CategoryController::class, 'update']);      // Sửa sản phẩm trong giỏ hàng theo ID
     Route::delete('/{id}', [CategoryController::class, 'destroy']); // Xóa sản phẩm trong giỏ hàng theo ID

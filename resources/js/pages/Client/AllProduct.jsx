@@ -18,7 +18,7 @@ function AllProduct() {
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
-        setProducts(data)
+        setProducts(data.data)
       } catch (error) {
         console.log(error)
       }
@@ -131,7 +131,7 @@ function AllProduct() {
                               variant_id: 1
                             })
                             addToCartNotifi()
-                            dispatch(setCart([...data]))
+                            dispatch(setCart(data))
                           } catch (error) {
                             console.log(error)
                           }
@@ -216,7 +216,7 @@ function AllProduct() {
                 </div>
               ))}
             </div>
-            <nav className="d-flex mt-13 pt-3 justify-content-center" aria-label="pagination" data-animate="fadeInUp">
+            {/* <nav className="d-flex mt-13 pt-3 justify-content-center" aria-label="pagination" data-animate="fadeInUp">
               <ul className="pagination m-0">
                 <li className="page-item">
                   <a className="page-link rounded-circle d-flex align-items-center justify-content-center" href="#" aria-label="Previous">
@@ -238,7 +238,7 @@ function AllProduct() {
                   </a>
                 </li>
               </ul>
-            </nav>
+            </nav> */}
           </div>
           <div className="col-lg-3 d-lg-block d-none">
             <div className="position-sticky top-0">

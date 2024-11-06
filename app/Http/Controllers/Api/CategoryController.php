@@ -14,6 +14,24 @@ class CategoryController extends Controller
         return response()->json($categories, 200);
     }
 
+    public function show($id)
+    {
+        try {
+            $cate = Category::query()->find($id);
+            if ($cate) {
+                return response()->json($cate);
+            }
+            return response()->json([
+                'message' => "Không tìm thấy bản ghi tương ứng"
+            ], Response::HTTP_NOT_FOUND);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => false,
+                'message' => $th->getMessage()
+            ], Response::HTTP_EXPECTATION_FAILED);
+        }
+    }
+
     public function store(Request $request)
     {
         $request->validate([
