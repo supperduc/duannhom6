@@ -75,19 +75,6 @@ class VariantProductController extends Controller
         $variant->delete(); // Xóa biến thể
         return response()->json("", 200); // Trả về mã trạng thái 204 No Content cùng thông báo thành công
     }
-    public function findByProductId($product_id)
-{
-    $variants = VariantProduct::where('product_id', $product_id)->get();
 
-    if ($variants->isEmpty()) {
-        return response()->json([
-            'message' => 'Không tìm thấy biến thể nào cho sản phẩm với product_id này.'
-        ], 404);
-    }
+}
 
-    return response()->json([
-        'message' => 'Tìm kiếm thành công!',
-        'data' => $variants
-    ]);
-}
-}
