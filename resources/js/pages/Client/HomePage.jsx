@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import Slider from 'react-slick';
-const { VITE_BASE_URL } = import.meta.env;
 
 let dragging = false;
 
@@ -94,7 +93,7 @@ function HomePage() {
       <section>
         <Slider
           className='hero hero-header-04 slick-slider-dots-inside container container-xxl mx-auto'
-          arrows={false} autoplay={true} cssEase='ease-in-out' dots={true} fade={true} infinite={true} slidesToShow={1} speed={200}
+          arrows={false} autoplay={true} cssEase='ease-in-out' dots={true} fade={true} infinite={true} slidesToShow={1} speed={600}
           customPaging={() => (
             <ul className="slick-dots" role="tablist">
               <li role="presentation">
@@ -328,9 +327,9 @@ function HomePage() {
                             }
                           }} className='hover-zoom-in d-block' title={item.name}>
                             <img
-                              src={`${VITE_BASE_URL}/../storage/${item.image}`}
+                              src={`/storage/${item?.image}`}
                               className='img-fluid w-100'
-                              alt={item.image}
+                              alt={item.name}
                               style={{ width: 258, height: 258 }}
                               loading='eager'
                             />
@@ -348,6 +347,7 @@ function HomePage() {
                                     price: item.price,
                                     variant_id: 1
                                   })
+                                  console.log(data)
                                   addToCartNotifi()
                                   dispatch(setCart([...data]))
                                 } catch (error) {
@@ -513,7 +513,7 @@ function HomePage() {
                           }
                         }} className='hover-zoom-in d-block' title={item.name}>
                           <img
-                            src={`${VITE_BASE_URL}/../storage/${item.image}`}
+                            src={`/storage/${item.image}`}
                             className='img-fluid w-100'
                             alt={item.image}
                             style={{ width: 258, height: 258 }}

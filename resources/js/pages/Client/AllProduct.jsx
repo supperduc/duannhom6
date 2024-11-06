@@ -4,7 +4,6 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-const { VITE_BASE_URL } = import.meta.env
 
 function AllProduct() {
   const nav = useNavigate()
@@ -99,7 +98,7 @@ function AllProduct() {
                   <div className="card card-product grid-2 bg-transparent border-0">
                     <figure className="card-img-top position-relative mb-7 overflow-hidden">
                       <span role='button' onClick={() => nav(`/product/${product?.id}`)} className="hover-zoom-in d-block" title="Shield Conditioner">
-                        <img src={`${VITE_BASE_URL}/../storage/${product?.image}`} className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330} height={440} />
+                        <img src={`/storage/${product?.image}`} className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330} height={440} />
                       </span>
                       <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view sm" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                         <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">

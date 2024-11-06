@@ -5,7 +5,6 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-const { VITE_BASE_URL } = import.meta.env
 
 function Header() {
     const nav = useNavigate()
@@ -511,7 +510,7 @@ function Header() {
                                             <td className="shop-product">
                                                 <div className="d-flex align-items-center">
                                                     <div className="me-6">
-                                                        <img src={`${VITE_BASE_URL}/../storage/${product?.image}`} width="60" height="80"
+                                                        <img src={`/storage/${product?.image}`} width="60" height="80"
                                                             alt="natural coconut cleansing oil" />
                                                     </div>
                                                     <div>

@@ -2,7 +2,6 @@ import { Popconfirm } from "antd";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-const { VITE_BASE_URL } = import.meta.env;
 
 function ListProduct() {
     const navigate = useNavigate();
@@ -92,7 +91,7 @@ function ListProduct() {
                                     </td>
                                     <td className="text-center">
                                         <img
-                                            src={`${VITE_BASE_URL}/../storage/${product.image}`}
+                                            src={`/storage/${product.image}`}
                                             alt={product.name}
                                             className=""
                                             width="60"

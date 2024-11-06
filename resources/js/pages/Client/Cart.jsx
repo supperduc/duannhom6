@@ -4,7 +4,6 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-const { VITE_BASE_URL } = import.meta.env
 
 function Cart() {
   const nav = useNavigate()
@@ -15,6 +14,9 @@ function Cart() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    if (cart.length == 0) { nav('/') }
+
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
@@ -80,7 +82,7 @@ function Cart() {
                               name="check-product" value="checkbox" />
                           </div>
                           <div className="ms-6 me-7">
-                            <img src={`${VITE_BASE_URL}/../storage/${product?.image}`}
+                            <img src={`/storage/${product?.image}`}
                               className="lazy-image" width="75" height="100"
                               alt="Natural Coconut Cleansing Oil" />
                           </div>
@@ -146,13 +148,14 @@ function Cart() {
                 })}
                 <tr>
                   <td className='pt-5 pb-10 position-relative bg-body ps-0 left'>
-                    <a
-                      href='/'
+                    <span
+                      role='button'
+                      onClick={() => nav('/')}
                       title='Countinue Shopping'
                       className='btn btn-outline-dark me-8 text-nowrap my-5'
                     >
                       Countinue Shopping
-                    </a>
+                    </span>
                     <button
                       onClick={async () => {
                         try {
@@ -162,7 +165,7 @@ function Cart() {
                           console.log(error)
                         }
                       }}
-                      type='submit'
+                      type='button'
                       value='Clear Shopping Cart'
                       className='btn btn-link p-0 border-0 border-bottom border-secondary text-decoration-none rounded-0 my-5 fw-semibold '
                     >

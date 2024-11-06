@@ -4,7 +4,6 @@ import { Button, Col, Form, Image, Input, InputNumber, Row, Select, Upload } fro
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-const { VITE_BASE_URL } = import.meta.env
 
 const getBase64 = async (img, callback) => {
     const reader = new FileReader();
@@ -13,7 +12,7 @@ const getBase64 = async (img, callback) => {
     if (typeof (img) != 'string') {
         reader.readAsDataURL(img);
     } else {
-        let res = await fetch(`${VITE_BASE_URL}/../storage/${img}`)
+        let res = await fetch(`/storage/${img}`)
         let blob = await res.blob()
         reader.readAsDataURL(blob)
     }
@@ -46,7 +45,7 @@ function EditUser() {
                         let fileData = dataURLtoFile(dataUrl, "imageName.jpg");
                         setImageFile(fileData)
                     })
-                    setImageUrl(`${VITE_BASE_URL}/../storage/${data.image}`)
+                    setImageUrl(`/storage/${data.image}`)
                 }
             } catch (error) {
                 console.log(error)

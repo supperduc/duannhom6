@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom'
 import Slider from 'react-slick'
-const { VITE_BASE_URL } = import.meta.env
 
 function ProductDetail() {
   const { id } = useParams()
@@ -22,7 +21,7 @@ function ProductDetail() {
     dots: true,
     responsive: [
       {
-        
+
       }
     ]
   }
@@ -87,9 +86,7 @@ function ProductDetail() {
                       </div>
                     </div>
                     <div id="slide-5" className="slick-slider slick-slider-arrow-inside slick-slider-dots-inside slick-slider-dots-light g-0" data-slick-options="{&quot;arrows&quot;:false,&quot;asNavFor&quot;:&quot;#slide-thumb-5&quot;,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1,&quot;vertical&quot;:true}">
-                      <a href={`${VITE_BASE_URL}/../storage/${product?.image}`} data-gallery="gallery5" data-thumb-src={`${VITE_BASE_URL}/../storage/${product?.image}`}>
-                        <img src={`${VITE_BASE_URL}/../storage/${product?.image}`} className="h-auto lazy-image" width={540} height={540} />
-                      </a>
+                      <img src={`/storage/${product?.image}`} className="h-auto lazy-image" width={540} height={540} />
                     </div>
                   </div>
                 </div>
@@ -98,7 +95,6 @@ function ProductDetail() {
             <div className="col-md-6 pt-md-0 pt-10">
               <p className="d-flex align-items-center mb-6">
                 <span className="fs-18px text-body-emphasis fw-bold">{Number(product?.price).toLocaleString()} đ</span>
-                {/* <span className="badge text-bg-primary fs-6 fw-semibold ms-7 px-6 py-3">20%</span> */}
               </p>
               <h1 className="mb-4 pb-2 fs-4">{product?.name}</h1>
               <div className="d-flex align-items-center fs-15px mb-6">
