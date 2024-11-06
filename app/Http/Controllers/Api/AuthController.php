@@ -1,0 +1,202 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+
+
+class AuthController extends Controller
+{
+    // Chức năng đăng kí tài khoản
+    public function register(Request $request)
+    {
+        // Validate form
+        $validate = Validator::make(
+            $request->all(),
+            [
+                'name' => ['min:1', 'max:255'],
+                'email' => ['required', 'email',],
+                'phone' => ['min:10'],
+                'address' => ['max:255'],
+                'password' => ['required', 'min:4', 'max:255'],
+            ],
+
+            [
+                'name.min' => 'Tên người dùng phải có ít nhất 1 ký tự',
+                'name.max' => 'Tên người dùng không quá 255 ký tự',
+                'email.required' => 'Email không được để trống',
+                'email.email' => 'Email không đúng định dạng "VD: abc@gmail.com"',
+                'phone.min' => 'Số điện thoại ít nhất là 10 số',
+                'address.max' => 'Địa chỉ không quá 255 ký tự',
+                'password.required' => 'Mật khẩu không được để trống',
+                'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
+                'password.max' => 'Mật khẩu không quá 255 ký tự',
+            ]
+        );
+
+        if ($validate->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validate->errors()->toArray()
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        // Lấy dữ liệu yêu cầu và xử lí ảnh
+        $data = $request->except('image');
+        $data['image'] = "";
+
+        // Tạo mã user_code ngẫu nhiên và chuyển thành chuỗi in hoa với 'strtoupper'
+        $data['user_code'] = 'USER-' . strtoupper(Str::random(3)) . rand(100, 999);
+
+        if ($request->hasFile('image')) {
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào name và user_code
+            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
+            $data['image'] = $path_img;
+        }
+
+        // Trường 'status' luôn là 'active'
+        $data['status'] = 'active';
+
+        // Trường 'role' luôn là 'user'
+        $data['role'] = 'user';
+
+        // Mã hóa mật khẩu trước khi lưu vào database
+        $data['password'] = bcrypt($data['password']);
+
+        // Tạo bản ghi mới và lưu vào biến
+        $user = User::create($data);
+
+        // Tạo token
+        $token = $user->createToken(Str::random(10))->plainTextToken;
+
+        // Trả về phản hồi JSON với đối tượng vừa tạo
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Đăng kí thành công !!!',
+            // Trả về đối tượng, bao gồm cả id
+            'data' => $user,
+            'token' => $token
+        ], Response::HTTP_CREATED);
+    }
+
+    // Chức năng đăng nhập tài khoản
+    public function login(Request $request)
+    {
+        // Validate form
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'email' => ['required', 'email',],
+                'password' => ['required'],
+            ],
+
+            [
+                'email.required' => 'Vui lòng nhập email',
+                'email.email' => 'Email phải có dạng: abc@gmail.com',
+                'password.required' => 'Vui lòng nhập mật khẩu'
+            ]
+        );
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        // Kiểm tra thông tin đăng nhập
+        $user = User::where('email', $request->email)->first();
+
+        // Kiểm tra nếu password sai thì báo lỗi
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Lỗi. Thông tin không chính xác',
+            ], 401);
+        }
+
+        // Trả về token cho người dùng
+        $token = $user->createToken(Str::random(10))->plainTextToken;
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Đăng nhập thành công',
+            'user' => $user,
+            'token' => $token
+        ], 200);
+    }
+
+    // Chức năng quên mật khẩu
+    public function forgotPassword(Request $request)
+    {
+        // Validate email
+        $request->validate([
+            'email' => "required|email"
+        ]);
+
+        // Xóa token cũ nếu có
+        DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+
+        // Tạo token mới
+        $token = Str::random(60);
+        DB::table('password_reset_tokens')->insert([
+            'email' => $request->email,
+            'token' => Hash::make($token),
+            'created_at' => Carbon::now()
+        ]);
+
+        // Gửi email cho người dùng
+        Mail::send('emails.reset-password', ['token' => $token], function ($message) use ($request) {
+            $message->from('admin@gmail.com', 'Admin');
+            $message->to($request->email);
+            $message->subject('Reset Password');
+        });
+
+        return response()->json(['message' => 'Đã gửi link đặt lại mật khẩu, vui lòng kiểm tra email của bạn'], 200);
+    }
+
+    // Đặt lại mật khẩu
+    public function resetPassword(Request $request, $token)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+            'new_password' => 'required|string|min:4',
+            'confirm_password' => 'required|same:new_password'
+        ]);
+
+        $updatePassword = DB::table('password_reset_tokens')->where([
+            'email' => $request->email,
+            'token' => $token
+        ])->first();
+
+        if (!$updatePassword) {
+            return response()->json(['message' => 'email không hợp lệ'], 401);
+        }
+
+        User::where('email', $request->email)->update(['password' => Hash::make($request->new_password)]);
+
+        DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+
+        return response()->json(['message' => 'Mật khẩu đã được đặt lại thành công'], 200);
+    }
+
+    // Chức năng đăng xuất
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Đăng xuất thành công'
+        ], 200);
+    }
+}

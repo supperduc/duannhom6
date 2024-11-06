@@ -1,0 +1,234 @@
+import { hideHeaderCart, setCart, showHeaderCart } from '@/js/redux/cart';
+import { ConfigProvider, InputNumber } from 'antd';
+import axios from 'axios';
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+const { VITE_BASE_URL } = import.meta.env
+
+function Cart() {
+  const nav = useNavigate()
+  const dispatch = useDispatch()
+  const themeMode = useSelector(state => state.toggleMode.theme)
+  const cart = useSelector(state => state.cart.userCart);
+  const [products, setProducts] = useState(undefined)
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    (async () => {
+      try {
+        let { data } = await axios.get('/api/products');
+        setProducts(data)
+        dispatch(hideHeaderCart())
+      } catch (error) {
+        console.log(error)
+      }
+    })();
+
+    return () => {
+      console.log('clean')
+      dispatch(showHeaderCart())
+    }
+  }, [])
+
+  return (
+    <>
+      <section className='z-index-2 position-relative pb-2 mb-12'>
+        <div className='bg-body-secondary mb-3'>
+          <div className='container'>
+            <nav className='py-4 lh-30px' aria-label='breadcrumb'>
+              <ol className='breadcrumb justify-content-center py-1 mb-0'>
+                <li className='breadcrumb-item'>
+                  <span onClick={() => nav('/')} title='Home' role='button'>
+                    Home
+                  </span>
+                </li>
+                <li className='breadcrumb-item'>
+                  <a title='Shop' href='shop-layout-v2.html'>
+                    Shop
+                  </a>
+                </li>
+                <li className='breadcrumb-item active' aria-current='page'>
+                  Shopping Cart
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </section>
+      <section className='container'>
+        <div className='shopping-cart'>
+          <h2 className='text-center fs-2 mt-12 mb-13'>Shopping Cart</h2>
+          <form className='table-responsive-md pb-8 pb-lg-10'>
+            <table className='table border'>
+              <thead className='bg-body-secondary'>
+                <tr className='fs-15px letter-spacing-01 fw-semibold text-uppercase text-body-emphasis'>
+                  <th scope='col' className='fw-semibold border-1 ps-11'>
+                    products
+                  </th>
+                  <th scope='col' className='fw-semibold border-1'>
+                    quantity
+                  </th>
+                  <th colSpan={2} className='fw-semibold border-1'>
+                    Price
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {cart?.map(item => {
+                  let product = products?.find(product => product.id == item.product_id)
+                  return (
+                    <tr key={item.id} className="position-relative">
+                      <th scope="row" className="pe-5 ps-8 py-7 shop-product">
+                        <div className="d-flex align-items-center">
+                          <div className="form-check">
+                            <input className="form-check-input rounded-0" type="checkbox"
+                              name="check-product" value="checkbox" />
+                          </div>
+                          <div className="ms-6 me-7">
+                            <img src={`${VITE_BASE_URL}/../storage/${product?.image}`}
+                              className="lazy-image" width="75" height="100"
+                              alt="Natural Coconut Cleansing Oil" />
+                          </div>
+                          <div>
+                            <p className="fw-500 mb-1 text-body-emphasis">{product?.name}</p>
+                            <p className="card-text">
+                              <span className="fs-15px fw-bold text-body-emphasis">{Number(product?.price).toLocaleString()} đ</span>
+                            </p>
+                          </div>
+                        </div>
+                      </th>
+                      <td className="align-middle">
+                        <div className="input-group position-relative shop-quantity">
+                          <ConfigProvider
+                            theme={{
+                              components: {
+                                InputNumber: {
+                                  activeBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                  colorBgContainer: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                  colorText: themeMode === 'dark' ? "white" : 'black',
+                                  handleBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                  inputFontSize: 17
+                                },
+                              },
+                            }}
+                          >
+                            <InputNumber onChange={async (value) => {
+                              try {
+                                let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
+                                  user_id: 13,
+                                  product_id: product?.id,
+                                  quantity: value,
+                                  price: product?.price,
+                                  variant_id: 1
+                                })
+                                dispatch(setCart(data))
+                              } catch (error) {
+                                console.log(error)
+                              }
+                            }} defaultValue={item?.quantity} className='w-100 border-0 px-6 py-4' min={1} max={50} />
+                          </ConfigProvider>
+                        </div>
+                      </td>
+                      <td className="align-middle">
+                        <p className="mb-0 text-body-emphasis fw-bold mr-xl-11">{Number(product?.price * item?.quantity).toLocaleString()} đ</p>
+                      </td>
+                      <td className="align-middle text-end pe-8">
+                        <span role='button' onClick={async () => {
+                          try {
+                            let res = await axios.delete(`/api/cart/delete/${item.id}`);
+                            if (res.status === 200) {
+                              dispatch(setCart([...cart.filter(e => e.id != item.id)]))
+                            }
+                          } catch (error) {
+                            console.log(error)
+                          }
+                        }} className="d-block text-secondary">
+                          <i className="fa fa-times"></i>
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                })}
+                <tr>
+                  <td className='pt-5 pb-10 position-relative bg-body ps-0 left'>
+                    <a
+                      href='/'
+                      title='Countinue Shopping'
+                      className='btn btn-outline-dark me-8 text-nowrap my-5'
+                    >
+                      Countinue Shopping
+                    </a>
+                    <button
+                      onClick={async () => {
+                        try {
+                          await axios.delete(`/api/cart/deleteuser/13`);
+                          dispatch(setCart([...[]]))
+                        } catch (error) {
+                          console.log(error)
+                        }
+                      }}
+                      type='submit'
+                      value='Clear Shopping Cart'
+                      className='btn btn-link p-0 border-0 border-bottom border-secondary text-decoration-none rounded-0 my-5 fw-semibold '
+                    >
+                      <i className='fa fa-times me-3'></i>
+                      Clear Shopping Cart
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </form>
+          <div className='row pt-8 pt-lg-11 pb-16 pb-lg-18'>
+            <div className='col-lg-4 pt-2'>
+              <h4 className='fs-24 mb-6'>Coupon Discount</h4>
+              <p className='mb-7'>Enter you coupon code if you have one.</p>
+              <form>
+                <input type='text' className='form-control mb-7' placeholder='Enter coupon code here' />
+                <button type='submit' className='btn btn-dark btn-hover-bg-primary btn-hover-border-primary'>
+                  Apply coupon
+                </button>
+              </form>
+            </div>
+            <div className='col-lg-4 pt-lg-2 pt-10'>
+            </div>
+            <div className='col-lg-4 pt-lg-0 pt-11'>
+              <div className='card border-0' style={{ boxShadow: '0 0 10px 0 rgba(0,0,0,0.1)' }}>
+                <div className='card-body px-9 pt-6'>
+                  <div className='d-flex align-items-center justify-content-between mb-5'>
+                    <span>Subtotal:</span>
+                    <span className='d-block ml-auto text-body-emphasis fw-bold'>{cart?.reduce((total, item) => {
+                      return total += Number(item?.total_price)
+                    }, 0).toLocaleString()} đ</span>
+                  </div>
+                  <div className='d-flex align-items-center justify-content-between'>
+                    <span>Shipping:</span>
+                    <span className='d-block ml-auto text-body-emphasis fw-bold'>0 đ</span>
+                  </div>
+                </div>
+                <div className='card-footer bg-transparent px-0 pt-5 pb-7 mx-9'>
+                  <div className='d-flex align-items-center justify-content-between fw-bold mb-7'>
+                    <span className='text-secondary text-body-emphasis'>Total pricre:</span>
+                    <span className='d-block ml-auto text-body-emphasis fs-4 fw-bold'>{cart?.reduce((total, item) => {
+                      return total += Number(item?.total_price)
+                    }, 0).toLocaleString()} đ</span>
+                  </div>
+                  <a
+                    href='checkout.html'
+                    className='btn w-100 btn-dark btn-hover-bg-primary btn-hover-border-primary'
+                    title='Check Out'
+                  >
+                    Check Out
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+export default Cart

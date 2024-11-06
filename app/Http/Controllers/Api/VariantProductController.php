@@ -35,6 +35,22 @@ class VariantProductController extends Controller
         ], 201); // Trả về dữ liệu biến thể mới cùng thông báo thành công
     }
 
+    public function findByProductId($id)
+    {
+        $variants = VariantProduct::where('product_id', $id)->get();
+
+        if ($variants->isEmpty()) {
+            return response()->json([
+                'message' => 'Không tìm thấy biến thể nào cho sản phẩm với product_id này.'
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Tìm kiếm thành công!',
+            'data' => $variants
+        ]);
+    }
+
     // Lấy thông tin biến thể theo ID
     public function show($id)
     {
