@@ -33,7 +33,7 @@ function AddProduct() {
         console.log(input);
 
         try {
-            await axios.post("/api/products/add-product", formData);
+            await axios.post("/api/products/add", formData);
             navigate("/admin/product");
         } catch (error) {
             console.error("Lỗi khi thêm sản phẩm:", error);
