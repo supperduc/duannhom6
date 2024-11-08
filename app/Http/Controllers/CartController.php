@@ -1,56 +1,24 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\Cart;
+use App\Models\Product; // Đảm bảo bạn đã import model Product
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class CartController extends Controller
 {
     /**
-     * Hiển thị danh sách sản phẩm trong giỏ hàng với tùy chọn tìm kiếm theo tên người dùng.
+     * Lấy giỏ hàng của người dùng.
      */
-    public function index(Request $request)
+    public function getUserCart($user_id)
     {
-        $query = Cart::query();
+        // Lấy giỏ hàng của người dùng với thông tin sản phẩm liên quan
+        $cartItems = Cart::with('product')->where('user_id', $user_id)->get();
 
-        // Kiểm tra nếu có tham số 'user_name' trong yêu cầu
-        if ($request->has('user_name')) {
-            $userName = $request->input('user_name');
-
-            // Tìm người dùng theo tên và lấy tất cả các giỏ hàng của người dùng đó
-            $query->whereHas('user', function($query) use ($userName) {
-                $query->where('name', 'LIKE', '%' . $userName . '%');
-            });
-        }
-
-        $cartItems = $query->get();
-
-        return view('cart.index', compact('cartItems'));
-    }
-
-    /**
-     * Lấy giỏ hàng của một người dùng cụ thể theo user_id.
-     */
-    public function getCartByUserId($userId)
-    {
-        // Lấy tất cả các sản phẩm trong giỏ hàng của người dùng dựa trên user_id
-        $cartItems = Cart::where('user_id', $userId)->get();
-
-        // Kiểm tra nếu giỏ hàng rỗng
-        if ($cartItems->isEmpty()) {
-            return redirect('/cart')->with('error', 'Giỏ hàng của người dùng này trống');
-        }
-
-        return view('cart.index', compact('cartItems'));
-    }
-
-    /**
-     * Hiển thị form thêm sản phẩm vào giỏ hàng.
-     */
-    public function create()
-    {
-        return view('cart.create');
+        return response()->json($cartItems, 200);
     }
 
     /**
@@ -69,31 +37,25 @@ class CartController extends Controller
 
         // Kiểm tra xem sản phẩm đã tồn tại trong giỏ hàng của người dùng chưa
         $cartItem = Cart::where('user_id', $validatedData['user_id'])
-                        ->where('product_id', $validatedData['product_id'])
-                        ->where('variant_id', $validatedData['variant_id'])
-                        ->first();
+            ->where('product_id', $validatedData['product_id'])
+            ->where('variant_id', $validatedData['variant_id'])
+            ->first();
 
         if ($cartItem) {
-            // Nếu đã có, tăng số lượng và tính lại tổng giá
+            // Nếu sản phẩm đã tồn tại, tăng số lượng và tính lại tổng giá
             $cartItem->quantity += $validatedData['quantity'];
             $cartItem->total_price = $cartItem->quantity * $cartItem->price;
             $cartItem->save();
         } else {
-            // Nếu chưa có, tính tổng giá và tạo bản ghi mới
+            // Nếu sản phẩm chưa tồn tại, tạo mới bản ghi
             $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
             $cartItem = Cart::create($validatedData);
         }
 
-        return redirect('/cart')->with('success', 'Đã thêm sản phẩm vào giỏ hàng thành công');
-    }
+        // Lấy tất cả các sản phẩm trong giỏ hàng với thông tin sản phẩm liên quan
+        $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
 
-    /**
-     * Hiển thị form sửa sản phẩm trong giỏ hàng.
-     */
-    public function edit($id)
-    {
-        $cartItem = Cart::findOrFail($id);
-        return view('cart.edit', compact('cartItem'));
+        return response()->json($cartItems, 200);
     }
 
     /**
@@ -101,8 +63,10 @@ class CartController extends Controller
      */
     public function update(Request $request, $id)
     {
+        // Tìm kiếm sản phẩm trong giỏ hàng
         $cartItem = Cart::findOrFail($id);
 
+        // Kiểm tra dữ liệu đầu vào
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
             'product_id' => 'required|integer',
@@ -111,11 +75,16 @@ class CartController extends Controller
             'price' => 'required|numeric',
         ]);
 
+        // Tính lại tổng giá
         $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
 
+        // Cập nhật thông tin sản phẩm trong giỏ hàng
         $cartItem->update($validatedData);
 
-        return redirect('/cart')->with('success', 'Cập nhật sản phẩm trong giỏ hàng thành công');
+        // Lấy lại giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
+        $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
+
+        return response()->json($cartItems, 200);
     }
 
     /**
@@ -123,9 +92,35 @@ class CartController extends Controller
      */
     public function delete($id)
     {
-        $cartItem = Cart::findOrFail($id);
-        $cartItem->delete();
+        // Tìm kiếm sản phẩm trong giỏ hàng
+        $cartItem = Cart::find($id);
+        if ($cartItem) {
+            // Xóa sản phẩm khỏi giỏ hàng
+            $cartItem->delete();
 
-        return redirect('/cart')->with('success', 'Đã xóa sản phẩm khỏi giỏ hàng thành công');
+            // Lấy lại giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
+            $cartItems = Cart::with('product')->where('user_id', $cartItem->user_id)->get();
+
+            return response()->json($cartItems, Response::HTTP_OK);
+        }
+
+        return response()->json([
+            'status' => false,
+            'message' => 'Không tìm thấy bản ghi tương ứng'
+        ], Response::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * Xóa tất cả sản phẩm trong giỏ hàng của người dùng.
+     */
+    public function deleteUserCart($user_id)
+    {
+        // Xóa tất cả sản phẩm trong giỏ hàng của người dùng
+        Cart::where('user_id', $user_id)->delete();
+
+        // Lấy lại giỏ hàng đã cập nhật (sẽ trống nếu không có sản phẩm)
+        $cartItems = Cart::with('product')->where('user_id', $user_id)->get();
+
+        return response()->json($cartItems, 200);
     }
 }

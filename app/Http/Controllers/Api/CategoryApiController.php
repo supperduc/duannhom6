@@ -3,63 +3,108 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class CategoryApiController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    private $apiUrl;
+    private $apiKey;
+
+    public function __construct()
     {
-        $categories = Category::all();
-        return new CategoryApiController($categories);
+        $this->apiUrl = env('API_BASE_URL') . '/categories';
+        $this->apiKey = env('API_KEY');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    // Lấy danh sách danh mục của user
+    public function index($user_id)
+    {
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $this->apiKey,
+            'Accept' => 'application/json',
+        ])->get("{$this->apiUrl}?user_id={$user_id}");
+
+        if ($response->successful()) {
+            $categories = $response->json();
+            return response()->json($categories);
+        } else {
+            return response()->json(['error' => 'Không thể lấy danh sách danh mục cho user này'], 400);
+        }
+    }
+
+    // Tạo danh mục mới cho user
+    public function store(Request $request, $user_id)
     {
         $request->validate([
-            'name' => 'required',
-            'description' => 'nullable',
+            'name' => 'required|max:100',
+            'slug' => 'required|unique:categories|max:100',
         ]);
 
-        Category::create($request->all());
-        return new CategoryApiController($request);
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $this->apiKey,
+        ])->post($this->apiUrl, [
+            'user_id' => $user_id,
+            'name' => $request->name,
+            'slug' => $request->slug,
+        ]);
+
+        if ($response->successful()) {
+            return response()->json(['success' => 'Danh mục được tạo thành công.']);
+        } else {
+            return response()->json(['error' => 'Không thể tạo danh mục mới cho user này.'], 400);
+        }
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    // Xem chi tiết danh mục của user
+    public function show($user_id, $id)
     {
-        $category = Category::findOrFail($id);
-        return new CategoryApiController($category);
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $this->apiKey,
+        ])->get("{$this->apiUrl}/{$id}?user_id={$user_id}");
+
+        if ($response->successful()) {
+            $category = $response->json();
+            return response()->json($category);
+        } else {
+            return response()->json(['error' => 'Không thể lấy chi tiết danh mục cho user này.'], 400);
+        }
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id,Category $category)
+    // Cập nhật danh mục cho user
+    public function update(Request $request, $user_id, $id)
     {
         $request->validate([
-            'name' => 'required',
-            'description' => 'nullable',
+            'name' => 'required|max:100',
+            'slug' => 'required|max:100|unique:categories,slug,' . $id,
         ]);
 
-        $category->update($request->all());
-        return new CategoryApiController($category);
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $this->apiKey,
+        ])->put("{$this->apiUrl}/{$id}", [
+            'user_id' => $user_id,
+            'name' => $request->name,
+            'slug' => $request->slug,
+        ]);
+
+        if ($response->successful()) {
+            return response()->json(['success' => 'Danh mục được cập nhật thành công.']);
+        } else {
+            return response()->json(['error' => 'Không thể cập nhật danh mục cho user này.'], 400);
+        }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    // Xóa danh mục của user
+    public function destroy($user_id, $id)
     {
-        $category = Category::findOrFail($id);
-        $category->delete();
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $this->apiKey,
+        ])->delete("{$this->apiUrl}/{$id}?user_id={$user_id}");
+
+        if ($response->successful()) {
+            return response()->json(['success' => 'Danh mục đã được xóa thành công.']);
+        } else {
+            return response()->json(['error' => 'Không thể xóa danh mục cho user này.'], 400);
+        }
     }
 }
