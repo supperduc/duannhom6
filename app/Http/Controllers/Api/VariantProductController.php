@@ -12,23 +12,12 @@ class VariantProductController extends Controller
     public function index()
     {
         $variants = VariantProduct::all(); // Lấy tất cả biến thể
-
-        for ($i = 0; $i < count($variants); $i++) {
-            $variants[$i]['sizes'] = unserialize($variants[$i]['sizes']);
-        }
-
-        // $variants['sizes'] = unserialize($variants['sizes']);
-
         return response()->json($variants); // Trả về dữ liệu dưới dạng JSON
-    }
+    }   
 
     // Thêm biến thể mới
     public function store(Request $request)
     {
-        $serialized_array = serialize($request['sizes']);
-
-        $request['sizes'] = $serialized_array;
-
         $variant = VariantProduct::create($request->all()); // Tạo biến thể mới
         return response()->json($variant, 201); // Trả về dữ liệu biến thể mới cùng thông báo thành công
     }

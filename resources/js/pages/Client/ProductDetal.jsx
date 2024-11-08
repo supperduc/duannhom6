@@ -6,39 +6,118 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom'
 import Slider from 'react-slick'
 
+let dragging = false;
+
 function ProductDetail() {
   const { id } = useParams()
   const nav = useNavigate()
   const dispatch = useDispatch()
   const themeMode = useSelector(state => state.toggleMode.theme)
-  const [product, setProduct] = useState([])
+  const [product, setProduct] = useState();
+  const [sameCate, setSameCate] = useState();
+  const [sameBrand, setSameBrand] = useState();
+  const [variants, setVariants] = useState();
+  const [selectedColor, setSelectedColor] = useState();
+  const [selectedSize, setSelectedSize] = useState();
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
 
-  const sameSlideSetting = {
+  const productSlider = {
     arrows: true,
-    centerMode: true,
-    centerPadding: "calc((100% - 1440px) / 2)",
-    dots: true,
+    dots: false,
+    speed: 500,
+    beforeChange: () => dragging = true,
+    afterChange: () => dragging = false,
+    customPaging: () => (
+      <ul className="slick-dots" role="tablist">
+        <li role="presentation">
+          <span></span>
+        </li>
+      </ul>
+    ),
     responsive: [
       {
-
+        breakpoint: 1560,
+        settings: {
+          arrows: false,
+          dots: true,
+          slidesToShow: 4,
+        }
+      },
+      {
+        breakpoint: 1200,
+        settings: {
+          arrows: false,
+          dots: true,
+          slidesToShow: 3,
+        }
+      },
+      {
+        breakpoint: 992,
+        settings: {
+          arrows: false,
+          dots: true,
+          slidesToShow: 2,
+        }
+      },
+      {
+        breakpoint: 576,
+        settings: {
+          arrows: false,
+          dots: true,
+          slidesToShow: 1
+        }
       }
-    ]
+    ],
   }
 
   const fetchProduct = async (id) => {
     try {
-      let { data } = await axios.get(`/api/products/details/${id}`)
-      setProduct(data)
+      let { data } = await axios.get(`/api/products/details/${id}`);
+      setProduct(data);
+      return data
+    } catch (error) {
+      console.log(error)
+    }
+  };
+
+  const fetchCate = async (id) => {
+    try {
+      let { data } = await axios.get(`/api/products?category_id=${id}`);
+      setSameCate(data.data.filter(item => item.id != id));
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  const fetchBrand = async (id) => {
+    try {
+      let { data } = await axios.get(`/api/products?brand_id=${id}`);
+      setSameBrand(data.data.filter(item => item.id != id));
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  const fetchVariant = async (id) => {
+    try {
+      let { data } = await axios.get(`/api/variants/product/${id}`)
+      setVariants(data);
+      if (data.length != 0) {
+        setSelectedColor(data[0].id);
+      }
     } catch (error) {
       console.log(error)
     }
   }
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-    fetchProduct(id)
-  }, [])
+    window.scrollTo(0, 0);
+    fetchVariant(id);
+    fetchProduct(id).then(data => {
+      fetchCate(data.category_id);
+      fetchBrand(data.brand_id);
+    })
+  }, [id])
 
   const addToCartNotifi = () => {
     api['success']({
@@ -176,43 +255,37 @@ function ProductDetail() {
                 }
               }}
                 initialValues={{ quantity: 1 }} className="pb-8">
-                {/* <div className="form-group shop-swatch mb-7 d-flex align-items-center">
-                  <span className="fw-semibold text-body-emphasis me-7">Size: </span>
-                  <ul className="list-inline d-flex justify-content-start mb-0">
-                    <li className="list-inline-item me-4 fw-semibold">
-                      <input type="radio" id="radio1" name="radio" className="product-info-size d-none" defaultChecked />
-                      <label htmlFor="radio1" className="fs-14px p-4 d-block rounded text-decoration-none border" data-var="full size">Full size</label>
-                    </li>
-                    <li className="list-inline-item me-4 fw-semibold">
-                      <input type="radio" id="radio2" name="radio" className="product-info-size d-none" />
-                      <label htmlFor="radio2" className="fs-14px p-4 d-block rounded text-decoration-none border" data-var="full size">Mini size</label>
-                    </li>
-                  </ul>
-                </div> */}
-                {/* <div className="form-group product-color mb-7 mt-3">
-                  <label className="mb-2 pb-4"><span className="fw-semibold text-body-emphasis me-2 pe-4">Color:</span> <span>Green
-                    - Revitalizing</span></label>
-                  <ul className="list-inline d-flex justify-content-start mb-0">
-                    <li className="list-inline-item list-color-product selected p-3">
-                      <a href="#" className="d-block color-item green-revitalizing" />
-                    </li>
-                    <li className="list-inline-item list-color-product p-3">
-                      <a href="#" className="d-block color-item pink" />
-                    </li>
-                    <li className="list-inline-item list-color-product p-3">
-                      <a href="#" className="d-block color-item green" />
-                    </li>
-                    <li className="list-inline-item list-color-product p-3">
-                      <a href="#" className="d-block color-item purple" />
-                    </li>
-                  </ul>
-                  <select name="swatches" className="form-select d-none">
-                    <option selected value="Green - Revitalizing">Green - Revitalizing</option>
-                    <option value="Pink">Pink</option>
-                    <option value="Green">Green</option>
-                    <option value="Purple">Purple</option>
-                  </select>
-                </div> */}
+                {variants?.length > 0 ? (
+                  <>
+                    <div className="form-group product-color mb-7 mt-3">
+                      <label className="mb-2 pb-4">
+                        <span className="fw-semibold text-body-emphasis me-2 pe-4">Color:</span>
+                        <span className='text-white'>Green</span>
+                      </label>
+                      <ul className="list-inline d-flex justify-content-start mb-0">
+                        {variants?.map(variant => (
+                          <li key={variant?.id} className={`list-inline-item list-color-product p-3 ${variant?.id == selectedColor ? 'selected' : ''}`}>
+                            <span role='button' onClick={() => {
+                              setSelectedColor(variant?.id);
+                              setSelectedSize('0')
+                              }} className="d-block color-item" style={{ backgroundColor: variant?.color }} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="form-group shop-swatch mb-7 d-flex align-items-center">
+                      <span className="fw-semibold text-body-emphasis me-7">Size: </span>
+                      <ul className="list-inline d-flex justify-content-start mb-0">
+                        {variants.find(item => item.id == selectedColor).sizes.split(',').map(item => (
+                          <li key={item} className="list-inline-item me-4 fw-semibold">
+                            <input type="radio" id={`${item}`} name="radio" className="product-info-size d-none" onChange={event => setSelectedSize(event.target.id)} />
+                            <label htmlFor={`${item}`} className="fs-14px p-4 d-block rounded text-decoration-none border text-white" data-var="full size">{item}</label>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                ) : ''}
                 <div className="row align-items-end">
                   <div className="form-group col-sm-4">
                     <label className=" text-body-emphasis fw-semibold fs-15px pb-6" htmlFor="number">Quantity: </label>
@@ -291,748 +364,276 @@ function ProductDetail() {
             </div>
           </div>
         </section>
-        <div className="border-top w-100 h-1px" />
-        <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
-          <div className="text-center">
-            <h2 className="mb-12">You may also like</h2>
-          </div>
-          <Slider data-slick-options="{&quot;arrows&quot;:true,&quot;centerMode&quot;:true,&quot;centerPadding&quot;:&quot;calc((100% - 1440px) / 2)&quot;,&quot;dots&quot;:true,&quot;infinite&quot;:true,&quot;responsive&quot;:[{&quot;breakpoint&quot;:1200,&quot;settings&quot;:{&quot;arrows&quot;:false,&quot;dots&quot;:false,&quot;slidesToShow&quot;:3}},{&quot;breakpoint&quot;:992,&quot;settings&quot;:{&quot;arrows&quot;:false,&quot;dots&quot;:false,&quot;slidesToShow&quot;:2}},{&quot;breakpoint&quot;:576,&quot;settings&quot;:{&quot;arrows&quot;:false,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1}}],&quot;slidesToShow&quot;:4}">
-            <div className="mb-6">
-              <div className="card card-product grid-2 bg-transparent border-0">
-                <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                  <a href="product-details-v1.html" className="hover-zoom-in d-block" title="Shield Conditioner">
-                    <img src="#" data-src="../assets/images/products/product-01-330x440.jpg" className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330} height={440} />
-                  </a>
-                  <div className="position-absolute product-flash z-index-2 "><span className="badge badge-product-flash on-sale bg-primary">-25%</span></div>
-                  <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
-                    <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
-                      <svg className="icon icon-eye-light">
-                        <use href="#icon-eye-light" />
-                      </svg>
-                    </span>
-                  </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
-                      <svg className="icon icon-star-light">
-                        <use href="#icon-star-light" />
-                      </svg>
-                    </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
-                      <svg className="icon icon-arrows-left-right-light">
-                        <use href="#icon-arrows-left-right-light" />
-                      </svg>
-                    </a>
-                  </div><a href="#" className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">Add
-                    To Cart</a>
-                </figure>
-                <div className="card-body text-center p-0">
-                  <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
-                    <del className=" text-body fw-500 me-4 fs-13px">$40.00</del>
-                    <ins className="text-decoration-none">$30.00</ins></span>
-                  <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><a className="text-decoration-none text-reset" href="product-details-v1.html">Shield Conditioner</a></h4>
-                  <div className="d-flex align-items-center fs-12px justify-content-center">
-                    <div className="rating">
-                      <div className="empty-stars">
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                      </div>
-                      <div className="filled-stars" style={{ width: '80%' }}>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                  </div>
-                </div>
+        {sameCate?.length > 0 ? (
+          <>
+            <div className="border-top w-100 h-1px" />
+            <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
+              <div className="text-center">
+                <h2 className="mb-12">Product with same category</h2>
               </div>
-            </div>
-            <div className="mb-6">
-              <div className="card card-product grid-2 bg-transparent border-0">
-                <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                  <a href="product-details-v1.html" className="hover-zoom-in d-block" title="Perfecting Facial Oil">
-                    <img src="#" data-src="../assets/images/products/product-02-330x440.jpg" className="img-fluid lazy-image w-100" alt="Perfecting Facial Oil" width={330} height={440} />
-                  </a>
-                  <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
-                    <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
-                      <svg className="icon icon-eye-light">
-                        <use href="#icon-eye-light" />
-                      </svg>
-                    </span>
-                  </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
-                      <svg className="icon icon-star-light">
-                        <use href="#icon-star-light" />
-                      </svg>
-                    </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
-                      <svg className="icon icon-arrows-left-right-light">
-                        <use href="#icon-arrows-left-right-light" />
-                      </svg>
-                    </a>
-                  </div><a href="#" className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">Add
-                    To Cart</a>
-                </figure>
-                <div className="card-body text-center p-0">
-                  <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">$20.00</span>
-                  <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><a className="text-decoration-none text-reset" href="product-details-v1.html">Perfecting Facial Oil</a></h4>
-                  <div className="d-flex align-items-center fs-12px justify-content-center">
-                    <div className="rating">
-                      <div className="empty-stars">
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
+              <Slider
+                centerMode={true}
+                infinite={true}
+                {...productSlider}
+              >
+                {sameCate?.map(item => (
+                  <div key={item.id} className="mb-6">
+                    <div className="card card-product grid-2 bg-transparent border-0">
+                      <figure className="card-img-top position-relative mb-7 overflow-hidden">
+                        <span role='button' onClick={() => {
+                          if (!dragging) {
+                            nav(`/product/${item.id}`)
+                          }
+                        }} className="hover-zoom-in d-block" title="Shield Conditioner">
+                          <img src={`/storage/${item.image}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
                         </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
+                        <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
+                          <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
+                            <svg className="icon icon-eye-light">
+                              <use href="#icon-eye-light" />
+                            </svg>
+                          </span>
+                        </a>
+                          <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
+                            <svg className="icon icon-star-light">
+                              <use href="#icon-star-light" />
+                            </svg>
+                          </a>
+                          <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
+                            <svg className="icon icon-arrows-left-right-light">
+                              <use href="#icon-arrows-left-right-light" />
+                            </svg>
+                          </a>
+                        </div>
+                        <span
+                          onClick={async () => {
+                            try {
+                              let { data } = await axios.post('/api/cart/add', {
+                                user_id: 13,
+                                product_id: item.id,
+                                quantity: 1,
+                                price: item.price,
+                                variant_id: 1
+                              })
+                              addToCartNotifi()
+                              dispatch(setCart([...data]))
+                            } catch (error) {
+                              console.log(error)
+                            }
+                          }}
+                          role='button' className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">
+                          Add To Cart
                         </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
+                      </figure>
+                      <div className="card-body text-center p-0">
+                        <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
+                          <ins className="text-decoration-none">{Number(item.price).toLocaleString()} đ</ins></span>
+                        <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><span role='button' onClick={() => {
+                          if (!dragging) {
+                            nav(`/product/${item.id}`)
+                          }
+                        }} className="text-decoration-none text-reset">{item.name}</span></h4>
+                        <div className="d-flex align-items-center fs-12px justify-content-center">
+                          <div className="rating">
+                            <div className="empty-stars">
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                            </div>
+                            <div className="filled-stars" style={{ width: '80%' }}>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                            </div>
+                          </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
+                        </div>
                       </div>
-                      <div className="filled-stars" style={{ width: '100%' }}>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
+                    </div>
                   </div>
-                </div>
+                ))}
+              </Slider>
+            </section>
+          </>
+        ) : ''}
+        {sameBrand?.length > 0 ? (
+          <>
+            <div className="border-top w-100 h-1px" />
+            <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
+              <div className="text-center">
+                <h2 className="mb-12">Product with same brand</h2>
               </div>
-            </div>
-            <div className="mb-6">
-              <div className="card card-product grid-2 bg-transparent border-0">
-                <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                  <a href="product-details-v1.html" className="hover-zoom-in d-block" title="Enriched Hand & Body Wash">
-                    <img src="#" data-src="../assets/images/products/product-03-330x440.jpg" className="img-fluid lazy-image w-100" alt="Enriched Hand & Body Wash" width={330} height={440} />
-                  </a>
-                  <div className="position-absolute product-flash z-index-2 "><span className="badge badge-product-flash on-new">New</span></div>
-                  <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
-                    <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
-                      <svg className="icon icon-eye-light">
-                        <use href="#icon-eye-light" />
-                      </svg>
-                    </span>
-                  </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
-                      <svg className="icon icon-star-light">
-                        <use href="#icon-star-light" />
-                      </svg>
-                    </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
-                      <svg className="icon icon-arrows-left-right-light">
-                        <use href="#icon-arrows-left-right-light" />
-                      </svg>
-                    </a>
-                  </div><a href="#" className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">Add
-                    To Cart</a>
-                </figure>
-                <div className="card-body text-center p-0">
-                  <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">$29.00</span>
-                  <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><a className="text-decoration-none text-reset" href="product-details-v1.html">Enriched Hand &amp; Body
-                    Wash</a></h4>
-                  <div className="d-flex align-items-center fs-12px justify-content-center">
-                    <div className="rating">
-                      <div className="empty-stars">
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
+              <Slider
+                centerMode={true}
+                infinite={true}
+                {...productSlider}
+              >
+                {sameBrand?.map(item => (
+                  <div key={item?.id} className="mb-6">
+                    <div className="card card-product grid-2 bg-transparent border-0">
+                      <figure className="card-img-top position-relative mb-7 overflow-hidden">
+                        <span role='button' onClick={() => {
+                          if (!dragging) {
+                            nav(`/product/${item.id}`)
+                          }
+                        }} className="hover-zoom-in d-block" title="Shield Conditioner">
+                          <img src={`/storage/${item?.image}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
                         </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
+                        <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
+                          <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
+                            <svg className="icon icon-eye-light">
+                              <use href="#icon-eye-light" />
+                            </svg>
+                          </span>
+                        </a>
+                          <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
+                            <svg className="icon icon-star-light">
+                              <use href="#icon-star-light" />
+                            </svg>
+                          </a>
+                          <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
+                            <svg className="icon icon-arrows-left-right-light">
+                              <use href="#icon-arrows-left-right-light" />
+                            </svg>
+                          </a>
+                        </div>
+                        <span
+                          onClick={async () => {
+                            try {
+                              let { data } = await axios.post('/api/cart/add', {
+                                user_id: 13,
+                                product_id: item?.id,
+                                quantity: 1,
+                                price: item?.price,
+                                variant_id: 1
+                              })
+                              addToCartNotifi()
+                              dispatch(setCart([...data]))
+                            } catch (error) {
+                              console.log(error)
+                            }
+                          }}
+                          role='button' className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">
+                          Add To Cart
                         </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
+                      </figure>
+                      <div className="card-body text-center p-0">
+                        <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
+                          <ins className="text-decoration-none">{Number(item.price).toLocaleString()} đ</ins></span>
+                        <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><span role='button' className="text-decoration-none text-reset" onClick={() => {
+                          if (!dragging) {
+                            nav(`/product/${item.id}`)
+                          }
+                        }}>{item.name}</span></h4>
+                        <div className="d-flex align-items-center fs-12px justify-content-center">
+                          <div className="rating">
+                            <div className="empty-stars">
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star-o">
+                                  <use href="#star-o" />
+                                </svg>
+                              </span>
+                            </div>
+                            <div className="filled-stars" style={{ width: '80%' }}>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                              <span className="star">
+                                <svg className="icon star text-primary">
+                                  <use href="#star" />
+                                </svg>
+                              </span>
+                            </div>
+                          </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
+                        </div>
                       </div>
-                      <div className="filled-stars" style={{ width: '100%' }}>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </div>
-            <div className="mb-6">
-              <div className="card card-product grid-2 bg-transparent border-0">
-                <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                  <a href="product-details-v1.html" className="hover-zoom-in d-block" title="Shield Shampoo">
-                    <img src="#" data-src="../assets/images/products/product-04-330x440.jpg" className="img-fluid lazy-image w-100" alt="Shield Shampoo" width={330} height={440} />
-                  </a>
-                  <div className="position-absolute product-flash z-index-2 "><span className="badge badge-product-flash on-sale bg-primary">-24%</span></div>
-                  <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
-                    <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
-                      <svg className="icon icon-eye-light">
-                        <use href="#icon-eye-light" />
-                      </svg>
-                    </span>
-                  </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
-                      <svg className="icon icon-star-light">
-                        <use href="#icon-star-light" />
-                      </svg>
-                    </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
-                      <svg className="icon icon-arrows-left-right-light">
-                        <use href="#icon-arrows-left-right-light" />
-                      </svg>
-                    </a>
-                  </div><a href="#" className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">Add
-                    To Cart</a>
-                </figure>
-                <div className="card-body text-center p-0">
-                  <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
-                    <del className=" text-body fw-500 me-4 fs-13px">$25.00</del>
-                    <ins className="text-decoration-none">$19.00</ins></span>
-                  <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><a className="text-decoration-none text-reset" href="product-details-v1.html">Shield Shampoo</a></h4>
-                  <div className="d-flex align-items-center fs-12px justify-content-center">
-                    <div className="rating">
-                      <div className="empty-stars">
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                      </div>
-                      <div className="filled-stars" style={{ width: '80%' }}>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="mb-6">
-              <div className="card card-product grid-2 bg-transparent border-0">
-                <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                  <a href="product-details-v1.html" className="hover-zoom-in d-block" title="Enriched Hand Wash">
-                    <img src="#" data-src="../assets/images/products/product-05-330x440.jpg" className="img-fluid lazy-image w-100" alt="Enriched Hand Wash" width={330} height={440} />
-                  </a>
-                  <div className="position-absolute product-flash z-index-2 "><span className="badge badge-product-flash on-sale bg-primary">-26%</span></div>
-                  <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
-                    <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
-                      <svg className="icon icon-eye-light">
-                        <use href="#icon-eye-light" />
-                      </svg>
-                    </span>
-                  </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
-                      <svg className="icon icon-star-light">
-                        <use href="#icon-star-light" />
-                      </svg>
-                    </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
-                      <svg className="icon icon-arrows-left-right-light">
-                        <use href="#icon-arrows-left-right-light" />
-                      </svg>
-                    </a>
-                  </div><a href="#" className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">Add
-                    To Cart</a>
-                </figure>
-                <div className="card-body text-center p-0">
-                  <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
-                    <del className=" text-body fw-500 me-4 fs-13px">$39.00</del>
-                    <ins className="text-decoration-none">$29.00</ins></span>
-                  <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><a className="text-decoration-none text-reset" href="product-details-v1.html">Enriched Hand Wash</a></h4>
-                  <div className="d-flex align-items-center fs-12px justify-content-center">
-                    <div className="rating">
-                      <div className="empty-stars">
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                      </div>
-                      <div className="filled-stars" style={{ width: '80%' }}>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="mb-6">
-              <div className="card card-product grid-2 bg-transparent border-0">
-                <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                  <a href="product-details-v1.html" className="hover-zoom-in d-block" title="Enriched Duo">
-                    <img src="#" data-src="../assets/images/products/product-06-330x440.jpg" className="img-fluid lazy-image w-100" alt="Enriched Duo" width={330} height={440} />
-                  </a>
-                  <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
-                    <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
-                      <svg className="icon icon-eye-light">
-                        <use href="#icon-eye-light" />
-                      </svg>
-                    </span>
-                  </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
-                      <svg className="icon icon-star-light">
-                        <use href="#icon-star-light" />
-                      </svg>
-                    </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
-                      <svg className="icon icon-arrows-left-right-light">
-                        <use href="#icon-arrows-left-right-light" />
-                      </svg>
-                    </a>
-                  </div><a href="#" className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">Add
-                    To Cart</a>
-                </figure>
-                <div className="card-body text-center p-0">
-                  <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">$29.00</span>
-                  <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><a className="text-decoration-none text-reset" href="product-details-v1.html">Enriched Duo</a></h4>
-                  <div className="d-flex align-items-center fs-12px justify-content-center">
-                    <div className="rating">
-                      <div className="empty-stars">
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                      </div>
-                      <div className="filled-stars" style={{ width: '100%' }}>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="mb-6">
-              <div className="card card-product grid-2 bg-transparent border-0">
-                <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                  <a href="product-details-v1.html" className="hover-zoom-in d-block" title="Shield Spray">
-                    <img src="#" data-src="../assets/images/products/product-07-330x440.jpg" className="img-fluid lazy-image w-100" alt="Shield Spray" width={330} height={440} />
-                  </a>
-                  <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
-                    <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
-                      <svg className="icon icon-eye-light">
-                        <use href="#icon-eye-light" />
-                      </svg>
-                    </span>
-                  </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
-                      <svg className="icon icon-star-light">
-                        <use href="#icon-star-light" />
-                      </svg>
-                    </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
-                      <svg className="icon icon-arrows-left-right-light">
-                        <use href="#icon-arrows-left-right-light" />
-                      </svg>
-                    </a>
-                  </div><a href="#" className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">Add
-                    To Cart</a>
-                </figure>
-                <div className="card-body text-center p-0">
-                  <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">$29.00</span>
-                  <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><a className="text-decoration-none text-reset" href="product-details-v1.html">Shield Spray</a></h4>
-                  <div className="d-flex align-items-center fs-12px justify-content-center">
-                    <div className="rating">
-                      <div className="empty-stars">
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                      </div>
-                      <div className="filled-stars" style={{ width: '100%' }}>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="mb-6">
-              <div className="card card-product grid-2 bg-transparent border-0">
-                <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                  <a href="product-details-v1.html" className="hover-zoom-in d-block" title="Shield Spray">
-                    <img src="#" data-src="../assets/images/products/product-08-330x440.jpg" className="img-fluid lazy-image w-100" alt="Shield Spray" width={330} height={440} />
-                  </a>
-                  <div className="position-absolute product-flash z-index-2 "><span className="badge badge-product-flash on-sale bg-primary">-36%</span></div>
-                  <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
-                    <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
-                      <svg className="icon icon-eye-light">
-                        <use href="#icon-eye-light" />
-                      </svg>
-                    </span>
-                  </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add To Wishlist">
-                      <svg className="icon icon-star-light">
-                        <use href="#icon-star-light" />
-                      </svg>
-                    </a>
-                    <a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare" href="compare.html" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Compare">
-                      <svg className="icon icon-arrows-left-right-light">
-                        <use href="#icon-arrows-left-right-light" />
-                      </svg>
-                    </a>
-                  </div><a href="#" className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">Add
-                    To Cart</a>
-                </figure>
-                <div className="card-body text-center p-0">
-                  <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
-                    <del className=" text-body fw-500 me-4 fs-13px">$39.00</del>
-                    <ins className="text-decoration-none">$25.00</ins></span>
-                  <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><a className="text-decoration-none text-reset" href="product-details-v1.html">Shield Spray</a></h4>
-                  <div className="d-flex align-items-center fs-12px justify-content-center">
-                    <div className="rating">
-                      <div className="empty-stars">
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star-o">
-                            <use href="#star-o" />
-                          </svg>
-                        </span>
-                      </div>
-                      <div className="filled-stars" style={{ width: '90%' }}>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                        <span className="star">
-                          <svg className="icon star text-primary">
-                            <use href="#star" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Slider>
-        </section>
+                ))}
+              </Slider>
+            </section>
+          </>
+        ) : ''}
         <div className="border-top w-100 h-1px" />
         <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
           <div className="text-center">

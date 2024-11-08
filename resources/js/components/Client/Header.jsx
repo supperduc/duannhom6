@@ -5,6 +5,7 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+const {VITE_BASE_URL} = import.meta.env
 
 function Header() {
     const nav = useNavigate()
@@ -14,7 +15,7 @@ function Header() {
     const [products, setProducts] = useState()
 
     const fetchProducts = async () => {
-        let { data } = await axios.get('/api/products');
+        let { data } = await axios.get('/api/products?');
         setProducts(data.data)
     }
 
@@ -490,7 +491,9 @@ function Header() {
                         <table className="table table-borderless">
                             <tbody>
                                 {cart?.map(item => {
-                                    const product = products?.find(e => e.id == item.product_id)
+                                    let product = products?.find(e => e.id == item?.product_id)
+                                    console.log(item?.product_id)
+                                    console.log(products)
                                     return (
                                         <tr key={item.id} className="position-relative">
                                             <td className="align-middle text-center">
@@ -511,7 +514,7 @@ function Header() {
                                                 <div className="d-flex align-items-center">
                                                     <div className="me-6">
                                                         <img src={`/storage/${product?.image}`} width="60" height="80"
-                                                            alt="natural coconut cleansing oil" />
+                                                            alt={product?.name} />
                                                     </div>
                                                     <div>
                                                         <p className="card-text mb-1">

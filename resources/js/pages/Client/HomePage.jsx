@@ -315,17 +315,17 @@ function HomePage() {
           </div>
           {products ? (
             <Slider {...productSlider}>
-              {products.map((item, index) => {
+              {products?.map((item, index) => {
                 if (index < 20) {
                   return (
-                    <div key={item.id}>
+                    <div key={item?.id}>
                       <div className='card card-product grid-1 bg-transparent border-0'>
                         <figure className='card-img-top position-relative mb-7 overflow-hidden '>
                           <span role='button' onClick={() => {
                             if (!dragging) {
-                              nav(`/product/${item.id}`)
+                              nav(`/product/${item?.id}`)
                             }
-                          }} className='hover-zoom-in d-block' title={item.name}>
+                          }} className='hover-zoom-in d-block' title={item?.name}>
                             <img
                               src={`/storage/${item?.image}`}
                               className='img-fluid w-100'
@@ -347,7 +347,6 @@ function HomePage() {
                                     price: item.price,
                                     variant_id: 1
                                   })
-                                  console.log(data)
                                   addToCartNotifi()
                                   dispatch(setCart([...data]))
                                 } catch (error) {

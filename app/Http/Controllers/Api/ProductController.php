@@ -27,7 +27,7 @@ class ProductController extends Controller
             $query->where('brand_id', $request->brand_id);
         }
         //lọc theo brand_id
-        $listProduct = $query->paginate(10);
+        $listProduct = $query->paginate(perPage: 100);
         return response()->json($listProduct);
     }
     //list-product

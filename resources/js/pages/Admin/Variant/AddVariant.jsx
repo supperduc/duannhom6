@@ -2,7 +2,7 @@ import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import { PercentageOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Col, Form, Image, Input, InputNumber, Row, Select, Upload } from "antd";
 import axios from "axios";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 const getBase64 = (img, callback) => {
@@ -11,21 +11,39 @@ const getBase64 = (img, callback) => {
   reader.readAsDataURL(img);
 };
 
+let sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
+
 function AddVariant() {
   const nav = useNavigate()
   const { productId } = useParams()
   const [form] = Form.useForm()
   const [imageFile, setImageFile] = useState();
   const [imageUrl, setImageUrl] = useState();
-
-  let sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
-
-  const colorOption = [
+  const [colorOption, setColorOption] = useState([
     'red', 'orange', 'yellow', 'green', 'blue', 'purple',
     'pink', 'brown', 'gray', 'black', 'white', 'cyan',
     'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver',
     'teal', 'indigo'
-  ];
+  ])
+
+  const fetchVariantByProduct = async () => {
+    try {
+      let { data } = await axios.get(`/api/variants/product/${productId}`);
+      for (const item of data) {
+        let index = colorOption.findIndex(color => color == item.color)
+        if (index) {
+          colorOption.splice(index, 1)
+          setColorOption([...colorOption])
+        }
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  useEffect(() => {
+    fetchVariantByProduct();
+  }, [])
 
   const handleChange = (info) => {
     setImageFile(info.file.originFileObj)
@@ -117,10 +135,13 @@ function AddVariant() {
                             { required: true }
                           ]}
                         >
-                          <Select size="large" options={colorOption.map(item => ({
-                            value: item,
-                            label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
-                          }))} />
+                          <Select size="large" options={colorOption.map(item => {
+                            // if (item != )
+                            return ({
+                              value: item,
+                              label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
+                            })
+                          })} />
                         </Form.Item>
                       </Col>
                       <Col sm={12}>
