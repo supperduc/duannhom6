@@ -18,7 +18,7 @@ class UserController extends Controller
         $query = $request->input('name');
 
         $search = User::where('name', 'LIKE', "%{$query}%")->get();
-        
+
         return response()->json($search, Response::HTTP_OK);
     }
 
