@@ -89,7 +89,7 @@ function Cart() {
                           <div>
                             <p className="fw-500 mb-1 text-body-emphasis">{product?.name}</p>
                             <p className="card-text">
-                              <span className="fs-15px fw-bold text-body-emphasis">{Number(product?.price).toLocaleString()} đ</span>
+                              <span className="fs-15px fw-bold text-body-emphasis">{Number(item?.price).toLocaleString()} đ</span>
                             </p>
                           </div>
                         </div>
@@ -115,7 +115,7 @@ function Cart() {
                                   user_id: 13,
                                   product_id: product?.id,
                                   quantity: value,
-                                  price: product?.price,
+                                  price: item?.price,
                                   variant_id: 1
                                 })
                                 dispatch(setCart(data))
@@ -127,7 +127,7 @@ function Cart() {
                         </div>
                       </td>
                       <td className="align-middle">
-                        <p className="mb-0 text-body-emphasis fw-bold mr-xl-11">{Number(product?.price * item?.quantity).toLocaleString()} đ</p>
+                        <p className="mb-0 text-body-emphasis fw-bold mr-xl-11">{Number(item?.price * item?.quantity).toLocaleString()} đ</p>
                       </td>
                       <td className="align-middle text-end pe-8">
                         <span role='button' onClick={async () => {

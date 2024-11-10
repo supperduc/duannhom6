@@ -177,10 +177,10 @@ function ProductDetail() {
                   </div>
                 </div>
                 <div className="col-md-6 pt-md-0 pt-10">
-                  <p className="d-flex align-items-center mb-6">
-                    <span className="fs-18px text-body-emphasis fw-bold">{(Number(product?.price) + Number(variants?.find(variant => variant?.id == selectedColor)?.sale_price)).toLocaleString()} đ</span>
-                  </p>
                   <h1 className="mb-4 pb-2 fs-4">{product?.name}</h1>
+                  <p className="d-flex align-items-center mb-6">
+                    <span className="text-body-emphasis fw-bold" style={{fontSize: '35px'}}>{(Number(product?.price) + Number(variants?.find(variant => variant?.id == selectedColor)?.sale_price)).toLocaleString()} đ</span>
+                  </p>
                   <div className="d-flex align-items-center fs-15px mb-6">
                     <p className="mb-0 fw-semibold text-body-emphasis">4.86</p>
                     <div className="d-flex align-items-center fs-12px justify-content-center mb-0 px-6 rating-result">
@@ -246,19 +246,11 @@ function ProductDetail() {
                   <p className="fs-15px">{product?.short_description}</p>
                   <Form onFinish={async (value) => {
                     try {
-                      console.log({
-                        user_id: 13,
-                        product_id: product.id,
-                        quantity: value.quantity,
-                        price: Number(product.price),
-                        color: variants?.find(variant => variant?.id == selectedColor).color,
-                        size: Number(selectedSize)
-                      })
                       let { data } = await axios.post('/api/cart/add', {
                         user_id: 13,
                         product_id: product.id,
                         quantity: value.quantity,
-                        price: Number(product.price),
+                        price: Number(product?.price) + Number(variants?.find(variant => variant?.id == selectedColor)?.sale_price),
                         color: variants?.find(variant => variant?.id == selectedColor).color,
                         size: Number(selectedSize)
                       })
