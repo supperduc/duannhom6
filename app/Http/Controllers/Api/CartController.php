@@ -25,15 +25,17 @@ class CartController extends Controller
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
             'product_id' => 'required|integer',
+            'color' => 'required|string',
+            'size' => 'required|integer',
             'quantity' => 'required|integer',
             'price' => 'required|numeric',
-            'size'=> 'required|integer',
-            'variant_id' => 'required|integer'
         ]);
 
-        // Kiểm tra xem sản phẩm đã tồn tại trong giỏ hàng của người dùng chưa
+        // Kiểm tra xem sản phẩm với color và size đã tồn tại trong giỏ hàng của người dùng chưa
         $cartItem = Cart::where('user_id', $validatedData['user_id'])
             ->where('product_id', $validatedData['product_id'])
+            ->where('color', $validatedData['color'])
+            ->where('size', $validatedData['size'])
             ->first();
 
         if ($cartItem) {
@@ -62,6 +64,8 @@ class CartController extends Controller
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
             'product_id' => 'required|integer',
+            'color' => 'nullable|string',
+            'size' => 'nullable|integer',
             'quantity' => 'required|integer',
             'price' => 'required|numeric',
         ]);

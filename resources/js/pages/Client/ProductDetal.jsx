@@ -251,7 +251,7 @@ function ProductDetail() {
                         product_id: product.id,
                         quantity: value.quantity,
                         price: Number(product.price),
-                        variant_id: variants?.find(variant => variant?.id == selectedColor).id,
+                        color: variants?.find(variant => variant?.id == selectedColor).color,
                         size: Number(selectedSize)
                       })
                       let { data } = await axios.post('/api/cart/add', {
@@ -259,7 +259,7 @@ function ProductDetail() {
                         product_id: product.id,
                         quantity: value.quantity,
                         price: Number(product.price),
-                        variant_id: variants?.find(variant => variant?.id == selectedColor).id,
+                        color: variants?.find(variant => variant?.id == selectedColor).color,
                         size: Number(selectedSize)
                       })
                       addToCartNotifi()

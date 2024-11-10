@@ -18,6 +18,9 @@ function Header() {
         setProducts(data)
     }
 
+    console.log(cart)
+
+
     useEffect(() => {
         fetchProducts()
     }, [])
@@ -521,7 +524,7 @@ function Header() {
                                                             <p className="fw-500 fs-12px text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60, margin: 0 }}>{product?.name}</p>
                                                         </div>
                                                         <div className='fs-12px'>
-                                                            Size: 41 Color: Yellow
+                                                            Size: {item?.size} {item.color != null ? (`Color: ${item.color != null ? item?.color.charAt(0).toUpperCase() + item?.color.slice(1) : ''}`) : ''}
                                                         </div> 
                                                     </div>
                                                 </div>
