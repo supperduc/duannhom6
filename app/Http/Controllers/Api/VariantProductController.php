@@ -12,8 +12,9 @@ class VariantProductController extends Controller
     public function index()
     {
         $variants = VariantProduct::all(); // Lấy tất cả biến thể
+
         return response()->json($variants); // Trả về dữ liệu dưới dạng JSON
-    }   
+    }
 
     // Thêm biến thể mới
     public function store(Request $request)

@@ -20,7 +20,7 @@ function Cart() {
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
-        setProducts(data.data)
+        setProducts(data)
       } catch (error) {
         console.log(error)
       }

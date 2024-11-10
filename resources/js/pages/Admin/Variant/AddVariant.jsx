@@ -152,7 +152,7 @@ function AddVariant() {
                             { required: true }
                           ]}
                         >
-                          <Select mode="multiple" size="large" options={sizeOption.map(item => ({
+                          <Select allowClear mode="multiple" size="large" options={sizeOption.map(item => ({
                             value: item,
                             label: item
                           }))} />

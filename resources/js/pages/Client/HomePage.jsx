@@ -80,7 +80,7 @@ function HomePage() {
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
-        setProducts(data.data)
+        setProducts(data)
       } catch (error) {
         console.log(error)
       }
@@ -589,7 +589,7 @@ function HomePage() {
                       </figure>
                       <div className='card-body text-center p-0'>
                         <span className='d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6'>
-                          <ins className='text-decoration-none'>{Number(item.price.split('.')[0]).toLocaleString()}đ</ins>
+                          <ins className='text-decoration-none'>{Number(item?.price?.split('.')[0]).toLocaleString()}đ</ins>
                         </span>
                         <h4 className='product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3'>
                           <span className='text-decoration-none text-reset' role='button' onClick={() => nav(`/product/${item.id}`)}>

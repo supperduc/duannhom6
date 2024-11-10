@@ -51,7 +51,7 @@ function AddVoucher() {
                                             { required: true, message: 'Please slide discount percent' }
                                         ]}
                                     >
-                                        <Slider className='w-100' />
+                                        <Input size='large' className='w-100' />
                                     </Form.Item>
                                 </Col>
                                 <Col sm={6}>

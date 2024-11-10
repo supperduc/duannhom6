@@ -83,7 +83,7 @@ function ProductDetail() {
   const fetchCate = async (id) => {
     try {
       let { data } = await axios.get(`/api/products?category_id=${id}`);
-      setSameCate(data.data.filter(item => item.id != id));
+      setSameCate(data.filter(item => item.id != id));
     } catch (error) {
       console.log(error)
     }
@@ -92,7 +92,7 @@ function ProductDetail() {
   const fetchBrand = async (id) => {
     try {
       let { data } = await axios.get(`/api/products?brand_id=${id}`);
-      setSameBrand(data.data.filter(item => item.id != id));
+      setSameBrand(data.filter(item => item.id != id));
     } catch (error) {
       console.log(error)
     }
@@ -173,7 +173,7 @@ function ProductDetail() {
             </div>
             <div className="col-md-6 pt-md-0 pt-10">
               <p className="d-flex align-items-center mb-6">
-                <span className="fs-18px text-body-emphasis fw-bold">{Number(product?.price).toLocaleString()} đ</span>
+                <span className="fs-18px text-body-emphasis fw-bold">{(Number(product?.price) + Number(variants?.find(variant => variant?.id == selectedColor)?.sale_price)).toLocaleString()} đ</span>
               </p>
               <h1 className="mb-4 pb-2 fs-4">{product?.name}</h1>
               <div className="d-flex align-items-center fs-15px mb-6">
@@ -260,18 +260,22 @@ function ProductDetail() {
                     <div className="form-group product-color mb-7 mt-3">
                       <label className="mb-2 pb-4">
                         <span className="fw-semibold text-body-emphasis me-2 pe-4">Color:</span>
-                        <span className='text-white'>Green</span>
+                        <span className='text-white'>{variants?.find(variant => variant?.id == selectedColor)?.color.charAt(0).toUpperCase() + variants?.find(variant => variant?.id == selectedColor)?.color.slice(1)}</span>
                       </label>
-                      <ul className="list-inline d-flex justify-content-start mb-0">
-                        {variants?.map(variant => (
-                          <li key={variant?.id} className={`list-inline-item list-color-product p-3 ${variant?.id == selectedColor ? 'selected' : ''}`}>
-                            <span role='button' onClick={() => {
-                              setSelectedColor(variant?.id);
-                              setSelectedSize('0')
-                              }} className="d-block color-item" style={{ backgroundColor: variant?.color }} />
-                          </li>
-                        ))}
-                      </ul>
+                      {variants?.find(variant => variant?.id == selectedColor)?.color != 'default' ? (
+                        <ul className="list-inline d-flex justify-content-start mb-0">
+                          {variants?.map(variant => {
+                            return (
+                              <li key={variant?.id} className={`list-inline-item list-color-product p-3 ${variant?.id == selectedColor ? 'selected' : ''}`}>
+                                <span role='button' onClick={() => {
+                                  setSelectedColor(variant?.id);
+                                  setSelectedSize('0')
+                                }} className="d-block color-item" style={{ backgroundColor: variant?.color }} />
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      ) : ''}
                     </div>
                     <div className="form-group shop-swatch mb-7 d-flex align-items-center">
                       <span className="fw-semibold text-body-emphasis me-7">Size: </span>
@@ -288,7 +292,7 @@ function ProductDetail() {
                 ) : ''}
                 <div className="row align-items-end">
                   <div className="form-group col-sm-4">
-                    <label className=" text-body-emphasis fw-semibold fs-15px pb-6" htmlFor="number">Quantity: </label>
+                    <label className=" text-body-emphasis fw-semibold fs-15px pb-6">Quantity: </label>
                     <div className="input-group position-relative w-100 input-group-lg">
                       <ConfigProvider
                         theme={{

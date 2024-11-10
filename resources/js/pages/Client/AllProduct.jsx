@@ -21,7 +21,7 @@ function AllProduct() {
 
   const fetchProducts = async (searchParams, search) => {
     try {
-      let { data } = await axios.get(`/api/products?${searchParams.get('category') ? `category_id=${searchParams.get('category')}` : ''}&${searchParams.get('brand') ? `brand_id=${searchParams.get('brand')}` : ''}&${search != '' ? `name=${search}` : ''}`);
+      let { data } = await axios.get(`/api/products?page=1&${searchParams.get('category') ? `category_id=${searchParams.get('category')}` : ''}&${searchParams.get('brand') ? `brand_id=${searchParams.get('brand')}` : ''}&${search != '' ? `name=${search}` : ''}`);
       setProducts(data.data)
     } catch (error) {
       console.log(error)
@@ -115,7 +115,7 @@ function AllProduct() {
                   <div className="card card-product grid-2 bg-transparent border-0">
                     <figure className="card-img-top position-relative mb-7 overflow-hidden">
                       <span role='button' onClick={() => nav(`/product/${product?.id}`)} className="hover-zoom-in d-block" title="Shield Conditioner">
-                        <img src={`/storage/${product?.image}`} className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330} height={440} />
+                        <img loading='lazy' src={`/storage/${product?.image}`} className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330} height={440} />
                       </span>
                       <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view sm" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                         <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
@@ -137,24 +137,12 @@ function AllProduct() {
                       </div>
                       <span
                         role='button'
-                        onClick={async () => {
-                          try {
-                            let { data } = await axios.post('/api/cart/add', {
-                              user_id: 13,
-                              product_id: product?.id,
-                              quantity: 1,
-                              price: product?.price,
-                              variant_id: 1
-                            })
-                            addToCartNotifi()
-                            dispatch(setCart(data))
-                          } catch (error) {
-                            console.log(error)
-                          }
+                        onClick={() => {
+                          nav(``)
                         }}
                         className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap btn-sm px-6 py-3 lh-2"
                       >
-                        Add To Cart
+                        Show Detail
                       </span>
                     </figure>
                     <div className="card-body text-center p-0">

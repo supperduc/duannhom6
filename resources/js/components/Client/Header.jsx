@@ -5,7 +5,7 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-const {VITE_BASE_URL} = import.meta.env
+const { VITE_BASE_URL } = import.meta.env
 
 function Header() {
     const nav = useNavigate()
@@ -15,8 +15,8 @@ function Header() {
     const [products, setProducts] = useState()
 
     const fetchProducts = async () => {
-        let { data } = await axios.get('/api/products?');
-        setProducts(data.data)
+        let { data } = await axios.get('/api/products');
+        setProducts(data)
     }
 
     useEffect(() => {
@@ -492,8 +492,6 @@ function Header() {
                             <tbody>
                                 {cart?.map(item => {
                                     let product = products?.find(e => e.id == item?.product_id)
-                                    console.log(item?.product_id)
-                                    console.log(products)
                                     return (
                                         <tr key={item.id} className="position-relative">
                                             <td className="align-middle text-center">
@@ -559,10 +557,6 @@ function Header() {
                                                             }}
                                                         />
                                                     </ConfigProvider>
-
-                                                    {/* <input type="number"
-                                                        className="form-control form-control-sm px-6 py-4 fs-6 text-center border-0"
-                                                        defaultValue={Number(item?.quantity)} disabled /> */}
                                                 </div>
                                             </td>
                                         </tr>
@@ -579,15 +573,17 @@ function Header() {
                             return total += Number(item?.total_price)
                         }, 0).toLocaleString()} đ</span>
                     </div>
-                    <a href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
-                        title="Check Out">Check Out</a>
                     {cart?.length != 0 ? (
-                    <span role='button' onClick={() => {
-                        nav('/cart')
-                        document.getElementById('btnCloseCart').click()
-                    }} className="btn btn-outline-dark w-100"
-                        title="View shopping cart">View shopping cart</span>
-                    ): ''}
+                        <>
+                            <a href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
+                                title="Check Out">Check Out</a>
+                            <span role='button' onClick={() => {
+                                nav('/cart')
+                                document.getElementById('btnCloseCart').click()
+                            }} className="btn btn-outline-dark w-100"
+                                title="View shopping cart">View shopping cart</span>
+                        </>
+                    ) : ''}
                 </div>
             </div>
         </>

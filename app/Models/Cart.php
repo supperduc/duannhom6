@@ -10,7 +10,7 @@ class Cart extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'product_id', 'variant_id', 'quantity', 'price', 'total_price'
+        'user_id', 'product_id', 'variant_id', 'size', 'quantity', 'price', 'total_price'
     ];
 
     /**
