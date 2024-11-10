@@ -26,7 +26,7 @@ function ListProduct() {
 
     const handleDelete = (id) => {
         axios
-            .delete(`/api/products/delete-product/${id}`)
+            .delete(`/api/products/delete/${id}`)
             .then((response) => {
                 // Handle successful deletion, e.g., update the product list
                 setProducts(products.filter((product) => product.id !== id));
@@ -98,7 +98,7 @@ function ListProduct() {
                                             height="80"
                                         />
                                     </td>
-                                    <td style={{width: '20%'}}>
+                                    <td style={{ width: "20%" }}>
                                         <span
                                             role="button"
                                             onClick={() =>
@@ -113,7 +113,10 @@ function ListProduct() {
                                     </td>
                                     <td>
                                         <span className="text-muted">
-                                            {Number(product?.price).toLocaleString()}₫
+                                            {Number(
+                                                product?.price
+                                            ).toLocaleString()}
+                                            ₫
                                         </span>
                                     </td>
                                     <td>
@@ -149,9 +152,9 @@ function ListProduct() {
                                                 okText="Yes"
                                                 cancelText="No"
                                             >
-                                                <button className="btn btn-sm btn-outline-danger">
-                                                    <i className="fa-solid fa-trash me-1"></i>
-                                                    Delete
+                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+                                                            <i className="fa-solid fa-trash me-2"></i>
+                                                            Delete
                                                 </button>
                                             </Popconfirm>
                                         </div>

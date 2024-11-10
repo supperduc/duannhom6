@@ -24,6 +24,8 @@ import Cart from './pages/Client/Cart'
 import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import EditVariant from './pages/Admin/Variant/EditVariant'
+import Brands from "./pages/Admin/Brand/Brand";
+import AddBrands from "./pages/Admin/Brand/AddBrand";
 
 function App() {
     return (
@@ -47,13 +49,18 @@ function App() {
 
                 {/* Order */}
                 <Route path="order" element={<OrderList />} />
-                <Route path="order-detail" element={<OrderDetail />} />
+                <Route path="order/detail/:orderId" element={<OrderDetail />} />
 
                 {/* /Order */}
 
                 {/* Reviews */}
                 <Route path="reviews" element={<Reviews />} />
                 {/* /Reviews */}
+
+                 {/* Brands */}
+                 <Route path="brands" element={<Brands />} />
+                 <Route path="brands/add" element={<AddBrands />} />
+                {/* /brands */}
 
                 {/* Cate */}
                 <Route path="category" element={<ListCate />} />

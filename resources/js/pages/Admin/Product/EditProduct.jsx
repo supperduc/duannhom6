@@ -14,9 +14,7 @@ function EditProduct() {
 
     const fetchProduct = async () => {
         try {
-            const response = await axios.get(
-                `/api/products/details/${id}`
-            );
+            const response = await axios.get(`/api/products/details/${id}`);
             setInput({
                 name: response.data.name,
                 description: response.data.description,
@@ -52,7 +50,7 @@ function EditProduct() {
         }
 
         try {
-            await axios.put(`/api/products/update-product/${id}`, formData);
+            await axios.post(`/api/products/update/${id}`, formData);
             navigate("/admin/product");
         } catch (error) {
             console.error("Error updating product:", error);
