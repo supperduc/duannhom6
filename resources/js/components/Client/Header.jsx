@@ -5,7 +5,6 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-const { VITE_BASE_URL } = import.meta.env
 
 function Header() {
     const nav = useNavigate()
@@ -514,13 +513,16 @@ function Header() {
                                                         <img src={`/storage/${product?.image}`} width="60" height="80"
                                                             alt={product?.name} />
                                                     </div>
-                                                    <div>
+                                                    <div className='d-flex flex-column'>
                                                         <p className="card-text mb-1">
-                                                            <span className="fs-15px fw-bold text-body-emphasis">{Number(item.price).toLocaleString()} đ</span>
+                                                            <span className="fs-12px fw-bold text-body-emphasis">{Number(item.price).toLocaleString()} đ</span>
                                                         </p>
                                                         <div className='text-truncate-2line'>
-                                                            <p className="fw-500 text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60 }}>{product?.name}</p>
+                                                            <p className="fw-500 fs-12px text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60, margin: 0 }}>{product?.name}</p>
                                                         </div>
+                                                        <div className='fs-12px'>
+                                                            Size: 41 Color: Yellow
+                                                        </div> 
                                                     </div>
                                                 </div>
                                             </td>
