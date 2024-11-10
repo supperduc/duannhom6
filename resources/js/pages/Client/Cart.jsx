@@ -10,43 +10,69 @@ function Cart() {
   const dispatch = useDispatch()
   const themeMode = useSelector(state => state.toggleMode.theme)
   const cart = useSelector(state => state.cart.userCart);
-  const [products, setProducts] = useState(undefined)
+  const [products, setProducts] = useState(undefined);
+  const [voucher, setVoucher] = useState()
+  const [voucherCode, setVoucherCode] = useState();
+  const [total, setTotal] = useState(0);
+
+  const fetchProduct = async () => {
+    try {
+      let { data } = await axios.get('/api/products');
+      setProducts(data)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+  const fetchVoucher = async () => {
+    try {
+      let { data } = await axios.get(`/api/vouchers/?discount_code=${voucherCode}`);
+      setVoucher(data.data)
+      if (data.data.length != 0) {
+        setTotal(cart?.reduce((total, item) => {
+          return total += Number(item?.total_price)
+        }, 0) - (cart?.reduce((total, item) => {
+          return total += Number(item?.total_price)
+        }, 0) * Number(data.data[0].percent)) / 100)
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    if (cart.length == 0) { nav('/') }
+    setTotal(cart?.reduce((total, item) => {
+      return total += Number(item?.total_price)
+    }, 0))
 
-    (async () => {
-      try {
-        let { data } = await axios.get('/api/products');
-        setProducts(data)
-      } catch (error) {
-        console.log(error)
-      }
-    })();
+
+    if (!localStorage.getItem('cartHaveItem')) {
+      nav('/')
+    }
+
+    fetchProduct();
   }, [])
+
+  useEffect(() => {
+    fetchVoucher();
+  }, [voucherCode])
+
+  const submitVoucher = (event) => {
+    event.preventDefault();
+    setVoucherCode(event.target[0].value)
+  }
 
   return (
     <>
-      <section className='z-index-2 position-relative pb-2 mb-12'>
-        <div className='bg-body-secondary mb-3'>
-          <div className='container'>
-            <nav className='py-4 lh-30px' aria-label='breadcrumb'>
-              <ol className='breadcrumb justify-content-center py-1 mb-0'>
-                <li className='breadcrumb-item'>
-                  <span onClick={() => nav('/')} title='Home' role='button'>
-                    Home
-                  </span>
-                </li>
-                <li className='breadcrumb-item'>
-                  <a title='Shop' href='shop-layout-v2.html'>
-                    Shop
-                  </a>
-                </li>
-                <li className='breadcrumb-item active' aria-current='page'>
-                  Shopping Cart
-                </li>
+      <section className="z-index-2 position-relative pb-2 mb-12">
+        <div className="bg-body-secondary mb-3">
+          <div className="container">
+            <nav className="py-4 lh-30px" aria-label="breadcrumb">
+              <ol className="breadcrumb justify-content-center py-1 mb-0">
+                <li className="breadcrumb-item"><span title="Home" role='button' onClick={() => nav('/')}>Home</span></li>
+                <li className="breadcrumb-item"><span title="All Product" role='button' onClick={() => nav('/allproduct')}>All Product</span></li>
+                <li className="breadcrumb-item active" aria-current="page">Cart</li>
               </ol>
             </nav>
           </div>
@@ -161,6 +187,7 @@ function Cart() {
                         try {
                           await axios.delete(`/api/cart/deleteuser/13`);
                           dispatch(setCart([...[]]))
+                          nav('/')
                         } catch (error) {
                           console.log(error)
                         }
@@ -181,8 +208,8 @@ function Cart() {
             <div className='col-lg-4 pt-2'>
               <h4 className='fs-24 mb-6'>Coupon Discount</h4>
               <p className='mb-7'>Enter you coupon code if you have one.</p>
-              <form>
-                <input type='text' className='form-control mb-7' placeholder='Enter coupon code here' />
+              <form onSubmit={submitVoucher}>
+                <input name='voucherCode' type='text' className='form-control mb-7' placeholder='Enter coupon code here' />
                 <button type='submit' className='btn btn-dark btn-hover-bg-primary btn-hover-border-primary'>
                   Apply coupon
                 </button>
@@ -199,17 +226,23 @@ function Cart() {
                       return total += Number(item?.total_price)
                     }, 0).toLocaleString()} đ</span>
                   </div>
-                  <div className='d-flex align-items-center justify-content-between'>
+                  <div className='d-flex align-items-center justify-content-between mb-5'>
                     <span>Shipping:</span>
                     <span className='d-block ml-auto text-body-emphasis fw-bold'>0 đ</span>
                   </div>
+                  {voucherCode ? (
+                    <div className='d-flex align-items-center justify-content-between'>
+                      <span>Discount:</span>
+                      <span className='d-block ml-auto text-body-emphasis fw-bold'>- {(cart?.reduce((total, item) => {
+                        return total += Number(item?.total_price)
+                      }, 0) * Number(voucher[0]?.percent) / 100).toLocaleString()} đ</span>
+                    </div>
+                  ) : ''}
                 </div>
                 <div className='card-footer bg-transparent px-0 pt-5 pb-7 mx-9'>
                   <div className='d-flex align-items-center justify-content-between fw-bold mb-7'>
                     <span className='text-secondary text-body-emphasis'>Total pricre:</span>
-                    <span className='d-block ml-auto text-body-emphasis fs-4 fw-bold'>{cart?.reduce((total, item) => {
-                      return total += Number(item?.total_price)
-                    }, 0).toLocaleString()} đ</span>
+                    <span className='d-block ml-auto text-body-emphasis fs-4 fw-bold'>{total.toLocaleString()} đ</span>
                   </div>
                   <a
                     href='checkout.html'

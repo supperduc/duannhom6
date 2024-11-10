@@ -18,9 +18,6 @@ function Header() {
         setProducts(data)
     }
 
-    console.log(cart)
-
-
     useEffect(() => {
         fetchProducts()
     }, [])
