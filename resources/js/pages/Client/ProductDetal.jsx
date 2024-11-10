@@ -1,4 +1,5 @@
 import { setCart } from '@/js/redux/cart'
+import { Radio } from 'antd'
 import { ConfigProvider, Form, InputNumber, notification } from 'antd'
 import axios from 'axios'
 import { useEffect, useState } from 'react'
@@ -104,6 +105,7 @@ function ProductDetail() {
       setVariants(data);
       if (data.length != 0) {
         setSelectedColor(data[0].id);
+        setSelectedSize(data[0].sizes.split(',')[0])
       }
     } catch (error) {
       console.log(error)
@@ -241,12 +243,21 @@ function ProductDetail() {
               <p className="fs-15px">{product?.short_description}</p>
               <Form onFinish={async (value) => {
                 try {
+                  console.log({
+                    user_id: 13,
+                    product_id: product.id,
+                    quantity: value.quantity,
+                    price: Number(product.price),
+                    variant_id: variants?.find(variant => variant?.id == selectedColor).id,
+                    size: Number(selectedSize)
+                  })
                   let { data } = await axios.post('/api/cart/add', {
                     user_id: 13,
                     product_id: product.id,
                     quantity: value.quantity,
-                    price: product.price,
-                    variant_id: 1
+                    price: Number(product.price),
+                    variant_id: variants?.find(variant => variant?.id == selectedColor).id,
+                    size: Number(selectedSize)
                   })
                   addToCartNotifi()
                   dispatch(setCart([...data]))
@@ -268,8 +279,8 @@ function ProductDetail() {
                             return (
                               <li key={variant?.id} className={`list-inline-item list-color-product p-3 ${variant?.id == selectedColor ? 'selected' : ''}`}>
                                 <span role='button' onClick={() => {
+                                  setSelectedSize(variant?.sizes.split(',')[0]);
                                   setSelectedColor(variant?.id);
-                                  setSelectedSize('0')
                                 }} className="d-block color-item" style={{ backgroundColor: variant?.color }} />
                               </li>
                             )
@@ -282,7 +293,7 @@ function ProductDetail() {
                       <ul className="list-inline d-flex justify-content-start mb-0">
                         {variants.find(item => item.id == selectedColor).sizes.split(',').map(item => (
                           <li key={item} className="list-inline-item me-4 fw-semibold">
-                            <input type="radio" id={`${item}`} name="radio" className="product-info-size d-none" onChange={event => setSelectedSize(event.target.id)} />
+                            <input type="radio" id={`${item}`} name="radio" className="product-info-size d-none" checked={item == selectedSize} onChange={event => setSelectedSize(event.target.id)} />
                             <label htmlFor={`${item}`} className="fs-14px p-4 d-block rounded text-decoration-none border text-white" data-var="full size">{item}</label>
                           </li>
                         ))}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -21,16 +22,24 @@ class BrandController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'image' => 'required|url',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Thêm quy định cho ảnh
         ]);
 
         if ($validator->fails()) {
             return response()->json($validator->errors(), 400);
         }
 
+        $imagePath = null;
+
+        if ($request->hasFile('image')) {
+            // Lưu ảnh vào storage, trả về đường dẫn
+            $newvariant = "Bran" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
+            $imagePath = $request->file('image')->storeAs('variants', $newvariant, 'public');
+        }
+
         $brand = Brand::create([
             'name' => $request->name,
-            'image' => $request->image,
+            'image' => $imagePath, // Lưu đường dẫn vào database
         ]);
 
         return response()->json($brand, 201);
@@ -59,14 +68,29 @@ class BrandController extends Controller
 
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
-            'image' => 'sometimes|required|url',
+            'image' => 'sometimes|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Cập nhật quy định ảnh
         ]);
 
         if ($validator->fails()) {
             return response()->json($validator->errors(), 400);
         }
 
-        $brand->update($request->only(['name', 'image']));
+        // Kiểm tra nếu có file ảnh mới trong request
+        if ($request->hasFile('image')) {
+            // Xóa ảnh cũ nếu có
+            if ($brand->image && Storage::disk('public')->exists($brand->image)) {
+                Storage::disk('public')->delete($brand->image);
+            }
+
+            // Lưu ảnh mới vào storage
+            $newvariant = "Bran" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
+            $imagePath = $request->file('image')->storeAs('variants', $newvariant, 'public');
+            $brand->image = $imagePath;
+        }
+
+        // Cập nhật các trường khác
+        $brand->name = $request->name ?? $brand->name;
+        $brand->save();
 
         return response()->json($brand, 200);
     }

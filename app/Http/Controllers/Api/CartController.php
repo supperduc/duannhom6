@@ -27,6 +27,8 @@ class CartController extends Controller
             'product_id' => 'required|integer',
             'quantity' => 'required|integer',
             'price' => 'required|numeric',
+            'size'=> 'required|integer',
+            'variant_id' => 'required|integer'
         ]);
 
         // Kiểm tra xem sản phẩm đã tồn tại trong giỏ hàng của người dùng chưa
