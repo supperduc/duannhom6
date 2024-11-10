@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
-use App\Models\Product; // Đảm bảo bạn đã import model Product
+use App\Models\Product; 
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -30,15 +30,17 @@ class CartController extends Controller
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
             'product_id' => 'required|integer',
-            'variant_id' => 'nullable|integer',
+            'color' => 'nullable|string',
+            'size' => 'nullable|string',
             'quantity' => 'required|integer',
             'price' => 'required|numeric',
         ]);
 
-        // Kiểm tra xem sản phẩm đã tồn tại trong giỏ hàng của người dùng chưa
+        // Kiểm tra xem sản phẩm với color và size đã tồn tại trong giỏ hàng của người dùng chưa
         $cartItem = Cart::where('user_id', $validatedData['user_id'])
             ->where('product_id', $validatedData['product_id'])
-            ->where('variant_id', $validatedData['variant_id'])
+            ->where('color', $validatedData['color'])
+            ->where('size', $validatedData['size'])
             ->first();
 
         if ($cartItem) {
@@ -70,7 +72,8 @@ class CartController extends Controller
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
             'product_id' => 'required|integer',
-            'variant_id' => 'nullable|integer',
+            'color' => 'nullable|string',
+            'size' => 'nullable|string',
             'quantity' => 'required|integer',
             'price' => 'required|numeric',
         ]);
