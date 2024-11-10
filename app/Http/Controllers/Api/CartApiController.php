@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CartResourceApi;
 use App\Models\Cart;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class CartApiController extends Controller
@@ -15,10 +14,8 @@ class CartApiController extends Controller
      */
     public function getCartByUserId($userId)
     {
-        // Lấy tất cả các sản phẩm trong giỏ hàng của người dùng dựa trên user_id
         $cartItems = Cart::where('user_id', $userId)->get();
 
-        // Kiểm tra nếu giỏ hàng rỗng
         if ($cartItems->isEmpty()) {
             return response()->json([
                 'success' => false,
@@ -39,53 +36,52 @@ class CartApiController extends Controller
     {
         $query = Cart::query();
 
-        // Kiểm tra nếu có tham số 'user_name' trong yêu cầu
         if ($request->has('user_name')) {
             $userName = $request->input('user_name');
-
-            // Tìm người dùng theo tên và lấy tất cả các giỏ hàng của người dùng đó
             $query->whereHas('user', function($query) use ($userName) {
                 $query->where('name', 'LIKE', '%' . $userName . '%');
             });
         }
 
         $cartItems = $query->get();
-
         return CartResourceApi::collection($cartItems);
     }
 
-    // Các phương thức khác như store, show, update, destroy không thay đổi
-
+    /**
+     * Thêm sản phẩm vào giỏ hàng, kiểm tra biến thể giống nhau thì tăng số lượng, khác nhau thì thêm sản phẩm mới.
+     */
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'user_id' => 'required|integer',
-            'product_id' => 'required|integer',
+            'user_id' => 'required|integer|exists:users,id',
+            'product_id' => 'required|integer|exists:products,id',
+            'variant_id' => 'nullable|integer',
             'color' => 'nullable|string',
             'size' => 'nullable|string',
-            'quantity' => 'required|integer',
-            'price' => 'required|numeric',
+            'quantity' => 'required|integer|min:1',
+            'price' => 'required|numeric|min:0',
         ]);
 
-        // Kiểm tra xem có sản phẩm nào giống hệt trong giỏ hàng của người dùng chưa
+        // Tìm kiếm sản phẩm trong giỏ hàng với các thuộc tính giống hệt nhau
         $cartItem = Cart::where('user_id', $validatedData['user_id'])
                         ->where('product_id', $validatedData['product_id'])
+                        ->where('variant_id', $validatedData['variant_id'])
                         ->where('color', $validatedData['color'])
                         ->where('size', $validatedData['size'])
                         ->first();
 
         if ($cartItem) {
-            // Nếu sản phẩm đã tồn tại với cùng biến thể, tăng số lượng
+            // Nếu sản phẩm có các thuộc tính giống nhau, tăng số lượng
             $cartItem->quantity += $validatedData['quantity'];
             $cartItem->total_price = $cartItem->quantity * $cartItem->price;
             $cartItem->save();
         } else {
-            // Nếu chưa có sản phẩm với biến thể giống nhau, tạo sản phẩm mới
+            // Nếu biến thể khác nhau, tạo sản phẩm mới trong giỏ hàng
             $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
             $cartItem = Cart::create($validatedData);
         }
 
-        return new CartResourceApi($cartItem);
+        return (new CartResourceApi($cartItem))->additional(['message' => 'Product added to cart successfully.']);
     }
 
     /**
@@ -116,10 +112,11 @@ class CartApiController extends Controller
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
             'product_id' => 'required|integer',
+            'variant_id' => 'nullable|integer',
             'color' => 'nullable|string',
             'size' => 'nullable|string',
-            'quantity' => 'required|integer',
-            'price' => 'required|numeric',
+            'quantity' => 'required|integer|min:1',
+            'price' => 'required|numeric|min:0',
         ]);
 
         $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
