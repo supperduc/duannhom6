@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CartResourceApi;
 use App\Models\Cart;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class CartApiController extends Controller
 {
@@ -38,7 +39,7 @@ class CartApiController extends Controller
 
         if ($request->has('user_name')) {
             $userName = $request->input('user_name');
-            $query->whereHas('user', function($query) use ($userName) {
+            $query->whereHas('user', function ($query) use ($userName) {
                 $query->where('name', 'LIKE', '%' . $userName . '%');
             });
         }
@@ -55,28 +56,23 @@ class CartApiController extends Controller
         $validatedData = $request->validate([
             'user_id' => 'required|integer|exists:users,id',
             'product_id' => 'required|integer|exists:products,id',
-            'variant_id' => 'nullable|integer',
             'color' => 'nullable|string',
             'size' => 'nullable|string',
             'quantity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
         ]);
 
-        // Tìm kiếm sản phẩm trong giỏ hàng với các thuộc tính giống hệt nhau
         $cartItem = Cart::where('user_id', $validatedData['user_id'])
                         ->where('product_id', $validatedData['product_id'])
-                        ->where('variant_id', $validatedData['variant_id'])
                         ->where('color', $validatedData['color'])
                         ->where('size', $validatedData['size'])
                         ->first();
 
         if ($cartItem) {
-            // Nếu sản phẩm có các thuộc tính giống nhau, tăng số lượng
             $cartItem->quantity += $validatedData['quantity'];
             $cartItem->total_price = $cartItem->quantity * $cartItem->price;
             $cartItem->save();
         } else {
-            // Nếu biến thể khác nhau, tạo sản phẩm mới trong giỏ hàng
             $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
             $cartItem = Cart::create($validatedData);
         }
@@ -112,17 +108,35 @@ class CartApiController extends Controller
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
             'product_id' => 'required|integer',
-            'variant_id' => 'nullable|integer',
             'color' => 'nullable|string',
             'size' => 'nullable|string',
             'quantity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
         ]);
 
-        $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
-        $cartItem->update($validatedData);
+        // Kiểm tra nếu có sản phẩm khác trong giỏ hàng với biến thể trùng nhau
+        $existingCartItem = Cart::where('user_id', $validatedData['user_id'])
+            ->where('product_id', $validatedData['product_id'])
+            ->where('color', $validatedData['color'])
+            ->where('size', $validatedData['size'])
+            ->where('id', '!=', $id)
+            ->first();
 
-        return new CartResourceApi($cartItem);
+        if ($existingCartItem) {
+            // Gộp sản phẩm và tăng số lượng, tính lại tổng giá, sau đó xóa mục cũ
+            $existingCartItem->quantity += $validatedData['quantity'];
+            $existingCartItem->total_price = $existingCartItem->quantity * $validatedData['price'];
+            $existingCartItem->save();
+
+            $cartItem->delete();
+
+            return new CartResourceApi($existingCartItem);
+        } else {
+            $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
+            $cartItem->update($validatedData);
+
+            return new CartResourceApi($cartItem);
+        }
     }
 
     /**
