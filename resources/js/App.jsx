@@ -23,6 +23,7 @@ import Cart from "./pages/Client/Cart";
 import ProductDetailClient from "./pages/Client/ProductDetal";
 import Brands from "./pages/Admin/Brans/Brands";
 import AddBrands from "./pages/Admin/Brans/AddBrands";
+import CheckOut from "./pages/Client/CheckOut";
 
 function App() {
     return (
@@ -31,6 +32,7 @@ function App() {
                 <Route path="" element={<HomePage />} />
                 <Route path="cart" element={<Cart />} />
                 <Route path="product/:id" element={<ProductDetailClient />} />
+                <Route path="checkout" element={<CheckOut />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>

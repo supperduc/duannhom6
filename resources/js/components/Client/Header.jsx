@@ -584,8 +584,12 @@ function Header() {
                             return total += Number(item?.total_price)
                         }, 0).toLocaleString()} đ</span>
                     </div>
-                    <a href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
-                        title="Check Out">Check Out</a>
+                    <span role='button' onClick={() => {
+                        nav('/checkout')
+                        document.getElementById('btnCloseCart').click()
+                    }} className="btn btn-outline-dark w-100"
+                        title="View shopping cart">Check out</span>
+
                     <span role='button' onClick={() => {
                         nav('/cart')
                         document.getElementById('btnCloseCart').click()

@@ -115,7 +115,7 @@ Route::patch('reviews/restore/{id}', [ReviewsController::class, 'restore']);
 
 Route::prefix('brands')->group(function () {
     Route::get('/', [BrandController::class, 'index']); // Lấy danh sách thương hiệu
-    Route::post('/add', [BrandController::class, 'store']); // Thêm mới thương hiệu
+    Route::post('/', [BrandController::class, 'store']); // Thêm mới thương hiệu
     Route::get('/{id}', [BrandController::class, 'show']); // Lấy chi tiết thương hiệu
     Route::put('/{id}', [BrandController::class, 'update']); // Cập nhật thương hiệu
     Route::delete('/{id}', [BrandController::class, 'destroy']); // Xóa thương hiệu

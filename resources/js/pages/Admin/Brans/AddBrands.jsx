@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 function AddBrands() {
     const [input, setInput] = useState({
-        name: "",       
+        name: "",
         image: null,
     });
 
@@ -29,7 +29,7 @@ function AddBrands() {
         console.log(input);
 
         try {
-            await axios.post("/api/brands/add", formData);
+            await axios.post("/api/brands", formData);
             navigate("/admin/brands");
         } catch (error) {
             console.error("Lỗi khi thêm sản phẩm:", error);
@@ -40,54 +40,53 @@ function AddBrands() {
         <div className="add-brand-page">
             <h2>Add New Brand</h2>
             <form onSubmit={handleSubmit}>
-            <div className="mb-8">
-                                         <label
-                                                    htmlFor="name"
-                                                    className="mb-4 fs-13px ls-1 fw-bold text-uppercase"
-                                                >
-                                                    Product name
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    placeholder="Type here"
-                                                    className="form-control"
-                                                    id="name"
-                                                    name="name"
-                                                    value={input.name}
-                                                    onChange={handleChange}
-                                                />
-                                            </div>
+                <div className="mb-8">
+                    <label
+                        htmlFor="name"
+                        className="mb-4 fs-13px ls-1 fw-bold text-uppercase"
+                    >
+                        Product name
+                    </label>
+                    <input
+                        type="text"
+                        placeholder="Type here"
+                        className="form-control"
+                        id="name"
+                        name="name"
+                        value={input.name}
+                        onChange={handleChange}
+                    />
+                </div>
                 <div className="col-lg-4">
-                                <div className="card mb-8 rounded-4">
-                                    <div className="card-header p-7 bg-transparent">
-                                        <h4 className="fs-18px mb-0 font-weight-500">
-                                            Media
-                                        </h4>
-                                    </div>
-                                    <div className="card-body p-7">
-                                        <div className="input-upload">
-                                            <div className="mb-7">
-                                                <img
-                                                    src="../assets/images/dashboard/upload.svg"
-                                                    width="102"
-                                                    className="d-block mx-auto"
-                                                    alt=""
-                                                />
-                                            </div>
-                                            <input
-                                                className="form-control"
-                                                type="file"
-                                                name="image"
-                                                onChange={handleChange}
-                                            />
-                                        </div>
-                                    </div>
+                    <div className="card mb-8 rounded-4">
+                        <div className="card-header p-7 bg-transparent">
+                            <h4 className="fs-18px mb-0 font-weight-500">
+                                Media
+                            </h4>
+                        </div>
+                        <div className="card-body p-7">
+                            <div className="input-upload">
+                                <div className="mb-7">
+                                    <img
+                                        src="../assets/images/dashboard/upload.svg"
+                                        width="102"
+                                        className="d-block mx-auto"
+                                        alt=""
+                                    />
                                 </div>
+                                <input
+                                    className="form-control"
+                                    type="file"
+                                    name="image"
+                                    onChange={handleChange}
+                                />
                             </div>
-                <button onClick={handleSubmit} className="btn btn-primary"
-                        >
-                      ADD
-                 </button>
+                        </div>
+                    </div>
+                </div>
+                <button onClick={handleSubmit} className="btn btn-primary">
+                    ADD
+                </button>
             </form>
         </div>
     );

@@ -21,7 +21,7 @@ class BrandController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'image' => 'required|url',
+            
         ]);
 
         if ($validator->fails()) {
