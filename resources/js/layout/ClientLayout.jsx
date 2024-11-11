@@ -19,7 +19,8 @@ function ClientLayout() {
 
   useEffect(() => {
     fetchCart()
-  }, [])
+  }, []);
+  
   return (
     <div>
       <Header />

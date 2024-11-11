@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Cart;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -41,4 +43,37 @@ class OrderController extends Controller
             'order' => $order,
         ]);
     }
+    public function update(Request $request, $id)
+    {
+        // Tìm đơn hàng theo ID
+        $order = Order::find($id);
+        if (!$order) {
+            return response()->json(['error' => 'Order not found'], 404);
+        }
+        // Cập nhật chỉ các trường cần thiết trong order
+        $order->update($request->only(['payment_method', 'name', 'phone', 'address', 'user_id']));
+
+        // Lấy dữ liệu từ bảng cart theo user_id của order
+        $cartItems = Cart::where('user_id', $order->user_id)->get();
+
+        // Thêm từng mục trong cart vào bảng order_items
+        foreach ($cartItems as $cartItem) {
+            OrderItem::create([
+                'order_id' => $order->id,
+                'product_id' => $cartItem->product_id,
+                'color' => $cartItem->color,
+                'size' => $cartItem->size,
+                'price' => $cartItem->price,
+                'quantity' => $cartItem->quantity,
+                'total_price' => $cartItem->total_price,
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Order updated and items added to order_items successfully',
+            'order' => $order,
+            'cart' => $cartItems
+        ], 200);
+    }
+    
 }

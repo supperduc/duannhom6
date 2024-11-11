@@ -34,7 +34,7 @@ class BrandController extends Controller
         if ($request->hasFile('image')) {
             // Lưu ảnh vào storage, trả về đường dẫn
             $newvariant = "Bran" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
-            $imagePath = $request->file('image')->storeAs('variants', $newvariant, 'public');
+            $imagePath = $request->file('image')->storeAs('brands', $newvariant, 'public');
         }
 
         $brand = Brand::create([
@@ -84,7 +84,7 @@ class BrandController extends Controller
 
             // Lưu ảnh mới vào storage
             $newvariant = "Bran" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
-            $imagePath = $request->file('image')->storeAs('variants', $newvariant, 'public');
+            $imagePath = $request->file('image')->storeAs('brands', $newvariant, 'public');
             $brand->image = $imagePath;
         }
 

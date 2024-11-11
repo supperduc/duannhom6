@@ -12,7 +12,6 @@ class CartController extends Controller
     public function getUserCart($user_id)
     {
         $cartItems = Cart::where('user_id', $user_id)->get(); // Giả sử bạn có model là Cart
-
         return response()->json($cartItems, 200);
     }
 

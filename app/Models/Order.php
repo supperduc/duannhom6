@@ -21,6 +21,7 @@ class Order extends Model
         'user_id',
         'date',
         'discount_id',
+        'total_price',
 
     ];
     // Định nghĩa quan hệ một-nhiều với OrderItem

@@ -578,7 +578,10 @@ function Header() {
                     {cart?.length != 0 ? (
                         <>
                             <span href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
-                                title="Check Out" onClick={() => nav('/checkout')}>Check Out</span>
+                                title="Check Out" onClick={() => {
+                                    nav('/checkout')
+                                    document.getElementById('btnCloseCart').click()
+                                }}>Check Out</span>
                             <span role='button' onClick={() => {
                                 nav('/cart')
                                 document.getElementById('btnCloseCart').click()

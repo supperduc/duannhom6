@@ -1,5 +1,7 @@
+import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import { setCart } from '@/js/redux/cart';
-import { ConfigProvider, InputNumber } from 'antd';
+import { Form } from 'antd';
+import { InputNumber, Select } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,11 +10,11 @@ import { useNavigate } from 'react-router-dom';
 function Cart() {
   const nav = useNavigate()
   const dispatch = useDispatch()
-  const themeMode = useSelector(state => state.toggleMode.theme)
   const cart = useSelector(state => state.cart.userCart);
   const [products, setProducts] = useState(undefined);
   const [voucher, setVoucher] = useState()
   const [voucherCode, setVoucherCode] = useState();
+  const [variants, setVariants] = useState()
   const [total, setTotal] = useState(0);
 
   const fetchProduct = async () => {
@@ -22,7 +24,17 @@ function Cart() {
     } catch (error) {
       console.log(error)
     }
+  };
+
+  const fetchVariant = async () => {
+    try {
+      let { data } = await axios.get('/api/variants');
+      setVariants(data)
+    } catch (error) {
+      console.log(error)
+    }
   }
+
   const fetchVoucher = async () => {
     try {
       let { data } = await axios.get(`/api/vouchers/?discount_code=${voucherCode}`);
@@ -42,16 +54,15 @@ function Cart() {
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    setTotal(cart?.reduce((total, item) => {
-      return total += Number(item?.total_price)
-    }, 0))
-
-
     if (!localStorage.getItem('cartHaveItem')) {
       nav('/')
+    } else {
+      setTotal(cart?.reduce((total, item) => {
+        return total += Number(item?.total_price)
+      }, 0));
+      fetchProduct();
+      fetchVariant();
     }
-
-    fetchProduct();
   }, [])
 
   useEffect(() => {
@@ -88,11 +99,19 @@ function Cart() {
                   <th scope='col' className='fw-semibold border-1 ps-11'>
                     products
                   </th>
-                  <th scope='col' className='fw-semibold border-1'>
+                  <th scope='col' className='fw-semibold border-1 text-center'>
+                    Color
+                  </th>
+                  <th scope='col' className='fw-semibold border-1 text-center'>
+                    Size
+                  </th>
+                  <th scope='col' className='fw-semibold border-1 text-center'>
                     quantity
                   </th>
-                  <th colSpan={2} className='fw-semibold border-1'>
+                  <th scope='col' className='fw-semibold border-1 text-center'>
                     Price
+                  </th>
+                  <th scope='col' className='fw-semibold border-1'>
                   </th>
                 </tr>
               </thead>
@@ -101,58 +120,97 @@ function Cart() {
                   let product = products?.find(product => product.id == item.product_id)
                   return (
                     <tr key={item.id} className="position-relative">
-                      <th scope="row" className="pe-5 ps-8 py-7 shop-product">
+                      <th scope="row" className="pe-5 ps-8 py-7 shop-product" style={{ width: 550 }}>
                         <div className="d-flex align-items-center">
-                          <div className="form-check">
-                            <input className="form-check-input rounded-0" type="checkbox"
-                              name="check-product" value="checkbox" />
-                          </div>
                           <div className="ms-6 me-7">
                             <img src={`/storage/${product?.image}`}
                               className="lazy-image" width="75" height="100"
                               alt="Natural Coconut Cleansing Oil" />
                           </div>
                           <div>
-                            <p className="fw-500 mb-1 text-body-emphasis">{product?.name}</p>
+                            <p className="fw-500 mb-1 text-body-emphasis" onClick={() => nav(`/product/${product.id}`)}>{product?.name}</p>
                             <p className="card-text">
                               <span className="fs-15px fw-bold text-body-emphasis">{Number(item?.price).toLocaleString()} đ</span>
                             </p>
                           </div>
                         </div>
                       </th>
-                      <td className="align-middle">
-                        <div className="input-group position-relative shop-quantity">
-                          <ConfigProvider
-                            theme={{
-                              components: {
-                                InputNumber: {
-                                  activeBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                  colorBgContainer: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                  colorText: themeMode === 'dark' ? "white" : 'black',
-                                  handleBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                  inputFontSize: 17
-                                },
-                              },
+                      <ConfigFormAdmin>
+                        <td className='align-middle text-center'>
+                          <Select
+                            onChange={async (value) => {
+                              try {
+                                let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
+                                  user_id: 13,
+                                  product_id: product?.id,
+                                  quantity: item?.quantity,
+                                  price: Number(product?.price) + Number(variants?.filter(variant => variant.product_id == item.product_id).find(variant => variant.color == item.color)?.sale_price),
+                                  size: variants?.filter(variant => variant.product_id == item.product_id).find(variant => variant.color == item.color).sizes.split(',')[0],
+                                  color: value
+                                })
+                                dispatch(setCart(data))
+                              } catch (error) {
+                                console.log(error)
+                              }
                             }}
-                          >
-                            <InputNumber onChange={async (value) => {
+                            size='large'
+                            style={{ width: 100 }}
+                            value={item.color}
+                            options={variants?.filter(variant => variant.product_id == item.product_id).map(option => ({
+                              value: option.color,
+                              label: option.color.charAt(0).toUpperCase() + option.color.slice(1)
+                            }))}
+                          />
+                        </td>
+                        <td className='align-middle text-center'>
+                          <Select
+                            onChange={async (value) => {
+                              try {
+                                let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
+                                  user_id: 13,
+                                  product_id: product?.id,
+                                  quantity: item?.quantity,
+                                  price: item?.price,
+                                  size: value,
+                                  color: item?.color
+                                })
+                                dispatch(setCart(data))
+                              } catch (error) {
+                                console.log(error)
+                              }
+                            }}
+                            size='large'
+                            style={{ width: 100 }}
+                            value={item.size}
+                            options={variants?.filter(variant => variant.product_id == item.product_id).find(variant => variant.color == item.color).sizes.split(',').map(size => ({
+                              value: size,
+                              label: size
+                            }))} />
+                        </td>
+                        <td className="align-middle text-center">
+                          <InputNumber
+                            onChange={async (value) => {
                               try {
                                 let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
                                   user_id: 13,
                                   product_id: product?.id,
                                   quantity: value,
                                   price: item?.price,
-                                  variant_id: 1
+                                  size: item?.size,
+                                  color: item?.color
                                 })
                                 dispatch(setCart(data))
                               } catch (error) {
                                 console.log(error)
                               }
-                            }} defaultValue={item?.quantity} className='w-100 border-0 px-6 py-4' min={1} max={50} />
-                          </ConfigProvider>
-                        </div>
-                      </td>
-                      <td className="align-middle">
+                            }}
+                            defaultValue={item?.quantity}
+                            size='large'
+                            min={1}
+                            max={50} />
+                        </td>
+                      </ConfigFormAdmin>
+                      <td className="align-middle text-center">
                         <p className="mb-0 text-body-emphasis fw-bold mr-xl-11">{Number(item?.price * item?.quantity).toLocaleString()} đ</p>
                       </td>
                       <td className="align-middle text-end pe-8">
@@ -241,16 +299,19 @@ function Cart() {
                 </div>
                 <div className='card-footer bg-transparent px-0 pt-5 pb-7 mx-9'>
                   <div className='d-flex align-items-center justify-content-between fw-bold mb-7'>
-                    <span className='text-secondary text-body-emphasis'>Total pricre:</span>
-                    <span className='d-block ml-auto text-body-emphasis fs-4 fw-bold'>{total.toLocaleString()} đ</span>
+                    <span className='text-secondary text-body-emphasis'>Total price:</span>
+                    <span className='d-block ml-auto text-body-emphasis fs-4 fw-bold'>{cart?.reduce((total, item) => {
+                      return total += Number(item?.total_price)
+                    }, 0).toLocaleString()} đ</span>
                   </div>
-                  <a
-                    href='checkout.html'
+                  <span
+                    onClick={() => nav('/checkout')}
+                    role='button'
                     className='btn w-100 btn-dark btn-hover-bg-primary btn-hover-border-primary'
                     title='Check Out'
                   >
                     Check Out
-                  </a>
+                  </span>
                 </div>
               </div>
             </div>
