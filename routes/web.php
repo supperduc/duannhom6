@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -24,3 +25,4 @@ Route::prefix('admin')->group(function () {
         return view('admin');
     })->where('any', '.*');
 });
+
