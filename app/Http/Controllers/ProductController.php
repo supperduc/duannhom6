@@ -10,27 +10,35 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-
+    //list-product
     public function listProduct(Request $request)
     {
         $query = Product::with('variants', 'category', 'brand');
+        //tìm kiếm theo product_code
         if ($request->has('name')) {
             $query->where('name', 'LIKE', '%' . $request->name . '%');
         }
-        //tìm kiếm theo product_code
+        //lọc theo category_id
         if ($request->has('category_id')) {
             $query->where('category_id', $request->category_id);
         }
-        //lọc theo category_id
+        //lọc theo brand_id
         if ($request->has('brand_id')) {
             $query->where('brand_id', $request->brand_id);
         }
-        //lọc theo brand_id
-        $listProduct = $query->paginate(10);
+        //phân trang
+        // Kiểm tra tham số page
+        if ($request->has('page') && $request->page > 0)
+        {
+            $listProduct = $query->paginate(10);
+        } else
+        {
+            $listProduct = $query->get();
+        }
         return response()->json($listProduct);
     }
-    //list-product
 
+    //random_product-code
     protected function generateRandomProductCode($length = 8)
     {
         $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -41,13 +49,13 @@ class ProductController extends Controller
         }
         return $randomString;
     }
-    //random_product-code
+    //add-product
     public function addProduct(Request $request)
     {
         $path = null;
         if ($request->hasFile('image')) {
             $img = $request->file('image');
-            $newname = time() . '.' . $img->getClientOriginalExtension();
+            $newname = 'PRO_' . time() . '.' . $img->getClientOriginalExtension();
             $path = $img->storeAs('imgs', $newname, 'public');
         }
         $productCode = $this->generateRandomProductCode();
@@ -66,9 +74,10 @@ class ProductController extends Controller
 
 
         ];
-
-        $product = Product::create($data);
         //add-data-product
+        $product = Product::create($data);
+
+        //add-variant
         // if ($request->has('variants')) {
         //     foreach ($request->input('variants') as $index => $variantData) {
         //         $variantImagePath = null;
@@ -82,11 +91,11 @@ class ProductController extends Controller
         //         Variant::create($variantData);
         //     }
         // }
-        //add-variant
+
         return response()->json($product->load('variants', 'category'));
     }
-    //add-product
 
+    //update-product
     public function updateProduct($id, Request $request)
     {
 
@@ -97,9 +106,10 @@ class ProductController extends Controller
         if ($request->hasFile('image')) {
             Storage::disk('public')->delete($product->image);
             $image = $request->file('image');
-            $newname = time() . '.' . $image->getClientOriginalExtension();
+            $newname = 'PRO_' . time() . '.' . $image->getClientOriginalExtension();
             $path = $image->storeAs('images', $newname, 'public');
         } else {
+            //nếu image=null thì thêm ảnh
             if ($request->hasFile('image')) {
                 $img = $request->file('image');
                 $newname = time() . '.' . $img->getClientOriginalExtension();
@@ -123,8 +133,8 @@ class ProductController extends Controller
 
         return response()->json($product->load('variants', 'category'));
     }
-    //update-product
 
+    //delete-product
     public function delete($id, Request $request)
     {
         $product = Product::find($id);
@@ -137,8 +147,8 @@ class ProductController extends Controller
 
         return response()->json($product);
     }
-    //delete-product
 
+    //details-product
     public function getProductDetails($id)
     {
         $product = Product::with('variants', 'category')->find($id);
@@ -147,5 +157,5 @@ class ProductController extends Controller
         }
         return response()->json($product);
     }
-    //details-product
+
 }
