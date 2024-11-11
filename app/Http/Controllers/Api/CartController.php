@@ -69,33 +69,37 @@ class CartController extends Controller
             'price' => 'required|numeric',
         ]);
 
-        $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
+        // Kiểm tra xem có sản phẩm nào khác trong giỏ hàng có cùng product_id, color, và size
+        $existingCartItem = Cart::where('user_id', $validatedData['user_id'])
+            ->where('product_id', $validatedData['product_id'])
+            ->where('color', $validatedData['color'])
+            ->where('size', $validatedData['size'])
+            ->where('id', '!=', $id) // Loại trừ sản phẩm hiện tại
+            ->first();
 
-        $cartItem->update($validatedData);
+        if ($existingCartItem) {
+            // Nếu tìm thấy sản phẩm trùng, tăng số lượng và tính lại tổng giá cho sản phẩm gộp
+            $existingCartItem->quantity += $validatedData['quantity'];
+            $existingCartItem->total_price = $existingCartItem->quantity * $validatedData['price'];
+            $existingCartItem->save();
 
-        $cartItems = Cart::where('user_id', $validatedData['user_id'])->get();
+            // Xóa sản phẩm hiện tại vì đã gộp vào sản phẩm trùng
+            $cartItem->delete();
 
-        return response()->json($cartItems, 200);
-    }
+            // Lấy lại giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
+            $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
 
-    /**
-     * Xóa sản phẩm khỏi giỏ hàng.
-     */
-    public function delete($id)
-    {
-        $id = Cart::query()->find($id);
-        if ($id) {
-            $id->delete();
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Xóa thành công !!!'
-            ], Response::HTTP_OK);
+            return response()->json($cartItems, Response::HTTP_OK);
+        } else {
+            // Nếu không có sản phẩm trùng, cập nhật thông tin cho sản phẩm hiện tại
+            $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
+            $cartItem->update($validatedData);
+
+            // Lấy lại giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
+            $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
+
+            return response()->json($cartItems, Response::HTTP_OK);
         }
-
-        return response()->json([
-            'status' => false,
-            'message' => 'Không tìm thấy bản ghi tương ứng'
-        ], Response::HTTP_NOT_FOUND);
     }
 
     public function deleteUserCart($user_id)
