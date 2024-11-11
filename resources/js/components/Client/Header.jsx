@@ -522,7 +522,7 @@ function Header() {
                                                         </div>
                                                         <div className='fs-12px'>
                                                             Size: {item?.size} {item.color != null ? (`Color: ${item.color != null ? item?.color.charAt(0).toUpperCase() + item?.color.slice(1) : ''}`) : ''}
-                                                        </div> 
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -577,8 +577,8 @@ function Header() {
                     </div>
                     {cart?.length != 0 ? (
                         <>
-                            <a href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
-                                title="Check Out">Check Out</a>
+                            <span href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
+                                title="Check Out" onClick={() => nav('/checkout')}>Check Out</span>
                             <span role='button' onClick={() => {
                                 nav('/cart')
                                 document.getElementById('btnCloseCart').click()

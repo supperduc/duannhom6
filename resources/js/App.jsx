@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom'
 import DefaultLayout from './layout/AdminLayout'
 import ClientLayout from './layout/ClientLayout'
+import AddBrands from "./pages/Admin/Brand/AddBrand"
+import Brands from "./pages/Admin/Brand/Brand"
 import AddCate from './pages/Admin/Category/AddCate'
 import EditCate from './pages/Admin/Category/EditCate'
 import ListCate from './pages/Admin/Category/ListCate'
@@ -16,16 +18,15 @@ import EditUser from './pages/Admin/User/EditUser'
 import ListUser from './pages/Admin/User/ListUser'
 import UserDetail from './pages/Admin/User/UserDetail'
 import AddVariant from './pages/Admin/Variant/AddVariant'
+import EditVariant from './pages/Admin/Variant/EditVariant'
 import AddVoucher from './pages/Admin/Voucher/AddVoucher'
 import EditVoucher from './pages/Admin/Voucher/EditVoucher'
 import ListVoucher from './pages/Admin/Voucher/ListVoucher'
 import AllProduct from './pages/Client/AllProduct'
 import Cart from './pages/Client/Cart'
+import CheckOut from "./pages/Client/CheckOut"
 import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
-import EditVariant from './pages/Admin/Variant/EditVariant'
-import Brands from "./pages/Admin/Brand/Brand";
-import AddBrands from "./pages/Admin/Brand/AddBrand";
 
 function App() {
     return (
@@ -35,6 +36,7 @@ function App() {
                 <Route path='cart' element={<Cart />} />
                 <Route path='product/:id' element={<ProductDetailClient />} />
                 <Route path='allproduct' element={<AllProduct />} />
+                <Route path="checkout" element={<CheckOut />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>
