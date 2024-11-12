@@ -34,14 +34,14 @@ class ProductController extends Controller
         if ($request->has('status')) {
             $query->where('status', $request->status );
         }
-        // Lọc theo created_at
-        if ($request->has('created_from') && $request->has('created_to')) {
-            $query->whereBetween('created_at', [$request->created_from, $request->created_to]);
-        }
-        // Lọc theo updated_at
-        if ($request->has('updated_from') && $request->has('updated_to')) {
-            $query->whereBetween('updated_at', [$request->updated_from, $request->updated_to]);
-        }
+        // // Lọc theo created_at
+        // if ($request->has('created_from') && $request->has('created_to')) {
+        //     $query->whereBetween('created_at', [$request->created_from, $request->created_to]);
+        // }
+        // // Lọc theo updated_at
+        // if ($request->has('updated_from') && $request->has('updated_to')) {
+        //     $query->whereBetween('updated_at', [$request->updated_from, $request->updated_to]);
+        // }
         //lọc theo category_id
         if ($request->has('category_id')) {
             $query->where('category_id', $request->category_id);
