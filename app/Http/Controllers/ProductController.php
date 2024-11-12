@@ -14,9 +14,25 @@ class ProductController extends Controller
     public function listProduct(Request $request)
     {
         $query = Product::with('variants', 'category', 'brand');
-        //tìm kiếm theo product_code
+        //tìm kiếm theo name
         if ($request->has('name')) {
             $query->where('name', 'LIKE', '%' . $request->name . '%');
+        }
+        //tìm kiếm theo product_code
+        if ($request->has('product_code')) {
+            $query->where('product_code', 'LIKE', '%' . $request->product_code . '%');
+        }
+        // Lọc theo khoảng giá
+        if ($request->has('price_min') && $request->has('price_max')) {
+            $query->whereBetween('price', [$request->price_min, $request->price_max]);
+        }
+        //tìm kiếm theo is_hot
+        if ($request->has('is_hot')) {
+            $query->where('is_hot', 'LIKE', '%' . $request->is_hot . '%');
+        }
+        //tìm kiếm theo status
+        if ($request->has('status')) {
+            $query->where('status', $request->status );
         }
         //lọc theo category_id
         if ($request->has('category_id')) {
