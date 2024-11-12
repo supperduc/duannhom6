@@ -182,10 +182,60 @@ class ReviewsController extends Controller
         if (!$starRating || !in_array($starRating, [1, 2, 3, 4, 5])) {
             return response()->json([
                 'status' => false,
-                'message' => 'Giá trị số sao không hợp lệ!!!'
+                'message' => 'Giá trị số sao không hợp lệ, vui lòng nhập từ 1 đến 5'
             ], 400);
         }
 
-        // Lọc theo
+        // Lọc theo số sao
+        $reviews = Reviews::where('star', $starRating)->get();
+
+        // Kiểm tra xem có bình luận nào không
+        if ($reviews->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy đánh giá nào tưong ứng'
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Kết quả lọc theo số sao ' . $starRating . ' là',
+            'data' => $reviews
+        ], 200);
+    }
+
+    // Lọc bình luận theo sản phẩm
+    public function filterByPro(Request $request)
+    {
+        // Lấy giá trị số sao từ input
+        $starPro = $request->input('pro');
+
+        // Tìm tất cả sản phẩm theo tên
+        $pro = Product::where('name', $starPro)->first();
+
+        // Kiểm tra giá trị nhập vào có hợp lệ không
+        if (!$pro) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Sản phẩm không tồn tại'
+            ], 400);
+        }
+
+        // Lọc theo số sao
+        $reviews = Reviews::where('product_id', $pro->id)->get();
+
+        // Kiểm tra xem có bình luận nào không
+        if ($reviews->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy đánh giá nào tưong ứng cho sản phẩm này'
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Kết quả lọc theo sản phẩm "' . $starPro . '" là',
+            'data' => $reviews
+        ], 200);
     }
 }

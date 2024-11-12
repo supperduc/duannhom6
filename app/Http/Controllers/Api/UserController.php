@@ -251,7 +251,6 @@ class UserController extends Controller
         $query = $request->input('key');  // Lấy từ khóa tìm kiếm
         // Tìm kiếm theo từ khóa
         $search = User::where('name',  'LIKE', "%{$query}%")
-            ->orWhere('phone', 'LIKE', "%{$query}%")
             ->orwhere('email', 'LIKE', "%{$query}%")
             ->orwhere('status', 'LIKE', "%{$query}%")
             ->orwhere('role', 'LIKE', "%{$query}%")
@@ -269,5 +268,57 @@ class UserController extends Controller
             'message' => 'Kết quả tìm kiếm',
             'data' => $search
         ], Response::HTTP_OK);
+    }
+
+    // Chức năng lọc người dùng theo trạng thái
+    public function filterByStatus(Request $request)
+    {
+        // Lấy giá trị số sao từ input
+        $starStatus = $request->input('status');
+
+        // Tìm tất cả người dùng theo trạng thái ngoại trừ admin
+        $status = User::where('status', $starStatus)
+            ->where('role', '!=', 'admin')
+            ->get();
+
+        // Lọc theo trạng thái
+        if ($status->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy người dùng nào có trạng thái' . $starStatus
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Kết quả lọc theo trạng thái ' . $starStatus . ' là',
+            'data' => $status
+        ], 200);
+    }
+
+    // Chức năng lọc người dùng theo chức vụ (role)
+    public function filterByRole(Request $request)
+    {
+        // Lấy giá trị số sao từ input
+        $starRole = $request->input('role');
+
+        // Tìm tất cả người dùng theo chức vụ
+        $role = User::where('role', $starRole)
+            ->where('role', '!=', 'admin')
+            ->get();
+
+        // Lọc theo chức vụ
+        if ($role->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy người dùng nào có chức vụ' . $starRole
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Kết quả lọc theo chức vụ ' . $starRole . ' là',
+            'data' => $role
+        ], 200);
     }
 }
