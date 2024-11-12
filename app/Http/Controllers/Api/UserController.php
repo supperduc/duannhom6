@@ -13,10 +13,11 @@ use Illuminate\Support\Str;
 class UserController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        // $users = User::query()->latest()->paginate(10);
-        $users = User::all();
+        // Lấy danh sách tài khoản ngoại trừ tài khoản có role là admin
+        $users = User::where('role', '!=', 'admin')->get();
+        // Trả về danh sách tài khoản
         return response()->json($users, Response::HTTP_OK);
     }
 
@@ -66,7 +67,7 @@ class UserController extends Controller
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $avatarUser = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
         }
@@ -96,13 +97,13 @@ class UserController extends Controller
     public function show($id)
     {
         try {
-            $users = User::query()->find($id);
-            if ($users) {
-                return response()->json($users);
+            $user = User::query()->find($id);
+            if ($user) {
+                return response()->json($user);
             }
             return response()->json([
                 'message' => "Không tìm thấy bản ghi tương ứng"
-            ], Response::HTTP_NOT_FOUND);
+            ], 404);
         } catch (\Throwable $th) {
             return response()->json([
                 'status' => false,
@@ -168,14 +169,15 @@ class UserController extends Controller
         $user_code = $user->user_code;
         $data['user_code'] = $user_code;
 
-        $name = $user->name;
-        $data['name'] = $name;
+        if (!isset($data['name'])) {
+            $data['name'] = $user->name;  // Nếu name không được truyền vào, lấy tên của người dùng hiện tại
+        }
 
         if ($request->hasFile('image')) {
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $avatarUser = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
 
@@ -243,18 +245,17 @@ class UserController extends Controller
         ],  Response::HTTP_NOT_FOUND);
     }
 
-    // Chức năng tìm kiếm 
+    // Chức năng tìm kiếm
     public function search(Request $request)
     {
-        $query = $request->input('query');  // Lấy từ khóa tìm kiếm
-
+        $query = $request->input('key');  // Lấy từ khóa tìm kiếm
         // Tìm kiếm theo từ khóa
-        $search = User::where('user_code', 'LIKE', "%{$query}%")
-            ->orWhere('name',  'LIKE', "%{$query}%")
-            ->orWhere('address',  'LIKE', "%{$query}%")
-            ->orWhere('role',  'LIKE', "%{$query}%")
+        $search = User::where('name',  'LIKE', "%{$query}%")
+            ->orWhere('phone', 'LIKE', "%{$query}%")
+            ->orwhere('email', 'LIKE', "%{$query}%")
+            ->orwhere('status', 'LIKE', "%{$query}%")
+            ->orwhere('role', 'LIKE', "%{$query}%")
             ->get();
-
         // Kiểm tra xem có kết quả nào không
         if ($search->isEmpty()) {
             return response()->json([

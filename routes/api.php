@@ -24,9 +24,6 @@ use Illuminate\Validation\ValidationException;
 |
 */
 
-//TODO: API route tìm kiếm
-Route::get('search', [UserController::class, 'search']);
-
 //TODO: API login/logout
 Route::prefix('/account')->group(function () {
     // Route đăng nhập
@@ -36,7 +33,7 @@ Route::prefix('/account')->group(function () {
     // Route quên mật khẩu
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     // Route đặt lại mật khẩu
-    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    Route::post('/reset-password/{token}', [AuthController::class, 'resetPassword']);
     // Route đăng xuất
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
@@ -47,30 +44,41 @@ Route::middleware(['auth:sanctum'])->group(function () {
 });
 
 //TODO: API tài khoản người dùng
-Route::apiResource('users', UserController::class);
-// Route update user
-Route::post('users/{id}', [UserController::class, 'update']);
-// Route khôi phục bản ghi khi xóa mềm
-Route::patch('users/restore/{id}', [UserController::class, 'restore']);
+Route::prefix('/users')->group(function () {
+    // Route tìm kiếm
+    Route::get('/search', [UserController::class, 'search']);
+    // Route lấy tất cả user
+    Route::get('/', [UserController::class, 'index']);
+    // Route lấy user theo id
+    Route::get('/{id}', [UserController::class, 'show']);
+    // Route thêm
+    Route::post('/', [UserController::class, 'store']);
+    // Route update
+    Route::post('/{id}', [UserController::class, 'update']);
+    // Route xóa
+    Route::delete('/{id}', [UserController::class, 'destroy']);
+    // Route khôi phục bản ghi khi xóa mềm
+    Route::patch('/restore/{id}', [UserController::class, 'restore']);
+});
 
 //TODO: API điểm thưởng
 Route::apiResource('bonuts_points', BonutsPointsController::class);
-// Route khôi phục bản ghi khi xóa mềm
-Route::patch('bonuts_points/restore/{id}', [BonutsPointsController::class, 'restore']);
 
 //TODO: API sản phẩm yêu thích
 Route::apiResource('favourite_products', FavouriteProductsController::class);
-// Route khôi phục bản ghi khi xóa mềm
-Route::patch('favourite_products/restore/{id}', action: [FavouriteProductsController::class, 'restore']);
 
 // TODO: API Quản lí bài viết
 Route::apiResource('posts', PostsController::class);
 // Route update post
 Route::post('posts/{id}', [PostsController::class, 'update']);
-// Route khôi phục bản ghi khi xóa mềm
-Route::patch('posts/restore/{id}', [PostsController::class, 'restore']);
 
 // TODO: API Quản lí bình luận
-Route::apiResource('reviews', ReviewsController::class);
-// Route khôi phục bản ghi khi xóa mềm
-Route::patch('reviews/restore/{id}', [ReviewsController::class, 'restore']);
+Route::prefix('/')->group(function () {
+
+    Route::get('reviews', [ReviewsController::class, 'index']);
+    Route::get('reviews/{id}', [ReviewsController::class, 'show']);
+    Route::middleware(['auth:sanctum'])->group(function () {
+        Route::post('products/{id}/review', [ReviewsController::class, 'storeProduct']);
+        Route::post('posts/{id}/review', [ReviewsController::class, 'storePost']);
+    });
+});

@@ -69,4 +69,10 @@ class User extends Authenticatable
     {
         return $this->role === 'user';
     }
+
+    // Tạo quan hệ tới bảng review để truyền dữ liệu
+    public function review()
+    {
+        return $this->hasMany(Reviews::class);
+    }
 }
