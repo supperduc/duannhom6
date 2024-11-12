@@ -34,6 +34,14 @@ class ProductController extends Controller
         if ($request->has('status')) {
             $query->where('status', $request->status );
         }
+        // Lọc theo created_at
+        if ($request->has('created_from') && $request->has('created_to')) {
+            $query->whereBetween('created_at', [$request->created_from, $request->created_to]);
+        }
+        // Lọc theo updated_at
+        if ($request->has('updated_from') && $request->has('updated_to')) {
+            $query->whereBetween('updated_at', [$request->updated_from, $request->updated_to]);
+        }
         //lọc theo category_id
         if ($request->has('category_id')) {
             $query->where('category_id', $request->category_id);
@@ -84,7 +92,8 @@ class ProductController extends Controller
             'status' => $request->status,
             'description' => $request->description,
             'short_description' => $request->short_description,
-            'category_id' => $request->category_id
+            'category_id' => $request->category_id,
+            'brand_id' => $request->brand_id
 
 
 
@@ -108,7 +117,7 @@ class ProductController extends Controller
         //     }
         // }
 
-        return response()->json($product->load('variants', 'category'));
+        return response()->json($product->load('variants', 'category','brand'));
     }
 
     //update-product
@@ -141,13 +150,14 @@ class ProductController extends Controller
             'status' => $request->status,
             'description' => $request->description,
             'short_description' => $request->short_description,
-            'category_id' => $request->category_id
+            'category_id' => $request->category_id,
+            'brand_id' => $request->brand_id
 
 
         ];
         $product->update($data);
 
-        return response()->json($product->load('variants', 'category'));
+        return response()->json($product->load('variants', 'category','brand'));
     }
 
     //delete-product
@@ -167,7 +177,7 @@ class ProductController extends Controller
     //details-product
     public function getProductDetails($id)
     {
-        $product = Product::with('variants', 'category')->find($id);
+        $product = Product::with('variants', 'category','brand')->find($id);
         if (!$product) {
             return response()->json(['error' => 'Product not found'], 404);
         }
