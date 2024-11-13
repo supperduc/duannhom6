@@ -111,7 +111,7 @@ Route::prefix('orders')->group(function () {
     Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders/{id}', [OrderController::class, 'update']);
     Route::post('/orders', [OrderController::class, 'store']);
-    Route::get('/filter', [OrderController::class, 'filter']);
+   
     
 
 

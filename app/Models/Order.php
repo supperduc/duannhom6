@@ -15,13 +15,13 @@ class Order extends Model
         'status',
         'payment_method',
         'name',
-        'email',
+
         'phone',
         'address',
         'user_id',
-        'date',
+
         'discount_id',
-        'total_price',
+        'order_price',
 
     ];
     // Định nghĩa quan hệ một-nhiều với OrderItem

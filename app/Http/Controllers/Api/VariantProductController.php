@@ -62,7 +62,8 @@ class VariantProductController extends Controller
             $newvariant = "VAR" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
             // Lưu ảnh vào thư mục 'variants' trên disk 'public'
 
-            $imagePath = $request->file('image')->storeAs('variants', $newvariant, 'public');
+            $imagePath = $request->file('image')->storeAs('variant
+            s', $newvariant, 'public');
             //     $request['image'] = $imagePath; // Lưu đường dẫn vào trường `image`
         }
 
