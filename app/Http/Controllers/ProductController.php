@@ -60,17 +60,17 @@ class ProductController extends Controller
         }
 
         // Thêm đường dẫn ảnh tạm thời cho mỗi sản phẩm
-        foreach ($listProduct as $product) {
-            $images = json_decode($product->image, true);
+        // foreach ($listProduct as $product) {
+        //     $images = json_decode($product->image, true);
 
-            if (is_array($images) && !empty($images) && Storage::disk('public')->exists('imgs/' . $images[0])) {
-                // Thêm thuộc tính thumbnail vào đối tượng sản phẩm
-                $product->setAttribute('thumbnail', asset('storage/imgs/' . $images[0]));// Lấy ảnh đầu tiên làm ảnh đại diện
-            } else {
-                // Thêm thuộc tính thumbnail với ảnh mặc định nếu không có ảnh
-                $product->setAttribute('thumbnail', asset('storage/default.jpg'));// Ảnh mặc định nếu không có ảnh
-            }
-        }
+        //     if (is_array($images) && !empty($images) && Storage::disk('public')->exists('imgs/' . $images[0])) {
+        //         // Thêm thuộc tính thumbnail vào đối tượng sản phẩm
+        //         $product->setAttribute('thumbnail', asset('storage/imgs/' . $images[0]));// Lấy ảnh đầu tiên làm ảnh đại diện
+        //     } else {
+        //         // Thêm thuộc tính thumbnail với ảnh mặc định nếu không có ảnh
+        //         $product->setAttribute('thumbnail', asset('storage/default.jpg'));// Ảnh mặc định nếu không có ảnh
+        //     }
+        // }
 
         return response()->json($listProduct);
     }
@@ -139,10 +139,15 @@ class ProductController extends Controller
 
 
         $product = Product::find($id);
-        $paths = json_decode($product->image, true);
+        // Kiểm tra và chuyển đổi trường 'image' thành mảng nếu nó là chuỗi JSON
+        if (is_string($product->image)) {
+            $paths = json_decode($product->image, true);
+        }
+             else { $paths = $product->image; // Nếu đã là mảng, không cần chuyển đổi
+                }
 
-        // Lưu lại các ảnh cũ không bị thay thế
-        $newPaths = $paths;
+        // Khởi tạo mảng mới để lưu các đường dẫn ảnh
+        $newPaths = is_array($paths) ? $paths :[];
 
         // Kiểm tra và lưu trữ ảnh mới nếu có
         if ($request->hasFile('image')) {
@@ -150,13 +155,19 @@ class ProductController extends Controller
             // Lấy chỉ số của ảnh cần thay thế
             $replaceIndex = $request->input('replace_index');
             foreach ($request->file('image') as $index => $file) {
+                //tên tệp mới
+                $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                
                 if (isset($replaceIndex[$index]) && isset($newPaths[$replaceIndex[$index]])) {
 
-                    // Xóa ảnh cũ
-                    Storage::disk('public')->delete($newPaths[$replaceIndex[$index]]);
 
-                    // Tạo tên tệp mới
-                    $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    // Kiểm tra xem ảnh mới có trùng tên với ảnh cũ không
+                    if (basename($newPaths[$replaceIndex[$index]]) !== $newname) {
+                        // Xóa ảnh cũ
+                        Storage::disk('public')->delete($newPaths[$replaceIndex[$index]]);
+                    }
+
+                    // Tạo tệp mới
                     $path = $file->storeAs('imgs', $newname, 'public');
 
                     // Thay thế ảnh cũ bằng ảnh mới
@@ -164,7 +175,7 @@ class ProductController extends Controller
                 } else {
 
                     // Thêm ảnh mới nếu giá trị null hoặc không có chỉ số thay thế
-                    $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+
                     $path = $file->storeAs('imgs', $newname, 'public');
                     $newPaths[] = $path;
                 }
