@@ -9,15 +9,62 @@ use Illuminate\Support\Facades\Auth;
 
 class VoucherController extends Controller
 {
+    //random
+    protected function generateRandomVoucher($length = 8)
+    {
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $charactersLength = strlen($characters);
+        $randomString = 'VOU-';
+        for ($i = 0; $i < 3; $i++) {
+            $randomString .= $characters[rand(0, $charactersLength - 1)];
+        }
+        return $randomString;
+    }
     //create-voucher
     public function createVoucher(Request $request)
     {
+        // Tạo mã giảm giá ngẫu nhiên
+        $discount_code = $this->generateRandomVoucher();
 
-        $voucher = new Voucher($request->all());
-        $voucher->save();
+        // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
+        $data = [
+            'percent' => $request->input('percent'),
+            'condition' => $request->input('condition'),
+            'status' => $request->input('status'),
+            'start_date' => $request->input('start_date'),
+            'end_date' => $request->input('end_date'),
+            'limit' => $request->input('limit'),
+            'product_ids' => $request->input('product_ids'),
+            'user_ids' => $request->input('user_ids'),
+            'discount_code' => $discount_code,
+            'created_at' => $request->input('created_at'),
+            'updated_at' => $request->input('updated_at')
+        ];
+
+        // Thêm dữ liệu vào bảng vouchers
+        $voucher = Voucher::create($data);
 
         return response()->json($voucher);
     }
+
+//     create ngắn gọn
+//     public function createVoucher(Request $request)
+// {
+//     // Lấy tất cả các giá trị từ request trừ discount_code
+//     $data = $request->except('discount_code');
+
+//     // Tạo mã giảm giá ngẫu nhiên
+//     $discount_code = $this->generateRandomVoucher();
+
+//     // Thêm mã giảm giá vào mảng dữ liệu
+//     $data['discount_code'] = $discount_code;
+
+//     // Tạo đối tượng Voucher
+//     $voucher = Voucher::create($data);
+
+//     return response()->json($voucher);
+// }
+
 
     //list-voucher
     public function listVoucher(Request $request)
@@ -74,7 +121,7 @@ class VoucherController extends Controller
         }
         //phân trang
         if ($request->has('page') && $request->page > 0) {
-            $listVoucher = $query->paginate(10);
+            $listVoucher = $query->paginate(12);
         } else {
             $listVoucher = $query->get();
         }
