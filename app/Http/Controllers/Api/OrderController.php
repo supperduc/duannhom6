@@ -59,17 +59,14 @@ class OrderController extends Controller
         // Lấy kết quả cuối cùng sau khi đã lọc
         $orders = $query->get();
 
-        return response()->json([
-            'message' => 'Filtered orders retrieved successfully',
-            'orders' => $orders
-        ], 200);
+        return response()->json($orders, 200);
     }
 
     // Hiển thị chi tiết đơn hàng
     public function show($id)
     {
         $order = Order::with('items')->findOrFail($id); // Lấy thông tin đơn hàng kèm theo các mục hàng
-        return response()->json($order);
+        return response()->json($order, 200);
     }
 
     // Cập nhật trạng thái đơn hàng
@@ -86,10 +83,7 @@ class OrderController extends Controller
         $order->save();
 
         // Trả về phản hồi thành công
-        return response()->json([
-            'message' => 'Trạng thái đơn hàng đã được cập nhật.',
-            'order' => $order,
-        ]);
+        return response()->json($order, 200);
     }
     public function update(Request $request, $id)
     {
@@ -98,9 +92,6 @@ class OrderController extends Controller
         if (!$order) {
             return response()->json(['error' => 'Order not found'], 404);
         }
-
-        
-
         // Cập nhật chỉ các trường cần thiết trong order
         $order->update($request->only(['payment_method', 'name', 'phone', 'address', 'user_id']));
 
@@ -121,14 +112,13 @@ class OrderController extends Controller
         }
 
         return response()->json([
-            'message' => 'Order updated and items added to order_items successfully',
             'order' => $order,
             'cart' => $cartItems
         ], 200);
     }
     public function store(Request $request)
     {
-      // Tạo đơn hàng mới
+        // Tạo đơn hàng mới
         $order = Order::create([
             'payment_method' => $request->payment_method,
             'name' => $request->name,
@@ -169,15 +159,8 @@ class OrderController extends Controller
         Cart::where('user_id', $request->user_id)->delete();
 
         return response()->json([
-            'message' => 'Order created and items added to order_items successfully',
             'order' => $order,
             'cart' => $cartItems
         ], 200);
     }
-    public function filter(Request $request)
-    {
-        
-    }
-    
-    
 }

@@ -33,7 +33,8 @@ function ConfigFormAdmin({ children }) {
             colorTextPlaceholder: theme == 'dark' ? 'white' : 'black',
             colorBgElevated: theme == 'dark' ? "#343a40" : '#f5f5f5',
             colorBorder: theme == 'dark' ? "#343a40" : '#f5f5f5',
-            optionSelectedBg: theme == 'dark' ? "#C5D3E8" : '#e6f4ff'
+            optionSelectedBg: theme == 'dark' ? "#C5D3E8" : '#e6f4ff',
+            multipleItemBg: theme == 'dark' ? "#C5D3E8" : '#e6f4ff'
           },
           DatePicker: {
             colorBgContainer: theme == 'dark' ? "#343a40" : '#f5f5f5',

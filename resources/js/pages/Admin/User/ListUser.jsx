@@ -3,7 +3,6 @@ import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import blankAvatar from '@/../public/images/avatar/blank_avatar.webp'
-const { VITE_BASE_URL } = import.meta.env
 
 function ListUser() {
     const nav = useNavigate()
@@ -77,7 +76,7 @@ function ListUser() {
                                             <td>
                                                 <div className="d-flex align-items-center flex-nowrap" onClick={() => nav('1')}>
                                                     <img
-                                                        src={item.image == '' || item.image == null ? blankAvatar : `${VITE_BASE_URL}/../storage/${item.image}`}
+                                                        src={item.image == '' || item.image == null ? blankAvatar : `/storage/${item.image}`}
                                                         alt="Mary Monasa" width="60" height="60"
                                                         className="lazy-image rounded-pill" />
                                                     <div className="ms-5">

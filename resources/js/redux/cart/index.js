@@ -10,6 +10,9 @@ export const cartSlice = createSlice({
   reducers: {
     setCart: (state, action) => {
       state.userCart = [...action.payload]
+      if (action.payload.length > 0) {
+        localStorage.setItem('cartHaveItem', action.payload.length);
+      } else localStorage.removeItem('cartHaveItem')
     }
   },
 })

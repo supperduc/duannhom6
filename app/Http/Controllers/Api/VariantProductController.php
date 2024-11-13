@@ -49,11 +49,10 @@ class VariantProductController extends Controller
             'data' => $variants
         ], 200);
     }
+    
     // Thêm biến thể mới
     public function store(Request $request)
     {
-
-
         $imagePath = null;
 
         // Kiểm tra nếu có file ảnh

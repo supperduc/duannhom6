@@ -12,7 +12,7 @@ const getBase64 = async (img, callback) => {
   if (typeof (img) != 'string') {
     reader.readAsDataURL(img);
   } else {
-    let res = await fetch(`${VITE_BASE_URL}/../storage/${img}`)
+    let res = await fetch(`/storage/${img}`)
     let blob = await res.blob()
     reader.readAsDataURL(blob)
   }
@@ -45,7 +45,7 @@ function EditVariant() {
             let fileData = dataURLtoFile(dataUrl, "imageName.jpg");
             setImageFile(fileData)
           })
-          setImageUrl(`${VITE_BASE_URL}/../storage/${data.image}`)
+          setImageUrl(`/storage/${data.image}`)
         }
       } catch (error) {
         console.log(error)

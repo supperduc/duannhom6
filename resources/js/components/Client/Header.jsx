@@ -5,7 +5,6 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-const { VITE_BASE_URL } = import.meta.env
 
 function Header() {
     const nav = useNavigate()
@@ -16,7 +15,7 @@ function Header() {
 
     const fetchProducts = async () => {
         let { data } = await axios.get('/api/products');
-        setProducts(data.data)
+        setProducts(data)
     }
 
     useEffect(() => {
@@ -491,7 +490,7 @@ function Header() {
                         <table className="table table-borderless">
                             <tbody>
                                 {cart?.map(item => {
-                                    const product = products?.find(e => e.id == item.product_id)
+                                    let product = products?.find(e => e.id == item?.product_id)
                                     return (
                                         <tr key={item.id} className="position-relative">
                                             <td className="align-middle text-center">
@@ -511,15 +510,18 @@ function Header() {
                                             <td className="shop-product">
                                                 <div className="d-flex align-items-center">
                                                     <div className="me-6">
-                                                        <img src={`${VITE_BASE_URL}/../storage/${product?.image}`} width="60" height="80"
-                                                            alt="natural coconut cleansing oil" />
+                                                        <img src={`/storage/${product?.image}`} width="60" height="80"
+                                                            alt={product?.name} />
                                                     </div>
-                                                    <div>
+                                                    <div className='d-flex flex-column'>
                                                         <p className="card-text mb-1">
-                                                            <span className="fs-15px fw-bold text-body-emphasis">{Number(item.price).toLocaleString()} đ</span>
+                                                            <span className="fs-12px fw-bold text-body-emphasis">{Number(item.price).toLocaleString()} đ</span>
                                                         </p>
                                                         <div className='text-truncate-2line'>
-                                                            <p className="fw-500 text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60 }}>{product?.name}</p>
+                                                            <p className="fw-500 fs-12px text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60, margin: 0 }}>{product?.name}</p>
+                                                        </div>
+                                                        <div className='fs-12px'>
+                                                            Size: {item?.size} {item.color != null ? (`Color: ${item.color != null ? item?.color.charAt(0).toUpperCase() + item?.color.slice(1) : ''}`) : ''}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -557,10 +559,6 @@ function Header() {
                                                             }}
                                                         />
                                                     </ConfigProvider>
-
-                                                    {/* <input type="number"
-                                                        className="form-control form-control-sm px-6 py-4 fs-6 text-center border-0"
-                                                        defaultValue={Number(item?.quantity)} disabled /> */}
                                                 </div>
                                             </td>
                                         </tr>
@@ -577,15 +575,20 @@ function Header() {
                             return total += Number(item?.total_price)
                         }, 0).toLocaleString()} đ</span>
                     </div>
-                    <a href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
-                        title="Check Out">Check Out</a>
                     {cart?.length != 0 ? (
-                    <span role='button' onClick={() => {
-                        nav('/cart')
-                        document.getElementById('btnCloseCart').click()
-                    }} className="btn btn-outline-dark w-100"
-                        title="View shopping cart">View shopping cart</span>
-                    ): ''}
+                        <>
+                            <span href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
+                                title="Check Out" onClick={() => {
+                                    nav('/checkout')
+                                    document.getElementById('btnCloseCart').click()
+                                }}>Check Out</span>
+                            <span role='button' onClick={() => {
+                                nav('/cart')
+                                document.getElementById('btnCloseCart').click()
+                            }} className="btn btn-outline-dark w-100"
+                                title="View shopping cart">View shopping cart</span>
+                        </>
+                    ) : ''}
                 </div>
             </div>
         </>

@@ -96,22 +96,22 @@ class BonutsPointsController extends Controller
     }
 
     // Khôi phục bản ghi với phương thức 'restore' nếu dùng xóa mềm
-    public function restore($id)
-    {
-        // Tìm bản ghi
-        $point = BonutsPoints::withTrashed()->find($id);
-        if ($point) {
-            $point->restore();
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Khôi phục thành công!!!',
-                'data' => $point
-            ], Response::HTTP_OK);
-        }
+    // public function restore($id)
+    // {
+    //     // Tìm bản ghi
+    //     $point = BonutsPoints::withTrashed()->find($id);
+    //     if ($point) {
+    //         $point->restore();
+    //         return response()->json([
+    //             'status' => 'success',
+    //             'message' => 'Khôi phục thành công!!!',
+    //             'data' => $point
+    //         ], Response::HTTP_OK);
+    //     }
 
-        return response()->json([
-            'status' => false,
-            'message' => 'Không tìm thấy bản ghi tương ứng'
-        ],  Response::HTTP_NOT_FOUND);
-    }
+    //     return response()->json([
+    //         'status' => false,
+    //         'message' => 'Không tìm thấy bản ghi tương ứng'
+    //     ],  Response::HTTP_NOT_FOUND);
+    // }
 }

@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import './config/axios'
 import { store } from './redux/store'
 import { Provider } from 'react-redux'
+import 'antd/dist/reset.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -2,7 +2,6 @@ import { Popconfirm } from "antd";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-const { VITE_BASE_URL } = import.meta.env;
 
 function ListProduct() {
     const navigate = useNavigate();
@@ -11,7 +10,7 @@ function ListProduct() {
     const fetchProducts = () => {
         fetch("/api/products")
             .then((response) => response.json())
-            .then((data) => setProducts(data.data))
+            .then((data) => setProducts(data))
             .catch((error) =>
                 console.error("Lỗi khi lấy danh sách sản phẩm:", error)
             );
@@ -27,7 +26,7 @@ function ListProduct() {
 
     const handleDelete = (id) => {
         axios
-            .delete(`/api/products/delete-product/${id}`)
+            .delete(`/api/products/delete/${id}`)
             .then((response) => {
                 // Handle successful deletion, e.g., update the product list
                 setProducts(products.filter((product) => product.id !== id));
@@ -92,14 +91,14 @@ function ListProduct() {
                                     </td>
                                     <td className="text-center">
                                         <img
-                                            src={`${VITE_BASE_URL}/../storage/${product.image}`}
+                                            src={`/storage/${product.image}`}
                                             alt={product.name}
                                             className=""
                                             width="60"
                                             height="80"
                                         />
                                     </td>
-                                    <td style={{width: '20%'}}>
+                                    <td style={{ width: "20%" }}>
                                         <span
                                             role="button"
                                             onClick={() =>
@@ -114,7 +113,10 @@ function ListProduct() {
                                     </td>
                                     <td>
                                         <span className="text-muted">
-                                            {Number(product?.price).toLocaleString()}₫
+                                            {Number(
+                                                product?.price
+                                            ).toLocaleString()}
+                                            ₫
                                         </span>
                                     </td>
                                     <td>
@@ -150,9 +152,9 @@ function ListProduct() {
                                                 okText="Yes"
                                                 cancelText="No"
                                             >
-                                                <button className="btn btn-sm btn-outline-danger">
-                                                    <i className="fa-solid fa-trash me-1"></i>
-                                                    Delete
+                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+                                                            <i className="fa-solid fa-trash me-2"></i>
+                                                            Delete
                                                 </button>
                                             </Popconfirm>
                                         </div>

@@ -1,29 +1,40 @@
+import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import { setCart } from '@/js/redux/cart';
-import { notification } from 'antd';
+import { ConfigProvider, Input, notification } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-const { VITE_BASE_URL } = import.meta.env
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import AllProductSideBar from './AllProductSideBar';
 
 function AllProduct() {
   const nav = useNavigate()
   const dispatch = useDispatch()
+  const [search, setSearch] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams();
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
   const [products, setProducts] = useState()
 
   useEffect(() => {
     window.scrollTo(0, 0);
-
-    (async () => {
-      try {
-        let { data } = await axios.get('/api/products');
-        setProducts(data.data)
-      } catch (error) {
-        console.log(error)
-      }
-    })();
   }, [])
+
+  const fetchProducts = async (searchParams, search) => {
+    try {
+      let { data } = await axios.get(`/api/products?page=1&${searchParams.get('category') ? `category_id=${searchParams.get('category')}` : ''}&${searchParams.get('brand') ? `brand_id=${searchParams.get('brand')}` : ''}&${search != '' ? `name=${search}` : ''}`);
+      setProducts(data.data)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      fetchProducts(searchParams, search);
+    }, 300)
+
+    return () => clearTimeout(timeout)
+  }, [searchParams, search])
 
   const addToCartNotifi = () => {
     api['success']({
@@ -77,14 +88,19 @@ function AllProduct() {
             </ul>
             <ul className="list-unstyled d-flex align-items-center list-inline mb-0 ms-auto">
               <li className="list-inline-item me-0">
-                <select className="form-select" name="orderby">
-                  <option>Default sorting</option>
-                  <option value="popularity">Sort by popularity</option>
-                  <option value="rating">Sort by average rating</option>
-                  <option value="date">Sort by latest</option>
-                  <option value="price">Sort by price: low to high</option>
-                  <option value="price-desc">Sort by price: high to low</option>
-                </select>
+                <ConfigFormAdmin>
+                  <ConfigProvider
+                    theme={{
+                      components: {
+                        Input: {
+                          colorTextPlaceholder: 'white'
+                        }
+                      }
+                    }}
+                  >
+                    <Input size='large' placeholder='Search product here' onChange={(event) => setSearch(event.target.value)} />
+                  </ConfigProvider>
+                </ConfigFormAdmin>
               </li>
             </ul>
           </div>
@@ -99,7 +115,7 @@ function AllProduct() {
                   <div className="card card-product grid-2 bg-transparent border-0">
                     <figure className="card-img-top position-relative mb-7 overflow-hidden">
                       <span role='button' onClick={() => nav(`/product/${product?.id}`)} className="hover-zoom-in d-block" title="Shield Conditioner">
-                        <img src={`${VITE_BASE_URL}/../storage/${product?.image}`} className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330} height={440} />
+                        <img loading='lazy' src={`/storage/${product?.image}`} className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330} height={440} />
                       </span>
                       <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view sm" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                         <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
@@ -121,24 +137,12 @@ function AllProduct() {
                       </div>
                       <span
                         role='button'
-                        onClick={async () => {
-                          try {
-                            let { data } = await axios.post('/api/cart/add', {
-                              user_id: 13,
-                              product_id: product?.id,
-                              quantity: 1,
-                              price: product?.price,
-                              variant_id: 1
-                            })
-                            addToCartNotifi()
-                            dispatch(setCart(data))
-                          } catch (error) {
-                            console.log(error)
-                          }
+                        onClick={() => {
+                          nav(``)
                         }}
                         className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap btn-sm px-6 py-3 lh-2"
                       >
-                        Add To Cart
+                        Show Detail
                       </span>
                     </figure>
                     <div className="card-body text-center p-0">
@@ -240,178 +244,7 @@ function AllProduct() {
               </ul>
             </nav> */}
           </div>
-          <div className="col-lg-3 d-lg-block d-none">
-            <div className="position-sticky top-0">
-              <aside className="primary-sidebar pe-xl-9 me-xl-2 mt-12 pt-2 mt-lg-0 pt-lg-0">
-                <div className="widget widget-product-category">
-                  <h4 className="widget-title fs-5 mb-6">Category</h4>
-                  <ul className="navbar-nav navbar-nav-cate" id="widget_product_category">
-                    <li className="nav-item">
-                      <a href="#" title="Body Care" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center text-uppercase fs-14px fw-semibold letter-spacing-5"><span className="text-hover-underline">Body Care</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Skin care" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center text-uppercase fs-14px fw-semibold letter-spacing-5 active">
-                        <span className="text-hover-underline me-2">Skin care </span>
-                        <span data-bs-toggle="collapse" data-bs-target="#cat_skin-care" className="caret flex-grow-1 d-flex align-items-center justify-content-end collapsed"><svg className="icon">
-                          <use xlinkHref="#icon-plus" />
-                        </svg></span> </a>
-                      <div id="cat_skin-care" className="collapse show" data-bs-parent="#widget_product_category">
-                        <ul className="navbar-nav nav-submenu ps-8">
-                          <li className="nav-item">
-                            <a className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center" href="#"><span className="text-hover-underline">Cleanser</span></a>
-                          </li>
-                          <li className="nav-item">
-                            <a className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center" href="#"><span className="text-hover-underline">Toner</span></a>
-                          </li>
-                          <li className="nav-item">
-                            <a className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center" href="#"><span className="text-hover-underline">Scrubs &amp; Masks</span></a>
-                          </li>
-                          <li className="nav-item">
-                            <a className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center" href="#"><span className="text-hover-underline">Serum</span></a>
-                          </li>
-                          <li className="nav-item">
-                            <a className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center" href="#"><span className="text-hover-underline">Face Oils</span></a>
-                          </li>
-                          <li className="nav-item">
-                            <a className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center" href="#"><span className="text-hover-underline">Moisturizer</span></a>
-                          </li>
-                          <li className="nav-item">
-                            <a className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center" href="#"><span className="text-hover-underline">Eye Cream</span></a>
-                          </li>
-                        </ul>
-                      </div>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Hair Care" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center text-uppercase fs-14px fw-semibold letter-spacing-5"><span className="text-hover-underline">Hair Care</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Accessories" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center text-uppercase fs-14px fw-semibold letter-spacing-5"><span className="text-hover-underline">Accessories</span></a>
-                    </li>
-                  </ul>
-                </div>
-                <div className="widget widget-product-hightlight">
-                  <h4 className="widget-title fs-5 mb-6">Hightlight</h4>
-                  <ul className="navbar-nav navbar-nav-cate" id="widget_product_hightlight">
-                    <li className="nav-item">
-                      <a href="#" title="Best Seller" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">Best Seller</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="New Arrivals" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">New Arrivals</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Sale" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">Sale</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Hot Items" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">Hot Items</span></a>
-                    </li>
-                  </ul>
-                </div>
-                <div className="widget widget-product-price">
-                  <h4 className="widget-title fs-5 mb-6">Price</h4>
-                  <ul className="navbar-nav navbar-nav-cate" id="widget_product_price">
-                    <li className="nav-item">
-                      <a href="#" title="All" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">All</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="$10 - $50" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">$10 - $50</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="$50 - $100" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">$50 - $100</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="$100 - $200" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">$100 - $200</span></a>
-                    </li>
-                  </ul>
-                </div>
-                <div className="widget widget-product-size">
-                  <h4 className="widget-title fs-5 mb-6">Size</h4>
-                  <ul className="navbar-nav navbar-nav-cate" id="widget_product_size">
-                    <li className="nav-item">
-                      <a href="#" title="Single" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">Single</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="5 Pack" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">5 Pack</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Full size" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">Full size</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Mini size" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="text-hover-underline">Mini size</span></a>
-                    </li>
-                  </ul>
-                </div>
-                <div className="widget widget-product_colors">
-                  <h4 className="widget-title fs-5 mb-6">Colors</h4>
-                  <ul className="navbar-nav navbar-nav-cate" id="widget_product_colors">
-                    <li className="nav-item">
-                      <a href="#" title="Black" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="square rounded-circle me-4" style={{ backgroundColor: '#000000' }} /> <span className="text-hover-underline">Black</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="White" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="square rounded-circle me-4" style={{ backgroundColor: '#FFFFFF' }} /> <span className="text-hover-underline">White</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Pink" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="square rounded-circle me-4" style={{ backgroundColor: '#0E328E' }} /> <span className="text-hover-underline">Pink</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Maroon" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="square rounded-circle me-4" style={{ backgroundColor: '#672612' }} /> <span className="text-hover-underline">Maroon</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Red" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="square rounded-circle me-4" style={{ backgroundColor: '#C71818' }} /> <span className="text-hover-underline">Red</span></a>
-                    </li>
-                    <li className="nav-item">
-                      <a href="#" title="Dark Heathe" className="text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center"><span className="square rounded-circle me-4" style={{ backgroundColor: '#5E5E5E' }} /> <span className="text-hover-underline">Dark Heathe</span></a>
-                    </li>
-                  </ul>
-                </div>
-                <div className="widget widget-tags">
-                  <h4 className="widget-title fs-5 mb-6">Tags</h4>
-                  <ul className="w-100 mt-n4 list-unstyled d-flex flex-wrap mb-0">
-                    <li className="me-6 mt-4">
-                      <a href="#" title="Cleansing" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">Cleansing</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="Make up" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">Make
-                        up</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="eye cream" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">eye
-                        cream</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="nail" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">nail</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="shampoo" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">shampoo</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="coffee bean" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">coffee
-                        bean</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="healthy" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">healthy</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="skin care" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">skin
-                        care</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="sale" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">sale</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="Cosmetics" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">Cosmetics</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="Natural cleansers" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">Natural
-                        cleansers</a>
-                    </li>
-                    <li className="me-6 mt-4">
-                      <a href="#" title="Organic" className="text-reset d-block text-decoration-none text-body-emphasis-hover text-hover-underline">Organic</a>
-                    </li>
-                  </ul>
-                </div>
-              </aside>
-            </div>
-          </div>
+          <AllProductSideBar searchParams={searchParams} setSearchParams={setSearchParams} />
         </div>
       </div>
     </>

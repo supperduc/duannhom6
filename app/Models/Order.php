@@ -15,11 +15,9 @@ class Order extends Model
         'status',
         'payment_method',
         'name',
-
         'phone',
         'address',
         'user_id',
-
         'discount_id',
         'order_price',
 

@@ -33,7 +33,7 @@ function ListVariant({ productId }) {
                 </th>
                 <th className="align-middle text-center" scope="col">Color
                 </th>
-                <th className="align-middle text-center" scope="col">Size
+                <th className="align-middle text-center" scope="col">Sizes
                 </th>
                 <th className="align-middle text-center" scope="col">Action
                 </th>
@@ -46,7 +46,7 @@ function ListVariant({ productId }) {
                   <td className='text-center'>{variant?.sale_price} %</td>
                   <td className='text-center'>{variant?.stock} left</td>
                   <td className='text-center'>{variant?.color.charAt(0).toUpperCase() + variant?.color.slice(1)}</td>
-                  <td className='text-center'>{variant?.sizes}</td>
+                  <td className='text-center'>{variant?.sizes.split(',').join(', ')}</td>
                   <td className='text-center'>
                     <div className='d-flex flex-nowrap justify-content-center gap-5'>
                       <button onClick={() => nav(`edit/${variant.id}`)}

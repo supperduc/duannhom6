@@ -1,11 +1,10 @@
 import { setCart } from '@/js/redux/cart';
-import { notification } from 'antd';
+import { notification, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import Slider from 'react-slick';
-const { VITE_BASE_URL } = import.meta.env;
 
 let dragging = false;
 
@@ -14,6 +13,7 @@ function HomePage() {
   const dispatch = useDispatch()
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
   const [products, setProducts] = useState(undefined)
+  const [loading, setLoading] = useState(false)
 
   const productSlider = {
     arrows: true,
@@ -78,10 +78,12 @@ function HomePage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setLoading(true);
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
-        setProducts(data.data)
+        setProducts(data)
+        setLoading(false)
       } catch (error) {
         console.log(error)
       }
@@ -94,7 +96,7 @@ function HomePage() {
       <section>
         <Slider
           className='hero hero-header-04 slick-slider-dots-inside container container-xxl mx-auto'
-          arrows={false} autoplay={true} cssEase='ease-in-out' dots={true} fade={true} infinite={true} slidesToShow={1} speed={200}
+          arrows={false} autoplay={true} cssEase='ease-in-out' dots={true} fade={true} infinite={true} slidesToShow={1} speed={600}
           customPaging={() => (
             <ul className="slick-dots" role="tablist">
               <li role="presentation">
@@ -295,29 +297,217 @@ function HomePage() {
           </div>
         </div>
       </section>
-      <section>
-        <div className='container container-xxl pt-14 pt-lg-18'>
-          <div className='row align-items-center mb-9 mt-3'>
-            <div className='col-sm-8' >
-              <h2 className='h3 mb-0'>Our Bestsellers</h2>
+      {loading ? <Skeleton active /> : (
+        <section>
+          <div className='container container-xxl pt-14 pt-lg-18'>
+            <div className='row align-items-center mb-9 mt-3'>
+              <div className='col-sm-8' >
+                <h2 className='h3 mb-0'>Our Bestsellers</h2>
+              </div>
+              <div className='col-sm-4 text-sm-end' >
+                <span
+                  role='button'
+                  onClick={() => nav('/allproduct')}
+                  className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
+                >
+                  Shop All Products{' '}
+                  <svg className='icon'>
+                    <use href='#icon-arrow-right'></use>
+                  </svg>
+                </span>
+              </div>
             </div>
-            <div className='col-sm-4 text-sm-end' >
-              <span
-                role='button'
-                onClick={() => nav('/allproduct')}
-                className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
-              >
-                Shop All Products{' '}
-                <svg className='icon'>
-                  <use href='#icon-arrow-right'></use>
-                </svg>
-              </span>
-            </div>
+            {products ? (
+              <Slider {...productSlider}>
+                {products?.map((item, index) => {
+                  if (index < 20) {
+                    return (
+                      <div key={item?.id}>
+                        <div className='card card-product grid-1 bg-transparent border-0'>
+                          <figure className='card-img-top position-relative mb-7 overflow-hidden '>
+                            <span role='button' onClick={() => {
+                              if (!dragging) {
+                                nav(`/product/${item?.id}`)
+                              }
+                            }} className='hover-zoom-in d-block' title={item?.name}>
+                              <img
+                                src={`/storage/${item?.image}`}
+                                className='img-fluid w-100'
+                                alt={item.name}
+                                style={{ width: 258, height: 258 }}
+                                loading='eager'
+                              />
+                            </span>
+                            <div className='position-absolute d-flex z-index-2 product-actions  horizontal'>
+                              <a
+                                role='button'
+                                className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm add_to_cart'
+                                onClick={async () => {
+                                  try {
+                                    let { data } = await axios.post('/api/cart/add', {
+                                      user_id: 13,
+                                      product_id: item.id,
+                                      quantity: 1,
+                                      price: item.price,
+                                      variant_id: 1
+                                    })
+                                    addToCartNotifi()
+                                    dispatch(setCart([...data]))
+                                  } catch (error) {
+                                    console.log(error)
+                                  }
+                                }}
+                                data-bs-toggle='tooltip'
+                                data-bs-placement='top'
+                                data-bs-title='Add To Cart'
+                              >
+                                <svg className='icon icon-shopping-bag-open-light'>
+                                  <use href='#icon-shopping-bag-open-light'></use>
+                                </svg>
+                              </a>
+                              <a
+                                className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view'
+                                href='#'
+                                data-bs-toggle='tooltip'
+                                data-bs-placement='top'
+                                data-bs-title='Quick View'
+                              >
+                                <span
+                                  data-bs-toggle='modal'
+                                  data-bs-target='#quickViewModal'
+                                  className='d-flex align-items-center justify-content-center'
+                                >
+                                  <svg className='icon icon-eye-light'>
+                                    <use href='#icon-eye-light'></use>
+                                  </svg>
+                                </span>
+                              </a>
+                              <a
+                                className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist'
+                                href='#'
+                                data-bs-toggle='tooltip'
+                                data-bs-placement='top'
+                                data-bs-title='Add To Wishlist'
+                              >
+                                <svg className='icon icon-star-light'>
+                                  <use href='#icon-star-light'></use>
+                                </svg>
+                              </a>
+                              <a
+                                className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare'
+                                href='shop/compare.html'
+                                data-bs-toggle='tooltip'
+                                data-bs-placement='top'
+                                data-bs-title='Compare'
+                              >
+                                <svg className='icon icon-arrows-left-right-light'>
+                                  <use href='#icon-arrows-left-right-light'></use>
+                                </svg>
+                              </a>
+                            </div>
+                          </figure>
+                          <div className='card-body text-center p-0'>
+                            <span className='d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6'>
+                              <ins className='text-decoration-none'>{Number(item.price.split('.')[0]).toLocaleString()}đ</ins>
+                            </span>
+                            <h4 className='product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3'>
+                              <span className='text-decoration-none text-reset' role='button' onClick={() => nav(`/product/${item.id}`)}>
+                                {item.name}
+                              </span>
+                            </h4>
+                            <div className='d-flex align-items-center fs-12px justify-content-center'>
+                              <div className='rating'>
+                                <div className='empty-stars'>
+                                  <span className='star'>
+                                    <svg className='icon star-o'>
+                                      <use href='#star-o'></use>
+                                    </svg>
+                                  </span>
+                                  <span className='star'>
+                                    <svg className='icon star-o'>
+                                      <use href='#star-o'></use>
+                                    </svg>
+                                  </span>
+                                  <span className='star'>
+                                    <svg className='icon star-o'>
+                                      <use href='#star-o'></use>
+                                    </svg>
+                                  </span>
+                                  <span className='star'>
+                                    <svg className='icon star-o'>
+                                      <use href='#star-o'></use>
+                                    </svg>
+                                  </span>
+                                  <span className='star'>
+                                    <svg className='icon star-o'>
+                                      <use href='#star-o'></use>
+                                    </svg>
+                                  </span>
+                                </div>
+                                <div className='filled-stars w-[80%]'>
+                                  <span className='star'>
+                                    <svg className='icon star text-primary'>
+                                      <use href='#star'></use>
+                                    </svg>
+                                  </span>
+                                  <span className='star'>
+                                    <svg className='icon star text-primary'>
+                                      <use href='#star'></use>
+                                    </svg>
+                                  </span>
+                                  <span className='star'>
+                                    <svg className='icon star text-primary'>
+                                      <use href='#star'></use>
+                                    </svg>
+                                  </span>
+                                  <span className='star'>
+                                    <svg className='icon star text-primary'>
+                                      <use href='#star'></use>
+                                    </svg>
+                                  </span>
+                                  <span className='star'>
+                                    <svg className='icon star text-primary'>
+                                      <use href='#star'></use>
+                                    </svg>
+                                  </span>
+                                </div>
+                              </div>
+                              <span className='reviews ms-4 pt-3 fs-14px'>2947 reviews</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  }
+                })}
+              </Slider>
+            ) : null}
           </div>
-          {products ? (
-            <Slider {...productSlider}>
-              {products.map((item, index) => {
-                if (index < 20) {
+        </section>
+      )}
+      {loading ? <Skeleton active /> : (
+        <section id='under_25'>
+          <div className='container container-xxl pt-14 pt-lg-17 pb-16 pb-lg-20 mt-3'>
+            <div className='row align-items-center mb-9 mt-3'>
+              <div className='col-sm-8' >
+                <h2 className='h3 mb-0'>Under 1,000,000 đ</h2>
+              </div>
+              <div className='col-sm-4 text-sm-end' >
+                <span
+                  role='button'
+                  onClick={() => nav('/allproduct')}
+                  className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
+                >
+                  Shop All Products{' '}
+                  <svg className='icon'>
+                    <use href='#icon-arrow-right'></use>
+                  </svg>
+                </span>
+              </div>
+            </div>
+            {products ? (
+              <Slider {...productSlider} infinite={true}>
+                {products.filter(product => Number(product.price) < 1000000).map(item => {
                   return (
                     <div key={item.id}>
                       <div className='card card-product grid-1 bg-transparent border-0'>
@@ -328,7 +518,7 @@ function HomePage() {
                             }
                           }} className='hover-zoom-in d-block' title={item.name}>
                             <img
-                              src={`${VITE_BASE_URL}/../storage/${item.image}`}
+                              src={`/storage/${item.image}`}
                               className='img-fluid w-100'
                               alt={item.image}
                               style={{ width: 258, height: 258 }}
@@ -405,7 +595,7 @@ function HomePage() {
                         </figure>
                         <div className='card-body text-center p-0'>
                           <span className='d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6'>
-                            <ins className='text-decoration-none'>{Number(item.price.split('.')[0]).toLocaleString()}đ</ins>
+                            <ins className='text-decoration-none'>{Number(item?.price?.split('.')[0]).toLocaleString()}đ</ins>
                           </span>
                           <h4 className='product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3'>
                             <span className='text-decoration-none text-reset' role='button' onClick={() => nav(`/product/${item.id}`)}>
@@ -475,196 +665,12 @@ function HomePage() {
                       </div>
                     </div>
                   )
-                }
-              })}
-            </Slider>
-          ) : null}
-        </div>
-      </section>
-      <section id='under_25'>
-        <div className='container container-xxl pt-14 pt-lg-17 pb-16 pb-lg-20 mt-3'>
-          <div className='row align-items-center mb-9 mt-3'>
-            <div className='col-sm-8' >
-              <h2 className='h3 mb-0'>Under 1,000,000 đ</h2>
-            </div>
-            <div className='col-sm-4 text-sm-end' >
-              <span
-                role='button'
-                onClick={() => nav('/allproduct')}
-                className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
-              >
-                Shop All Products{' '}
-                <svg className='icon'>
-                  <use href='#icon-arrow-right'></use>
-                </svg>
-              </span>
-            </div>
+                })}
+              </Slider>
+            ) : ''}
           </div>
-          {products ? (
-            <Slider {...productSlider} infinite={true}>
-              {products.filter(product => Number(product.price) < 1000000).map(item => {
-                return (
-                  <div key={item.id}>
-                    <div className='card card-product grid-1 bg-transparent border-0'>
-                      <figure className='card-img-top position-relative mb-7 overflow-hidden '>
-                        <span role='button' onClick={() => {
-                          if (!dragging) {
-                            nav(`/product/${item.id}`)
-                          }
-                        }} className='hover-zoom-in d-block' title={item.name}>
-                          <img
-                            src={`${VITE_BASE_URL}/../storage/${item.image}`}
-                            className='img-fluid w-100'
-                            alt={item.image}
-                            style={{ width: 258, height: 258 }}
-                            loading='eager'
-                          />
-                        </span>
-                        <div className='position-absolute d-flex z-index-2 product-actions  horizontal'>
-                          <a
-                            role='button'
-                            className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm add_to_cart'
-                            onClick={async () => {
-                              try {
-                                let { data } = await axios.post('/api/cart/add', {
-                                  user_id: 13,
-                                  product_id: item.id,
-                                  quantity: 1,
-                                  price: item.price,
-                                  variant_id: 1
-                                })
-                                addToCartNotifi()
-                                dispatch(setCart([...data]))
-                              } catch (error) {
-                                console.log(error)
-                              }
-                            }}
-                            data-bs-toggle='tooltip'
-                            data-bs-placement='top'
-                            data-bs-title='Add To Cart'
-                          >
-                            <svg className='icon icon-shopping-bag-open-light'>
-                              <use href='#icon-shopping-bag-open-light'></use>
-                            </svg>
-                          </a>
-                          <a
-                            className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view'
-                            href='#'
-                            data-bs-toggle='tooltip'
-                            data-bs-placement='top'
-                            data-bs-title='Quick View'
-                          >
-                            <span
-                              data-bs-toggle='modal'
-                              data-bs-target='#quickViewModal'
-                              className='d-flex align-items-center justify-content-center'
-                            >
-                              <svg className='icon icon-eye-light'>
-                                <use href='#icon-eye-light'></use>
-                              </svg>
-                            </span>
-                          </a>
-                          <a
-                            className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist'
-                            href='#'
-                            data-bs-toggle='tooltip'
-                            data-bs-placement='top'
-                            data-bs-title='Add To Wishlist'
-                          >
-                            <svg className='icon icon-star-light'>
-                              <use href='#icon-star-light'></use>
-                            </svg>
-                          </a>
-                          <a
-                            className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare'
-                            href='shop/compare.html'
-                            data-bs-toggle='tooltip'
-                            data-bs-placement='top'
-                            data-bs-title='Compare'
-                          >
-                            <svg className='icon icon-arrows-left-right-light'>
-                              <use href='#icon-arrows-left-right-light'></use>
-                            </svg>
-                          </a>
-                        </div>
-                      </figure>
-                      <div className='card-body text-center p-0'>
-                        <span className='d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6'>
-                          <ins className='text-decoration-none'>{Number(item.price.split('.')[0]).toLocaleString()}đ</ins>
-                        </span>
-                        <h4 className='product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3'>
-                          <span className='text-decoration-none text-reset' role='button' onClick={() => nav(`/product/${item.id}`)}>
-                            {item.name}
-                          </span>
-                        </h4>
-                        <div className='d-flex align-items-center fs-12px justify-content-center'>
-                          <div className='rating'>
-                            <div className='empty-stars'>
-                              <span className='star'>
-                                <svg className='icon star-o'>
-                                  <use href='#star-o'></use>
-                                </svg>
-                              </span>
-                              <span className='star'>
-                                <svg className='icon star-o'>
-                                  <use href='#star-o'></use>
-                                </svg>
-                              </span>
-                              <span className='star'>
-                                <svg className='icon star-o'>
-                                  <use href='#star-o'></use>
-                                </svg>
-                              </span>
-                              <span className='star'>
-                                <svg className='icon star-o'>
-                                  <use href='#star-o'></use>
-                                </svg>
-                              </span>
-                              <span className='star'>
-                                <svg className='icon star-o'>
-                                  <use href='#star-o'></use>
-                                </svg>
-                              </span>
-                            </div>
-                            <div className='filled-stars w-[80%]'>
-                              <span className='star'>
-                                <svg className='icon star text-primary'>
-                                  <use href='#star'></use>
-                                </svg>
-                              </span>
-                              <span className='star'>
-                                <svg className='icon star text-primary'>
-                                  <use href='#star'></use>
-                                </svg>
-                              </span>
-                              <span className='star'>
-                                <svg className='icon star text-primary'>
-                                  <use href='#star'></use>
-                                </svg>
-                              </span>
-                              <span className='star'>
-                                <svg className='icon star text-primary'>
-                                  <use href='#star'></use>
-                                </svg>
-                              </span>
-                              <span className='star'>
-                                <svg className='icon star text-primary'>
-                                  <use href='#star'></use>
-                                </svg>
-                              </span>
-                            </div>
-                          </div>
-                          <span className='reviews ms-4 pt-3 fs-14px'>2947 reviews</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </Slider>
-          ) : ''}
-        </div>
-      </section>
+        </section>
+      )}
       <section>
         <div className='container container-xxl'>
           <div className='row gx-30px gy-30px'>

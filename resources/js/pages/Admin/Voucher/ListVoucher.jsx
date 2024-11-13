@@ -12,7 +12,7 @@ function ListVoucher() {
         (async () => {
             try {
                 let { data } = await axios.get(`/api/vouchers?discount_code=${search}`);
-                setVouchers(data.data)
+                setVouchers(data)
             } catch (error) {
                 console.log(error)
             }
