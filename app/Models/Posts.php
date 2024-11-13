@@ -10,8 +10,6 @@ class Posts extends Model
 {
     use HasFactory;
 
-    // Xóa mềm
-    use SoftDeletes;
     protected $dates = ['delete_at'];
 
     // Chỉ định bảng kết nối
@@ -24,4 +22,10 @@ class Posts extends Model
         'content',
         'posting_date'
     ];
+
+    // Tạo quan hệ tới bảng review để truyền dữ liệu
+    public function review()
+    {
+        return $this->hasMany(Reviews::class);
+    }
 }

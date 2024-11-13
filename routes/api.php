@@ -51,7 +51,7 @@ Route::prefix('/account')->group(function () {
     // Route quên mật khẩu
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     // Route đặt lại mật khẩu
-    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    Route::post('/reset-password/{token}', [AuthController::class, 'resetPassword']);
     // Route đăng xuất
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
@@ -90,6 +90,16 @@ Route::prefix('posts')->group(function () {
 
 Route::prefix('reviews')->group(function () {
     // TODO: API Quản lí bình luận
+    // Lọc theo số sao
+    Route::get('/filter/star', [ReviewsController::class, 'filterByStar']);
+    // Lọc theo sản phẩm
+    Route::get('/filter/pro', [ReviewsController::class, 'filterByPro']);
+    Route::get('/', [ReviewsController::class, 'index']);
+    Route::get('reviews/{id}', [ReviewsController::class, 'show']);
+    Route::middleware(['auth:sanctum'])->group(function () {
+        Route::post('products/{id}/review', [ReviewsController::class, 'storeProduct']);
+        Route::post('posts/{id}/review', [ReviewsController::class, 'storePost']);
+    });
     Route::apiResource('/', ReviewsController::class);
     // Route khôi phục bản ghi khi xóa mềm
     Route::patch('/restore/{id}', [ReviewsController::class, 'restore']);

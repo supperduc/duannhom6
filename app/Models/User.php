@@ -53,6 +53,12 @@ class User extends Authenticatable
         return $this->role === 'user';
     }
 
+    // Tạo quan hệ tới bảng review để truyền dữ liệu
+    public function review()
+    {
+        return $this->hasMany(Reviews::class);
+    }
+
    
     //   Quan hệ với Cart: Mỗi người dùng có thể có nhiều sản phẩm trong giỏ hàng.
     

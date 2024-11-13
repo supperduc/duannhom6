@@ -61,7 +61,7 @@ class AuthController extends Controller
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $avatarUser = $data['user_code'] . '_' .  time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
         }
@@ -178,7 +178,7 @@ class AuthController extends Controller
             'token' => $token
         ])->first();
 
-        if (!$updatePassword) {
+        if ($updatePassword) {
             return response()->json(['message' => 'email không hợp lệ'], 401);
         }
 

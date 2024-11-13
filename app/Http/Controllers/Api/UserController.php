@@ -15,11 +15,40 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $query = $request->input('name');
+        $key = $request->input('key');  // Lấy từ khóa tìm kiếm
+        $status = $request->input('status');  // Lấy trạng thái tìm kiếm
+        $role = $request->input('role');  // Lấy vai trò tìm kiếm
 
-        $search = User::where('name', 'LIKE', "%{$query}%")->get();
+        // Tìm kiếm theo từ khóa
+        $query = User::where('role', '!=', 'admin'); // Chỉ tìm kiếm người dùng không phải admin
 
-        return response()->json($search, Response::HTTP_OK);
+        if ($key) {
+            $query->where(function ($q) use ($key) {
+                $q->where('name', 'LIKE', "%{$key}%")
+                    ->orWhere('email', 'LIKE', "%{$key}%")
+                    ->orWhere('phone', 'LIKE', "%{$key}%");
+            });
+        }
+
+        if ($status) {
+            $query->where('status', $status); // Lọc theo trạng thái
+        }
+
+        if ($role) {
+            $query->where('role', $role); // Lọc theo vai trò
+        }
+
+        $search = $query->get(); // Thực hiện truy vấn
+
+        // Kiểm tra xem có kết quả nào không
+        if ($search->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy kết quả nào'
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json($search, Response::HTTP_OK); // Trả về kết quả tìm kiếm
     }
 
 
@@ -68,7 +97,7 @@ class UserController extends Controller
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $avatarUser = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
         }
@@ -98,13 +127,13 @@ class UserController extends Controller
     public function show($id)
     {
         try {
-            $users = User::query()->find($id);
-            if ($users) {
-                return response()->json($users);
+            $user = User::query()->find($id);
+            if ($user) {
+                return response()->json($user);
             }
             return response()->json([
                 'message' => "Không tìm thấy bản ghi tương ứng"
-            ], Response::HTTP_NOT_FOUND);
+            ], 404);
         } catch (\Throwable $th) {
             return response()->json([
                 'status' => false,
@@ -170,14 +199,15 @@ class UserController extends Controller
         $user_code = $user->user_code;
         $data['user_code'] = $user_code;
 
-        $name = $user->name;
-        $data['name'] = $name;
+        if (!isset($data['name'])) {
+            $data['name'] = $user->name;  // Nếu name không được truyền vào, lấy tên của người dùng hiện tại
+        }
 
         if ($request->hasFile('image')) {
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $avatarUser = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
 
@@ -240,6 +270,83 @@ class UserController extends Controller
         return response()->json([
             'status' => false,
             'message' => 'Không tìm thấy bản ghi tương ứng'
-        ], Response::HTTP_NOT_FOUND);
+        ],  Response::HTTP_NOT_FOUND);
+    }
+
+    // Chức năng tìm kiếm
+    public function search(Request $request)
+    {
+        $query = $request->input('key');  // Lấy từ khóa tìm kiếm
+        // Tìm kiếm theo từ khóa
+        $search = User::where('name',  'LIKE', "%{$query}%")
+            ->orwhere('email', 'LIKE', "%{$query}%")
+            ->orwhere('status', 'LIKE', "%{$query}%")
+            ->orwhere('role', 'LIKE', "%{$query}%")
+            ->get();
+        // Kiểm tra xem có kết quả nào không
+        if ($search->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy kết quả nào'
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Kết quả tìm kiếm',
+            'data' => $search
+        ], Response::HTTP_OK);
+    }
+
+    // Chức năng lọc người dùng theo trạng thái
+    public function filterByStatus(Request $request)
+    {
+        // Lấy giá trị số sao từ input
+        $starStatus = $request->input('status');
+
+        // Tìm tất cả người dùng theo trạng thái ngoại trừ admin
+        $status = User::where('status', $starStatus)
+            ->where('role', '!=', 'admin')
+            ->get();
+
+        // Lọc theo trạng thái
+        if ($status->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy người dùng nào có trạng thái' . $starStatus
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Kết quả lọc theo trạng thái ' . $starStatus . ' là',
+            'data' => $status
+        ], 200);
+    }
+
+    // Chức năng lọc người dùng theo chức vụ (role)
+    public function filterByRole(Request $request)
+    {
+        // Lấy giá trị số sao từ input
+        $starRole = $request->input('role');
+
+        // Tìm tất cả người dùng theo chức vụ
+        $role = User::where('role', $starRole)
+            ->where('role', '!=', 'admin')
+            ->get();
+
+        // Lọc theo chức vụ
+        if ($role->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy người dùng nào có chức vụ' . $starRole
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Kết quả lọc theo chức vụ ' . $starRole . ' là',
+            'data' => $role
+        ], 200);
     }
 }
