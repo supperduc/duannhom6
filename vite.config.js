@@ -15,7 +15,7 @@ export default defineConfig({
     },
     plugins: [
         laravel({
-            input: ['resources/js/admin/main.jsx'],
+            input: ['resources/js/main.jsx'],
             refresh: true,
         }),
         react()

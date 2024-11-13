@@ -23,5 +23,12 @@ class Voucher extends Model
         'updated_at'
     ];
     protected $casts = [ 'product_ids' => 'array', 'user_ids' => 'array', ];
+    protected $dates = [ 'start_date', 'end_date', 'created_at', 'updated_at' ];
+    public function products() {
+        return $this->belongsTo(Product::class,'product_ids');
+    }
+    public function users() {
+        return $this->belongsTo(User::class, 'user_ids');
+    }
 }
 
