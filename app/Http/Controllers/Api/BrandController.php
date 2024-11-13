@@ -11,11 +11,18 @@ use Illuminate\Support\Facades\Validator;
 class BrandController extends Controller
 {
     // Lấy danh sách thương hiệu
-    public function index()
-    {
-        $brands = Brand::all();
-        return response()->json($brands, 200);
+    public function index(Request $request)
+{
+    $query = Brand::query();
+
+    // Lọc theo tên nếu có tham số `name`
+    if ($request->has('name')) {
+        $query->where('name', 'LIKE', '%' . $request->input('name') . '%');
     }
+
+    $brands = $query->get();
+    return response()->json($brands, 200);
+}
 
     // Thêm mới thương hiệu
     public function store(Request $request)

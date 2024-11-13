@@ -11,10 +11,58 @@ use Illuminate\Http\Request;
 class OrderController extends Controller
 {
     // Hiển thị danh sách đơn hàng
-    public function index()
+    public function index(Request $request)
     {
-        $orders = Order::with('items')->get(); // Lấy danh sách đơn hàng kèm theo các mục hàng
-        return response()->json($orders);
+        // Khởi tạo query từ model Order
+        $query = Order::query();
+
+        // Lọc theo order_code nếu có trong request
+        if ($request->has('order_code') && $request->order_code !== null) {
+            $query->where('order_code', 'like', '%' . $request->order_code . '%');
+        }
+
+        // Lọc theo status nếu có trong request
+        if ($request->has('status') && $request->status !== null) {
+            $query->where('status', $request->status);
+        }
+
+        // Lọc theo payment_method nếu có trong request
+        if ($request->has('payment_method') && $request->payment_method !== null) {
+            $query->where('payment_method', $request->payment_method);
+        }
+
+        // Lọc theo name nếu có trong request
+        if ($request->has('name') && $request->name !== null) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+
+        // Lọc theo email nếu có trong request
+        if ($request->has('email') && $request->email !== null) {
+            $query->where('email', 'like', '%' . $request->email . '%');
+        }
+
+        // Lọc theo phone nếu có trong request
+        if ($request->has('phone') && $request->phone !== null) {
+            $query->where('phone', 'like', '%' . $request->phone . '%');
+        }
+
+        // Lọc theo address nếu có trong request
+        if ($request->has('address') && $request->address !== null) {
+            $query->where('address', 'like', '%' . $request->address . '%');
+        }
+
+        // Lọc theo order_price nếu có trong request
+        if ($request->has('order_price') && $request->order_price !== null) {
+            $query->where('order_price', $request->order_price);
+        }
+
+        // Lấy kết quả cuối cùng sau khi đã lọc
+        $orders = $query->get();
+
+        return response()->json([
+            'message' => 'Filtered orders retrieved successfully',
+            'orders' => $orders
+        ], 200);
     }
 
     // Hiển thị chi tiết đơn hàng
@@ -128,56 +176,7 @@ class OrderController extends Controller
     }
     public function filter(Request $request)
     {
-        // Khởi tạo query từ model Order
-        $query = Order::query();
-
-        // Lọc theo order_code nếu có trong request
-        if ($request->has('order_code') && $request->order_code !== null) {
-            $query->where('order_code', 'like', '%' . $request->order_code . '%');
-        }
-
-        // Lọc theo status nếu có trong request
-        if ($request->has('status') && $request->status !== null) {
-            $query->where('status', $request->status);
-        }
-
-        // Lọc theo payment_method nếu có trong request
-        if ($request->has('payment_method') && $request->payment_method !== null) {
-            $query->where('payment_method', $request->payment_method);
-        }
-
-        // Lọc theo name nếu có trong request
-        if ($request->has('name') && $request->name !== null) {
-            $query->where('name', 'like', '%' . $request->name . '%');
-        }
-
-        // Lọc theo email nếu có trong request
-        if ($request->has('email') && $request->email !== null) {
-            $query->where('email', 'like', '%' . $request->email . '%');
-        }
-
-        // Lọc theo phone nếu có trong request
-        if ($request->has('phone') && $request->phone !== null) {
-            $query->where('phone', 'like', '%' . $request->phone . '%');
-        }
-
-        // Lọc theo address nếu có trong request
-        if ($request->has('address') && $request->address !== null) {
-            $query->where('address', 'like', '%' . $request->address . '%');
-        }
-
-        // Lọc theo order_price nếu có trong request
-        if ($request->has('order_price') && $request->order_price !== null) {
-            $query->where('order_price', $request->order_price);
-        }
-
-        // Lấy kết quả cuối cùng sau khi đã lọc
-        $orders = $query->get();
-
-        return response()->json([
-            'message' => 'Filtered orders retrieved successfully',
-            'orders' => $orders
-        ], 200);
+        
     }
     
     

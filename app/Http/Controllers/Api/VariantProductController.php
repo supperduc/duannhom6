@@ -10,40 +10,72 @@ use Illuminate\Http\Request;
 class VariantProductController extends Controller
 {
     // Lấy danh sách tất cả biến thể
-    public function index()
+    public function index(Request $request)
     {
-        $variants = VariantProduct::all(); // Lấy tất cả biến thể
+        // Khởi tạo query builder cho VariantProduct
+        $query = VariantProduct::query();
 
+        // Áp dụng điều kiện lọc nếu có tham số truy vấn
+        if ($request->has('sale_price')) {
+            $query->where('sale_price', $request->input('sale_price'));
+        }
 
+        if ($request->has('quantity')) {
+            $query->where('quantity', $request->input('quantity'));
+        }
 
-        return response()->json($variants); // Trả về dữ liệu dưới dạng JSON
+        if ($request->has('stock')) {
+            $query->where('stock', $request->input('stock'));
+        }
+
+        if ($request->has('color')) {
+            $query->where('color', $request->input('color'));
+        }
+
+        if ($request->has('sizes')) {
+            $query->where('sizes', $request->input('sizes'));
+        }
+
+        if ($request->has('product_id')) {
+            $query->where('product_id', $request->input('product_id'));
+        }
+
+        // Thực thi query và lấy kết quả
+        $variants = $query->get();
+
+        // Trả về kết quả dưới dạng JSON
+        return response()->json([
+            'message' => 'Danh sách biến thể sau khi lọc',
+            'data' => $variants
+        ], 200);
     }
     // Thêm biến thể mới
     public function store(Request $request)
     {
-       
+
 
         $imagePath = null;
 
         // Kiểm tra nếu có file ảnh
         if ($request->hasFile('image')) {
             // Đổi tên ảnh dựa vào name và user_code
-            $newvariant ="VAR" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
+            $newvariant = "VAR" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
             // Lưu ảnh vào thư mục 'variants' trên disk 'public'
-           
-            $imagePath = $request->file('image')->storeAs('variants',$newvariant, 'public');
-        //     $request['image'] = $imagePath; // Lưu đường dẫn vào trường `image`
+
+            $imagePath = $request->file('image')->storeAs('variants', $newvariant, 'public');
+            //     $request['image'] = $imagePath; // Lưu đường dẫn vào trường `image`
         }
 
-        $variant = VariantProduct::create([
-            'image' => $imagePath,
-            'sale_price' => $request->sale_price,
-            'stock' => $request->stock,
-            'color' => $request->color,
-            'sizes' => $request->sizes,
-            'product_id' => $request->product_id,
+        $variant = VariantProduct::create(
+            [
+                'image' => $imagePath,
+                'sale_price' => $request->sale_price,
+                'stock' => $request->stock,
+                'color' => $request->color,
+                'sizes' => $request->sizes,
+                'product_id' => $request->product_id,
 
-        ]
+            ]
 
         ); // Tạo biến thể mới với các dữ liệu đã xử lý
 
@@ -59,7 +91,7 @@ class VariantProductController extends Controller
 
     // Lấy thông tin biến thể theo ID
     public function show($id)
-    {   
+    {
 
         $variant = VariantProduct::findOrFail($id);
         return response()->json($variant);
@@ -68,9 +100,9 @@ class VariantProductController extends Controller
     // Cập nhật thông tin biến thể
     public function update(Request $request, $id)
     {
-    
+
         $variant = VariantProduct::findOrFail($id);
-    
+
         // Kiểm tra nếu có file ảnh mới
         if ($request->hasFile('image')) {
             // Xóa ảnh cũ nếu có trong storage
@@ -78,10 +110,10 @@ class VariantProductController extends Controller
                 Storage::disk('public')->delete($variant->image);
             }
 
-            $newvariant ="VAR" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
+            $newvariant = "VAR" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
             // Lưu ảnh vào thư mục 'variants' trên disk 'public'
-           
-            $imagePath = $request->file('image')->storeAs('variants',$newvariant, 'public');
+
+            $imagePath = $request->file('image')->storeAs('variants', $newvariant, 'public');
             $variant->image = $imagePath; // Cập nhật đường dẫn ảnh mới
         }
 
