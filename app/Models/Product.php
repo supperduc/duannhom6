@@ -42,9 +42,9 @@ class Product extends Model
     {
         return $this->belongsTo(Brand::class,'brand_id');
     }
-    // public function voucher() {
-    //     return $this->hasMany(Voucher::class,'product_ids');
-    // }
+    public function voucher() {
+        return $this->hasMany(Voucher::class,'product_ids');
+    }
 
     // public function getThumbnailAttribute()
     // {
@@ -56,7 +56,7 @@ class Product extends Model
     //         return asset('storage/default.jpg'); // Default image if no image exists
     //     }
     // }
-    
+
     // public function getThumbnailAttribute() {
     //     $images = $this->image; if (is_array($images) && !empty($images) && Storage::disk('public')->exists('imgs/' . $images[0])) {
     //         return asset('storage/imgs/' . $images[0]); // Lấy ảnh đầu tiên làm ảnh đại diện

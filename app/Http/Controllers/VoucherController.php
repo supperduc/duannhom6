@@ -98,9 +98,12 @@ class VoucherController extends Controller
         }
         //lọc theo product_ids
         if ($request->has('product_ids')) {
-            $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
-            $query->where('product_ids', $productIds);
+            $query->where('product_ids', 'LIKE', '%' . $request->product_ids . '%');
         }
+        // if ($request->has('product_ids')) {
+        //     $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
+        //     $query->where('product_ids', $productIds);
+        //  }
         // if ($request->has('product_ids')) {
         //     $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
         //     dd($productIds); // Kiểm tra giá trị của productIds
@@ -108,9 +111,12 @@ class VoucherController extends Controller
 
         //lọc theo user_ids
         if ($request->has('user_ids')) {
-            $userIds = explode(',', $request->user_ids); // Chuyển đổi chuỗi thành mảng
-            $query->where('user_ids', $userIds);
+            $query->where('user_ids', 'LIKE', '%' . $request->user_ids . '%');
         }
+        // if ($request->has('user_ids')) {
+        //     $userIds = explode(',', $request->user_ids); // Chuyển đổi chuỗi thành mảng
+        //     $query->where('user_ids', $userIds);
+        // }
         // Lọc theo start_date
         if ($request->has('start_from') && $request->has('start_to')) {
             $query->whereBetween('start_date', [$request->start_from, $request->start_to]);
