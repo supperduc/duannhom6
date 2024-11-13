@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -27,6 +28,9 @@ class Product extends Model
         'updated_at',
         'deleted_at'
     ];
+    protected $casts = [
+        'image' => 'array' // Chuyển đổi JSON thành mảng
+    ];
     public function variants() {
         return $this->hasMany(Variant::class,'product_id');
     }
@@ -41,4 +45,22 @@ class Product extends Model
     // public function voucher() {
     //     return $this->hasMany(Voucher::class,'product_ids');
     // }
+
+    // public function getThumbnailAttribute()
+    // {
+    //     $images = json_decode($this->image, true);
+
+    //     if (is_array($images) && !empty($images) && Storage::disk('public')->exists('imgs/' . $images[0])) {
+    //         return asset('storage/imgs/' . $images[0]);
+    //     } else {
+    //         return asset('storage/default.jpg'); // Default image if no image exists
+    //     }
+    // }
+    
+    // public function getThumbnailAttribute() {
+    //     $images = $this->image; if (is_array($images) && !empty($images) && Storage::disk('public')->exists('imgs/' . $images[0])) {
+    //         return asset('storage/imgs/' . $images[0]); // Lấy ảnh đầu tiên làm ảnh đại diện
+    //         } else {
+    //             return asset('storage/default.jpg'); // Ảnh mặc định nếu không có ảnh
+    //             } }
 }

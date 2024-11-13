@@ -25,7 +25,7 @@ class StoreProductRequest extends FormRequest
 
                 'name'=>['required','string','max:255'],
                 'price'=>['required','integer','min:0'],
-                'image'=>['required','image','mimes:jpeg,png,jpg,gif','max:2048'],
+
                 'describe'=>['required','string'],
 
         ];
@@ -39,10 +39,7 @@ class StoreProductRequest extends FormRequest
             'price.required'=>'Giá là bắt buộc',
             'price.integer'=>'Giá là số nguyên',
             'price.min'=>'Giá nhỏ nhất là 0',
-            'image.required'=>'Tệp là bắt buộc',
-            'image.image'=>'Tệp bắt buộc là hình ảnh',
-            'image.mimes'=>'Hình ảnh là các tệp loại:jpeg,png,jpg,gif',
-            'image.max'=>'kích thước ảnh không vượt quá 2048 kylobytes',
+            
             'describe.required'=>'Mô tả là bắt buộc',
             'describe.string'=>'Mô tả là chuỗi ký tự',
         ];
