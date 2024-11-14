@@ -15,26 +15,41 @@ class ProductController extends Controller
     public function listProduct(Request $request)
     {
         $query = Product::with('variants', 'category', 'brand');
+        // Áp dụng các bộ lọc
+        $filters =
+        [
+            'name' => 'LIKE',
+            'product_code' => 'LIKE',
+            'is_hot' => 'LIKE',
+            'status' => '=',
+            'category_id' => '=',
+            'brand_id' => '=',
+        ];
+        foreach ($filters as $key => $operator) {
+            if ($request->has($key)) {
+                $query->where($key, $operator, '%' . $request->$key . '%');
+            }
+        }
         //tìm kiếm theo name
-        if ($request->has('name')) {
-            $query->where('name', 'LIKE', '%' . $request->name . '%');
-        }
+        // if ($request->has('name')) {
+        //     $query->where('name', 'LIKE', '%' . $request->name . '%');
+        // }
         //tìm kiếm theo product_code
-        if ($request->has('product_code')) {
-            $query->where('product_code', 'LIKE', '%' . $request->product_code . '%');
-        }
+        // if ($request->has('product_code')) {
+        //     $query->where('product_code', 'LIKE', '%' . $request->product_code . '%');
+        // }
         // Lọc theo khoảng giá
         if ($request->has('price_min') && $request->has('price_max')) {
             $query->whereBetween('price', [$request->price_min, $request->price_max]);
         }
         //tìm kiếm theo is_hot
-        if ($request->has('is_hot')) {
-            $query->where('is_hot', 'LIKE', '%' . $request->is_hot . '%');
-        }
+        // if ($request->has('is_hot')) {
+        //     $query->where('is_hot', 'LIKE', '%' . $request->is_hot . '%');
+        // }
         //tìm kiếm theo status
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
-        }
+        // if ($request->has('status')) {
+        //     $query->where('status', $request->status);
+        // }
         // // Lọc theo created_at
         // if ($request->has('created_from') && $request->has('created_to')) {
         //     $query->whereBetween('created_at', [$request->created_from, $request->created_to]);
@@ -44,18 +59,35 @@ class ProductController extends Controller
         //     $query->whereBetween('updated_at', [$request->updated_from, $request->updated_to]);
         // }
         //lọc theo category_id
-        if ($request->has('category_id')) {
-            $query->where('category_id', $request->category_id);
-        }
+        // if ($request->has('category_id')) {
+        //     $query->where('category_id', $request->category_id);
+        // }
         //lọc theo brand_id
-        if ($request->has('brand_id')) {
-            $query->where('brand_id', $request->brand_id);
+        // if ($request->has('brand_id')) {
+        //     $query->where('brand_id', $request->brand_id);
+        // }
+        //phân trang
+        // Kiểm tra tham số page
+        if ($request->has('page') && $request->page > 0) {
+            $listProduct = $query->paginate(12);
+        } else {
+            $listProduct = $query->get();
         }
-        //lọc theo brand_id
-        if ($request->has('page') && $request->page > 0) { 
-            $listProduct = $query->paginate(12); 
-        } else $listProduct = $query->get();
-        return response()->json($listProduct);
+
+        // Thêm đường dẫn ảnh tạm thời cho mỗi sản phẩm
+        // foreach ($listProduct as $product) {
+        //     $images = json_decode($product->image, true);
+
+        //     if (is_array($images) && !empty($images) && Storage::disk('public')->exists('imgs/' . $images[0])) {
+        //         // Thêm thuộc tính thumbnail vào đối tượng sản phẩm
+        //         $product->setAttribute('thumbnail', asset('storage/imgs/' . $images[0]));// Lấy ảnh đầu tiên làm ảnh đại diện
+        //     } else {
+        //         // Thêm thuộc tính thumbnail với ảnh mặc định nếu không có ảnh
+        //         $product->setAttribute('thumbnail', asset('storage/default.jpg'));// Ảnh mặc định nếu không có ảnh
+        //     }
+        // }
+
+        return response()->json(['message' => 'Danh sách sản phẩm sau khi lọc', 'data'=>$listProduct],200);
     }
 
     protected function generateRandomProductCode()
@@ -107,7 +139,7 @@ class ProductController extends Controller
 
 
 
-        return response()->json($product->load('variants', 'category', 'brand'));
+        return response()->json($product->load('variants', 'category', 'brand'),200);
     }
 
     //update-product
@@ -179,7 +211,7 @@ class ProductController extends Controller
         ];
         $product->update($data);
 
-        return response()->json($product->load('variants', 'category', 'brand'));
+        return response()->json($product->load('variants', 'category', 'brand'),200);
     }
 
     //delete-product
@@ -210,7 +242,7 @@ class ProductController extends Controller
         $product->delete();
     }
 
-    return response()->json($product);
+    return response()->json($product,200);
 }
 
 
@@ -239,7 +271,7 @@ class ProductController extends Controller
         }
     }
 
-    return response()->json($product);
+    return response()->json($product,200);
 }
 
 }

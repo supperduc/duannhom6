@@ -44,102 +44,71 @@ class VoucherController extends Controller
         // Thêm dữ liệu vào bảng vouchers
         $voucher = Voucher::create($data);
 
-        return response()->json($voucher);
+        return response()->json($voucher, 200);
     }
 
-//     create ngắn gọn
-//     public function createVoucher(Request $request)
-// {
-//     // Lấy tất cả các giá trị từ request trừ discount_code
-//     $data = $request->except('discount_code');
+    //     create ngắn gọn
+    //     public function createVoucher(Request $request)
+    // {
+    //     // Lấy tất cả các giá trị từ request trừ discount_code
+    //     $data = $request->except('discount_code');
 
-//     // Tạo mã giảm giá ngẫu nhiên
-//     $discount_code = $this->generateRandomVoucher();
+    //     // Tạo mã giảm giá ngẫu nhiên
+    //     $discount_code = $this->generateRandomVoucher();
 
-//     // Thêm mã giảm giá vào mảng dữ liệu
-//     $data['discount_code'] = $discount_code;
+    //     // Thêm mã giảm giá vào mảng dữ liệu
+    //     $data['discount_code'] = $discount_code;
 
-//     // Tạo đối tượng Voucher
-//     $voucher = Voucher::create($data);
+    //     // Tạo đối tượng Voucher
+    //     $voucher = Voucher::create($data);
 
-//     return response()->json($voucher);
-// }
+    //     return response()->json($voucher);
+    // }
 
 
     //list-voucher
     public function listVoucher(Request $request)
     {
+        $query = Voucher::with('products', 'users');
 
-        $query = Voucher::with('products','users');
-        //lọc theo discount_code
-        if ($request->has('discount_code')) {
-            $query->where('discount_code', 'LIKE', '%' . $request->discount_code . '%');
+        if ($request->has('key')) {
+            $searchKey = $request->input('key');
+            $query->where(function ($q) use ($searchKey) {
+                $q->where('discount_code', 'LIKE', '%' . $searchKey . '%')
+                    ->orWhere('percent', 'LIKE', '%' . $searchKey . '%')
+                    ->orWhere('condition', 'LIKE', '%' . $searchKey . '%')
+                    ->orWhere('limit', 'LIKE', '%' . $searchKey . '%');
+            });
         }
-        //lọc theo percent
-        if ($request->has('percent')) {
-            $query->where('percent', 'LIKE', '%' . $request->percent . '%');
-        }
-        //lọc theo status
-        if ($request->has('status')) {
-            $query->where('status', $request->status );
-        }
-        // //lọc theo start_date
-        // if ($request->has('start_date')) {
-        //     $query->where('start_date','LIKE','%' . $request->start_date . '%');
-        // }
-        // //lọc theo end_date
-        // if ($request->has('end_date')) {
-        //     $query->where('end_date','LIKE','%' . $request->end_date . '%' );
-        // }
 
-        //lọc theo limit
-        if ($request->has('limit')) {
-            $query->where('limit', 'LIKE', '%' . $request->limit . '%');
-        }
-        //lọc theo product_ids
-        if ($request->has('product_ids')) {
-            $query->where('product_ids', 'LIKE', '%' . $request->product_ids . '%');
-        }
-        // if ($request->has('product_ids')) {
-        //     $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
-        //     $query->where('product_ids', $productIds);
-        //  }
-        // if ($request->has('product_ids')) {
-        //     $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
-        //     dd($productIds); // Kiểm tra giá trị của productIds
-        //     $query->whereJsonContains('product_ids', $productIds); }
-
-        //lọc theo user_ids
-        if ($request->has('user_ids')) {
-            $query->where('user_ids', 'LIKE', '%' . $request->user_ids . '%');
-        }
-        // if ($request->has('user_ids')) {
-        //     $userIds = explode(',', $request->user_ids); // Chuyển đổi chuỗi thành mảng
-        //     $query->where('user_ids', $userIds);
-        // }
-        // Lọc theo start_date
         if ($request->has('start_from') && $request->has('start_to')) {
             $query->whereBetween('start_date', [$request->start_from, $request->start_to]);
         }
-        // Lọc theo end_date
+
         if ($request->has('end_from') && $request->has('end_to')) {
             $query->whereBetween('end_date', [$request->end_from, $request->end_to]);
         }
-        //phân trang
+
+        if ($request->has('status') && $request->input('status') !== null) {
+            if ($request->input('status') !== '') {
+                $query->where('status', $request->input('status'));
+            }
+        }
+
         if ($request->has('page') && $request->page > 0) {
             $listVoucher = $query->paginate(12);
         } else {
             $listVoucher = $query->get();
         }
 
-        return response()->json($listVoucher);
+        return response()->json($listVoucher, 200);
     }
 
     //show-voucher
     public function show($id)
     {
         $voucher = Voucher::findOrFail($id);
-        return response()->json($voucher);
+        return response()->json($voucher, 200);
     }
     //update-voucher
 
@@ -148,7 +117,7 @@ class VoucherController extends Controller
         $voucher = Voucher::findOrFail($id);
         $voucher->update($request->all());
 
-        return response()->json($voucher);
+        return response()->json($voucher, 200);
     }
 
     //delete-voucher
@@ -157,7 +126,7 @@ class VoucherController extends Controller
         $voucher = Voucher::findOrFail($id);
         $voucher->delete();
 
-        return response()->json($voucher);
+        return response()->json($voucher, 200);
     }
     //danh sách các voucher mà một người dùng sở hữu khi họ mua sản phẩm và nhập voucher
     public function getUserVouchers()
@@ -168,7 +137,7 @@ class VoucherController extends Controller
         $vouchers = Voucher::whereHas('users', function ($query) use ($user_id) {
             $query->where('user_id', $user_id);
         })->get();
-        return response()->json($vouchers);
+        return response()->json($vouchers, 200);
     }
     //apply-voucher
     // public function applyVoucher(Request $request, $productId)

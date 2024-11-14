@@ -14,7 +14,7 @@ function ListVoucher() {
     const [users, setUsers] = useState([]);
     const [vouchers, setVouchers] = useState([]);
     const [search, setSearch] = useState({
-        code: '',
+        key: '',
         status: ''
     });
 
@@ -29,7 +29,7 @@ function ListVoucher() {
 
     const fetchVoucher = async (search) => {
         try {
-            let { data } = await axios.get(`/api/vouchers?discount_code=${search.code}&status=${search.status}`);
+            let { data } = await axios.get(`/api/vouchers?key=${search.key}&status=${search.status}`);
             setVouchers(data);
             setLoading(false)
         } catch (error) {
