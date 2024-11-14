@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Variant;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
@@ -140,7 +139,7 @@ class ProductController extends Controller
             foreach ($request->file('image') as $index => $file) {
                 //tên tệp mới
                 $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                
+
                 if (isset($replaceIndex[$index]) && isset($newPaths[$replaceIndex[$index]])) {
 
 
@@ -185,34 +184,62 @@ class ProductController extends Controller
 
     //delete-product
     public function delete($id, Request $request)
-    {
-        $product = Product::find($id);
-        if ($product) {
+{
+    $product = Product::find($id);
+    if ($product) {
+        // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
+        if ($product->image && is_string($product->image)) {
+            // Trường hợp image là chuỗi JSON hợp lệ
             $paths = json_decode($product->image, true);
-            // Kiểm tra và xóa tất cả các ảnh liên quan
-            if (!empty($paths)) {
+            if (json_last_error() === JSON_ERROR_NONE && is_array($paths)) {
+                // Xóa tất cả các ảnh trong mảng
                 foreach ($paths as $path) {
                     if (Storage::disk('public')->exists($path)) {
-                         Storage::disk('public')->delete($path);
-                        }
+                        Storage::disk('public')->delete($path);
                     }
                 }
-
-            $product->delete();
+            } else {
+                // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
+                if (Storage::disk('public')->exists($product->image)) {
+                    Storage::disk('public')->delete($product->image);
+                }
+            }
         }
+
         // Xóa sản phẩm
-        return response()->json($product);
+        $product->delete();
     }
+
+    return response()->json($product);
+}
+
+
+
+
 
     //details-product
     public function getProductDetails($id)
-    {   
+{
+    $product = Product::with('variants', 'category', 'brand')->find($id);
 
-        $product = Product::with('category', 'brand')->find($id);
-
-        if ($product) {
-            $product->images = json_decode($product->image, true); // Lấy tất cả các ảnh
+    if ($product) {
+        // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
+        if ($product->image && is_string($product->image)) {
+            // Trường hợp image là chuỗi JSON hợp lệ
+            $images = json_decode($product->image, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($images)) {
+                $product->images = $images;
+            } else {
+                // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
+                $product->images = [$product->image];
+            }
+        } else {
+            // Trường hợp không có ảnh hoặc dữ liệu không hợp lệ
+            $product->images = []; // Gán mảng trống cho 'images'
         }
-        return response()->json($product);
     }
+
+    return response()->json($product);
+}
+
 }

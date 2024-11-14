@@ -5,7 +5,7 @@ import AddBrands from "./pages/Admin/Brand/AddBrand"
 import Brands from "./pages/Admin/Brand/Brand"
 import AddCate from './pages/Admin/Category/AddCate'
 import EditCate from './pages/Admin/Category/EditCate'
-import ListCate from './pages/Admin/Category/ListCate'
+import Category from './pages/Admin/Category'
 import OrderDetail from "./pages/Admin/Order/OrderDetail"
 import OrderList from "./pages/Admin/Order/OrderList"
 import AddProduct from "./pages/Admin/Product/AddProduct"
@@ -65,9 +65,7 @@ function App() {
                 {/* /brands */}
 
                 {/* Cate */}
-                <Route path="category" element={<ListCate />} />
-                <Route path="category/add" element={<AddCate />} />
-                <Route path="category/:id" element={<EditCate />} />
+                <Route path="category" element={<Category />} />
                 {/* /Cate */}
 
                 {/* User */}

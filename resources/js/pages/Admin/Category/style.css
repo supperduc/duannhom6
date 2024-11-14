@@ -1,14 +1,14 @@
-.custom-table .ant-table-thead > tr > th {
-  background-color: #343a40; /* Màu nền cho header */
+.custom-table .ant-table-thead>tr>th {
+  background-color: #343a40;
   color: #ffffff;
   text-align: center;
 }
 
-.custom-table .ant-table-tbody > tr > td {
+.custom-table .ant-table-tbody>tr>td {
   text-align: center;
-  border-bottom: none; /* Bỏ border giữa các hàng */
+  border-bottom: none;
 }
 
-.custom-table .ant-table-tbody > tr:last-child > td {
-  border-bottom: 1px solid #f0f0f0; /* Giữ border cho hàng cuối cùng nếu cần */
+.custom-table .ant-table-tbody>tr:last-child>td {
+  border-bottom: 1px solid #f0f0f0;
 }

@@ -8,6 +8,12 @@ function ConfigFormAdmin({ children }) {
     <ConfigProvider
       theme={{
         components: {
+          Modal: {
+            contentBg: '#1f261d',
+            headerBg: '#1f261d',
+            colorText: 'white',
+            titleColor: 'white'
+          },
           Form: {
             labelColor: theme == 'dark' ? 'white' : "black"
           },
