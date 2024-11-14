@@ -27,7 +27,7 @@ function dataURLtoFile(dataurl, filename) {
     return new File([u8arr], filename, { type: mime });
 }
 
-function ListUser() {
+function index() {
     const [form] = Form.useForm();
     const [users, setUsers] = useState([]);
     const [search, setSearch] = useState({
@@ -450,4 +450,4 @@ function ListUser() {
     );
 }
 
-export default ListUser;
+export default index;

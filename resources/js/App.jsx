@@ -11,10 +11,7 @@ import EditProduct from "./pages/Admin/Product/EditProduct"
 import ListProduct from "./pages/Admin/Product/ListProduct"
 import ProductDetail from "./pages/Admin/Product/ProductDetail"
 import Reviews from "./pages/Admin/Reviews/Reviews"
-import AddUser from './pages/Admin/User/AddUser'
-import EditUser from './pages/Admin/User/EditUser'
-import ListUser from './pages/Admin/User/ListUser'
-import UserDetail from './pages/Admin/User/UserDetail'
+import User from './pages/Admin/User'
 import AddVariant from './pages/Admin/Variant/AddVariant'
 import EditVariant from './pages/Admin/Variant/EditVariant'
 import AddVoucher from './pages/Admin/Voucher/AddVoucher'
@@ -67,10 +64,7 @@ function App() {
                 {/* /Cate */}
 
                 {/* User */}
-                <Route path="user" element={<ListUser />} />
-                <Route path="user/add" element={<AddUser />} />
-                <Route path="user/edit/:id" element={<EditUser />} />
-                <Route path="user/:id" element={<UserDetail />} />
+                <Route path="user" element={<User />} />
                 {/* /User */}
 
                 {/* Voucer */}
