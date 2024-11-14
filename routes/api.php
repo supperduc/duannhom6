@@ -1,5 +1,4 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BonutsPointsController;
@@ -14,6 +13,9 @@ use App\Http\Controllers\Api\VariantProductController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\Api\CartController;
+
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -109,10 +111,6 @@ Route::prefix('orders')->group(function () {
     Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders/{id}', [OrderController::class, 'update']);
     Route::post('/orders', [OrderController::class, 'store']);
-    Route::get('/filter', [OrderController::class, 'filter']);
-    
-
-
 });
 
 Route::prefix('variants')->group(callback: function () {
