@@ -11,6 +11,7 @@ function ConfigTableAdmin({ children }) {
           Table: {
             colorBgContainer: '#1f261d',
             colorText: '#ffffff',
+            stickyScrollBarBg: '#343a40'
           },
         }
       }}

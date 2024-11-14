@@ -73,6 +73,7 @@ function index() {
         {
             title: 'User ',
             dataIndex: 'name',
+            fixed: 'left',
             render: (text, record) => (
                 <div className="d-flex align-items-center flex-nowrap">
                     <img
@@ -441,6 +442,9 @@ function index() {
                             rowKey="id"
                             pagination={{
                                 pageSize: 5,
+                            }}
+                            scroll={{
+                                x: 'max-content',
                             }}
                         />
                     </ConfigTableAdmin>

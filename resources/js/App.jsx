@@ -14,9 +14,7 @@ import Reviews from "./pages/Admin/Reviews/Reviews"
 import User from './pages/Admin/User'
 import AddVariant from './pages/Admin/Variant/AddVariant'
 import EditVariant from './pages/Admin/Variant/EditVariant'
-import AddVoucher from './pages/Admin/Voucher/AddVoucher'
-import EditVoucher from './pages/Admin/Voucher/EditVoucher'
-import ListVoucher from './pages/Admin/Voucher/ListVoucher'
+import Voucher from './pages/Admin/Voucher'
 import AllProduct from './pages/Client/AllProduct'
 import Cart from './pages/Client/Cart'
 import CheckOut from "./pages/Client/CheckOut"
@@ -54,9 +52,9 @@ function App() {
                 <Route path="reviews" element={<Reviews />} />
                 {/* /Reviews */}
 
-                 {/* Brands */}
-                 <Route path="brands" element={<Brands />} />
-                 <Route path="brands/add" element={<AddBrands />} />
+                {/* Brands */}
+                <Route path="brands" element={<Brands />} />
+                <Route path="brands/add" element={<AddBrands />} />
                 {/* /brands */}
 
                 {/* Cate */}
@@ -68,9 +66,7 @@ function App() {
                 {/* /User */}
 
                 {/* Voucer */}
-                <Route path="voucher" element={<ListVoucher />} />
-                <Route path="voucher/add" element={<AddVoucher />} />
-                <Route path="voucher/:id" element={<EditVoucher />} />
+                <Route path="voucher" element={<Voucher />} />
                 {/* /Voucer */}
             </Route>
         </Routes>

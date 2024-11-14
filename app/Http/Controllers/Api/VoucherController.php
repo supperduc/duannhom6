@@ -24,7 +24,7 @@ class VoucherController extends Controller
     public function createVoucher(Request $request)
     {
         // Tạo mã giảm giá ngẫu nhiên
-        $discount_code = $this->generateRandomVoucher();
+        $discount_code = $this->generateRandomCode();
 
         // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
         $data = [
