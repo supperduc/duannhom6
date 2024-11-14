@@ -40,14 +40,6 @@ class UserController extends Controller
 
         $search = $query->get(); // Thực hiện truy vấn
 
-        // Kiểm tra xem có kết quả nào không
-        if ($search->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy kết quả nào'
-            ], Response::HTTP_NOT_FOUND);
-        }
-
         return response()->json($search, Response::HTTP_OK); // Trả về kết quả tìm kiếm
     }
 
@@ -115,12 +107,7 @@ class UserController extends Controller
         $id = User::create($data);
 
         // Trả về phản hồi JSON với đối tượng vừa tạo
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Thêm người dùng thành công !!!',
-            // Trả về đối tượng, bao gồm cả id
-            'data' => $id
-        ], Response::HTTP_CREATED);
+        return response()->json('', 200);
     }
 
 
@@ -230,22 +217,22 @@ class UserController extends Controller
         // Tải lại dữ liệu người dùng
         $user->refresh();
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Cập nhật thành công!!!',
-            'data' => $user
-        ], Response::HTTP_OK);
+        return response()->json('', 200);
     }
 
     public function destroy($id)
     {
-        $id = User::query()->find($id);
-        if ($id) {
-            $id->delete();
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Xóa thành công !!!'
-            ], Response::HTTP_OK);
+        $user = User::find($id);
+        if ($user) {
+            try {
+                $user->delete();
+                return response()->json('', 200);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Có lỗi xảy ra khi xóa bản ghi: ' . $e->getMessage()
+                ], Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
         }
 
         return response()->json([

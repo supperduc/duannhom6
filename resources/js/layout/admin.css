@@ -12,3 +12,8 @@
 .custom-table .ant-table-tbody>tr:last-child>td {
   border-bottom: 1px solid #f0f0f0;
 }
+
+/* Giữ nguyên màu cho nút trước và sau */
+.ant-pagination-item-link {
+  color: white !important; /* Màu cho nút trước và sau */
+}

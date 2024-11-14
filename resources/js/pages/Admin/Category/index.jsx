@@ -3,7 +3,6 @@ import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
 import { Button, Col, Form, Input, Modal, Popconfirm, Row, Table } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import './style.css';
 
 function index() {
     const [form] = Form.useForm();
@@ -11,6 +10,7 @@ function index() {
     const [isEdit, setIsEdit] = useState(undefined);
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState('');
     const [confirmLoading, setConfimrLoading] = useState(false);
 
     const fetchCate = async () => {
@@ -118,7 +118,7 @@ function index() {
                                 let { status } = isEdit ? await axios.post(`/api/category/${isEdit}`, values) : await axios.post(`/api/category`, values);
                                 if (status == 200) {
                                     fetchCate();
-                                    setIsEdit(false)
+                                    setIsEdit(undefined)
                                     setOpen(false);
                                     setConfimrLoading(false);
                                     form.resetFields();
@@ -162,6 +162,13 @@ function index() {
                 </div>
             </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
+                <div className="d-flex w-30">
+                    <ConfigFormAdmin>
+                        <Input size="large" onChange={(event) => {
+                            setSearch(event.target.value)
+                        }} placeholder="Search by name or slug" />
+                    </ConfigFormAdmin>
+                </div>
                 <div className="card-body px-0 pt-7 pb-0" style={{ backgroundColor: '#1f261d' }}>
                     <ConfigTableAdmin>
                         <Table
