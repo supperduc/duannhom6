@@ -59,10 +59,6 @@ Route::prefix('/users')->group(function () {
     Route::delete('/{id}', [UserController::class, 'destroy']);
     // Route khôi phục bản ghi khi xóa mềm
     Route::patch('/restore/{id}', [UserController::class, 'restore']);
-    // Lọc theo trạng thái
-    Route::get('/filter/status', [UserController::class, 'filterByStatus']);
-    // Lọc theo chức vụ (role)
-    Route::get('/filter/role', [UserController::class, 'filterByRole']);
 });
 
 //TODO: API điểm thưởng
@@ -78,10 +74,6 @@ Route::post('posts/{id}', [PostsController::class, 'update']);
 
 // TODO: API Quản lí bình luận
 Route::prefix('/reviews')->group(function () {
-    // Lọc theo số sao
-    Route::get('/filter/star', [ReviewsController::class, 'filterByStar']);
-    // Lọc theo sản phẩm
-    Route::get('/filter/pro', [ReviewsController::class, 'filterByPro']);
     Route::get('/', [ReviewsController::class, 'index']);
     Route::get('reviews/{id}', [ReviewsController::class, 'show']);
     Route::middleware(['auth:sanctum'])->group(function () {

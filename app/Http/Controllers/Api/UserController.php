@@ -15,12 +15,57 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        // Lấy danh sách tài khoản ngoại trừ tài khoản có role là admin
-        $users = User::where('role', '!=', 'admin')->get();
-        // Trả về danh sách tài khoản
-        return response()->json($users, Response::HTTP_OK);
-    }
+        $key = $request->input('key');        // Lấy từ khóa tìm kiếm
+        $status = $request->input('status');  // Lấy trạng thái tìm kiếm
+        $role = $request->input('role');      // Lấy vai trò tìm kiếm
 
+        // Loại bỏ admin khỏi truy vấn
+        $query = User::where('role', '!=', 'admin'); // Chỉ tìm kiếm người dùng không phải admin
+
+        // Tạo thông báo tìm kiếm
+        $message = "Kết quả tìm kiếm ";
+
+        // Tìm kiếm theo từ khóa
+        if ($key) {
+            $query->where(function ($q) use ($key) {
+                $q->where('name', 'LIKE', "%{$key}%")
+                    ->orWhere('email', 'LIKE', "%{$key}%")
+                    ->orWhere('phone', 'LIKE', "%{$key}%")
+                    ->orWhere('address', 'LIKE', "%{$key}%");
+            });
+            $message .= "với từ khóa '{$key}' ";
+        }
+
+        // Lọc theo trạng thái
+        if ($status) {
+            $query->where('status', $status);
+            $message .= "với trạng thái '{$status}' ";
+        }
+
+        // Lọc theo vai trò
+        if ($role) {
+            $query->where('role', $role);
+            $message .= "với vai trò '{$role}' ";
+        }
+
+        // Thực hiện truy vấn và lấy kết quả
+        $search = $query->get();
+
+        // Kiểm tra nếu không tìm thấy người dùng nào
+        if ($search->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy người dùng nào với điều kiện đã thực hiện.'
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        // Trả về kết quả tìm kiếm
+        return response()->json([
+            'status' => true,
+            'message' => $message,
+            'data' => $search
+        ], Response::HTTP_OK);
+    }
 
     public function store(Request $request)
     {
@@ -243,82 +288,5 @@ class UserController extends Controller
             'status' => false,
             'message' => 'Không tìm thấy bản ghi tương ứng'
         ],  Response::HTTP_NOT_FOUND);
-    }
-
-    // Chức năng tìm kiếm
-    public function search(Request $request)
-    {
-        $query = $request->input('key');  // Lấy từ khóa tìm kiếm
-        // Tìm kiếm theo từ khóa
-        $search = User::where('name',  'LIKE', "%{$query}%")
-            ->orwhere('email', 'LIKE', "%{$query}%")
-            ->orwhere('status', 'LIKE', "%{$query}%")
-            ->orwhere('role', 'LIKE', "%{$query}%")
-            ->get();
-        // Kiểm tra xem có kết quả nào không
-        if ($search->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy kết quả nào'
-            ], Response::HTTP_NOT_FOUND);
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Kết quả tìm kiếm',
-            'data' => $search
-        ], Response::HTTP_OK);
-    }
-
-    // Chức năng lọc người dùng theo trạng thái
-    public function filterByStatus(Request $request)
-    {
-        // Lấy giá trị số sao từ input
-        $starStatus = $request->input('status');
-
-        // Tìm tất cả người dùng theo trạng thái ngoại trừ admin
-        $status = User::where('status', $starStatus)
-            ->where('role', '!=', 'admin')
-            ->get();
-
-        // Lọc theo trạng thái
-        if ($status->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy người dùng nào có trạng thái' . $starStatus
-            ], Response::HTTP_NOT_FOUND);
-        }
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Kết quả lọc theo trạng thái ' . $starStatus . ' là',
-            'data' => $status
-        ], 200);
-    }
-
-    // Chức năng lọc người dùng theo chức vụ (role)
-    public function filterByRole(Request $request)
-    {
-        // Lấy giá trị số sao từ input
-        $starRole = $request->input('role');
-
-        // Tìm tất cả người dùng theo chức vụ
-        $role = User::where('role', $starRole)
-            ->where('role', '!=', 'admin')
-            ->get();
-
-        // Lọc theo chức vụ
-        if ($role->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy người dùng nào có chức vụ' . $starRole
-            ], Response::HTTP_NOT_FOUND);
-        }
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Kết quả lọc theo chức vụ ' . $starRole . ' là',
-            'data' => $role
-        ], 200);
     }
 }
