@@ -76,7 +76,7 @@ class VoucherController extends Controller
         [
             'discount_code' => 'LIKE',
             'percent' => 'LIKE',
-            'status' => '=',
+            'status' => 'LIKE',
             'limit' => 'LIKE',
             'product_ids' => 'LIKE',
             'user_ids' => 'LIKE',
@@ -147,7 +147,7 @@ class VoucherController extends Controller
             $listVoucher = $query->get();
         }
 
-        return response()->json(['message' => 'Danh sách voucher sau khi lọc', 'data'=>$listVoucher],200);
+        return response()->json($listVoucher,200);
     }
 
     //show-voucher

@@ -20,7 +20,7 @@ class ProductController extends Controller
             'name' => 'LIKE',
             'product_code' => 'LIKE',
             'is_hot' => 'LIKE',
-            'status' => '=',
+            'status' => 'LIKE',
             'category_id' => '=',
             'brand_id' => '=',
         ];
@@ -86,7 +86,7 @@ class ProductController extends Controller
         //     }
         // }
 
-        return response()->json(['message' => 'Danh sách sản phẩm sau khi lọc', 'data'=>$listProduct],200);
+        return response()->json($listProduct,200);
     }
 
     //random_product-code
