@@ -44,7 +44,7 @@ class VoucherController extends Controller
         // Thêm dữ liệu vào bảng vouchers
         $voucher = Voucher::create($data);
 
-        return response()->json($voucher);
+        return response()->json($voucher,200);
     }
 
 //     create ngắn gọn
@@ -154,7 +154,7 @@ class VoucherController extends Controller
     public function show($id)
     {
         $voucher = Voucher::findOrFail($id);
-        return response()->json($voucher);
+        return response()->json($voucher,200);
     }
     //update-voucher
 
@@ -163,7 +163,7 @@ class VoucherController extends Controller
         $voucher = Voucher::findOrFail($id);
         $voucher->update($request->all());
 
-        return response()->json($voucher);
+        return response()->json($voucher,200);
     }
 
     //delete-voucher
@@ -172,7 +172,7 @@ class VoucherController extends Controller
         $voucher = Voucher::findOrFail($id);
         $voucher->delete();
 
-        return response()->json($voucher);
+        return response()->json($voucher,200);
     }
     //danh sách các voucher mà một người dùng sở hữu khi họ mua sản phẩm và nhập voucher
     public function getUserVouchers()
@@ -183,7 +183,7 @@ class VoucherController extends Controller
         $vouchers = Voucher::whereHas('users', function ($query) use ($user_id) {
             $query->where('user_id', $user_id);
         })->get();
-        return response()->json($vouchers);
+        return response()->json($vouchers,200);
     }
     //apply-voucher
     // public function applyVoucher(Request $request, $productId)

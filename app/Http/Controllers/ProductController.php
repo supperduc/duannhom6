@@ -139,7 +139,7 @@ class ProductController extends Controller
 
 
 
-        return response()->json($product->load('variants', 'category', 'brand'));
+        return response()->json($product->load('variants', 'category', 'brand'),200);
     }
 
     //update-product
@@ -211,7 +211,7 @@ class ProductController extends Controller
         ];
         $product->update($data);
 
-        return response()->json($product->load('variants', 'category', 'brand'));
+        return response()->json($product->load('variants', 'category', 'brand'),200);
     }
 
     //delete-product
@@ -242,7 +242,7 @@ class ProductController extends Controller
         $product->delete();
     }
 
-    return response()->json($product);
+    return response()->json($product,200);
 }
 
 
@@ -271,7 +271,7 @@ class ProductController extends Controller
         }
     }
 
-    return response()->json($product);
+    return response()->json($product,200);
 }
 
 }
