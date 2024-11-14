@@ -14,26 +14,41 @@ class ProductController extends Controller
     public function listProduct(Request $request)
     {
         $query = Product::with('variants', 'category', 'brand');
+        // Áp dụng các bộ lọc
+        $filters =
+        [
+            'name' => 'LIKE',
+            'product_code' => 'LIKE',
+            'is_hot' => 'LIKE',
+            'status' => '=',
+            'category_id' => '=',
+            'brand_id' => '=',
+        ];
+        foreach ($filters as $key => $operator) {
+            if ($request->has($key)) {
+                $query->where($key, $operator, '%' . $request->$key . '%');
+            }
+        }
         //tìm kiếm theo name
-        if ($request->has('name')) {
-            $query->where('name', 'LIKE', '%' . $request->name . '%');
-        }
+        // if ($request->has('name')) {
+        //     $query->where('name', 'LIKE', '%' . $request->name . '%');
+        // }
         //tìm kiếm theo product_code
-        if ($request->has('product_code')) {
-            $query->where('product_code', 'LIKE', '%' . $request->product_code . '%');
-        }
+        // if ($request->has('product_code')) {
+        //     $query->where('product_code', 'LIKE', '%' . $request->product_code . '%');
+        // }
         // Lọc theo khoảng giá
         if ($request->has('price_min') && $request->has('price_max')) {
             $query->whereBetween('price', [$request->price_min, $request->price_max]);
         }
         //tìm kiếm theo is_hot
-        if ($request->has('is_hot')) {
-            $query->where('is_hot', 'LIKE', '%' . $request->is_hot . '%');
-        }
+        // if ($request->has('is_hot')) {
+        //     $query->where('is_hot', 'LIKE', '%' . $request->is_hot . '%');
+        // }
         //tìm kiếm theo status
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
-        }
+        // if ($request->has('status')) {
+        //     $query->where('status', $request->status);
+        // }
         // // Lọc theo created_at
         // if ($request->has('created_from') && $request->has('created_to')) {
         //     $query->whereBetween('created_at', [$request->created_from, $request->created_to]);
@@ -43,13 +58,13 @@ class ProductController extends Controller
         //     $query->whereBetween('updated_at', [$request->updated_from, $request->updated_to]);
         // }
         //lọc theo category_id
-        if ($request->has('category_id')) {
-            $query->where('category_id', $request->category_id);
-        }
+        // if ($request->has('category_id')) {
+        //     $query->where('category_id', $request->category_id);
+        // }
         //lọc theo brand_id
-        if ($request->has('brand_id')) {
-            $query->where('brand_id', $request->brand_id);
-        }
+        // if ($request->has('brand_id')) {
+        //     $query->where('brand_id', $request->brand_id);
+        // }
         //phân trang
         // Kiểm tra tham số page
         if ($request->has('page') && $request->page > 0) {
@@ -71,7 +86,7 @@ class ProductController extends Controller
         //     }
         // }
 
-        return response()->json($listProduct);
+        return response()->json(['message' => 'Danh sách sản phẩm sau khi lọc', 'data'=>$listProduct],200);
     }
 
     //random_product-code

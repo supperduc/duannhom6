@@ -71,18 +71,33 @@ class VoucherController extends Controller
     {
 
         $query = Voucher::with('products','users');
-        //lọc theo discount_code
-        if ($request->has('discount_code')) {
-            $query->where('discount_code', 'LIKE', '%' . $request->discount_code . '%');
+        // Áp dụng các bộ lọc
+        $filters =
+        [
+            'discount_code' => 'LIKE',
+            'percent' => 'LIKE',
+            'status' => '=',
+            'limit' => 'LIKE',
+            'product_ids' => 'LIKE',
+            'user_ids' => 'LIKE',
+        ];
+        foreach ($filters as $key => $operator) {
+            if ($request->has($key)) {
+                $query->where($key, $operator, '%' . $request->$key . '%');
+            }
         }
-        //lọc theo percent
-        if ($request->has('percent')) {
-            $query->where('percent', 'LIKE', '%' . $request->percent . '%');
-        }
+        // //lọc theo discount_code
+        // if ($request->has('discount_code')) {
+        //     $query->where('discount_code', 'LIKE', '%' . $request->discount_code . '%');
+        // }
+        // //lọc theo percent
+        // if ($request->has('percent')) {
+        //     $query->where('percent', 'LIKE', '%' . $request->percent . '%');
+        // }
         //lọc theo status
-        if ($request->has('status')) {
-            $query->where('status', $request->status );
-        }
+        // if ($request->has('status')) {
+        //     $query->where('status', $request->status );
+        // }
         // //lọc theo start_date
         // if ($request->has('start_date')) {
         //     $query->where('start_date','LIKE','%' . $request->start_date . '%');
@@ -93,13 +108,13 @@ class VoucherController extends Controller
         // }
 
         //lọc theo limit
-        if ($request->has('limit')) {
-            $query->where('limit', 'LIKE', '%' . $request->limit . '%');
-        }
-        //lọc theo product_ids
-        if ($request->has('product_ids')) {
-            $query->where('product_ids', 'LIKE', '%' . $request->product_ids . '%');
-        }
+        // if ($request->has('limit')) {
+        //     $query->where('limit', 'LIKE', '%' . $request->limit . '%');
+        // }
+        // //lọc theo product_ids
+        // if ($request->has('product_ids')) {
+        //     $query->where('product_ids', 'LIKE', '%' . $request->product_ids . '%');
+        // }
         // if ($request->has('product_ids')) {
         //     $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
         //     $query->where('product_ids', $productIds);
@@ -110,9 +125,9 @@ class VoucherController extends Controller
         //     $query->whereJsonContains('product_ids', $productIds); }
 
         //lọc theo user_ids
-        if ($request->has('user_ids')) {
-            $query->where('user_ids', 'LIKE', '%' . $request->user_ids . '%');
-        }
+        // if ($request->has('user_ids')) {
+        //     $query->where('user_ids', 'LIKE', '%' . $request->user_ids . '%');
+        // }
         // if ($request->has('user_ids')) {
         //     $userIds = explode(',', $request->user_ids); // Chuyển đổi chuỗi thành mảng
         //     $query->where('user_ids', $userIds);
@@ -132,7 +147,7 @@ class VoucherController extends Controller
             $listVoucher = $query->get();
         }
 
-        return response()->json($listVoucher);
+        return response()->json(['message' => 'Danh sách voucher sau khi lọc', 'data'=>$listVoucher],200);
     }
 
     //show-voucher

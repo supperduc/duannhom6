@@ -2,46 +2,68 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+    protected $dates = ['deleted_at'];
+
     protected $fillable = [
+        'user_code',
         'name',
         'email',
+        'phone',
+        'image',
+        'address',
         'password',
+        'status',
+        'role',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
-    // public function voucher() {
-    //     return $this->hasMany(Voucher::class,'user_ids');
+
+
+    //   Kiểm tra vai trò của người dùng.
+
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isEmployee()
+    {
+        return $this->role === 'employee';
+    }
+
+    public function isUser()
+    {
+        return $this->role === 'user';
+    }
+
+    // Tạo quan hệ tới bảng review để truyền dữ liệu
+    // public function review()
+    // {
+    //     return $this->hasMany(Reviews::class);
+    // }
+
+
+    // //   Quan hệ với Cart: Mỗi người dùng có thể có nhiều sản phẩm trong giỏ hàng.
+
+    // public function cartItems()
+    // {
+    //     return $this->hasMany(Cart::class);
     // }
 }
