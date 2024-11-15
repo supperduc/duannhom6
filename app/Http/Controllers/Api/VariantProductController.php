@@ -11,49 +11,38 @@ class VariantProductController extends Controller
 {
     // Lấy danh sách tất cả biến thể
     public function index(Request $request)
-    {
-        // Khởi tạo query builder cho VariantProduct
-        $query = VariantProduct::query();
+{
+    $query = VariantProduct::query();
 
-        // Áp dụng điều kiện lọc nếu có tham số truy vấn
-        if ($request->has('sale_price')) {
-            $query->where('sale_price', $request->input('sale_price'));
-        }
-
-        if ($request->has('quantity')) {
-            $query->where('quantity', $request->input('quantity'));
-        }
-
-        if ($request->has('stock')) {
-            $query->where('stock', $request->input('stock'));
-        }
-
-        if ($request->has('color')) {
-            $query->where('color', $request->input('color'));
-        }
-
-        if ($request->has('sizes')) {
-            $query->where('sizes', $request->input('sizes'));
-        }
-
-        if ($request->has('product_id')) {
-            $query->where('product_id', $request->input('product_id'));
-        }
-
-        // Thực thi query và lấy kết quả
-        $variants = $query->get();
-
-        // Trả về kết quả dưới dạng JSON
-        return response()->json([
-            'message' => 'Danh sách biến thể sau khi lọc',
-            'data' => $variants
-        ], 200);
+    // Kiểm tra xem có truyền tham số `key` hay không
+    if ($request->has('key')) {
+        $key = $request->input('key');
+        $query->where(function ($q) use ($key) {
+            $q->where('sale_price', 'LIKE', '%' . $key . '%')
+              
+              ->orWhere('stock', 'LIKE', '%' . $key . '%')
+              ->orWhere('color', 'LIKE', '%' . $key . '%')
+              ->orWhere('sizes', 'LIKE', '%' . $key . '%')
+              ->orWhere('product_id', 'LIKE', '%' . $key . '%');
+        });
     }
+
+    // Lấy dữ liệu sau khi áp dụng filter
+    $variants = $query->get();
+
+    // Trả về kết quả JSON
+    return response()->json([
+        'message' => 'Danh sách biến thể sau khi tìm kiếm',
+        'data' => $variants
+    ], 200);
+}
+
     
     // Thêm biến thể mới
     public function store(Request $request)
     {
         $imagePath = null;
+        
 
         // Kiểm tra nếu có file ảnh
         if ($request->hasFile('image')) {
@@ -78,7 +67,7 @@ class VariantProductController extends Controller
 
         ); // Tạo biến thể mới với các dữ liệu đã xử lý
 
-        return response()->json($variant, 201); // Trả về dữ liệu biến thể mới cùng thông báo thành công
+        return response()->json($variant, 200); // Trả về dữ liệu biến thể mới cùng thông báo thành công
     }
 
 
