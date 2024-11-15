@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class VariantProduct extends Model
 {
     use HasFactory;
+    protected $table = "variant_products";
     protected $fillable = [
         'id',
         'image',
@@ -15,7 +16,10 @@ class VariantProduct extends Model
         'quantity',
         'stock',
         'color',
-        'sizes',
-        'product_id',
+        'size',
+        'product_id'
+
     ];
+    public function product() {
+        return $this->belongsTo(Product::class); }
 }

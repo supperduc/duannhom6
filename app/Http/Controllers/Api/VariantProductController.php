@@ -22,7 +22,7 @@ class VariantProductController extends Controller
               
               ->orWhere('stock', 'LIKE', '%' . $key . '%')
               ->orWhere('color', 'LIKE', '%' . $key . '%')
-              ->orWhere('sizes', 'LIKE', '%' . $key . '%')
+              ->orWhere('size', 'LIKE', '%' . $key . '%')
               ->orWhere('product_id', 'LIKE', '%' . $key . '%');
         });
     }
@@ -60,7 +60,7 @@ class VariantProductController extends Controller
                 'sale_price' => $request->sale_price,
                 'stock' => $request->stock,
                 'color' => $request->color,
-                'sizes' => $request->sizes,
+                'size' => $request->size,
                 'product_id' => $request->product_id,
 
             ]
@@ -109,7 +109,7 @@ class VariantProductController extends Controller
         $variant->sale_price = $request->sale_price;
         $variant->stock = $request->stock;
         $variant->color = $request->color;
-        $variant->sizes = $request->sizes;
+        $variant->size = $request->size;
         $variant->product_id = $request->product_id;
 
         $variant->save(); // Lưu lại biến thể đã cập nhật
