@@ -72,6 +72,7 @@ const ProductDetail = () => {
   const fetchProduct = async (id) => {
     try {
       const { data } = await axios.get(`/api/products/details/${id}`);
+      console.log(data)
       setProduct(data);
       return data;
     } catch (error) {

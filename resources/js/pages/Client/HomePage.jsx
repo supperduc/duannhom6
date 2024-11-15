@@ -82,6 +82,7 @@ function HomePage() {
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
+        console.log(data)
         setProducts(data)
         setLoading(false)
       } catch (error) {
@@ -331,7 +332,7 @@ function HomePage() {
                               }
                             }} className='hover-zoom-in d-block' title={item?.name}>
                               <img
-                                src={`/storage/${item?.image}`}
+                                src={`/storage/${item?.image[0]}`}
                                 className='img-fluid w-100'
                                 alt={item.name}
                                 style={{ width: 258, height: 258 }}
@@ -518,7 +519,7 @@ function HomePage() {
                             }
                           }} className='hover-zoom-in d-block' title={item.name}>
                             <img
-                              src={`/storage/${item.image}`}
+                              src={`/storage/${item.image[0]}`}
                               className='img-fluid w-100'
                               alt={item.image}
                               style={{ width: 258, height: 258 }}
