@@ -17,7 +17,7 @@ class VariantProduct extends Model
         'stock',
         'color',
         'size',
-        'product_id'
+        'product_id',
 
     ];
     public function product() {

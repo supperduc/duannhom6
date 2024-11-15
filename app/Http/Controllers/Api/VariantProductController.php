@@ -73,10 +73,17 @@ class VariantProductController extends Controller
 
     public function findByProductId($id)
     {
+        // Tìm tất cả các bản ghi có product_id tương ứng
         $variants = VariantProduct::where('product_id', $id)->get();
+
+        // Kiểm tra nếu không tìm thấy bản ghi nào
+        if ($variants->isEmpty()) {
+            return response()->json(['message' => 'No variants found for this product ID.'], 404);
+        }
+
+        // Trả về kết quả dưới dạng JSON
         return response()->json($variants);
     }
-
     // Lấy thông tin biến thể theo ID
     public function show($id)
     {
