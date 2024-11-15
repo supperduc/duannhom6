@@ -156,45 +156,74 @@ class ProductController extends Controller
         // Kiểm tra và chuyển đổi trường 'image' thành mảng nếu nó là chuỗi JSON
         if (is_string($product->image)) {
             $paths = json_decode($product->image, true);
-        }
-             else { $paths = $product->image; // Nếu đã là mảng, không cần chuyển đổi
-                }
+        } else {
+            $paths = is_array($product->image) ? $product->image : []; // Nếu đã là mảng hoặc null, không cần chuyển đổi
+            }
+
+
 
         // Khởi tạo mảng mới để lưu các đường dẫn ảnh
         $newPaths = is_array($paths) ? $paths :[];
 
+        // Xóa các ảnh cũ nếu có
+        foreach ($newPaths as $oldPath) {
+            Storage::disk('public')->delete($oldPath);
+        }
+        // Khởi tạo lại mảng newPaths sau khi xóa ảnh cũ
+        $newPaths = [];
+
         // Kiểm tra và lưu trữ ảnh mới nếu có
         if ($request->hasFile('image')) {
 
-            // Lấy chỉ số của ảnh cần thay thế
-            $replaceIndex = $request->input('replace_index');
-            foreach ($request->file('image') as $index => $file) {
-                //tên tệp mới
+            foreach ($request->file('image') as $file) {
+                // Tạo tên tệp mới
                 $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-
-                if (isset($replaceIndex[$index]) && isset($newPaths[$replaceIndex[$index]])) {
-
-
-                    // Kiểm tra xem ảnh mới có trùng tên với ảnh cũ không
-                    if (basename($newPaths[$replaceIndex[$index]]) !== $newname) {
-                        // Xóa ảnh cũ
-                        Storage::disk('public')->delete($newPaths[$replaceIndex[$index]]);
-                    }
-
-                    // Tạo tệp mới
-                    $path = $file->storeAs('imgs', $newname, 'public');
-
-                    // Thay thế ảnh cũ bằng ảnh mới
-                    $newPaths[$replaceIndex[$index]] = $path;
-                } else {
-
-                    // Thêm ảnh mới nếu giá trị null hoặc không có chỉ số thay thế
-
-                    $path = $file->storeAs('imgs', $newname, 'public');
-                    $newPaths[] = $path;
-                }
+                // Lưu trữ ảnh mới
+                $path = $file->storeAs('imgs', $newname, 'public');
+                 // Thêm đường dẫn ảnh mới vào mảng
+                $newPaths[] = $path;
             }
         }
+        if (!$request->hasFile('image')) {
+            foreach ($newPaths as $oldPath) {
+                Storage::disk('public')->delete($oldPath);
+            } $newPaths = [];
+        }
+        // // Kiểm tra và chuyển đổi trường 'image' thành mảng nếu nó là chuỗi JSON
+        // if (is_string($product->image)) {
+        //     $paths = json_decode($product->image, true);
+        // }
+        //      else { $paths = $product->image; // Nếu đã là mảng, không cần chuyển đổi
+        //         }
+            // // Lấy chỉ số của ảnh cần thay thế
+            // $replaceIndex = $request->input('replace_index');
+            // foreach ($request->file('image') as $index => $file) {
+            //     //tên tệp mới
+            //     $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+
+            //     if (isset($replaceIndex[$index]) && isset($newPaths[$replaceIndex[$index]])) {
+
+
+            //         // Kiểm tra xem ảnh mới có trùng tên với ảnh cũ không
+            //         if (basename($newPaths[$replaceIndex[$index]]) !== $newname) {
+            //             // Xóa ảnh cũ
+            //             Storage::disk('public')->delete($newPaths[$replaceIndex[$index]]);
+            //         }
+
+            //         // Tạo tệp mới
+            //         $path = $file->storeAs('imgs', $newname, 'public');
+
+            //         // Thay thế ảnh cũ bằng ảnh mới
+            //         $newPaths[$replaceIndex[$index]] = $path;
+            //     } else {
+
+            //         // Thêm ảnh mới nếu giá trị null hoặc không có chỉ số thay thế
+
+            //         $path = $file->storeAs('imgs', $newname, 'public');
+            //         $newPaths[] = $path;
+            //     }
+            // }
+        // }
         $data = [
             'name' => $request->name,
             'product_code' => $request->product_code,
