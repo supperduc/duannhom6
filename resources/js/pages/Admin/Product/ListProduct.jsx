@@ -26,7 +26,7 @@ function ListProduct() {
 
     const handleDelete = (id) => {
         axios
-            .delete(`/api/products/delete/${id}`)
+            .delete(`/api/products/delete-product/${id}`)
             .then((response) => {
                 // Handle successful deletion, e.g., update the product list
                 setProducts(products.filter((product) => product.id !== id));
@@ -152,9 +152,9 @@ function ListProduct() {
                                                 okText="Yes"
                                                 cancelText="No"
                                             >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                            <i className="fa-solid fa-trash me-2"></i>
-                                                            Delete
+                                                <button className="btn btn-sm btn-outline-danger">
+                                                    <i className="fa-solid fa-trash me-1"></i>
+                                                    Delete
                                                 </button>
                                             </Popconfirm>
                                         </div>

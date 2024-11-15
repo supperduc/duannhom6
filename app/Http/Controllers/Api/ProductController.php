@@ -11,11 +11,10 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    //list-product
+
     public function listProduct(Request $request)
     {
         $query = Product::with('variants', 'category', 'brand');
-        //tìm kiếm theo name
         if ($request->has('name')) {
             $query->where('name', 'LIKE', '%' . $request->name . '%');
         }
@@ -47,7 +46,7 @@ class ProductController extends Controller
         if ($request->has('category_id')) {
             $query->where('category_id', $request->category_id);
         }
-        //lọc theo brand_id
+        //lọc theo category_id
         if ($request->has('brand_id')) {
             $query->where('brand_id', $request->brand_id);
         }
@@ -57,6 +56,7 @@ class ProductController extends Controller
         } else $listProduct = $query->get();
         return response()->json($listProduct);
     }
+    //list-product
 
     protected function generateRandomProductCode()
     {
@@ -68,32 +68,20 @@ class ProductController extends Controller
         }
         return $randomString;
     }
-    //add-product
+    //random_product-code
     public function addProduct(Request $request)
     {
-
-        // Khởi tạo mảng $paths để lưu trữ đường dẫn các ảnh
-        $paths = [];
-
-        // Kiểm tra và lưu trữ ảnh mới nếu có
+        $path = null;
         if ($request->hasFile('image')) {
-            foreach ($request->file('image') as $file) {
-                // Tạo tên tệp mới
-                $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('imgs', $newname, 'public');
-                $paths[] = $path; // Thêm đường dẫn ảnh vào mảng
-            }
+            $img = $request->file('image');
+            $newname = time() . '.' . $img->getClientOriginalExtension();
+            $path = $img->storeAs('imgs', $newname, 'public');
         }
-
-
-        // Tạo mã sản phẩm ngẫu nhiên
         $productCode = $this->generateRandomProductCode();
-
-        // Tạo mảng dữ liệu sản phẩm
         $data = [
             'name' => $request->name,
             'product_code' => $productCode,
-            'image' => $paths,
+            'image' => $path,
             'price' => $request->price,
             'is_hot' => $request->is_hot,
             'status' => $request->status,
@@ -115,23 +103,13 @@ class ProductController extends Controller
 
     // Chỉ sửa các ảnh cần sửa và giữ nguyên các ảnh khác.
 
-    // Khi giá trị null, có thể thêm được ảnh mới vào
     public function updateProduct($id, Request $request)
     {
 
 
         $product = Product::find($id);
-        // Kiểm tra và chuyển đổi trường 'image' thành mảng nếu nó là chuỗi JSON
-        if (is_string($product->image)) {
-            $paths = json_decode($product->image, true);
-        }
-             else { $paths = $product->image; // Nếu đã là mảng, không cần chuyển đổi
-                }
+        $path = $product->image;
 
-        // Khởi tạo mảng mới để lưu các đường dẫn ảnh
-        $newPaths = is_array($paths) ? $paths :[];
-
-        // Kiểm tra và lưu trữ ảnh mới nếu có
         if ($request->hasFile('image')) {
 
             // Lấy chỉ số của ảnh cần thay thế
@@ -179,10 +157,10 @@ class ProductController extends Controller
         ];
         $product->update($data);
 
-        return response()->json($product->load('variants', 'category', 'brand'));
+        return response()->json($product->load('variants', 'category'));
     }
+    //update-product
 
-    //delete-product
     public function delete($id, Request $request)
 {
     $product = Product::find($id);
@@ -217,7 +195,6 @@ class ProductController extends Controller
 
 
 
-    //details-product
     public function getProductDetails($id)
 {
     $product = Product::with('variants', 'category', 'brand')->find($id);
