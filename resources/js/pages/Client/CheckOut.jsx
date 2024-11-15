@@ -76,7 +76,7 @@ const CheckOut = () => {
             </Button>,
             <Button
               key="details"
-              onClick={() => nav(`order/detail/${orderId.id}`)}
+              onClick={() => nav(`/order/detail/${orderId.id}`)}
             >
               Xem chi tiết đơn hàng
             </Button>,
