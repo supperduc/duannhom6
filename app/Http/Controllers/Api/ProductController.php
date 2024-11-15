@@ -18,7 +18,31 @@ class ProductController extends Controller
         if ($request->has('name')) {
             $query->where('name', 'LIKE', '%' . $request->name . '%');
         }
-        //tìm kiếm theo name
+        //tìm kiếm theo product_code
+        if ($request->has('product_code')) {
+            $query->where('product_code', 'LIKE', '%' . $request->product_code . '%');
+        }
+        // Lọc theo khoảng giá
+        if ($request->has('price_min') && $request->has('price_max')) {
+            $query->whereBetween('price', [$request->price_min, $request->price_max]);
+        }
+        //tìm kiếm theo is_hot
+        if ($request->has('is_hot')) {
+            $query->where('is_hot', 'LIKE', '%' . $request->is_hot . '%');
+        }
+        //tìm kiếm theo status
+        if ($request->has('status')) {
+            $query->where('status', $request->status);
+        }
+        // // Lọc theo created_at
+        // if ($request->has('created_from') && $request->has('created_to')) {
+        //     $query->whereBetween('created_at', [$request->created_from, $request->created_to]);
+        // }
+        // // Lọc theo updated_at
+        // if ($request->has('updated_from') && $request->has('updated_to')) {
+        //     $query->whereBetween('updated_at', [$request->updated_from, $request->updated_to]);
+        // }
+        //lọc theo category_id
         if ($request->has('category_id')) {
             $query->where('category_id', $request->category_id);
         }
@@ -63,14 +87,21 @@ class ProductController extends Controller
             'status' => $request->status,
             'description' => $request->description,
             'short_description' => $request->short_description,
-            'category_id' => $request->category_id
+            'category_id' => $request->category_id,
+            'brand_id' => $request->brand_id
         ];
-
+        //add-data-product
         $product = Product::create($data);
 
-        return response()->json($product, 200);
+
+
+        return response()->json($product->load('variants', 'category', 'brand'));
     }
-    //add-product
+
+    //update-product
+    // Nếu ảnh cũ trùng lặp thì giữ nguyên.
+
+    // Chỉ sửa các ảnh cần sửa và giữ nguyên các ảnh khác.
 
     public function updateProduct($id, Request $request)
     {
@@ -80,26 +111,49 @@ class ProductController extends Controller
         $path = $product->image;
 
         if ($request->hasFile('image')) {
-            Storage::disk('public')->delete($product->image);
-            $image = $request->file('image');
-            $newname = time() . '.' . $image->getClientOriginalExtension();
-            $path = $image->storeAs('images', $newname, 'public');
-        } else {
-            if ($request->hasFile('image')) {
-                $img = $request->file('image');
-                $newname = time() . '.' . $img->getClientOriginalExtension();
-                $path = $img->storeAs('imgs', $newname, 'public');
+
+            // Lấy chỉ số của ảnh cần thay thế
+            $replaceIndex = $request->input('replace_index');
+            foreach ($request->file('image') as $index => $file) {
+                //tên tệp mới
+                $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+
+                if (isset($replaceIndex[$index]) && isset($newPaths[$replaceIndex[$index]])) {
+
+
+                    // Kiểm tra xem ảnh mới có trùng tên với ảnh cũ không
+                    if (basename($newPaths[$replaceIndex[$index]]) !== $newname) {
+                        // Xóa ảnh cũ
+                        Storage::disk('public')->delete($newPaths[$replaceIndex[$index]]);
+                    }
+
+                    // Tạo tệp mới
+                    $path = $file->storeAs('imgs', $newname, 'public');
+
+                    // Thay thế ảnh cũ bằng ảnh mới
+                    $newPaths[$replaceIndex[$index]] = $path;
+                } else {
+
+                    // Thêm ảnh mới nếu giá trị null hoặc không có chỉ số thay thế
+
+                    $path = $file->storeAs('imgs', $newname, 'public');
+                    $newPaths[] = $path;
+                }
             }
         }
         $data = [
             'name' => $request->name,
-            'image' => $path,
+            'product_code' => $request->product_code,
+            'image' => json_encode($newPaths),
             'price' => $request->price,
             'is_hot' => $request->is_hot,
             'status' => $request->status,
             'description' => $request->description,
             'short_description' => $request->short_description,
-            'category_id' => $request->category_id
+            'category_id' => $request->category_id,
+            'brand_id' => $request->brand_id
+
+
         ];
         $product->update($data);
 
@@ -108,26 +162,61 @@ class ProductController extends Controller
     //update-product
 
     public function delete($id, Request $request)
-    {
-        $product = Product::find($id);
-        if ($product) {
-            if ($product->image && Storage::disk('public')->exists($product->image)) {
-                Storage::disk('public')->delete($product->image);
+{
+    $product = Product::find($id);
+    if ($product) {
+        // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
+        if ($product->image && is_string($product->image)) {
+            // Trường hợp image là chuỗi JSON hợp lệ
+            $paths = json_decode($product->image, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($paths)) {
+                // Xóa tất cả các ảnh trong mảng
+                foreach ($paths as $path) {
+                    if (Storage::disk('public')->exists($path)) {
+                        Storage::disk('public')->delete($path);
+                    }
+                }
+            } else {
+                // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
+                if (Storage::disk('public')->exists($product->image)) {
+                    Storage::disk('public')->delete($product->image);
+                }
             }
-            $product->delete();
         }
 
-        return response()->json($product);
+        // Xóa sản phẩm
+        $product->delete();
     }
-    //delete-product
+
+    return response()->json($product);
+}
+
+
+
+
 
     public function getProductDetails($id)
-    {
-        $product = Product::with('variants', 'category')->find($id);
-        if (!$product) {
-            return response()->json(['error' => 'Product not found'], 404);
+{
+    $product = Product::with('variants', 'category', 'brand')->find($id);
+
+    if ($product) {
+        // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
+        if ($product->image && is_string($product->image)) {
+            // Trường hợp image là chuỗi JSON hợp lệ
+            $images = json_decode($product->image, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($images)) {
+                $product->images = $images;
+            } else {
+                // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
+                $product->images = [$product->image];
+            }
+        } else {
+            // Trường hợp không có ảnh hoặc dữ liệu không hợp lệ
+            $product->images = []; // Gán mảng trống cho 'images'
         }
-        return response()->json($product);
     }
-    //details-product
+
+    return response()->json($product);
+}
+
 }

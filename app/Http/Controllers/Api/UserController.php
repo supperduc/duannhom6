@@ -15,11 +15,33 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $query = $request->input('name');
+        $key = $request->input('key');  // Lấy từ khóa tìm kiếm
+        $status = $request->input('status');  // Lấy trạng thái tìm kiếm
+        $role = $request->input('role');  // Lấy vai trò tìm kiếm
 
-        $search = User::where('name', 'LIKE', "%{$query}%")->get();
+        // Tìm kiếm theo từ khóa
+        $query = User::where('role', '!=', 'admin'); // Chỉ tìm kiếm người dùng không phải admin
 
-        return response()->json($search, Response::HTTP_OK);
+        if ($key) {
+            $query->where(function ($q) use ($key) {
+                $q->where('name', 'LIKE', "%{$key}%")
+                    ->orWhere('email', 'LIKE', "%{$key}%")
+                    ->orWhere('phone', 'LIKE', "%{$key}%")
+                    ->orWhere('address', 'LIKE', "%{$key}%");
+            });
+        }
+
+        if ($status) {
+            $query->where('status', $status); // Lọc theo trạng thái
+        }
+
+        if ($role) {
+            $query->where('role', $role); // Lọc theo vai trò
+        }
+
+        $search = $query->get(); // Thực hiện truy vấn
+
+        return response()->json($search, Response::HTTP_OK); // Trả về kết quả tìm kiếm
     }
 
 
@@ -68,7 +90,7 @@ class UserController extends Controller
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $avatarUser = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
         }
@@ -86,25 +108,20 @@ class UserController extends Controller
         $id = User::create($data);
 
         // Trả về phản hồi JSON với đối tượng vừa tạo
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Thêm người dùng thành công !!!',
-            // Trả về đối tượng, bao gồm cả id
-            'data' => $id
-        ], Response::HTTP_CREATED);
+        return response()->json('', 200);
     }
 
 
     public function show($id)
     {
         try {
-            $users = User::query()->find($id);
-            if ($users) {
-                return response()->json($users);
+            $user = User::query()->find($id);
+            if ($user) {
+                return response()->json($user);
             }
             return response()->json([
                 'message' => "Không tìm thấy bản ghi tương ứng"
-            ], Response::HTTP_NOT_FOUND);
+            ], 404);
         } catch (\Throwable $th) {
             return response()->json([
                 'status' => false,
@@ -170,14 +187,15 @@ class UserController extends Controller
         $user_code = $user->user_code;
         $data['user_code'] = $user_code;
 
-        $name = $user->name;
-        $data['name'] = $name;
+        if (!isset($data['name'])) {
+            $data['name'] = $user->name;  // Nếu name không được truyền vào, lấy tên của người dùng hiện tại
+        }
 
         if ($request->hasFile('image')) {
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' . $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $avatarUser = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
 
@@ -200,22 +218,22 @@ class UserController extends Controller
         // Tải lại dữ liệu người dùng
         $user->refresh();
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Cập nhật thành công!!!',
-            'data' => $user
-        ], Response::HTTP_OK);
+        return response()->json('', 200);
     }
 
     public function destroy($id)
     {
-        $id = User::query()->find($id);
-        if ($id) {
-            $id->delete();
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Xóa thành công !!!'
-            ], Response::HTTP_OK);
+        $user = User::find($id);
+        if ($user) {
+            try {
+                $user->delete();
+                return response()->json('', 200);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Có lỗi xảy ra khi xóa bản ghi: ' . $e->getMessage()
+                ], Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
         }
 
         return response()->json([
@@ -240,6 +258,6 @@ class UserController extends Controller
         return response()->json([
             'status' => false,
             'message' => 'Không tìm thấy bản ghi tương ứng'
-        ], Response::HTTP_NOT_FOUND);
+        ],  Response::HTTP_NOT_FOUND);
     }
 }

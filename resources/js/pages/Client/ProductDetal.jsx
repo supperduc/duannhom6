@@ -1,24 +1,22 @@
-import { setCart } from '@/js/redux/cart'
-import { ConfigProvider, Form, InputNumber, notification, Skeleton } from 'antd'
-import axios from 'axios'
-import { useEffect, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { useNavigate, useParams } from 'react-router-dom'
-import Slider from 'react-slick'
+import { setCart } from '@/js/redux/cart';
+import { ConfigProvider, Form, InputNumber, notification, Skeleton } from 'antd';
+import axios from 'axios';
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, useParams } from 'react-router-dom';
+import Slider from 'react-slick';
 
-let dragging = false;
-
-function ProductDetail() {
-  const { id } = useParams()
-  const nav = useNavigate()
-  const dispatch = useDispatch()
-  const themeMode = useSelector(state => state.toggleMode.theme)
-  const [product, setProduct] = useState();
-  const [sameCate, setSameCate] = useState();
-  const [sameBrand, setSameBrand] = useState();
-  const [variants, setVariants] = useState();
-  const [selectedColor, setSelectedColor] = useState();
-  const [selectedSize, setSelectedSize] = useState();
+const ProductDetail = () => {
+  const { id } = useParams();
+  const nav = useNavigate();
+  const dispatch = useDispatch();
+  const themeMode = useSelector(state => state.toggleMode.theme);
+  const [product, setProduct] = useState(null);
+  const [sameCate, setSameCate] = useState([]);
+  const [sameBrand, setSameBrand] = useState([]);
+  const [variants, setVariants] = useState([]);
+  const [selectedColor, setSelectedColor] = useState(null);
+  const [selectedSize, setSelectedSize] = useState(null);
   const [loading, setLoading] = useState(true);
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
 
@@ -65,71 +63,74 @@ function ProductDetail() {
         settings: {
           arrows: false,
           dots: true,
-          slidesToShow: 1
+          slidesToShow: 1,
         }
       }
     ],
-  }
+  };
 
   const fetchProduct = async (id) => {
     try {
-      let { data } = await axios.get(`/api/products/details/${id}`);
+      const { data } = await axios.get(`/api/products/details/${id}`);
       setProduct(data);
-      return data
+      return data;
     } catch (error) {
-      console.log(error)
+      console.error(error);
     }
   };
 
-  const fetchCate = async (id) => {
+  const fetchCate = async (categoryId) => {
     try {
-      let { data } = await axios.get(`/api/products?category_id=${id}`);
-      setSameCate(data.filter(item => item.id != id));
+      const { data } = await axios.get(`/api/products?category_id=${categoryId}`);
+      setSameCate(data.filter(item => item.id !== id));
     } catch (error) {
-      console.log(error)
+      console.error(error);
     }
-  }
+  };
 
-  const fetchBrand = async (id) => {
+  const fetchBrand = async (brandId) => {
     try {
-      let { data } = await axios.get(`/api/products?brand_id=${id}`);
-      setSameBrand(data.filter(item => item.id != id));
-      setLoading(false)
+      const { data } = await axios.get(`/api/products?brand_id=${brandId}`);
+      setSameBrand(data.filter(item => item.id !== id));
+      setLoading(false);
     } catch (error) {
-      console.log(error)
+      console.error(error);
     }
-  }
+  };
 
   const fetchVariant = async (id) => {
     try {
-      let { data } = await axios.get(`/api/variants/product/${id}`)
+      const { data } = await axios.get(`/api/variants/product/${id}`);
       setVariants(data);
-      if (data.length != 0) {
+      if (data.length > 0) {
         setSelectedColor(data[0].id);
-        setSelectedSize(data[0].sizes.split(',')[0])
+        setSelectedSize(data[0].sizes.split(',')[0]);
       }
     } catch (error) {
-      console.log(error)
+      console.error(error);
     }
-  }
+  };
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-    fetchVariant(id);
-    fetchProduct(id).then(data => {
-      fetchCate(data.category_id);
-      fetchBrand(data.brand_id);
-    })
-  }, [id])
+    const loadData = async () => {
+      window.scrollTo(0, 0);
+      await fetchVariant(id);
+      const productData = await fetchProduct(id);
+      if (productData) {
+        fetchCate(productData.category_id);
+        fetchBrand(productData.brand_id);
+      }
+    };
+    loadData();
+  }, [id]);
 
   const addToCartNotifi = () => {
-    api['success']({
+    api.success({
       message: 'Add Success!',
-      description:
-        'The product has been add to your cart!',
-      duration: 1
+      description: 'The product has been added to your cart!',
+      duration: 1,
     });
-  }
+  };
 
   return (
     <>
@@ -179,7 +180,7 @@ function ProductDetail() {
                 <div className="col-md-6 pt-md-0 pt-10">
                   <h1 className="mb-4 pb-2 fs-4">{product?.name}</h1>
                   <p className="d-flex align-items-center mb-6">
-                    <span className="text-body-emphasis fw-bold" style={{fontSize: '35px'}}>{(Number(product?.price) + Number(variants?.find(variant => variant?.id == selectedColor)?.sale_price)).toLocaleString()} đ</span>
+                    <span className="text-body-emphasis fw-bold" style={{ fontSize: '35px' }}>{(Number(product?.price) + Number(variants?.find(variant => variant?.id == selectedColor)?.sale_price)).toLocaleString()} đ</span>
                   </p>
                   <div className="d-flex align-items-center fs-15px mb-6">
                     <p className="mb-0 fw-semibold text-body-emphasis">4.86</p>
@@ -1462,7 +1463,7 @@ function ProductDetail() {
         )}
       </div>
     </>
-  )
-}
+  );
+};
 
-export default ProductDetail
+export default ProductDetail;

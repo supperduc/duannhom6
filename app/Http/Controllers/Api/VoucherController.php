@@ -23,12 +23,48 @@ class VoucherController extends Controller
 
     public function createVoucher(Request $request)
     {
-        $voucher = new Voucher($request->all());
-        $voucher['discount_code'] = $this->generateRandomCode();
-        $voucher->save();
+        // Tạo mã giảm giá ngẫu nhiên
+        $discount_code = $this->generateRandomCode();
+
+        // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
+        $data = [
+            'percent' => $request->input('percent'),
+            'condition' => $request->input('condition'),
+            'status' => $request->input('status'),
+            'start_date' => $request->input('start_date'),
+            'end_date' => $request->input('end_date'),
+            'limit' => $request->input('limit'),
+            'product_ids' => $request->input('product_ids'),
+            'user_ids' => $request->input('user_ids'),
+            'discount_code' => $discount_code,
+            'created_at' => $request->input('created_at'),
+            'updated_at' => $request->input('updated_at')
+        ];
+
+        // Thêm dữ liệu vào bảng vouchers
+        $voucher = Voucher::create($data);
 
         return response()->json($voucher);
     }
+
+//     create ngắn gọn
+//     public function createVoucher(Request $request)
+// {
+//     // Lấy tất cả các giá trị từ request trừ discount_code
+//     $data = $request->except('discount_code');
+
+//     // Tạo mã giảm giá ngẫu nhiên
+//     $discount_code = $this->generateRandomVoucher();
+
+//     // Thêm mã giảm giá vào mảng dữ liệu
+//     $data['discount_code'] = $discount_code;
+
+//     // Tạo đối tượng Voucher
+//     $voucher = Voucher::create($data);
+
+//     return response()->json($voucher);
+// }
+
 
     //list-voucher
     public function listVoucher(Request $request)
@@ -62,9 +98,12 @@ class VoucherController extends Controller
         }
         //lọc theo product_ids
         if ($request->has('product_ids')) {
-            $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
-            $query->where('product_ids', $productIds);
+            $query->where('product_ids', 'LIKE', '%' . $request->product_ids . '%');
         }
+        // if ($request->has('product_ids')) {
+        //     $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
+        //     $query->where('product_ids', $productIds);
+        //  }
         // if ($request->has('product_ids')) {
         //     $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
         //     dd($productIds); // Kiểm tra giá trị của productIds
@@ -72,9 +111,12 @@ class VoucherController extends Controller
 
         //lọc theo user_ids
         if ($request->has('user_ids')) {
-            $userIds = explode(',', $request->user_ids); // Chuyển đổi chuỗi thành mảng
-            $query->where('user_ids', $userIds);
+            $query->where('user_ids', 'LIKE', '%' . $request->user_ids . '%');
         }
+        // if ($request->has('user_ids')) {
+        //     $userIds = explode(',', $request->user_ids); // Chuyển đổi chuỗi thành mảng
+        //     $query->where('user_ids', $userIds);
+        // }
         // Lọc theo start_date
         if ($request->has('start_from') && $request->has('start_to')) {
             $query->whereBetween('start_date', [$request->start_from, $request->start_to]);
@@ -85,7 +127,7 @@ class VoucherController extends Controller
         }
         //phân trang
         if ($request->has('page') && $request->page > 0) {
-            $listVoucher = $query->paginate(10);
+            $listVoucher = $query->paginate(12);
         } else {
             $listVoucher = $query->get();
         }

@@ -34,7 +34,36 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
-    // public function voucher() {
-    //     return $this->hasMany(Voucher::class,'user_ids');
-    // }
+
+    
+    //   Kiểm tra vai trò của người dùng.
+     
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isEmployee()
+    {
+        return $this->role === 'employee';
+    }
+
+    public function isUser()
+    {
+        return $this->role === 'user';
+    }
+
+    // Tạo quan hệ tới bảng review để truyền dữ liệu
+    public function review()
+    {
+        return $this->hasMany(Reviews::class);
+    }
+
+   
+    //   Quan hệ với Cart: Mỗi người dùng có thể có nhiều sản phẩm trong giỏ hàng.
+    
+    public function cartItems()
+    {
+        return $this->hasMany(Cart::class);
+    }
 }

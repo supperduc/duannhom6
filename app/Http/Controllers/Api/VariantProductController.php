@@ -53,8 +53,6 @@ class VariantProductController extends Controller
     // Thêm biến thể mới
     public function store(Request $request)
     {
-
-
         $imagePath = null;
 
         // Kiểm tra nếu có file ảnh

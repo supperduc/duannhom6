@@ -49,21 +49,21 @@ class FavouriteProductsController extends Controller
         ], Response::HTTP_NOT_FOUND);
     }
 
-    public function restore($id)
-    {
-        $favourite = FavouriteProducts::withTrashed()->find($id);
-        if ($favourite) {
-            $favourite->restore();
-            return response()->json([
-                'status' => "success",
-                'message' => 'Khôi phục thành công',
-                'data' => $favourite
-            ], Response::HTTP_OK);
-        }
+    // public function restore($id)
+    // {
+    //     $favourite = FavouriteProducts::withTrashed()->find($id);
+    //     if ($favourite) {
+    //         $favourite->restore();
+    //         return response()->json([
+    //             'status' => "success",
+    //             'message' => 'Khôi phục thành công',
+    //             'data' => $favourite
+    //         ], Response::HTTP_OK);
+    //     }
 
-        return response()->json([
-            'status' => false,
-            'message' => 'Không tìm thấy bản ghi'
-        ], Response::HTTP_NOT_FOUND);
-    }
+    //     return response()->json([
+    //         'status' => false,
+    //         'message' => 'Không tìm thấy bản ghi'
+    //     ], Response::HTTP_NOT_FOUND);
+    // }
 }

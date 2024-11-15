@@ -10,8 +10,6 @@ class BonutsPoints extends Model
 {
     use HasFactory;
 
-    // Xóa mềm
-    use SoftDeletes;
     protected $dates = ['deleted_at'];
 
     // Chỉ định bảng kết nối

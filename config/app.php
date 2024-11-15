@@ -69,6 +69,7 @@ return [
     |
     */
 
+    // Chuyển múi giờ về chính xác (múi giờ +07:00)
     'timezone' => 'Asia/Ho_Chi_Minh',
 
     /*

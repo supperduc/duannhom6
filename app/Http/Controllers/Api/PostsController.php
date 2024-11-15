@@ -104,10 +104,15 @@ class PostsController extends Controller
         $validate = Validator::make(
             $request->all(),
             [
-                'title' => ['max:255']
+                'title' => ['required', 'max:255'],
+                'image' => ['required'],
+                'content' => ['required']
             ],
             [
-                'title.max' => 'Tiêu đề không quá 255 ký tự'
+                'title.required' => 'Tiêu đề không được để trống',
+                'title.max' => 'Tiêu đề không quá 255 ký tự',
+                'image.required' => 'Ảnh tiêu đề không được để trống',
+                'content.required' => 'Nội dung bài viết không được để trống',
             ]
         );
 
@@ -128,9 +133,10 @@ class PostsController extends Controller
 
         $data = $request->except('image');
 
-        // Gọi tới trường title và content
-        $title = $post->title;
-        $data['title'] = $title;
+        // Gọi tới trường title
+        if (!isset($data['title'])) {
+            $data['title'] = $post->title;
+        }
 
         // Xử lí ảnh
         if ($request->hasFile('image')) {
@@ -191,19 +197,19 @@ class PostsController extends Controller
         ], Response::HTTP_NOT_FOUND);
     }
 
-    public function restore($id)
-    {
-        $posts = Posts::onlyTrashed()->find($id);
-        if ($posts) {
-            $posts->restore();
-            return response()->json([
-                'message' => 'Khôi phục thành công',
-                'data' => $posts
-            ], Response::HTTP_OK);
-        }
-        return response()->json([
-            'status' => false,
-            'message' => 'Không tìm thấy bản ghi'
-        ], Response::HTTP_NOT_FOUND);
-    }
+    // public function restore($id)
+    // {
+    //     $posts = Posts::onlyTrashed()->find($id);
+    //     if ($posts) {
+    //         $posts->restore();
+    //         return response()->json([
+    //             'message' => 'Khôi phục thành công',
+    //             'data' => $posts
+    //         ], Response::HTTP_OK);
+    //     }
+    //     return response()->json([
+    //         'status' => false,
+    //         'message' => 'Không tìm thấy bản ghi'
+    //     ], Response::HTTP_NOT_FOUND);
+    // }
 }

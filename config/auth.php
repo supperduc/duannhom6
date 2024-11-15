@@ -42,6 +42,11 @@ return [
         ],
     ],
 
+    'api' => [
+        'driver' => 'sanctum', // Hoặc 'passport' nếu bạn dùng Passport
+        'provider' => 'users',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | User Providers

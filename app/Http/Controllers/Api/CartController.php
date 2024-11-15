@@ -20,6 +20,7 @@ class CartController extends Controller
      */
     public function add(Request $request)
     {
+
         // Kiểm tra dữ liệu đầu vào
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
