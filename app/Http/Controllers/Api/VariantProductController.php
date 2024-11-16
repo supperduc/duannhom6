@@ -11,38 +11,38 @@ class VariantProductController extends Controller
 {
     // Lấy danh sách tất cả biến thể
     public function index(Request $request)
-{
-    $query = VariantProduct::query();
+    {
+        $query = VariantProduct::query();
 
-    // Kiểm tra xem có truyền tham số `key` hay không
-    if ($request->has('key')) {
-        $key = $request->input('key');
-        $query->where(function ($q) use ($key) {
-            $q->where('sale_price', 'LIKE', '%' . $key . '%')
-              
-              ->orWhere('stock', 'LIKE', '%' . $key . '%')
-              ->orWhere('color', 'LIKE', '%' . $key . '%')
-              ->orWhere('size', 'LIKE', '%' . $key . '%')
-              ->orWhere('product_id', 'LIKE', '%' . $key . '%');
-        });
+        // Kiểm tra xem có truyền tham số `key` hay không
+        if ($request->has('key')) {
+            $key = $request->input('key');
+            $query->where(function ($q) use ($key) {
+                $q->where('sale_price', 'LIKE', '%' . $key . '%')
+
+                    ->orWhere('stock', 'LIKE', '%' . $key . '%')
+                    ->orWhere('color', 'LIKE', '%' . $key . '%')
+                    ->orWhere('size', 'LIKE', '%' . $key . '%')
+                    ->orWhere('product_id', 'LIKE', '%' . $key . '%');
+            });
+        }
+
+        // Lấy dữ liệu sau khi áp dụng filter
+        $variants = $query->get();
+
+        // Trả về kết quả JSON
+        return response()->json([
+            'message' => 'Danh sách biến thể sau khi tìm kiếm',
+            'data' => $variants
+        ], 200);
     }
 
-    // Lấy dữ liệu sau khi áp dụng filter
-    $variants = $query->get();
 
-    // Trả về kết quả JSON
-    return response()->json([
-        'message' => 'Danh sách biến thể sau khi tìm kiếm',
-        'data' => $variants
-    ], 200);
-}
-
-    
     // Thêm biến thể mới
     public function store(Request $request)
     {
         $imagePath = null;
-        
+
 
         // Kiểm tra nếu có file ảnh
         if ($request->hasFile('image')) {
@@ -73,7 +73,15 @@ class VariantProductController extends Controller
 
     public function findByProductId($id)
     {
+        // Tìm tất cả các bản ghi có product_id tương ứng
         $variants = VariantProduct::where('product_id', $id)->get();
+
+        // Kiểm tra nếu không tìm thấy bản ghi nào
+        if ($variants->isEmpty()) {
+            return response()->json(['message' => 'No variants found for this product ID.'], 404);
+        }
+
+        // Trả về kết quả dưới dạng JSON
         return response()->json($variants);
     }
 
