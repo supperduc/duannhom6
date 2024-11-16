@@ -1,6 +1,6 @@
 import { setCart } from '@/js/redux/cart';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
-import { ConfigProvider, Form, Input, notification, Skeleton } from 'antd';
+import { ConfigProvider, Form, InputNumber, notification, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -77,11 +77,16 @@ const ProductDetail = () => {
       const { data } = await axios.get(`/api/products/details/${id}`);
       setProduct(data);
       if (data.variants.length > 0) {
-        let unique = [...new Set(data.variants.map(variant => variant.color))]
-        setUniqueColors([...unique])
-        setSelectedColor(unique[0]);
-        setSelectedSize(data.variants.filter(item => item.color === unique[0]).sort((a, b) => a.size - b.size)[0].size);
-        setStock(data.variants.filter(item => item.color === unique[0]).sort((a, b) => a.size - b.size)[0].stock)
+        const uniqueColors = [...new Set(data.variants.map(variant => variant.color))];
+        setUniqueColors(uniqueColors);
+        setSelectedColor(uniqueColors[0]);
+        const sizesForColor = data.variants.filter(item => item.color === uniqueColors[0]);
+        const minSize = Math.min(...sizesForColor.map(item => item.size));
+        setSelectedSize(minSize);
+        const currentVariant = sizesForColor.find(item => item.size === minSize);
+        if (currentVariant) {
+          setStock(currentVariant.stock);
+        }
       }
       return data;
     } catch (error) {
@@ -127,7 +132,6 @@ const ProductDetail = () => {
       duration: 1,
     });
   };
-
   return (
     <>
       {contextHolder}
@@ -242,20 +246,23 @@ const ProductDetail = () => {
                   </div>
                   <p className="fs-15px">{product?.short_description}</p>
                   <Form form={form} onFinish={async (value) => {
-                    // try {
-                    //   let { data } = await axios.post('/api/cart/add', {
-                    //     user_id: 13,
-                    //     product_id: product.id,
-                    //     quantity: value.quantity,
-                    //     price: Number(product?.price) + Number(product?.variants?.find(variant => variant?.id == selectedColor)?.sale_price),
-                    //     color: variants?.find(variant => variant?.id == selectedColor).color,
-                    //     size: Number(selectedSize)
-                    //   })
-                    //   addToCartNotifi()
-                    //   dispatch(setCart([...data]))
-                    // } catch (error) {
-                    //   console.log(error)
-                    // }
+                    try {
+                      let { data } = await axios.post('/api/cart/add', {
+                        user_id: 13,
+                        product_id: product.id,
+                        quantity: value.quantity,
+                        price: Number(product?.price) + Number(product?.variants?.find(variant => variant?.id == selectedColor)?.sale_price),
+                        color: selectedColor,
+                        size: selectedSize
+                      })
+                      addToCartNotifi()
+                      dispatch(setCart([...data]))
+                    } catch (error) {
+                      notification.error({
+                        message: 'Error',
+                        description: error.message
+                      })
+                    }
                   }}
                     initialValues={{ quantity: 1 }} className="pb-8">
                     {product?.variants.length > 0 ? (
@@ -308,52 +315,72 @@ const ProductDetail = () => {
                         </div>
                       </>
                     ) : ''}
-                    <div className="row align-items-end">
-                      <div className="form-group col-sm-4">
-                        <label className=" text-body-emphasis fw-semibold fs-15px pb-6">Quantity: </label>
-                        <div className="input-group position-relative w-100 input-group-lg">
-                          <ConfigProvider
-                            theme={{
-                              components: {
-                                Input: {
-                                  activeBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                  colorBgContainer: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                  colorText: themeMode === 'dark' ? "white" : 'black',
-                                  handleBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                  inputFontSize: 17
-                                },
+                    <div style={{display: 'flex', gap: '20px', flexDirection: 'column'}}>
+                      <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'center' }}>
+                        <label className="text-body-emphasis fw-semibold fs-15px">Quantity: </label>
+                        <ConfigProvider
+                          theme={{
+                            components: {
+                              InputNumber: {
+                                activeBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                colorBgContainer: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                colorText: themeMode === 'dark' ? "white" : 'black',
+                                handleBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                inputFontSize: 17
                               },
-                            }}
+                            },
+                          }}
+                        >
+                          <Form.Item
+                            layout='horizontal'
+                            name="quantity"
+                            style={{ margin: 0 }}
                           >
-                            <Form.Item
-                              name="quantity"
-                              style={{ margin: 0 }}
-                            >
-                              <Input
-                                className='w-100 border-0 px-6 py-4'
-                                min={1}
-                                max={stock}
-                                addonBefore={<MinusOutlined role='button' onClick={() => {
-                                  if (form.getFieldValue('quantity') > 1) {
-                                    form.setFieldValue('quantity', form.getFieldValue('quantity') - 1)
-                                    form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors
-                                  } else form.setFields([{ name: 'quantity', errors: [`Số lượng tối thiểu là 1!`] }]);
-                                }} />}
-                                addonAfter={<PlusOutlined role='button' onClick={() => {
-                                  if (form.getFieldValue('quantity') < stock) {
-                                    form.setFieldValue('quantity', form.getFieldValue('quantity') + 1)
-                                    form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors
-                                  } else {
-                                    form.setFields([{ name: 'quantity', errors: [`Số lượng còn trong kho là ${stock}!`] }]); // Set error
-                                  }
-                                }} />}
-                              />
-                            </Form.Item>
-                          </ConfigProvider>
-                        </div>
+                            <InputNumber
+                              className='w-100 border-0 px-6 py-4'
+                              size='large'
+                              controls={false}
+                              onChange={(value) => {
+                                // Cập nhật giá trị
+                                if (value < 1) {
+                                  form.setFields([{ name: 'quantity', errors: ['Số lượng tối thiểu là 1!'] }]);
+                                } else if (value > stock) {
+                                  // Thiết lập thông báo lỗi khi vượt quá giới hạn
+                                  form.setFields([{ name: 'quantity', errors: [`Số lượng tối đa là ${stock}!`] }]);
+                                  // Reset giá trị về max
+                                  form.setFieldValue('quantity', stock);
+                                } else {
+                                  // Xóa lỗi nếu giá trị hợp lệ
+                                  form.setFields([{ name: 'quantity', errors: [] }]);
+                                  // Cập nhật giá trị nếu hợp lệ
+                                  form.setFieldValue('quantity', value);
+                                }
+                              }}
+                              addonBefore={<MinusOutlined role='button' onClick={() => {
+                                const currentValue = form.getFieldValue('quantity');
+                                if (currentValue > 1) {
+                                  form.setFieldValue('quantity', currentValue - 1);
+                                  form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
+                                } else {
+                                  form.setFields([{ name: 'quantity', errors: [`Số lượng tối thiểu là 1!`] }]);
+                                }
+                              }} />}
+                              addonAfter={<PlusOutlined role='button' onClick={() => {
+                                const currentValue = form.getFieldValue('quantity');
+                                if (currentValue < stock) {
+                                  form.setFieldValue('quantity', currentValue + 1);
+                                  form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
+                                } else {
+                                  form.setFields([{ name: 'quantity', errors: [`Số lượng còn trong kho là ${stock}!`] }]); // Set error 
+                                }
+                              }} />}
+                            />
+                          </Form.Item>
+                        </ConfigProvider>
                       </div>
                       <div className="col-sm-8 pt-9 mt-2 mt-sm-0 pt-sm-0">
-                        <button type="submit" className="btn-hover-bg-primary btn-hover-border-primary btn btn-lg btn-dark w-100">Add To Cart
+                        <button type="submit" className="btn-hover-bg-primary btn-hover-border-primary btn btn-lg btn-dark w-100">
+                          Add To Cart
                         </button>
                       </div>
                     </div>
