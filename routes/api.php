@@ -32,11 +32,9 @@ Route::resource('categories', CategoryApiController::class);
 
 
 Route::prefix('cart')->group(function () {
-    Route::get('/user/{user_id}', [CartApiController::class, 'getCartByUserId']);  // Lấy giỏ hàng của người dùng
-    Route::post('/add', [CartApiController::class, 'store']);    // Thêm sản phẩm vào giỏ hàng
-    Route::get('/', [CartApiController::class, 'index']);// Lấy danh sách các sản phẩm trong giỏ hàng (có thể lọc theo tên người dùng)
-    Route::get('/{id}', [CartApiController::class, 'show']);  // Lấy chi tiết một sản phẩm trong giỏ hàng
-    Route::put('/update/{id}', [CartApiController::class, 'update']);  // Cập nhật sản phẩm trong giỏ hàng
-    Route::delete('/delete/{id}', [CartApiController::class, 'destroy']);  // Xóa một sản phẩm khỏi giỏ hàng
-    Route::delete('/user/{user_id}', [CartApiController::class, 'deleteUserCart']); // Xóa tất cả sản phẩm trong giỏ hàng của người dùng
+    Route::get('/user/{user_id}', [CartApiController::class, 'getUserCart']);
+    Route::post('/add', [CartApiController::class, 'add']);           // Thêm sản phẩm mới vào giỏ hàng
+    Route::put('/edit/{id}', [CartApiController::class, 'update']);      // Sửa sản phẩm trong giỏ hàng theo ID
+    Route::delete('/delete/{id}', [CartApiController::class, 'delete']); // Xóa sản phẩm trong giỏ hàng theo ID
+    Route::delete('/deleteuser/{user_id}', [CartApiController::class, 'deleteUserCart']); // Xóa sản phẩm trong giỏ hàng theo ID
 });

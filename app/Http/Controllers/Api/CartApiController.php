@@ -49,13 +49,14 @@ class CartApiController extends Controller
     }
 
     /**
-     * Thêm sản phẩm vào giỏ hàng, kiểm tra biến thể giống nhau thì tăng số lượng, khác nhau thì thêm sản phẩm mới.
+     * Thêm sản phẩm vào giỏ hàng, giới hạn số lượng tối đa là 11.
      */
     public function store(Request $request)
     {
         $validatedData = $request->validate([
             'user_id' => 'required|integer|exists:users,id',
             'product_id' => 'required|integer|exists:products,id',
+            'variant_id' => 'nullable|integer',
             'color' => 'nullable|string',
             'size' => 'nullable|string',
             'quantity' => 'required|integer|min:1',
@@ -64,20 +65,31 @@ class CartApiController extends Controller
 
         $cartItem = Cart::where('user_id', $validatedData['user_id'])
                         ->where('product_id', $validatedData['product_id'])
+                        ->where('variant_id', $validatedData['variant_id'])
                         ->where('color', $validatedData['color'])
                         ->where('size', $validatedData['size'])
                         ->first();
 
         if ($cartItem) {
+            // Cộng dồn số lượng sản phẩm nhưng không vượt quá 11
             $cartItem->quantity += $validatedData['quantity'];
+            if ($cartItem->quantity > 11) {
+                $cartItem->quantity = 11;
+            }
             $cartItem->total_price = $cartItem->quantity * $cartItem->price;
             $cartItem->save();
         } else {
+            // Giới hạn số lượng khi thêm mới
+            $validatedData['quantity'] = min($validatedData['quantity'], 11);
             $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
             $cartItem = Cart::create($validatedData);
         }
 
-        return (new CartResourceApi($cartItem))->additional(['message' => 'Product added to cart successfully.']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Product added to cart successfully.',
+            'data' => $cartItem
+        ], 200);
     }
 
     /**
@@ -95,7 +107,7 @@ class CartApiController extends Controller
     }
 
     /**
-     * Cập nhật sản phẩm trong giỏ hàng.
+     * Cập nhật sản phẩm trong giỏ hàng, giới hạn số lượng tối đa là 11.
      */
     public function update(Request $request, $id)
     {
@@ -106,37 +118,39 @@ class CartApiController extends Controller
         }
 
         $validatedData = $request->validate([
-            'user_id' => 'required|integer',
-            'product_id' => 'required|integer',
+            'user_id' => 'required|integer|exists:users,id',
+            'product_id' => 'required|integer|exists:products,id',
             'color' => 'nullable|string',
             'size' => 'nullable|string',
             'quantity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
         ]);
 
-        // Kiểm tra nếu có sản phẩm khác trong giỏ hàng với biến thể trùng nhau
+        // Kiểm tra nếu có sản phẩm khác với biến thể trùng nhau
         $existingCartItem = Cart::where('user_id', $validatedData['user_id'])
             ->where('product_id', $validatedData['product_id'])
             ->where('color', $validatedData['color'])
             ->where('size', $validatedData['size'])
-            ->where('id', '!=', $id)
+            ->where('id', '!=', $id) // Không kiểm tra với chính sản phẩm hiện tại
             ->first();
 
         if ($existingCartItem) {
-            // Gộp sản phẩm và tăng số lượng, tính lại tổng giá, sau đó xóa mục cũ
-            $existingCartItem->quantity += $validatedData['quantity'];
-            $existingCartItem->total_price = $existingCartItem->quantity * $validatedData['price'];
-            $existingCartItem->save();
-
-            $cartItem->delete();
-
-            return new CartResourceApi($existingCartItem);
-        } else {
-            $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
-            $cartItem->update($validatedData);
-
-            return new CartResourceApi($cartItem);
+            return response()->json([
+                'success' => false,
+                'message' => 'Không thể sửa biến thể của sản phẩm vì đã tồn tại sản phẩm khác với biến thể này trong giỏ hàng.',
+            ], 400);
         }
+
+        // Giới hạn số lượng tối đa khi cập nhật
+        $validatedData['quantity'] = min($validatedData['quantity'], 11);
+        $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
+        $cartItem->update($validatedData);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Cập nhật sản phẩm thành công.',
+            'data' => new CartResourceApi($cartItem),
+        ]);
     }
 
     /**
