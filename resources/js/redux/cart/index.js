@@ -13,11 +13,15 @@ export const cartSlice = createSlice({
       if (action.payload.length > 0) {
         localStorage.setItem('cartHaveItem', action.payload.length);
       } else localStorage.removeItem('cartHaveItem')
-    }
+    },
+    clearCart: (state) => {
+      state.userCart = [];
+      localStorage.removeItem('cartHaveItem');
+    },
   },
 })
 
 // Action creators are generated for each case reducer function
-export const { setCart } = cartSlice.actions
+export const { setCart, clearCart } = cartSlice.actions
 
 export default cartSlice.reducer

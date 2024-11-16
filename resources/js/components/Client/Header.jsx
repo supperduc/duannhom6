@@ -510,7 +510,7 @@ function Header() {
                                             <td className="shop-product">
                                                 <div className="d-flex align-items-center">
                                                     <div className="me-6">
-                                                        <img src={`/storage/${product?.image}`} width="60" height="80"
+                                                        <img src={`/storage/${product?.image[0]}`} width="60" height="80"
                                                             alt={product?.name} />
                                                     </div>
                                                     <div className='d-flex flex-column'>

@@ -28,6 +28,8 @@ function HomePage() {
         </li>
       </ul>
     ),
+    slidesToShow: 5,
+    slidesToScroll: 5,
     responsive: [
       {
         breakpoint: 1560,

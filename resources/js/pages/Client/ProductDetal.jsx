@@ -180,7 +180,7 @@ const ProductDetail = () => {
                 <div className="col-md-6 pt-md-0 pt-10">
                   <h1 className="mb-4 pb-2 fs-4">{product?.name}</h1>
                   <p className="d-flex align-items-center mb-6">
-                    <span className="text-body-emphasis fw-bold" style={{ fontSize: '35px' }}>{(Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor)?.sale_price)).toLocaleString()} đ</span>
+                    <span className="text-body-emphasis fw-bold" style={{ fontSize: '35px' }}>{(Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.sale_price)).toLocaleString()} đ</span>
                   </p>
                   <div className="d-flex align-items-center fs-15px mb-6">
                     <p className="mb-0 fw-semibold text-body-emphasis">4.86</p>
@@ -251,7 +251,7 @@ const ProductDetail = () => {
                         user_id: 13,
                         product_id: product.id,
                         quantity: value.quantity,
-                        price: Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor)?.sale_price),
+                        price: Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.sale_price),
                         color: selectedColor,
                         size: selectedSize
                       })
@@ -315,7 +315,7 @@ const ProductDetail = () => {
                         </div>
                       </>
                     ) : ''}
-                    <div style={{display: 'flex', gap: '20px', flexDirection: 'column'}}>
+                    <div style={{ display: 'flex', gap: '20px', flexDirection: 'column' }}>
                       <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'center' }}>
                         <label className="text-body-emphasis fw-semibold fs-15px">Quantity: </label>
                         <ConfigProvider
