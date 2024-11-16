@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    //list-product
+
     public function listProduct(Request $request)
     {
         $query = Product::with('variants', 'category', 'brand');
@@ -56,6 +56,7 @@ class ProductController extends Controller
 
         return response()->json($listProduct, 200);
     }
+    //list-product
 
     protected function generateRandomProductCode()
     {
@@ -67,7 +68,7 @@ class ProductController extends Controller
         }
         return $randomString;
     }
-    //add-product
+    //random_product-code
     public function addProduct(Request $request)
     {
         // Khởi tạo mảng $paths để lưu trữ đường dẫn các ảnh
@@ -75,23 +76,15 @@ class ProductController extends Controller
 
         // Kiểm tra và lưu trữ ảnh mới nếu có
         if ($request->hasFile('image')) {
-            foreach ($request->file('image') as $file) {
-                // Tạo tên tệp mới
-                $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('imgs', $newname, 'public');
-                $paths[] = $path; // Thêm đường dẫn ảnh vào mảng
-            }
+            $img = $request->file('image');
+            $newname = time() . '.' . $img->getClientOriginalExtension();
+            $path = $img->storeAs('imgs', $newname, 'public');
         }
-
-
-        // Tạo mã sản phẩm ngẫu nhiên
         $productCode = $this->generateRandomProductCode();
-
-        // Tạo mảng dữ liệu sản phẩm
         $data = [
             'name' => $request->name,
             'product_code' => $productCode,
-            'image' => $paths,
+            'image' => $path,
             'price' => $request->price,
             'is_hot' => $request->is_hot,
             'status' => $request->status,
@@ -111,7 +104,6 @@ class ProductController extends Controller
 
     // Chỉ sửa các ảnh cần sửa và giữ nguyên các ảnh khác.
 
-    // Khi giá trị null, có thể thêm được ảnh mới vào
     public function updateProduct($id, Request $request)
     {
         $product = Product::find($id);
@@ -175,8 +167,8 @@ class ProductController extends Controller
 
         return response()->json($product->load('variants', 'category', 'brand'), 200);
     }
+    //update-product
 
-    //delete-product
     public function delete($id, Request $request)
     {
         $product = Product::find($id);
@@ -211,7 +203,6 @@ class ProductController extends Controller
 
 
 
-    //details-product
     public function getProductDetails($id)
     {
         $product = Product::with('variants', 'category', 'brand')->find($id);

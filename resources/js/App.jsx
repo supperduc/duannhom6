@@ -4,7 +4,6 @@ import ClientLayout from './layout/ClientLayout'
 import AddBrands from "./pages/Admin/Brand/AddBrand"
 import Brands from "./pages/Admin/Brand/Brand"
 import Category from './pages/Admin/Category'
-import OrderDetail from "./pages/Admin/Order/OrderDetail"
 import OrderList from "./pages/Admin/Order/OrderList"
 import AddProduct from "./pages/Admin/Product/AddProduct"
 import EditProduct from "./pages/Admin/Product/EditProduct"
@@ -20,6 +19,7 @@ import Cart from './pages/Client/Cart'
 import CheckOut from "./pages/Client/CheckOut"
 import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
+import OrderDetail from './pages/Client/OrderDetail'
 
 function App() {
     return (
@@ -30,6 +30,7 @@ function App() {
                 <Route path='product/:id' element={<ProductDetailClient />} />
                 <Route path='allproduct' element={<AllProduct />} />
                 <Route path="checkout" element={<CheckOut />} />
+                <Route path="order/detail/:id" element={<OrderDetail />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>
@@ -44,8 +45,7 @@ function App() {
 
                 {/* Order */}
                 <Route path="order" element={<OrderList />} />
-                <Route path="order/detail/:orderId" element={<OrderDetail />} />
-
+                {/* <Route path="order/detail/:orderId" element={<OrderDetail />} /> */}
                 {/* /Order */}
 
                 {/* Reviews */}
