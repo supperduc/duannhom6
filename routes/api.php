@@ -32,7 +32,7 @@ Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
     Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
     Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
-    Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
+    Route::delete('/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
 });
 

@@ -129,7 +129,7 @@ function Cart() {
                         <th scope="row" className="pe-5 ps-8 py-7 shop-product" style={{ width: 550 }}>
                           <div className="d-flex align-items-center">
                             <div className="ms-6 me-7">
-                              <img src={`/storage/${product?.image}`}
+                              <img src={`/storage/${product?.image[0]}`}
                                 className="lazy-image" width="75" height="100"
                                 alt="Natural Coconut Cleansing Oil" />
                             </div>
@@ -162,7 +162,7 @@ function Cart() {
                               size='large'
                               style={{ width: 100 }}
                               value={item.color}
-                              options={variants?.filter(variant => variant.product_id == item.product_id).map(option => ({
+                              options={products?.variants?.filter(variant => variant.product_id == item.product_id).map(option => ({
                                 value: option.color,
                                 label: option.color.charAt(0).toUpperCase() + option.color.slice(1)
                               }))}
@@ -188,7 +188,7 @@ function Cart() {
                               size='large'
                               style={{ width: 100 }}
                               value={item.size}
-                              options={variants?.filter(variant => variant.product_id == item.product_id).find(variant => variant.color == item.color).sizes.split(',').map(size => ({
+                              options={products?.variants?.filter(variant => variant.product_id == item.product_id).find(variant => variant.color == item.color).sizes.split(',').map(size => ({
                                 value: size,
                                 label: size
                               }))} />

@@ -1,163 +1,184 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
+import { UploadOutlined } from "@ant-design/icons";
+import { Button, Col, Form, Input, InputNumber, Row, Select, Upload } from "antd";
 import axios from "axios";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function AddProduct() {
-    const [input, setInput] = useState({
-        name: "",
-        description: "",
-        price: Number,
-        image: null,
-    });
+    const [form] = Form.useForm();
+    const nav = useNavigate();
+    const [cate, setCate] = useState([]);
+    const [brand, setBrand] = useState([]);
 
-    const navigate = useNavigate();
-
-    const handleChange = (e) => {
-        const { name, value, type, files } = e.target;
-        if (type === "file") {
-            setInput({ ...input, [name]: files[0] });
-        } else {
-            setInput({ ...input, [name]: value });
-        }
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        const formData = new FormData();
-        formData.append("name", input.name);
-        formData.append("description", input.description);
-        formData.append("price", input.price);
-        if (input.image) {
-            formData.append("image", input.image);
-        }
-
+    const fetchCate = async () => {
         try {
-            await axios.post("/api/products/add", formData);
-            navigate("/admin/product");
+            let { data } = await axios.get('/api/category')
+            setCate(data)
         } catch (error) {
-            console.error("Lỗi khi thêm sản phẩm:", error);
+            console.log(error)
         }
-    };
+    }
+
+    const fetchBrand = async () => {
+        try {
+            let { data } = await axios.get('/api/brands');
+            setBrand(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    useEffect(() => {
+        fetchCate();
+        fetchBrand();
+    }, [])
+
     return (
         <div>
             <div className="dashboard-page-content">
                 <div className="row mb-9 align-items-center">
-                    <div className="col-xxl-9">
-                        <div className="row">
-                            <div className="col-sm-6 mb-8 mb-sm-0">
-                                <h2 className="fs-4 mb-0">Add new Product</h2>
-                            </div>
-                            <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
-                                <button
-                                    onClick={handleSubmit}
-                                    className="btn btn-primary"
-                                >
-                                    ADD
-                                </button>
-                            </div>
+                    <div className="row">
+                        <div className="col-sm-6 mb-8 mb-sm-0">
+                            <h2 className="fs-4 mb-0">Add new Product</h2>
+                        </div>
+                        <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
+                            <button
+                                onClick={() => form.submit()}
+                                className="btn btn-primary"
+                            >
+                                ADD
+                            </button>
                         </div>
                     </div>
                 </div>
-                <div className="row">
-                    <div className="col-xxl-9">
-                        <div className="row">
-                            <div className="col-lg-8">
-                                <div className="card mb-8 rounded-4">
-                                    <div className="card-header p-7 bg-transparent">
-                                        <h4 className="fs-18 mb-0 font-weight-500">
-                                            Basic
-                                        </h4>
-                                    </div>
-                                    <div className="card-body p-7">
-                                        <form
-                                            className="form-border-1"
-                                            onSubmit={handleSubmit}
+                <div className="card mb-8 rounded-4" style={{ transform: 'none' }}>
+                    <div className="card-body p-7">
+                        <ConfigFormAdmin>
+                            <Form form={form} onFinish={async (value) => {
+                                const formData = new FormData();
+                                Object.keys(value).forEach((key) => {
+                                    formData.append(key, value[key]);
+                                })
+                                try {
+                                    let { statusText } = await axios.post('/api/products/add', formData)
+                                    if (statusText === 'OK') nav('/admin/product')
+                                } catch (error) {
+                                    console.log(error)
+                                }
+                            }} layout="vertical">
+                                <Row gutter={[24, 24]}>
+                                    <Col md={8}>
+                                        <Form.Item
+                                            name="name"
+                                            label="Product Name"
+                                            rules={[{ required: true, message: 'Please input the product name!' }]}
+                                            size="large"
                                         >
-                                            <div className="mb-8">
-                                                <label
-                                                    htmlFor="name"
-                                                    className="mb-4 fs-13px ls-1 fw-bold text-uppercase"
-                                                >
-                                                    Product name
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    placeholder="Type here"
-                                                    className="form-control"
-                                                    id="name"
-                                                    name="name"
-                                                    value={input.name}
-                                                    onChange={handleChange}
-                                                />
-                                            </div>
-                                            <div className="mb-8">
-                                                <label className="mb-4 fs-13px ls-1 fw-bold text-uppercase">
-                                                    Full description
-                                                </label>
-                                                <textarea
-                                                    placeholder="Type here"
-                                                    className="form-control"
-                                                    rows="4"
-                                                    name="description"
-                                                    value={input.description}
-                                                    onChange={handleChange}
-                                                ></textarea>
-                                            </div>
-                                            <div className="row">
-                                                <div className="col-lg-4">
-                                                    <div className="mb-8">
-                                                        <label
-                                                            className="mb-4 fs-13px ls-1 fw-bold text-uppercase"
-                                                            htmlFor="promotional-price"
-                                                        >
-                                                            Price
-                                                        </label>
-                                                        <input
-                                                            placeholder="$"
-                                                            type="text"
-                                                            className="form-control"
-                                                            id="promotional-price"
-                                                            name="price"
-                                                            value={input.price}
-                                                            onChange={
-                                                                handleChange
-                                                            }
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="col-lg-4">
-                                <div className="card mb-8 rounded-4">
-                                    <div className="card-header p-7 bg-transparent">
-                                        <h4 className="fs-18px mb-0 font-weight-500">
-                                            Media
-                                        </h4>
-                                    </div>
-                                    <div className="card-body p-7">
-                                        <div className="input-upload">
-                                            <div className="mb-7">
-                                                <img
-                                                    src="../assets/images/dashboard/upload.svg"
-                                                    width="102"
-                                                    className="d-block mx-auto"
-                                                    alt=""
-                                                />
-                                            </div>
-                                            <input
-                                                className="form-control"
-                                                type="file"
-                                                name="image"
-                                                onChange={handleChange}
+                                            <Input placeholder="Type here" size="large" />
+                                        </Form.Item>
+                                    </Col>
+                                    <Col md={8}>
+                                        <Form.Item
+                                            name="price"
+                                            label="Price"
+                                            rules={[{ required: true, message: 'Please input the product price!' }]}
+                                            size="large"
+                                        >
+                                            <InputNumber
+                                                style={{ width: '100%' }}
+                                                placeholder="Enter price"
+                                                min={0}
+                                                size="large"
                                             />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col md={8}>
+                                        <Form.Item
+                                            name="short_description"
+                                            label="Short Description"
+                                            rules={[{ required: true, message: 'Please input the product short description!' }]}
+                                            size="large"
+                                        >
+                                            <Input
+                                                style={{ width: '100%' }}
+                                                placeholder="Type here"
+                                                size="large"
+                                            />
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row gutter={[24, 24]}>
+                                    <Col md={8}>
+                                        <Form.Item
+                                            name="status"
+                                            label="Status"
+                                            rules={[{ required: true, message: 'Please select the product status!' }]}
+                                            size="large"
+                                        >
+                                            <Select placeholder="Select status" options={[
+                                                { value: 'active', label: 'Active' },
+                                                { value: 'deactive', label: 'Deactive' },
+                                            ]} size="large" />
+                                        </Form.Item>
+                                    </Col>
+                                    <Col md={8}>
+                                        <Form.Item
+                                            name="category_id"
+                                            label="Category"
+                                            rules={[{ required: true, message: 'Please select the product category!' }]}
+                                            size="large"
+                                        >
+                                            <Select placeholder="Select category" options={[
+                                                ...cate.map(item => ({
+                                                    label: item.name,
+                                                    value: item.id,
+                                                }))
+                                            ]} size="large" />
+                                        </Form.Item>
+                                    </Col>
+                                    <Col md={8}>
+                                        <Form.Item
+                                            name="brand_id"
+                                            label="Brand"
+                                            rules={[{ required: true, message: 'Please select the product category!' }]}
+                                            size="large"
+                                        >
+                                            <Select placeholder="Select brand" options={[
+                                                ...brand.map(item => ({
+                                                    label: item.name,
+                                                    value: item.id,
+                                                }))
+                                            ]} size="large" />
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Form.Item
+                                    name="description"
+                                    label="Descriptuon"
+                                    rules={[{ required: true, message: 'Please input the product description!' }]}
+                                    size="large"
+                                >
+                                    <Input.TextArea rows={3} placeholder="Description" style={{ resize: 'none' }} />
+                                </Form.Item>
+                                <Form.Item
+                                    name="image"
+                                    label="Upload Image"
+                                    valuePropName="fileList"
+                                    getValueFromEvent={e => Array.isArray(e) ? e : e && e.fileList}
+                                    size="large"
+                                >
+                                    <Upload
+                                        multiple
+                                        name="logo"
+                                        listType="picture"
+                                        customRequest={({ onSuccess }) => onSuccess('ok')}
+                                    >
+                                        <Button icon={<UploadOutlined />} size="large">Click to upload</Button>
+                                    </Upload>
+                                </Form.Item>
+                            </Form>
+                        </ConfigFormAdmin>
                     </div>
                 </div>
             </div>

@@ -15,19 +15,34 @@ class ProductController extends Controller
     public function listProduct(Request $request)
     {
         $query = Product::with('variants', 'category', 'brand');
-        // Áp dụng các bộ lọc
-        $filters =
-            [
-                'name' => 'LIKE',
-                'product_code' => 'LIKE',
-                'is_hot' => 'LIKE',
-                'status' => 'LIKE',
-                'category_id' => '=',
-                'brand_id' => '=',
-            ];
+
+        $hasFilters = false;
+
+        $filters = [
+            'status' => '=',
+            'category_id' => '=',
+            'brand_id' => '=',
+        ];
+
+        if ($request->has('key') && !empty($request->key)) {
+            $hasFilters = true;
+            $key = $request->key;
+            $query->where(function ($q) use ($key) {
+                $q->where('name', 'LIKE', '%' . $key . '%')
+                    ->orWhere('product_code', 'LIKE', '%' . $key . '%')
+                    ->orWhere('description', 'LIKE', '%' . $key . '%')
+                    ->orWhere('price', 'LIKE', '%' . $key . '%');
+            });
+        }
+
         foreach ($filters as $key => $operator) {
-            if ($request->has($key)) {
-                $query->where($key, $operator, '%' . $request->$key . '%');
+            if ($request->has($key) && !empty($request->$key)) {
+                $hasFilters = true;
+                if ($operator === 'LIKE') {
+                    $query->where($key, $operator, '%' . $request->$key . '%');
+                } else {
+                    $query->where($key, $request->$key);
+                }
             }
         }
 
@@ -35,28 +50,18 @@ class ProductController extends Controller
             $query->whereBetween('price', [$request->price_min, $request->price_max]);
         }
 
-        if ($request->has('page') && $request->page > 0) {
-            $listProduct = $query->paginate(12);
-        } else {
+        if (!$hasFilters) {
             $listProduct = $query->get();
+        } else {
+            if ($request->has('page') && $request->page > 0) {
+                $listProduct = $query->paginate(12);
+            } else {
+                $listProduct = $query->get();
+            }
         }
-
-        // Thêm đường dẫn ảnh tạm thời cho mỗi sản phẩm
-        // foreach ($listProduct as $product) {
-        //     $images = json_decode($product->image, true);
-
-        //     if (is_array($images) && !empty($images) && Storage::disk('public')->exists('imgs/' . $images[0])) {
-        //         // Thêm thuộc tính thumbnail vào đối tượng sản phẩm
-        //         $product->setAttribute('thumbnail', asset('storage/imgs/' . $images[0]));// Lấy ảnh đầu tiên làm ảnh đại diện
-        //     } else {
-        //         // Thêm thuộc tính thumbnail với ảnh mặc định nếu không có ảnh
-        //         $product->setAttribute('thumbnail', asset('storage/default.jpg'));// Ảnh mặc định nếu không có ảnh
-        //     }
-        // }
 
         return response()->json($listProduct, 200);
     }
-    //list-product
 
     protected function generateRandomProductCode()
     {
@@ -76,15 +81,23 @@ class ProductController extends Controller
 
         // Kiểm tra và lưu trữ ảnh mới nếu có
         if ($request->hasFile('image')) {
-            $img = $request->file('image');
-            $newname = time() . '.' . $img->getClientOriginalExtension();
-            $path = $img->storeAs('imgs', $newname, 'public');
+            foreach ($request->file('image') as $file) {
+                // Tạo tên tệp mới
+                $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('imgs', $newname, 'public');
+                $paths[] = $path; // Thêm đường dẫn ảnh vào mảng
+            }
         }
+
+
+        // Tạo mã sản phẩm ngẫu nhiên
         $productCode = $this->generateRandomProductCode();
+
+        // Tạo mảng dữ liệu sản phẩm
         $data = [
             'name' => $request->name,
             'product_code' => $productCode,
-            'image' => $path,
+            'image' => $paths,
             'price' => $request->price,
             'is_hot' => $request->is_hot,
             'status' => $request->status,
@@ -95,7 +108,6 @@ class ProductController extends Controller
         ];
         //add-data-product
         $product = Product::create($data);
-
         return response()->json($product->load('variants', 'category', 'brand'), 200);
     }
 

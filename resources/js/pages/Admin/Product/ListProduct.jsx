@@ -8,15 +8,36 @@ import { Select } from "antd";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
 
 function ListProduct() {
-    const navigate = useNavigate();
+    const nav = useNavigate();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true)
+    const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [brands, setBrands] = useState([]);
+    const [search, setSearch] = useState({
+        category: 0,
+        brand: 0,
+        key: '',
+        status: ''
+    })
 
-    const fetchProducts = async () => {
+    const fetchProducts = async (search) => {
         try {
-            let { data } = await axios.get('/api/products');
-            console.log(data)
+            let { data } = await axios.get(`/api/products?key=${search.key}&category_id=${search.category}&brand_id=${search.brand}&status=${search.status}`);
             setProducts(data);
+            const uniqueCategories = [...new Set(data.map(product => product.category))];
+            const categoryOptions = uniqueCategories.map(category => ({
+                value: category.id,
+                label: category.name,
+            }));
+            setCategories(categoryOptions);
+
+            const uniqueBrands = [...new Set(data.map(product => product.brand))];
+            const brandOptions = uniqueBrands.map(brand => ({
+                value: brand.id,
+                label: brand.name,
+            }));
+            setBrands(brandOptions);
             setLoading(false)
         } catch (error) {
             console.log(error)
@@ -25,14 +46,40 @@ function ListProduct() {
     };
 
     useEffect(() => {
-        fetchProducts();
-    }, []);
+        const handler = setTimeout(() => {
+            fetchProducts(search);
+        }, 300);
+
+        return () => {
+            clearTimeout(handler);
+        };
+    }, [search]);
+
+    const deleteSelectedProducts = async () => {
+        try {
+            await Promise.all(selectedRowKeys.map(async (id) => {
+                await axios.delete(`/api/products/${id}`);
+            }));
+            fetchProducts();
+            setSelectedRowKeys([]);
+        } catch (error) {
+            console.error("Failed to delete products:", error);
+        }
+    };
 
     const columns = [
+        {
+            title: 'Image',
+            dataIndex: 'image',
+            key: 'image',
+            render: (text) => <img src={`/storage/${text[0]}`} alt="Product" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />, // Hiển thị ảnh
+            fixed: 'left'
+        },
         {
             title: 'Code',
             dataIndex: 'product_code',
             key: 'product_code',
+            fixed: 'left'
         },
         {
             title: 'Tên sản phẩm',
@@ -75,10 +122,8 @@ function ListProduct() {
             fixed: 'right',
             render: (_, record) => (
                 <div className="d-flex flex-nowrap justify-content-center">
-                    <a role="button" onClick={async () => {
-                        form.setFieldsValue(record)
-                        // setIsEdit(record.id);
-                        // setOpen(true);
+                    <a role="button" onClick={() => {
+                        nav(`edit/${record.id}`)
                     }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
                         <i className="fa-solid fa-pen me-2"></i> Edit
                     </a>
@@ -86,12 +131,12 @@ function ListProduct() {
                         title="Delete the user"
                         description="Are you sure to delete this user?"
                         onConfirm={async () => {
-                            // try {
-                            //     let { status } = await axios.delete(`/api/users/${record.id}`);
-                            //     if (status === 200) fetchUsers('')
-                            // } catch (error) {
-                            //     console.log(error);
-                            // }
+                            try {
+                                let { status } = await axios.delete(`/api/products/${record.id}`);
+                                if (status === 200) fetchProducts(search)
+                            } catch (error) {
+                                console.log(error);
+                            }
                         }}
                         okText="Yes"
                         cancelText="No"
@@ -106,6 +151,9 @@ function ListProduct() {
     ];
 
     const expandedRowRender = (record) => {
+        if (!record.variants || record.variants.length === 0) {
+            return null; // or return an empty string, or a message indicating no variants
+        }
         const variantColumns = [
             {
                 title: 'Màu',
@@ -132,10 +180,8 @@ function ListProduct() {
                 fixed: 'right',
                 render: (_, record) => (
                     <div className="d-flex flex-nowrap justify-content-center">
-                        <a role="button" onClick={async () => {
-                            form.setFieldsValue(record)
-                            // setIsEdit(record.id);
-                            // setOpen(true);
+                        <a role="button" onClick={() => {
+
                         }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
                             <i className="fa-solid fa-pen me-2"></i> Edit
                         </a>
@@ -172,6 +218,13 @@ function ListProduct() {
         );
     };
 
+    const rowSelection = {
+        selectedRowKeys,
+        onChange: (selectedRowKeys) => {
+            setSelectedRowKeys(selectedRowKeys);
+        },
+    };
+
     return (
         <>
             <div className="row mb-9 align-items-center justify-content-between">
@@ -179,9 +232,40 @@ function ListProduct() {
                     <h2 className="fs-4 mb-0">List Product</h2>
                 </div>
                 <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
-                    <Button size="large" style={{ background: '#4e7661', border: 'none', color: 'white' }} onClick={() => setOpen(true)}>
+                    <Button
+                        size="large"
+                        style={
+                            {
+                                background: '#4e7661',
+                                border: 'none',
+                                color: 'white'
+                            }
+                        }
+                        onClick={() => nav('add')}
+                    >
                         Create new
                     </Button>
+                    {selectedRowKeys.length === 0 ? '' : (
+                        <Popconfirm
+                            title="Are you sure to delete all selected products?"
+                            onConfirm={deleteSelectedProducts}
+                            okText="Yes"
+                            cancelText="No"
+                        >
+                            <Button
+                                size="large"
+                                type="danger"
+                                style={{
+                                    marginLeft: '8px',
+                                    border: '1px solid black',
+                                    background: 'gray'
+                                }}
+                                disabled={selectedRowKeys.length === 0}
+                            >
+                                Delete Selected
+                            </Button>
+                        </Popconfirm>
+                    )}
                 </div>
             </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
@@ -193,12 +277,19 @@ function ListProduct() {
                         <div className='w-30 d-flex justify-content-end gap-5'>
                             <Select
                                 onChange={(value) => {
-                                    setSearch({ ...search, role: value })
+                                    setSearch({ ...search, category: value })
                                 }}
                                 style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'All Role' },
-                                    { value: 'employee', label: 'Employee' },
-                                    { value: 'user', label: 'User' },
+                                    { value: '', label: 'All Category' },
+                                    ...categories
+                                ]} />
+                            <Select
+                                onChange={(value) => {
+                                    setSearch({ ...search, brand: value })
+                                }}
+                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                    { value: '', label: 'All Brand' },
+                                    ...brands
                                 ]} />
                             <Select
                                 onChange={(value) => {
@@ -215,6 +306,7 @@ function ListProduct() {
                 <div className="card-body px-0 pt-7 pb-0">
                     <ConfigTableAdmin>
                         <Table
+                            rowSelection={rowSelection}
                             className="custom-table"
                             dataSource={products}
                             loading={loading}
