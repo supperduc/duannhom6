@@ -251,7 +251,7 @@ const ProductDetail = () => {
                         user_id: 13,
                         product_id: product.id,
                         quantity: value.quantity,
-                        price: Number(product?.price) + Number(product?.variants?.find(variant => variant?.id == selectedColor)?.sale_price),
+                        price: Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor)?.sale_price),
                         color: selectedColor,
                         size: selectedSize
                       })
