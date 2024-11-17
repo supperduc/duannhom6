@@ -205,10 +205,6 @@ class ProductController extends Controller
         return response()->json($product, 200);
     }
 
-
-
-
-
     public function getProductDetails($id)
     {
         $product = Product::with('variants', 'category', 'brand')->find($id);
@@ -232,5 +228,24 @@ class ProductController extends Controller
         }
 
         return response()->json($product, 200);
+    }
+
+    public function getProductsByIds(Request $request)
+    {
+        // Kiểm tra xem có tham số 'ids' trong yêu cầu không
+        if ($request->has('ids') && is_array($request->ids)) {
+            // Lấy danh sách ID từ yêu cầu
+            $ids = $request->ids;
+
+            // Lấy các sản phẩm theo ID
+            $products = Product::with('variants', 'category', 'brand')
+                ->whereIn('id', $ids)
+                ->get();
+
+            return response()->json($products, 200);
+        }
+
+        // Nếu không có ID nào được cung cấp, trả về lỗi
+        return response()->json(['error' => 'No product IDs provided'], 400);
     }
 }

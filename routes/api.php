@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\VariantProductController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\PaymentController;
 
 
 
@@ -34,6 +35,7 @@ Route::prefix('products')->group(function () {
     Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
     Route::delete('/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
+    Route::post('/bulk', [ProductController::class, 'getProductsByIds']);
 });
 
 Route::prefix('vouchers')->group(function () {
@@ -146,3 +148,5 @@ Route::prefix('category')->group(function () {
     Route::post('/{id}', [CategoryController::class, 'update']);      // Sửa sản phẩm trong giỏ hàng theo ID
     Route::delete('/{id}', [CategoryController::class, 'destroy']); // Xóa sản phẩm trong giỏ hàng theo ID
 });
+//cong thanh toan
+Route::post('/vnpay_payment', [PaymentController::class, 'vnpay_payment']);

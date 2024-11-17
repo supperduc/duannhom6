@@ -1,18 +1,45 @@
-import { Button, Popconfirm, Table } from "antd";
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import { Input } from "antd";
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
-import { Select } from "antd";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
-import { useSelector } from "react-redux";
+import { Input as AntInput, Button, Col, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
+import axios from 'axios';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+
+const ActionColumn = React.memo(({ record, fetchProducts, search, onEdit }) => {
+    const nav = useNavigate();
+    return (
+        <div className="d-flex flex-nowrap justify-content-center">
+            <a role="button" onClick={() => nav(`edit/${record.id}`)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+                <i className="fa-solid fa-pen me-2"></i> Edit
+            </a>
+            <Popconfirm
+                title="Bạn có chắc chắn muốn xóa sản phẩm này?"
+                description="Hành động này không thể hoàn tác."
+                onConfirm={async () => {
+                    try {
+                        const { status } = await axios.delete(`/api/products/${record.id}`);
+                        if (status === 200) fetchProducts(search);
+                    } catch (error) {
+                        console.log(error);
+                    }
+                }}
+                okText="Có"
+                cancelText="Không"
+            >
+                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
+                    <i className="fa-solid fa-trash me-2"></i> Delete
+                </button>
+            </Popconfirm>
+        </div>
+    );
+});
 
 function ListProduct() {
     const nav = useNavigate();
     const theme = useSelector(state => state.toggleMode.theme);
     const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(true);
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const [categories, setCategories] = useState([]);
     const [brands, setBrands] = useState([]);
@@ -21,7 +48,9 @@ function ListProduct() {
         brand: 0,
         key: '',
         status: ''
-    })
+    });
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [editingVariant, setEditingVariant] = useState(null);
 
     const fetchProducts = async (search) => {
         try {
@@ -40,9 +69,9 @@ function ListProduct() {
                 label: brand.name,
             }));
             setBrands(brandOptions);
-            setLoading(false)
+            setLoading(false);
         } catch (error) {
-            setLoading(false)
+            setLoading(false);
         }
     };
 
@@ -68,48 +97,69 @@ function ListProduct() {
         }
     };
 
-    const columns = [
+    const handleEditVariant = async (values) => {
+        try {
+            const { status } = await axios.put(`/api/variants/${editingVariant.id}`, values);
+            if (status === 200) {
+                fetchProducts(search);
+                setIsModalVisible(false);
+                setEditingVariant(null);
+            }
+        } catch (error) {
+            console.error("Failed to update variant:", error);
+        }
+    };
+
+    const columns = useMemo(() => [
         {
             title: 'Image',
             dataIndex: 'image',
             key: 'image',
-            render: (text) => <img src={`/storage/${text[0]}`} alt="Product" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />, // Hiển thị ảnh
+            align: 'center',
+            render: (text) => <img src={`/storage/${text[0]}`} alt="Product" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />,
             fixed: 'left'
         },
         {
             title: 'Code',
             dataIndex: 'product_code',
             key: 'product_code',
-            fixed: 'left'
+            fixed: 'left',
+            align: 'center',
         },
         {
             title: 'Tên sản phẩm',
             dataIndex: 'name',
             key: 'name',
+            align: 'center',
         },
         {
             title: 'Giá',
             dataIndex: 'price',
             key: 'price',
-            render: (text) => <span>{Number(text).toLocaleString()} đ</span>, // Hiển thị giá kèm đơn vị
+            align: 'center',
+            render: (text) => <span>{Number(text).toLocaleString()} đ</span>,
         },
         {
             title: 'Mô tả',
             dataIndex: 'description',
             key: 'description',
+            align: 'center',
         },
         {
             title: 'Danh mục',
             dataIndex: ['category', 'name'],
             key: 'category',
+            align: 'center',
         },
         {
             title: 'Thương hiệu',
             dataIndex: ['brand', 'name'],
             key: 'brand',
+            align: 'center',
         },
         {
             title: 'Trạng thái',
+            align: 'center',
             dataIndex: 'status',
             key: 'status',
             render: (text) => (
@@ -120,91 +170,92 @@ function ListProduct() {
         },
         {
             title: 'Action',
+            align: 'center',
             fixed: 'right',
             render: (_, record) => (
-                <div className="d-flex flex-nowrap justify-content-center">
-                    <a role="button" onClick={() => {
-                        nav(`edit/${record.id}`)
-                    }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                        <i className="fa-solid fa-pen me-2"></i> Edit
-                    </a>
-                    <Popconfirm
-                        title="Delete the user"
-                        description="Are you sure to delete this user?"
-                        onConfirm={async () => {
-                            try {
-                                let { status } = await axios.delete(`/api/products/${record.id}`);
-                                if (status === 200) fetchProducts(search)
-                            } catch (error) {
-                                console.log(error);
-                            }
-                        }}
-                        okText="Yes"
-                        cancelText="No"
-                    >
-                        <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                            <i className="fa-solid fa-trash me-2"></i> Delete
-                        </button>
-                    </Popconfirm>
-                </div >
+                <ActionColumn record={record} fetchProducts={fetchProducts} search={search} onEdit={() => {
+                    setEditingVariant(record);
+                    setIsModalVisible(true);
+                }} />
             ),
         },
-    ];
+    ], [nav, search]);
 
-    const expandedRowRender = (record) => {
+    const expandedRowRender = useMemo(() => (record) => {
         if (!record.variants || record.variants.length === 0) {
-            return null; // or return an empty string, or a message indicating no variants
+            return null;
         }
         const variantColumns = [
             {
+                title: 'Image',
+                dataIndex: 'image',
+                key: 'image',
+                align: 'center',
+                render: (text) => <img src={`/storage/${text}`} alt="Variant" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />,
+            },
+            {
                 title: 'Màu',
                 dataIndex: 'color',
-                key: 'variant_code',
+                key: 'color',
+                align: 'center',
+                render: (text) => (
+                    <span>
+                        {text.charAt(0).toUpperCase() + text.slice(1)}
+                    </span>
+                ),
             },
             {
                 title: 'Cỡ',
                 dataIndex: 'size',
-                key: 'variant_name',
+                key: 'size',
+                align: 'center',
+                render: (text) => <span>{text}</span>,
             },
             {
                 title: 'Giá biến thể',
                 dataIndex: 'sale_price',
-                key: 'variant_price',
+                key: 'sale_price',
+                align: 'center',
                 render: (text) => <span>{Number(text).toLocaleString()} đ</span>,
             },
             {
                 title: 'Tồn kho',
-                dataIndex: 'stock'
+                dataIndex: 'stock',
+                key: 'stock',
+                align: 'center',
+                render: (text) => <span>{text}</span>,
             },
             {
                 title: 'Action',
                 fixed: 'right',
-                render: (_, record) => (
+                align: 'center',
+                render: (_, variantRecord) => (
                     <div className="d-flex flex-nowrap justify-content-center">
                         <a role="button" onClick={() => {
-
+                            setEditingVariant(variantRecord);
+                            setIsModalVisible(true);
                         }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
                             <i className="fa-solid fa-pen me-2"></i> Edit
                         </a>
                         <Popconfirm
-                            title="Delete the user"
-                            description="Are you sure to delete this user?"
+                            title="Bạn có chắc chắn muốn xóa biến thể này?"
+                            description="Hành động này không thể hoàn tác."
                             onConfirm={async () => {
-                                // try {
-                                //     let { status } = await axios.delete(`/api/users/${record.id}`);
-                                //     if (status === 200) fetchUsers('')
-                                // } catch (error) {
-                                //     console.log(error);
-                                // }
+                                try {
+                                    const { status } = await axios.delete(`/api/variants/${variantRecord.id}`);
+                                    if (status === 200) fetchProducts(search);
+                                } catch (error) {
+                                    console.log(error);
+                                }
                             }}
-                            okText="Yes"
-                            cancelText="No"
+                            okText="Có"
+                            cancelText="Không"
                         >
-                            <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+                            <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
                                 <i className="fa-solid fa-trash me-2"></i> Delete
                             </button>
                         </Popconfirm>
-                    </div >
+                    </div>
                 ),
             },
         ];
@@ -212,19 +263,20 @@ function ListProduct() {
         return (
             <Table
                 columns={variantColumns}
-                dataSource={record.variants} // Giả sử mỗi sản phẩm có một mảng variants
+                dataSource={record.variants}
                 pagination={false}
-                rowKey="id" // Hoặc một thuộc tính duy nhất khác
+                rowKey="id"
+                style={{ textAlign: 'center' }}
             />
         );
-    };
+    }, []);
 
-    const rowSelection = {
+    const rowSelection = useMemo(() => ({
         selectedRowKeys,
         onChange: (selectedRowKeys) => {
             setSelectedRowKeys(selectedRowKeys);
         },
-    };
+    }), [selectedRowKeys]);
 
     return (
         <>
@@ -235,13 +287,11 @@ function ListProduct() {
                 <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
                     <Button
                         size="large"
-                        style={
-                            {
-                                background: '#4e7661',
-                                border: 'none',
-                                color: 'white'
-                            }
-                        }
+                        style={{
+                            background: '#4e7661',
+                            border: 'none',
+                            color: 'white'
+                        }}
                         onClick={() => nav('add')}
                     >
                         Create new
@@ -272,7 +322,7 @@ function ListProduct() {
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
                 <div className="d-flex justify-content-between">
                     <ConfigFormAdmin>
-                        <Input size="large" className='w-30' onChange={(event) => {
+                        <AntInput size="large" className='w-30' onChange={(event) => {
                             setSearch({ ...search, key: event.target.value })
                         }} placeholder="Search by keyword" />
                         <div className='w-30 d-flex justify-content-end gap-5'>
@@ -326,6 +376,66 @@ function ListProduct() {
                     </ConfigTableAdmin>
                 </div>
             </div>
+
+            {/* Modal for editing variant */}
+            <Modal
+                title="Edit Variant"
+                open={isModalVisible}
+                onCancel={() => setIsModalVisible(false)}
+                footer={null}
+            >
+                <Form
+                    layout="vertical"
+                    onFinish={handleEditVariant}
+                    initialValues={editingVariant}
+                >
+                    <Row gutter={[24, 24]}>
+                        <Col span={12}>
+                            <Form.Item
+                                label="Màu"
+                                name="color"
+                                rules={[{ required: true, message: 'Vui lòng nhập màu!' }]}
+                            >
+                                <Input />
+                            </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                            <Form.Item
+                                label="Cỡ"
+                                name="size"
+                                rules={[{ required: true, message: 'Vui lòng nhập cỡ!' }]}
+                            >
+                                <Input />
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                    <Row gutter={[24, 24]}>
+                        <Col span={12}>
+                            <Form.Item
+                                label="Giá biến thể"
+                                name="sale_price"
+                                rules={[{ required: true, message: 'Vui lòng nhập giá!' }]}
+                            >
+                                <Input type="number" />
+                            </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                            <Form.Item
+                                label="Tồn kho"
+                                name="stock"
+                                rules={[{ required: true, message: 'Vui lòng nhập số lượng tồn kho!' }]}
+                            >
+                                <Input type="number" />
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                    <Form.Item>
+                        <Button type="primary" htmlType="submit">
+                            Cập nhật
+                        </Button>
+                    </Form.Item>
+                </Form>
+            </Modal>
         </>
     );
 }
