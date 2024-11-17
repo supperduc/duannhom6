@@ -205,7 +205,7 @@ function AddProduct() {
                     variantFormData.append('color', variant.color);
                     variantFormData.append('size', variant.size);
                     if (variant.image_variant && variant.image_variant.length > 0) {
-                        variantFormData.append('image_variant', variant.image_variant[0].originFileObj);
+                        variantFormData.append('image', variant.image_variant[0].originFileObj);
                     }
                     await axios.post('/api/variants', variantFormData, {
                         headers: {
