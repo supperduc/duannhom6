@@ -25,7 +25,11 @@ function AddProduct() {
         const handleSizeChange = (value) => {
             setSelectedVariants(prev => {
                 const newVariants = [...prev];
-                newVariants[index].size = value;
+                if (!newVariants[index]) {
+                    newVariants[index] = { color: currentVariant.color, size: value };
+                } else {
+                    newVariants[index].size = value;
+                }
                 return newVariants;
             });
         };
