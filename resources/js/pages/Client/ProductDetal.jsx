@@ -316,8 +316,8 @@ const ProductDetail = () => {
                       </>
                     ) : ''}
                     <div style={{ display: 'flex', gap: '20px', flexDirection: 'column' }}>
-                      <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'center' }}>
-                        <label className="text-body-emphasis fw-semibold fs-15px">Quantity: </label>
+                      <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'start', height: '100px' }}>
+                        <label className="text-body-emphasis fw-semibold fs-15px pt-5">Quantity: </label>
                         <ConfigProvider
                           theme={{
                             components: {
