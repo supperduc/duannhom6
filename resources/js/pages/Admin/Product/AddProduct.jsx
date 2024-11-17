@@ -109,6 +109,7 @@ function AddProduct() {
                                     label: item
                                 }))}
                                 onChange={handleSizeChange}
+                                disabled={!currentVariant.color} // Disable if no color is selected
                             />
                         </Form.Item>
                     </Col>
