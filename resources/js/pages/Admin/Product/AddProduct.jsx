@@ -42,7 +42,7 @@ function AddProduct() {
                         <div className="col-sm-6 mb-8 mb-sm-0">
                             <h2 className="fs-4 mb-0">Add new product</h2>
                         </div>
-                        <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end" style={{paddingRight: 0}}>
+                        <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end" style={{ paddingRight: 0 }}>
                             <Button
                                 size="large"
                                 style={
@@ -63,15 +63,27 @@ function AddProduct() {
                     <div className="card-body p-7">
                         <ConfigFormAdmin>
                             <Form form={form} onFinish={async (value) => {
+                                console.log(value); // Thêm dòng này để kiểm tra dữ liệu
                                 const formData = new FormData();
                                 Object.keys(value).forEach((key) => {
-                                    formData.append(key, value[key]);
-                                })
+                                    if (key === 'image') {
+                                        value[key].forEach(file => {
+                                            formData.append('image[]', file.originFileObj); // Đảm bảo tên là 'image[]'
+                                        });
+                                    } else {
+                                        formData.append(key, value[key]);
+                                    }
+                                });
+
                                 try {
-                                    let { statusText } = await axios.post('/api/products/add', formData)
-                                    if (statusText === 'OK') nav('/admin/product')
+                                    let { statusText } = await axios.post('/api/products/add', formData, {
+                                        headers: {
+                                            'Content-Type': 'multipart/form-data'
+                                        }
+                                    });
+                                    if (statusText === 'OK') nav('/admin/product');
                                 } catch (error) {
-                                    console.log(error)
+                                    console.log(error);
                                 }
                             }} layout="vertical">
                                 <Row gutter={[24, 24]}>
@@ -177,9 +189,12 @@ function AddProduct() {
                                 >
                                     <Upload
                                         multiple
-                                        name="logo"
+                                        name="image" // Đặt tên cho field là 'image'
                                         listType="picture"
-                                        customRequest={({ onSuccess }) => onSuccess('ok')}
+                                        customRequest={async ({ file, onSuccess, onError }) => {
+                                            // Giả lập upload thành công
+                                            onSuccess(file);
+                                        }}
                                     >
                                         <Button icon={<UploadOutlined />} size="large">Click to upload</Button>
                                     </Upload>

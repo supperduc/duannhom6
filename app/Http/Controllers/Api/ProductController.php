@@ -79,16 +79,20 @@ class ProductController extends Controller
         // Khởi tạo mảng $paths để lưu trữ đường dẫn các ảnh
         $paths = [];
 
-        // Kiểm tra và lưu trữ ảnh mới nếu có
         if ($request->hasFile('image')) {
             foreach ($request->file('image') as $file) {
-                // Tạo tên tệp mới
-                $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('imgs', $newname, 'public');
-                $paths[] = $path; // Thêm đường dẫn ảnh vào mảng
+                if ($file->isValid()) {
+                    $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $path = $file->storeAs('imgs', $newname, 'public');
+                    $paths[] = $path; // Lưu đường dẫn vào mảng
+                }
             }
         }
 
+        // Kiểm tra nếu không có ảnh nào được tải lên
+        if (empty($paths)) {
+            return response()->json(['error' => 'No images uploaded'], 400);
+        }
 
         // Tạo mã sản phẩm ngẫu nhiên
         $productCode = $this->generateRandomProductCode();
