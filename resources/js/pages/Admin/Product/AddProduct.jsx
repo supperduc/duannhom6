@@ -40,15 +40,22 @@ function AddProduct() {
                 <div className="row mb-9 align-items-center">
                     <div className="row">
                         <div className="col-sm-6 mb-8 mb-sm-0">
-                            <h2 className="fs-4 mb-0">Add new Product</h2>
+                            <h2 className="fs-4 mb-0">Add new product</h2>
                         </div>
-                        <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
-                            <button
+                        <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end" style={{paddingRight: 0}}>
+                            <Button
+                                size="large"
+                                style={
+                                    {
+                                        background: '#4e7661',
+                                        border: 'none',
+                                        color: 'white'
+                                    }
+                                }
                                 onClick={() => form.submit()}
-                                className="btn btn-primary"
                             >
-                                ADD
-                            </button>
+                                Submit
+                            </Button>
                         </div>
                     </div>
                 </div>
@@ -141,7 +148,7 @@ function AddProduct() {
                                         <Form.Item
                                             name="brand_id"
                                             label="Brand"
-                                            rules={[{ required: true, message: 'Please select the product category!' }]}
+                                            rules={[{ required: true, message: 'Please select the product brand!' }]}
                                             size="large"
                                         >
                                             <Select placeholder="Select brand" options={[
