@@ -84,7 +84,6 @@ class VariantProductController extends Controller
         // Trả về kết quả dưới dạng JSON
         return response()->json($variants);
     }
-
     // Lấy thông tin biến thể theo ID
     public function show($id)
     {
