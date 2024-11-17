@@ -1,6 +1,6 @@
 import { setCart } from '@/js/redux/cart';
 import { toggleMode } from '@/js/redux/toggleTheme';
-import { ConfigProvider, InputNumber } from 'antd';
+import { ConfigProvider, InputNumber, notification } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,13 +14,18 @@ function Header() {
     const [products, setProducts] = useState()
 
     const fetchProducts = async () => {
-        let { data } = await axios.get('/api/products');
-        setProducts(data)
-    }
+        try {
+            const productIds = cart?.map(item => item.product_id);
+            let { data } = await axios.post('/api/products/bulk', { ids: productIds });
+            setProducts(data)
+        } catch (error) {
+            console.log(error)
+        }
+    };
 
     useEffect(() => {
-        fetchProducts()
-    }, [])
+        fetchProducts();
+    }, [cart])
 
     return (
         <>
@@ -543,18 +548,36 @@ function Header() {
                                                         <InputNumber
                                                             className='border-0'
                                                             size='large'
-                                                            min={1} max={50} value={item.quantity} onChange={async (value) => {
+                                                            max={product?.variants.find(variant => variant.color === item.color && variant.size === item.size)?.stock || 0}
+                                                            min={1}
+                                                            value={item.quantity}
+                                                            onChange={async (value) => {
                                                                 try {
-                                                                    let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
-                                                                        user_id: 13,
-                                                                        product_id: product.id,
-                                                                        quantity: value,
-                                                                        price: product.price,
-                                                                        variant_id: 1
-                                                                    })
-                                                                    dispatch(setCart([...data]))
+                                                                    const variant = product?.variants.find(variant => variant.color === item.color && variant.size === item.size);
+                                                                    if (variant) {
+                                                                        if (value <= variant.stock) {
+                                                                            let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
+                                                                                user_id: 13,
+                                                                                product_id: product.id,
+                                                                                quantity: value,
+                                                                                price: Number(product.price) + Number(variant.sale_price),
+                                                                                variant_id: variant.id
+                                                                            });
+                                                                            dispatch(setCart([...data]));
+                                                                        } else {
+                                                                            notification.error({
+                                                                                message: 'Thông báo',
+                                                                                description: `Bạn đã đạt tối đa số lượng của sản phẩm: ${variant.stock}`,
+                                                                            });
+                                                                        }
+                                                                    } else {
+                                                                        notification.error({
+                                                                            message: 'Thông báo',
+                                                                            description: 'Không tìm thấy variant với màu và kích thước này.',
+                                                                        });
+                                                                    }
                                                                 } catch (error) {
-                                                                    console.log(error)
+                                                                    console.log(error);
                                                                 }
                                                             }}
                                                         />

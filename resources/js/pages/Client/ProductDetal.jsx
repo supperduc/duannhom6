@@ -310,7 +310,7 @@ const ProductDetail = () => {
                                   form.setFields([{ name: 'quantity', errors: [] }])
                                   setSelectedSize(event.target.id)
                                 }} />
-                                <label htmlFor={`${item.size}`} className="fs-14px p-4 d-block rounded text-decoration-none border text-white" data-var="full size">{item.size}</label>
+                                <label htmlFor={`${item.size}`} className="fs-14px p-4 d-block rounded text-decoration-none border text-black" data-var="full size">{item.size}</label>
                               </li>
                             ))}
                           </ul>
@@ -339,7 +339,7 @@ const ProductDetail = () => {
                             style={{ margin: 0 }}
                           >
                             <InputNumber
-                              className='w-100 border-0 px-6 py-4'
+                              className='w-50 border-0 px-6 py-4'
                               size='large'
                               controls={false}
                               onChange={(value) => {
