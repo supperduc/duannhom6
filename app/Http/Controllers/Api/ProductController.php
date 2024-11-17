@@ -123,6 +123,7 @@ class ProductController extends Controller
     public function updateProduct($id, Request $request)
     {
         $product = Product::find($id);
+
         // Kiểm tra và chuyển đổi trường 'image' thành mảng nếu nó là chuỗi JSON
         if (is_string($product->image)) {
             $paths = json_decode($product->image, true);
@@ -130,45 +131,35 @@ class ProductController extends Controller
             $paths = $product->image; // Nếu đã là mảng, không cần chuyển đổi
         }
 
+        // Xóa tất cả ảnh cũ
+        if (is_array($paths)) {
+            foreach ($paths as $path) {
+                Storage::disk('public')->delete($path); // Xóa file ảnh cũ
+            }
+        }
+
         // Khởi tạo mảng mới để lưu các đường dẫn ảnh
-        $newPaths = is_array($paths) ? $paths : [];
+        $paths = [];
 
-        // Kiểm tra và lưu trữ ảnh mới nếu có
         if ($request->hasFile('image')) {
-
-            // Lấy chỉ số của ảnh cần thay thế
-            $replaceIndex = $request->input('replace_index');
-            foreach ($request->file('image') as $index => $file) {
-                //tên tệp mới
-                $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-
-                if (isset($replaceIndex[$index]) && isset($newPaths[$replaceIndex[$index]])) {
-
-
-                    // Kiểm tra xem ảnh mới có trùng tên với ảnh cũ không
-                    if (basename($newPaths[$replaceIndex[$index]]) !== $newname) {
-                        // Xóa ảnh cũ
-                        Storage::disk('public')->delete($newPaths[$replaceIndex[$index]]);
-                    }
-
-                    // Tạo tệp mới
+            foreach ($request->file('image') as $file) {
+                if ($file->isValid()) {
+                    $newname = 'PRO_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
                     $path = $file->storeAs('imgs', $newname, 'public');
-
-                    // Thay thế ảnh cũ bằng ảnh mới
-                    $newPaths[$replaceIndex[$index]] = $path;
-                } else {
-
-                    // Thêm ảnh mới nếu giá trị null hoặc không có chỉ số thay thế
-
-                    $path = $file->storeAs('imgs', $newname, 'public');
-                    $newPaths[] = $path;
+                    $paths[] = $path; // Lưu đường dẫn vào mảng
                 }
             }
         }
+
+        // Kiểm tra nếu không có ảnh nào được tải lên
+        if (empty($paths)) {
+            return response()->json(['error' => 'No images uploaded'], 400);
+        }
+
         $data = [
             'name' => $request->name,
             'product_code' => $request->product_code,
-            'image' => json_encode($newPaths),
+            'image' => $paths, // Lưu trữ ảnh mới
             'price' => $request->price,
             'is_hot' => $request->is_hot,
             'status' => $request->status,
@@ -176,9 +167,8 @@ class ProductController extends Controller
             'short_description' => $request->short_description,
             'category_id' => $request->category_id,
             'brand_id' => $request->brand_id
-
-
         ];
+
         $product->update($data);
 
         return response()->json($product->load('variants', 'category', 'brand'), 200);

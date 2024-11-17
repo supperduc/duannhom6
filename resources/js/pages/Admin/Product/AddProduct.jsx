@@ -63,7 +63,6 @@ function AddProduct() {
                     <div className="card-body p-7">
                         <ConfigFormAdmin>
                             <Form form={form} onFinish={async (value) => {
-                                console.log(value); // Thêm dòng này để kiểm tra dữ liệu
                                 const formData = new FormData();
                                 Object.keys(value).forEach((key) => {
                                     if (key === 'image') {
@@ -181,6 +180,7 @@ function AddProduct() {
                                     <Input.TextArea rows={3} placeholder="Description" style={{ resize: 'none' }} />
                                 </Form.Item>
                                 <Form.Item
+                                    rules={[{ required: true, message: 'Please upload at least one image!' }]}
                                     name="image"
                                     label="Upload Image"
                                     valuePropName="fileList"

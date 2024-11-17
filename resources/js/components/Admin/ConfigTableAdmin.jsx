@@ -9,9 +9,9 @@ function ConfigTableAdmin({ children }) {
       theme={{
         components: {
           Table: {
-            colorBgContainer: '#1f261d',
-            colorText: '#ffffff',
-            stickyScrollBarBg: '#343a40'
+            colorBgContainer: theme == 'dark' ? '#1f261d' : '#ffffff',
+            colorText: theme == 'dark' ? '#ffffff' : 'rgba(0, 0, 0, 0.88)',
+            stickyScrollBarBg: theme == 'dark' ? '#343a40' : 'rgba(0, 0, 0, 0.25)'
           },
         }
       }}

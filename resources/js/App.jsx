@@ -8,11 +8,8 @@ import OrderList from "./pages/Admin/Order/OrderList"
 import AddProduct from "./pages/Admin/Product/AddProduct"
 import EditProduct from "./pages/Admin/Product/EditProduct"
 import ListProduct from "./pages/Admin/Product/ListProduct"
-import ProductDetail from "./pages/Admin/Product/ProductDetail"
 import Reviews from "./pages/Admin/Reviews/Reviews"
 import User from './pages/Admin/User'
-import AddVariant from './pages/Admin/Variant/AddVariant'
-import EditVariant from './pages/Admin/Variant/EditVariant'
 import Voucher from './pages/Admin/Voucher'
 import AllProduct from './pages/Client/AllProduct'
 import Cart from './pages/Client/Cart'
@@ -37,10 +34,7 @@ function App() {
                 {/* product */}
                 <Route path="product" element={<ListProduct />} />
                 <Route path="product/add" element={<AddProduct />} />
-                <Route path="product/:id" element={<EditProduct />} />
-                <Route path="product/detail/:productId" element={<ProductDetail />} />
-                <Route path="product/detail/:productId/add" element={<AddVariant />} />
-                <Route path="product/detail/:productId/edit/:variantId" element={<EditVariant />} />
+                <Route path="product/edit/:id" element={<EditProduct />} />
                 {/* /product */}
 
                 {/* Order */}

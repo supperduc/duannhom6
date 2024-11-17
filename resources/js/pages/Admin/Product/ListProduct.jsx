@@ -6,9 +6,11 @@ import { Input } from "antd";
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import { Select } from "antd";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
+import { useSelector } from "react-redux";
 
 function ListProduct() {
     const nav = useNavigate();
+    const theme = useSelector(state => state.toggleMode.theme);
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true)
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -40,7 +42,6 @@ function ListProduct() {
             setBrands(brandOptions);
             setLoading(false)
         } catch (error) {
-            console.log(error)
             setLoading(false)
         }
     };
@@ -60,7 +61,7 @@ function ListProduct() {
             await Promise.all(selectedRowKeys.map(async (id) => {
                 await axios.delete(`/api/products/${id}`);
             }));
-            fetchProducts();
+            fetchProducts(search);
             setSelectedRowKeys([]);
         } catch (error) {
             console.error("Failed to delete products:", error);
@@ -307,7 +308,7 @@ function ListProduct() {
                     <ConfigTableAdmin>
                         <Table
                             rowSelection={rowSelection}
-                            className="custom-table"
+                            className={theme === 'dark' ? 'custom-table-dark' : ''}
                             dataSource={products}
                             loading={loading}
                             columns={columns}
