@@ -19,7 +19,8 @@ function Cart() {
 
   const fetchProduct = async () => {
     try {
-      let { data } = await axios.get('/api/products');
+      const productIds = cart?.map(item => item.product_id);
+      let { data } = await axios.post('/api/products/bulk', { ids: productIds });
       setProducts(data)
       setLoading(false)
     } catch (error) {
@@ -39,8 +40,8 @@ function Cart() {
   const fetchVoucher = async () => {
     try {
       let { data } = await axios.get(`/api/vouchers/?discount_code=${voucherCode}`);
-      setVoucher(data.data)
-      if (data.data.length != 0) {
+      setVoucher(data)
+      if (data.length === 1) {
         setTotal(cart?.reduce((total, item) => {
           return total += Number(item?.total_price)
         }, 0) - (cart?.reduce((total, item) => {

@@ -7,6 +7,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import Slider from 'react-slick';
 
+let dragging = false
+
 const ProductDetail = () => {
   const { id } = useParams();
   const nav = useNavigate();
