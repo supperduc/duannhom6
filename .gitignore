@@ -2,6 +2,7 @@
 /node_modules
 /public/build
 /public/hot
+/public/storage
 /storage/*.key
 /vendor
 .env
@@ -15,3 +16,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+pnpm-lock.yaml
+package-lock.json
+datn_nhom6_2024.sql

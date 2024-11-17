@@ -27,9 +27,39 @@ class Product extends Model
         'updated_at',
         'deleted_at'
     ];
-
-    public function review()
-    {
-        return $this->hasMany(Reviews::class);
+    protected $casts = [
+        'image' => 'array' // Chuyển đổi JSON thành mảng
+    ];
+    public function variants() {
+        return $this->hasMany(VariantProduct::class,'product_id');
     }
+    public function category()
+    {
+        return $this->belongsTo(Category::class,'category_id');
+    }
+    public function brand()
+    {
+        return $this->belongsTo(Brand::class,'brand_id');
+    }
+    // public function voucher() {
+    //     return $this->hasMany(Voucher::class,'product_ids');
+    // }
+
+    // public function getThumbnailAttribute()
+    // {
+    //     $images = json_decode($this->image, true);
+
+    //     if (is_array($images) && !empty($images) && Storage::disk('public')->exists('imgs/' . $images[0])) {
+    //         return asset('storage/imgs/' . $images[0]);
+    //     } else {
+    //         return asset('storage/default.jpg'); // Default image if no image exists
+    //     }
+    // }
+
+    // public function getThumbnailAttribute() {
+    //     $images = $this->image; if (is_array($images) && !empty($images) && Storage::disk('public')->exists('imgs/' . $images[0])) {
+    //         return asset('storage/imgs/' . $images[0]); // Lấy ảnh đầu tiên làm ảnh đại diện
+    //         } else {
+    //             return asset('storage/default.jpg'); // Ảnh mặc định nếu không có ảnh
+    //             } }
 }

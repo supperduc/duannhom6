@@ -1,0 +1,82 @@
+import { toggleMode } from "@/js/redux/toggleTheme"
+import { useDispatch } from "react-redux"
+
+function Header() {
+    const dispatch = useDispatch();
+
+    return (
+        <header className="main-header bg-body position-relative d-none d-xl-block px-10 py-6 border-bottom" style={{ height: '85.6px' }}>
+            <div className="container-fluid">
+                <nav className="navbar navbar-light py-0 row no-gutters px-3 px-lg-0 justify-content-end">
+                    <div
+                        className="col-md-6 d-flex flex-wrap justify-content-md-end align-items-center order-0 order-md-1">
+                        <div className="color-modes position-relative pe-4">
+                            <a className="bd-theme btn btn-link nav-link dropdown-toggle d-inline-flex align-items-center justify-content-center text-primary p-0 position-relative rounded-circle"
+                                href="#" aria-expanded="true" data-bs-toggle="dropdown" data-bs-display="static"
+                                aria-label="Toggle theme (light)">
+                                <svg className="bi my-1 theme-icon-active">
+                                    <use href="#sun-fill"></use>
+                                </svg>
+                            </a>
+                            <ul className="dropdown-menu dropdown-menu-end fs-14px" data-bs-popper="static">
+                                <li>
+                                    <button onClick={() => dispatch(toggleMode('light'))} type="button" className="dropdown-item d-flex align-items-center active"
+                                        data-bs-theme-value="light" aria-pressed="true">
+                                        <svg className="bi me-4 opacity-50 theme-icon">
+                                            <use href="#sun-fill"></use>
+                                        </svg>
+                                        Light
+                                        <svg className="bi ms-auto d-none">
+                                            <use href="#check2"></use>
+                                        </svg>
+                                    </button>
+                                </li>
+                                <li>
+                                    <button onClick={() => dispatch(toggleMode('dark'))} type="button" className="dropdown-item d-flex align-items-center"
+                                        data-bs-theme-value="dark" aria-pressed="false">
+                                        <svg className="bi me-4 opacity-50 theme-icon">
+                                            <use href="#moon-stars-fill"></use>
+                                        </svg>
+                                        Dark
+                                        <svg className="bi ms-auto d-none">
+                                            <use href="#check2"></use>
+                                        </svg>
+                                    </button>
+                                </li>
+                                <li>
+                                    <button type="button" className="dropdown-item d-flex align-items-center"
+                                        data-bs-theme-value="auto" aria-pressed="false">
+                                        <svg className="bi me-4 opacity-50 theme-icon">
+                                            <use href="#circle-half"></use>
+                                        </svg>
+                                        Auto
+                                        <svg className="bi ms-auto d-none">
+                                            <use href="#check2"></use>
+                                        </svg>
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                        <div className="pe-4">
+                            Hello User_Name!
+                        </div>
+                        <div className="dropdown pl-2 py-2">
+                            <a href="#"
+                                className="dropdown-toggle text-heading pr-3 pr-sm-6 d-flex align-items-center justify-content-end"
+                                data-bs-toggle="dropdown">
+                                <img src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png' alt="Ronald Hunter"
+                                    className="rounded-circle" width="40" />
+                            </a>
+                            <div className="dropdown-menu dropdown-menu-end w-100">
+                                <a className="dropdown-item" href="#">My Profile</a>
+                                <a className="dropdown-item" href="#">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </header>
+    )
+}
+
+export default Header

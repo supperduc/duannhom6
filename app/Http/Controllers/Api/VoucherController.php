@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Voucher;
+use Illuminate\Support\Facades\Auth;
+
+class VoucherController extends Controller
+{
+
+    protected function generateRandomCode()
+    {
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $charactersLength = strlen($characters);
+        $randomString = 'VOUC-';
+        for ($i = 0; $i < 3; $i++) {
+            $randomString .= $characters[rand(0, $charactersLength - 1)];
+        }
+        return $randomString;
+    }
+
+    public function createVoucher(Request $request)
+    {
+        // Tạo mã giảm giá ngẫu nhiên
+        $discount_code = $this->generateRandomCode();
+
+        // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
+        $data = [
+            'percent' => $request->input('percent'),
+            'condition' => $request->input('condition'),
+            'status' => $request->input('status'),
+            'start_date' => $request->input('start_date'),
+            'end_date' => $request->input('end_date'),
+            'limit' => $request->input('limit'),
+            'product_ids' => $request->input('product_ids'),
+            'user_ids' => $request->input('user_ids'),
+            'discount_code' => $discount_code,
+            'created_at' => $request->input('created_at'),
+            'updated_at' => $request->input('updated_at')
+        ];
+
+        // Thêm dữ liệu vào bảng vouchers
+        $voucher = Voucher::create($data);
+
+        return response()->json($voucher, 200);
+    }
+
+    //     create ngắn gọn
+    //     public function createVoucher(Request $request)
+    // {
+    //     // Lấy tất cả các giá trị từ request trừ discount_code
+    //     $data = $request->except('discount_code');
+
+    //     // Tạo mã giảm giá ngẫu nhiên
+    //     $discount_code = $this->generateRandomVoucher();
+
+    //     // Thêm mã giảm giá vào mảng dữ liệu
+    //     $data['discount_code'] = $discount_code;
+
+    //     // Tạo đối tượng Voucher
+    //     $voucher = Voucher::create($data);
+
+    //     return response()->json($voucher);
+    // }
+
+
+    //list-voucher
+    public function listVoucher(Request $request)
+    {
+        $query = Voucher::with('products', 'users');
+
+        if ($request->has('key')) {
+            $searchKey = $request->input('key');
+            $query->where(function ($q) use ($searchKey) {
+                $q->where('discount_code', 'LIKE', '%' . $searchKey . '%')
+                    ->orWhere('percent', 'LIKE', '%' . $searchKey . '%')
+                    ->orWhere('condition', 'LIKE', '%' . $searchKey . '%')
+                    ->orWhere('limit', 'LIKE', '%' . $searchKey . '%');
+            });
+        }
+
+        if ($request->has('start_from') && $request->has('start_to')) {
+            $query->whereBetween('start_date', [$request->start_from, $request->start_to]);
+        }
+
+        if ($request->has('end_from') && $request->has('end_to')) {
+            $query->whereBetween('end_date', [$request->end_from, $request->end_to]);
+        }
+
+        if ($request->has('status') && $request->input('status') !== null) {
+            if ($request->input('status') !== '') {
+                $query->where('status', $request->input('status'));
+            }
+        }
+
+        if ($request->has('page') && $request->page > 0) {
+            $listVoucher = $query->paginate(12);
+        } else {
+            $listVoucher = $query->get();
+        }
+
+        return response()->json($listVoucher, 200);
+    }
+
+    //show-voucher
+    public function show($id)
+    {
+        $voucher = Voucher::findOrFail($id);
+        return response()->json($voucher, 200);
+    }
+    //update-voucher
+
+    public function update(Request $request, $id)
+    {
+        $voucher = Voucher::findOrFail($id);
+        $voucher->update($request->all());
+
+        return response()->json($voucher, 200);
+    }
+
+    //delete-voucher
+    public function delete($id)
+    {
+        $voucher = Voucher::findOrFail($id);
+        $voucher->delete();
+
+        return response()->json($voucher, 200);
+    }
+    //danh sách các voucher mà một người dùng sở hữu khi họ mua sản phẩm và nhập voucher
+    public function getUserVouchers()
+    {
+        // Lấy user_id của người dùng hiện tại
+        $user_id = Auth::id();
+        // Truy vấn danh sách voucher của người dùng
+        $vouchers = Voucher::whereHas('users', function ($query) use ($user_id) {
+            $query->where('user_id', $user_id);
+        })->get();
+        return response()->json($vouchers, 200);
+    }
+    //apply-voucher
+    // public function applyVoucher(Request $request, $productId)
+    // {
+    //     $voucher = Voucher::where('discount_code', $request->discount_code)->first();
+    //     if (!$voucher || $voucher->end_date < now() || $voucher->status !== 'active') {
+    //         return response()->json(['error' => 'Khong hop le']);
+    //     }
+    //     $product = Product::find($productId);
+    //     if (!$product) {
+    //         return response()->json(['error' => 'Khong thay san pham']);
+    //     }
+    //     if ($voucher->product_ids && !in_array($productId, $voucher->product_ids)) {
+    //         return response()->json(['error' => 'Voucher khong ap dung cho san pham nay']);
+    //     }
+    //     $discount = ($product->price * $voucher->percent) / 100;
+    //     $product->price -= $discount;
+    //     $product->save();
+    //     return response()->json($product);
+    // }
+
+}

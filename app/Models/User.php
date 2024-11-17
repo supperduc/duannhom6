@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -11,17 +10,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
-    // Xóa mềm
-    use SoftDeletes;
-    protected $dates = ['delete_at'];
+    protected $dates = ['deleted_at'];
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'user_code',
         'name',
@@ -31,30 +23,21 @@ class User extends Authenticatable
         'address',
         'password',
         'status',
-        'role'
+        'role',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
 
-
-    // Khởi tạo thuộc tính, gán vai trò cho các tài khoản
+    
+    //   Kiểm tra vai trò của người dùng.
+     
     public function isAdmin()
     {
         return $this->role === 'admin';
@@ -74,5 +57,13 @@ class User extends Authenticatable
     public function review()
     {
         return $this->hasMany(Reviews::class);
+    }
+
+   
+    //   Quan hệ với Cart: Mỗi người dùng có thể có nhiều sản phẩm trong giỏ hàng.
+    
+    public function cartItems()
+    {
+        return $this->hasMany(Cart::class);
     }
 }

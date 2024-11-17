@@ -1,0 +1,337 @@
+import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
+import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
+import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
+import axios from 'axios';
+import dayjs from 'dayjs';
+import { useEffect, useState } from 'react';
+
+function ListVoucher() {
+    const [form] = Form.useForm();
+    const [isEdit, setIsEdit] = useState(undefined);
+    const [confirmLoading, setConfimrLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [open, setOpen] = useState(false);
+    const [users, setUsers] = useState([]);
+    const [vouchers, setVouchers] = useState([]);
+    const [search, setSearch] = useState({
+        key: '',
+        status: ''
+    });
+
+    const fetchUsers = async () => {
+        try {
+            let { data } = await axios.get(`/api/users`);
+            setUsers(data);
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    const fetchVoucher = async (search) => {
+        try {
+            let { data } = await axios.get(`/api/vouchers?key=${search.key}&status=${search.status}`);
+            setVouchers(data);
+            setLoading(false)
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    useEffect(() => {
+        fetchUsers();
+    }, [])
+
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            fetchVoucher(search);
+        }, 300);
+
+        return () => {
+            clearTimeout(handler);
+        };
+    }, [search]);
+
+    const columns = [
+        {
+            title: 'Code Name',
+            dataIndex: 'discount_code',
+            key: 'discount_code',
+            align: 'center',
+            fixed: 'left'
+        },
+        {
+            title: 'Percent Discount',
+            dataIndex: 'percent',
+            key: 'percent',
+            align: 'center',
+            render: (text) => `${text}%`,
+        },
+        {
+            title: 'Condition',
+            dataIndex: 'condition',
+            key: 'condition',
+            align: 'center',
+            render: (text) => <p className="text-truncate-2line">{text}</p>,
+        },
+        {
+            title: 'Limit Use',
+            dataIndex: 'limit',
+            key: 'limit',
+            align: 'center',
+        },
+        {
+            title: 'Users Own',
+            dataIndex: 'user_ids',
+            key: 'user_ids',
+            align: 'center',
+            render: (id) => {
+                return ''
+            }
+        },
+        {
+            title: 'Start Date',
+            dataIndex: 'start_date',
+            key: 'start_date',
+            align: 'center',
+        },
+        {
+            title: 'End Date',
+            dataIndex: 'end_date',
+            key: 'end_date',
+            align: 'center',
+        },
+        {
+            title: 'Status',
+            dataIndex: 'status',
+            key: 'status',
+            align: 'center',
+            render: (status) => (
+                <span className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${status === 'active' ? 'alert-success' : 'alert-danger'} border-0 text-capitalize fs-12`}>
+                    {status}
+                </span>
+            ),
+        },
+        {
+            title: 'Action',
+            fixed: 'right',
+            render: (_, record) => (
+                <div className="d-flex flex-nowrap justify-content-center">
+                    <a role="button" onClick={async () => {
+                        form.setFieldsValue({
+                            ...record,
+                            date: [dayjs(record.start_date), dayjs(record.end_date)]
+                        })
+                        setIsEdit(record.id);
+                        setOpen(true);
+                    }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+                        <i className="fa-solid fa-pen me-2"></i> Edit
+                    </a>
+                    <Popconfirm
+                        title="Delete the voucher"
+                        description="Are you sure to delete this voucher?"
+                        onConfirm={async () => {
+                            try {
+                                let { status } = await axios.delete(`/api/vouchers/${record.id}`);
+                                if (status === 200) fetchVoucher(search)
+                            } catch (error) {
+                                console.log(error);
+                            }
+                        }}
+                        okText="Yes"
+                        cancelText="No"
+                    >
+                        <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+                            <i className="fa-solid fa-trash me-2"></i> Delete
+                        </button>
+                    </Popconfirm>
+                </div >
+            ),
+        },
+    ];
+
+    const onFinish = async (values) => {
+        setConfimrLoading(true);
+
+        const { date, ...formData } = values
+        try {
+            let { status } = isEdit
+                ? await axios.put(`/api/vouchers/${isEdit}`,
+                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') })
+                : await axios.post('/api/vouchers',
+                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') });
+            if (status == 200) {
+                fetchVoucher(search);
+                setIsEdit(undefined)
+                setOpen(false);
+                setConfimrLoading(false);
+                form.resetFields();
+            }
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    return (
+        <>
+            <ConfigFormAdmin>
+                <Modal
+                    title={`${isEdit ? 'Edit' : 'Add'} Voucher`}
+                    open={open}
+                    footer={[
+                        <div className="d-flex justify-content-end gap-5" key={1}>
+                            <Button
+                                style={{ background: 'white', border: 'none', color: 'black' }}
+                                onClick={() => {
+                                    setIsEdit(undefined)
+                                    setOpen(false);
+                                    form.resetFields();
+                                }}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                loading={confirmLoading}
+                                style={{ background: '#4e7661', border: 'none', color: 'white' }}
+                                onClick={() => {
+                                    form.submit()
+                                }}
+                            >
+                                OK
+                            </Button>
+                        </div>
+                    ]}
+                    onCancel={() => {
+                        setIsEdit(undefined)
+                        setOpen(false)
+                        form.resetFields();
+                    }}
+                >
+                    <Form
+                        name='form'
+                        form={form}
+                        layout='vertical'
+                        onFinish={onFinish}
+                    >
+                        <Row gutter={[24, 24]}>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='percent'
+                                    label='Discount Percent'
+                                    rules={[
+                                        { required: true, message: 'Please slide discount percent' }
+                                    ]}
+                                >
+                                    <Input size='large' className='w-100' />
+                                </Form.Item>
+                            </Col>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='limit'
+                                    label='Limit'
+                                    rules={[
+                                        { required: true, message: 'Please input time use' },
+                                    ]}
+                                >
+                                    <Input size='large' min={1} className='w-100' />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row gutter={[24, 24]}>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='status'
+                                    label='Status'
+                                    rules={[
+                                        { required: true, message: 'Please select status' }
+                                    ]}
+                                >
+                                    <Select
+                                        placeholder="Select a status"
+                                        options={[
+                                            { value: 'active', label: <span>Active</span> },
+                                            { value: 'deactive', label: <span>Deactive</span> }
+                                        ]}
+                                        size='large'
+                                    />
+                                </Form.Item>
+                            </Col>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='date'
+                                    label='Date'
+                                    rules={[
+                                        { required: true, message: 'Please pick date range' }
+                                    ]}
+                                >
+                                    <DatePicker.RangePicker size='large' className='w-100' />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row gutter={[24, 24]}>
+                            <Col md={24}>
+                                <Form.Item
+                                    name='condition'
+                                    label='Condition'
+                                    rules={[
+                                        { required: true, message: 'Please input condition' }
+                                    ]}
+                                >
+                                    <Input.TextArea rows={2} style={{ resize: 'none' }} />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                </Modal>
+            </ConfigFormAdmin >
+            <div className="row mb-9 align-items-center justify-content-between">
+                <div className="col-md-6 mb-8 mb-md-0">
+                    <h2 className="fs-4 mb-0">List Voucher</h2>
+                </div>
+                <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
+                    <Button size="large" style={{ background: '#4e7661', border: 'none', color: 'white' }} onClick={() => setOpen(true)}>
+                        Create new
+                    </Button>
+                </div>
+            </div>
+            <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
+                <div className="d-flex justify-content-between">
+                    <ConfigFormAdmin>
+                        <Input size="large" className='w-30' onChange={(event) => {
+                            setSearch({ ...search, key: event.target.value })
+                        }} placeholder="Search by keyword" />
+                        <div className='w-30 d-flex justify-content-end gap-5'>
+                            <Select
+                                onChange={(value) => {
+                                    setSearch({ ...search, status: value })
+                                }}
+                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                    { value: '', label: 'All Status' },
+                                    { value: 'active', label: 'Active' },
+                                    { value: 'deactive', label: 'Deactive' },
+                                ]} />
+                        </div>
+                    </ConfigFormAdmin>
+                </div>
+                <div className="card-body px-0 pt-7 pb-0">
+                    <ConfigTableAdmin>
+                        <Table
+                            className="custom-table"
+                            dataSource={vouchers}
+                            loading={loading}
+                            columns={columns}
+                            rowKey="id"
+                            pagination={{
+                                pageSize: 5,
+                            }}
+                            scroll={{
+                                x: 'max-content',
+                            }}
+                        />
+                    </ConfigTableAdmin>
+                </div>
+            </div>
+        </>
+    );
+}
+
+export default ListVoucher;
