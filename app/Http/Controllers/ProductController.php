@@ -89,6 +89,22 @@ class ProductController extends Controller
         return response()->json($listProduct,200);
     }
 
+    //lấy product theo id
+    public function getProductsByIds(Request $request)
+    {
+        // Kiểm tra xem có tham số 'ids' trong yêu cầu không
+        if ($request->has('ids') && is_array($request->ids)) {
+            // Lấy danh sách ID từ yêu cầu
+            $ids = $request->ids;
+
+            // Lấy các sản phẩm theo ID
+            $products = Product::with('variants', 'category', 'brand')
+                ->whereIn('id', $ids)
+                ->get();
+
+            return response()->json($products, 200);
+        }
+    }
     //random_product-code
     protected function generateRandomProductCode($length = 8)
     {

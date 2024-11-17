@@ -23,7 +23,9 @@ Route::group(
         'as' => 'products.'
     ],
     function () {
+
         Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
+        Route::get('/ids', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
         Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
         Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
         Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
