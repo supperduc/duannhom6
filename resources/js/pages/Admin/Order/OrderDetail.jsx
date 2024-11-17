@@ -4,12 +4,13 @@ import { useParams } from "react-router-dom";
 
 function OrderDetail() {
     const { orderId } = useParams();
-    
+
     const [orderDetail, setOrderDetail] = useState(null);
 
     const fetchOrderDetail = async () => {
         try {
             const response = await axios.get(`/api/orders/${orderId}`);
+
             setOrderDetail({
                 name: response.data.name,
                 email: response.data.email,
@@ -42,28 +43,30 @@ function OrderDetail() {
                             <span>
                                 <i className="fa-solid fa-calendar me-3"></i>
                                 {orderDetail.date}
-                            </span><br />
-                            <small className="text-muted">Order ID: {orderId}</small>
+                            </span>
+                            <br />
+                            <small className="text-muted">
+                                Order ID: {orderId}
+                            </small>
                         </div>
-                        
                     </div>
                 </header>
 
-             <div className="card-body p-7">
-                <div className="col-md-4 d-flex align-items-center">
-                    <div className="icon-wrap me-3">
-                        <span class="rounded-circle px-6 py-5 bg-green-light me-6 text-green d-inline-block">
+                <div className="card-body p-7">
+                    <div className="col-md-4 d-flex align-items-center">
+                        <div className="icon-wrap me-3">
+                            <span class="rounded-circle px-6 py-5 bg-green-light me-6 text-green d-inline-block">
                                 <i class="fas fa-user px-1"></i>
-                        </span>
-            </div>
-            <div>
-                <h6>Khách hàng</h6>
-                <p>
-                    {orderDetail.name} <br />
-                    {orderDetail.email} <br />
-                    {orderDetail.phone}
-                </p>
-            </div>
+                            </span>
+                        </div>
+                        <div>
+                            <h6>Khách hàng</h6>
+                            <p>
+                                {orderDetail.name} <br />
+                                {orderDetail.email} <br />
+                                {orderDetail.phone}
+                            </p>
+                        </div>
                     </div>
 
                     <div className="table-responsive">
@@ -89,7 +92,6 @@ function OrderDetail() {
                                         <td>{item.color}</td>
                                     </tr>
                                 ))}
-                                
                             </tbody>
                         </table>
                     </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Cart;
+use App\Models\VariantProduct;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 
@@ -94,50 +95,73 @@ class OrderController extends Controller
         ], 200);
     }
     public function store(Request $request)
-    {
-        // Tạo đơn hàng mới
-        $order = Order::create([
-            'payment_method' => $request->payment_method,
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'email' => $request->email,
-            'user_id' => $request->user_id,
-            'status' => 'cxn',  // Trạng thái mặc định khi tạo mới
-            'order_code' => 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
-            'date' => now(), // Thời gian tạo đơn hàng
-            'discount_id' => null, // Bạn có thể thêm logic cho mã giảm giá nếu cần
-            'order_price' => 0, // Tổng giá trị đơn hàng, có thể tính sau
-        ]);
+{
+    // Tạo đơn hàng mới
+    $order = Order::create([
+        'payment_method' => $request->payment_method,
+        'name' => $request->name,
+        'phone' => $request->phone,
+        'address' => $request->address,
+        'email' => $request->email,
+        'user_id' => $request->user_id,
+        'status' => 'cxn',  // Trạng thái mặc định khi tạo mới
+        'order_code' => 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
+        'date' => now(), // Thời gian tạo đơn hàng
+        'discount_id' => null, // Bạn có thể thêm logic cho mã giảm giá nếu cần
+        'order_price' => 0, // Tổng giá trị đơn hàng, có thể tính sau
+    ]);
 
-        // Lấy tất cả các mục từ giỏ hàng của người dùng
-        $cartItems = Cart::where('user_id', $request->user_id)->get();
+    // Lấy tất cả các mục từ giỏ hàng của người dùng
+    $cartItems = Cart::where('user_id', $request->user_id)->get();
 
-        // Tính tổng giá trị đơn hàng
-        $orderPrice = $cartItems->sum('total_price');
+    // Tính tổng giá trị đơn hàng
+    $orderPrice = $cartItems->sum('total_price');
 
-        // Thêm từng mục trong cart vào bảng order_items
-        foreach ($cartItems as $cartItem) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $cartItem->product_id,
-                'color' => $cartItem->color,
-                'size' => $cartItem->size,
-                'price' => $cartItem->price,
-                'quantity' => $cartItem->quantity,
-                'total_price' => $cartItem->total_price,
+    // Thêm từng mục trong cart vào bảng order_items
+    foreach ($cartItems as $cartItem) {
+        // Tìm sản phẩm trong bảng variant_products
+        $variant = VariantProduct::where('product_id', $cartItem->product_id)
+            ->where('color', $cartItem->color)
+            ->where('size', $cartItem->size)
+            ->first();
+
+        if ($variant) {
+            // Kiểm tra tồn kho
+            if ($variant->stock < $cartItem->quantity) {
+                return response()->json([
+                    'error' => 'Sản phẩm không đủ hàng tồn kho',
+                    'variant_id' => $variant->id
+                ], 400);
+            }
+
+            // Trừ tồn kho
+            $variant->update([
+                'stock' => $variant->stock - $cartItem->quantity
             ]);
         }
 
-        // Cập nhật tổng giá trị đơn hàng vào bảng orders
-        $order->update(['order_price' => $orderPrice]);
-
-        // Xóa các mục trong bảng cart của người dùng sau khi đã chuyển vào order_items
-        Cart::where('user_id', $request->user_id)->delete();
-
-        return response()->json([
-            'order' => $order,
-            'cart' => $cartItems
-        ], 200);
+        // Tạo dòng mới trong bảng order_items
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $cartItem->product_id,
+            'color' => $cartItem->color,
+            'size' => $cartItem->size,
+            'price' => $cartItem->price,
+            'quantity' => $cartItem->quantity,
+            'total_price' => $cartItem->total_price,
+        ]);
     }
+
+    // Cập nhật tổng giá trị đơn hàng vào bảng orders
+    $order->update(['order_price' => $orderPrice]);
+
+    // Xóa các mục trong bảng cart của người dùng sau khi đã chuyển vào order_items
+    Cart::where('user_id', $request->user_id)->delete();
+
+    return response()->json([
+        'order' => $order,
+        'cart' => $cartItems
+    ], 200);
+}
+    
 }
