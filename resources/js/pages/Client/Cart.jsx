@@ -280,14 +280,14 @@ function Cart() {
             </form>
             <div className='row pt-8 pt-lg-11 pb-16 pb-lg-18'>
               <div className='col-lg-4 pt-2'>
-                <h4 className='fs-24 mb-6'>Coupon Discount</h4>
+                {/* <h4 className='fs-24 mb-6'>Coupon Discount</h4>
                 <p className='mb-7'>Enter you coupon code if you have one.</p>
                 <form onSubmit={submitVoucher}>
                   <input name='voucherCode' type='text' className='form-control mb-7' placeholder='Enter coupon code here' />
                   <button type='submit' className='btn btn-dark btn-hover-bg-primary btn-hover-border-primary'>
                     Apply coupon
                   </button>
-                </form>
+                </form> */}
               </div>
               <div className='col-lg-4 pt-lg-2 pt-10'>
               </div>

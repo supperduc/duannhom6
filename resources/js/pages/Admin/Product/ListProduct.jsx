@@ -144,6 +144,10 @@ function ListProduct() {
             dataIndex: 'description',
             key: 'description',
             align: 'center',
+            width: '300px',
+            render: (text) => <div className="text-truncate-2line">
+                <p>{text}</p>
+            </div>
         },
         {
             title: 'Danh mục',
