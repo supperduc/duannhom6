@@ -11,9 +11,9 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\VariantProductController;
-use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\VoucherController;
 
 /*
 |--------------------------------------------------------------------------
@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\CartController;
 
 Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
+    Route::get('/ids', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
     Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
     Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
     Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');

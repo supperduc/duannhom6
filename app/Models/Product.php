@@ -32,7 +32,7 @@ class Product extends Model
         'image' => 'array' // Chuyển đổi JSON thành mảng
     ];
     public function variants() {
-        return $this->hasMany(Variant::class,'product_id');
+        return $this->hasMany(VariantProduct::class,'product_id');
     }
     public function category()
     {
