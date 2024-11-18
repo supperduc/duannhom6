@@ -51,87 +51,37 @@ function OrderList() {
                             <table className="table table-hover align-middle table-nowrap mb-0 table-borderless">
                                 <thead className="table-light">
                                     <tr>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Name
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Email
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Phone
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Address
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Total
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Status
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Create
-                                        </th>
-                                        <th
-                                            className="align-middle text-center"
-                                            scope="col"
-                                        >
-                                            Actions
-                                        </th>
+                                        <th className="align-middle" scope="col">Order ID</th>
+                                        <th className="align-middle" scope="col">Order Code</th>
+                                        <th className="align-middle" scope="col">Status</th>
+                                        <th className="align-middle" scope="col">Payment Method</th>
+                                        <th className="align-middle" scope="col">Name</th>
+                                        <th className="align-middle" scope="col">Phone</th>
+                                        <th className="align-middle" scope="col">Address</th>
+                                        <th className="align-middle" scope="col">Created</th>
+                                        <th className="align-middle text-center" scope="col">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {orders.map((order) => (
                                         <tr key={order.id}>
-                                            <td className="text-body-emphasis">
-                                                {order.name}
-                                            </td>
-                                            <td>{order.email}</td>
-                                            <td>{order.phone}</td>
-                                            <td>{order.address}</td>
-                                            <td>${order.total}</td>
+                                            <td className="text-body-emphasis">{order.id}</td>
+                                            <td>{order.order_code}</td>
                                             <td>
-                                                <span
-                                                    className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-${
-                                                        order.status ===
-                                                        "pending"
-                                                            ? "warning"
-                                                            : "success"
-                                                    } border-0 text-capitalize fs-12`}
-                                                >
+                                                <span className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-${order.status === "pending" ? "warning" : "success"} border-0 text-capitalize fs-12`}>
                                                     {order.status}
                                                 </span>
                                             </td>
-                                            <td>{order.date}</td>
+                                            <td>{order.payment_method}</td>
+                                            <td>{order.name}</td>
+                                            <td>{order.phone}</td>
+                                            
+                                            <td>{order.address}</td>
+                                            <td>{order.created_at}</td>
                                             <td className="text-center">
                                                 <div className="d-flex flex-nowrap justify-content-center">
                                                     <button
-                                                        onClick={() =>
-                                                            handleDetailClick(
-                                                                order.id
-                                                            )
-                                                        }
+                                                        onClick={() => handleDetailClick(order.id)}
                                                         className="btn btn-primary py-4 fs-13px btn-xs me-4"
                                                     >
                                                         Detail
