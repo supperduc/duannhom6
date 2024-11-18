@@ -29,6 +29,8 @@ const ProductDetail = () => {
     arrows: true,
     dots: false,
     speed: 500,
+    autoplay: true,
+    autoplaySpeed: 3000,
     beforeChange: () => dragging = true,
     afterChange: () => dragging = false,
     customPaging: () => (
@@ -72,6 +74,9 @@ const ProductDetail = () => {
         }
       }
     ],
+    slidesToShow: 3,
+    arrows: false,
+    dots: true,
   };
 
   const fetchProduct = async (id) => {
@@ -260,9 +265,10 @@ const ProductDetail = () => {
                       addToCartNotifi()
                       dispatch(setCart([...data]))
                     } catch (error) {
-                      notification.error({
+                      api.error({
                         message: 'Lỗi',
-                        description: error.response.data.error
+                        description: error.response.data.error,
+                        duration: 1
                       })
                     }
                   }}
@@ -310,7 +316,7 @@ const ProductDetail = () => {
                                   form.setFields([{ name: 'quantity', errors: [] }])
                                   setSelectedSize(event.target.id)
                                 }} />
-                                <label htmlFor={`${item.size}`} className="fs-14px p-4 d-block rounded text-decoration-none border text-black" data-var="full size">{item.size}</label>
+                                <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-${themeMode === 'dark' ? 'white' : 'black'}`} data-var="full size">{item.size}</label>
                               </li>
                             ))}
                           </ul>

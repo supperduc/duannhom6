@@ -203,7 +203,7 @@ function HomePage() {
           </div>
         </Slider>
       </section>
-      <section className='pt-10'>
+      {/* <section className='pt-10'>
         <div className='container container-xxl'>
           <div className='row gx-30px gy-30px'>
             <div className='col-12 col-lg-4' >
@@ -298,7 +298,7 @@ function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
       {loading ? <Skeleton active /> : (
         <section>
           <div className='container container-xxl pt-14 pt-lg-18'>
