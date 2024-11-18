@@ -57,7 +57,6 @@ function ListVariant({ productId }) {
                         onConfirm={async () => {
                           try {
                             let res = await axios.delete(`/api/variants/${variant.id}`)
-                            console.log(res)
                             if (res.status == 200) setVariants([...variants.filter(e => e.id != variant.id)])
                           } catch (error) {
                             console.log(error)

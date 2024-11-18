@@ -17,6 +17,7 @@ import CheckOut from "./pages/Client/CheckOut"
 import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import OrderDetail from './pages/Client/OrderDetail'
+import OrderDetailAdmin from './pages/Admin/Order/OrderDetail'
 
 function App() {
     return (
@@ -39,7 +40,7 @@ function App() {
 
                 {/* Order */}
                 <Route path="order" element={<OrderList />} />
-                {/* <Route path="order/detail/:orderId" element={<OrderDetail />} /> */}
+                <Route path="order/detail/:id" element={<OrderDetailAdmin />} />
                 {/* /Order */}
 
                 {/* Reviews */}
