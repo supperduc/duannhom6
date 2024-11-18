@@ -1,22 +1,28 @@
 import axios from 'axios'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 function OrderDetail() {
-    const [orderDetails, setOrderDetails] = useState([])
+    const [orderDetail, setOrderDetail] = useState([])
+    const [products, setProducts] = useState()
     const { id } = useParams()
-    const orderDetail = async () => {
+
+    const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+    const fetchOrder = async () => {
         try {
-            const { data } = await axios.get(`/api/orders/${id}`)
-            console.log(data)
-            setOrderDetails(data)
+            let { data } = await axios.get(`/api/orders/${id}`)
+            setOrderDetail(data)
+            const productIds = data?.items.map(item => item.product_id);
+            let res = await axios.post('/api/products/bulk', { ids: productIds });
+            setProducts(res.data)
         } catch (error) {
             console.log(error)
         }
     }
 
     useEffect(() => {
-        orderDetail()
+        fetchOrder()
     }, [id])
 
     return (
@@ -34,10 +40,10 @@ function OrderDetail() {
                             <div className="col-md-6 mb-lg-0 mb-6">
                                 <span className="d-inline-block">
                                     <i className="far fa-calendar me-3" />
-                                    Thứ Tư, 13 Tháng 8, 2020, 4:34PM
+                                    {days[new Date(orderDetail?.created_at).getDay()]}, {new Date(orderDetail?.created_at).getDate()} Tháng {new Date(orderDetail?.created_at).getMonth()}, {new Date(orderDetail?.created_at).getFullYear()}, {new Date(orderDetail?.created_at).getHours()}:{new Date(orderDetail?.created_at).getMinutes()}
                                 </span>
                                 <br />
-                                <small className="text-muted">Mã đơn hàng: 3453012</small>
+                                <small className="text-muted">Mã đơn hàng: {orderDetail.order_code}</small>
                             </div>
                         </div>
                     </header>
@@ -52,9 +58,8 @@ function OrderDetail() {
                                     </div>
                                     <div className="media-body">
                                         <h6 className="mb-4">Khách hàng</h6>
-                                        <p className="mb-2">{orderDetails.name}</p>
-                                        <p className="mb-4">{orderDetails.phone}</p>
-                                        <a href="#" className="btn-link-custom">Xem hồ sơ</a>
+                                        <p className="mb-2">Tên: {orderDetail.name}</p>
+                                        <p className="mb-4">Số điện thoại: {orderDetail.phone}</p>
                                     </div>
                                 </div>
                             </div>
@@ -72,7 +77,6 @@ function OrderDetail() {
                                             Phương thức thanh toán: Thẻ <br />
                                             Trạng thái: Mới
                                         </p>
-                                        <a href="#" className="btn-link-custom">Tải thông tin</a>
                                     </div>
                                 </div>
                             </div>
@@ -85,73 +89,81 @@ function OrderDetail() {
                                     </div>
                                     <div className="media-body">
                                         <h6 className="mb-4">Giao đến</h6>
-                                        <p className="mb-4">{orderDetails.address}</p>
-                                        <a href="#" className="btn-link-custom">Xem hồ sơ</a>
+                                        <p className="mb-4">Địa chỉ: {orderDetail.address}</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="row">
-                            <div className="col-lg-7">
-                                <div className="table-responsive">
-                                    <table className="table table-borderless">
-                                        <thead>
-                                            <tr>
-                                                <th>Sản phẩm</th>
-                                                <th>Đơn giá</th>
-                                                <th>Số lượng</th>
-                                                <th className="text-end">Tổng</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td>
-                                                    <div className="d-flex align-items-center flex-nowrap">
-                                                        <a href="../shop/product-details-v1.html" title="Đầm cotton hoa">
-                                                            <img src="#" data-src="../assets/images/products/product-03-75x100.jpg" alt="Đầm cotton hoa" className="lazy-image" width={60} height={80} />
-                                                        </a>
-                                                        <a href="../shop/product-details-v1.html" title="Đầm cotton hoa" className="ms-6">
-                                                            <p className="fw-semibold text-body-emphasis mb-0">
-                                                                Đầm cotton hoa</p>
-                                                        </a>
-                                                    </div>
-                                                </td>
-                                                <td>$44.25</td>
-                                                <td>2</td>
-                                                <td className="text-end">$88.50</td>
-                                            </tr>
-                                            {/* Thêm các sản phẩm khác */}
-                                            <tr>
-                                                <td colSpan={4}>
-                                                    <div className="d-flex flex-column align-items-end justify-content-end">
-                                                        <div className="mw-40 w-40">
-                                                            <div className="d-flex w-100">
-                                                                <span className="d-inline-block w-50">Tạm tính:</span>
-                                                                <span className="d-inline-block w-50 text-end fw-normal">$973.35</span>
-                                                            </div>
-                                                            <div className="d-flex w-100">
-                                                                <span className="d-inline-block w-50">Phí vận chuyển:</span>
-                                                                <span className="d-inline-block w-50 text-end fw-normal">$10.00</span>
-                                                            </div>
-                                                            <div className="d-flex w-100 mb-5">
-                                                                <span className="d-inline-block w-50">Tổng cộng:</span>
-                                                                <span className="d-inline-block w-50 text-end fs-5 fw-semibold">$983.00</span>
-                                                            </div>
-                                                            <div className="d-flex w-100">
-                                                                <span className="d-inline-block w-50 text-muted">Trạng thái:</span>
-                                                                <span className="d-inline-block w-50 text-end fs-20 fw-semibold">
-                                                                    <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-3">Đã thanh toán</span>
-                                                                </span>
-                                                            </div>
+                            <div className="table-responsive">
+                                <table className="table table-borderless">
+                                    <thead>
+                                        <tr>
+                                            <th>Sản phẩm</th>
+                                            <th>Màu</th>
+                                            <th>Size</th>
+                                            <th>Đơn giá</th>
+                                            <th>Số lượng</th>
+                                            <th className="text-end">Tổng</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {orderDetail?.items?.map(item => {
+                                            const product = products?.find(product => product.id === item.product_id)
+                                            return (
+                                                <tr key={item.id}>
+                                                    <td>
+                                                        <div className="d-flex align-items-center flex-nowrap">
+                                                            <a title="Đầm cotton hoa">
+                                                                <img src={`/storage/${product?.image[0]}`} alt="Đầm cotton hoa" className="lazy-image" width={60} height={80} />
+                                                            </a>
+                                                            <a title="Đầm cotton hoa" className="ms-6">
+                                                                <p className="fw-semibold text-body-emphasis mb-0">
+                                                                    {product?.name}
+                                                                </p>
+                                                            </a>
+                                                        </div>
+                                                    </td>
+                                                    <td>{item?.color.charAt(0).toUpperCase() + item?.color.slice(1)}</td>
+                                                    <td>{item.size}</td>
+                                                    <td>{Number(item.price).toLocaleString()} đ</td>
+                                                    <td>{item.quantity}</td>
+                                                    <td className="text-end">{Number(item.total_price).toLocaleString()} đ</td>
+                                                </tr>
+                                            )
+                                        })}
+
+                                        {/* Thêm các sản phẩm khác */}
+                                        <tr>
+                                            <td colSpan={12}>
+                                                <div className="d-flex flex-column align-items-end justify-content-end">
+                                                    <div className="mw-40 w-40">
+                                                        <div className="d-flex w-100">
+                                                            <span className="d-inline-block w-50">Tạm tính:</span>
+                                                            <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.items?.reduce((total, item) => total + item.total_price, 0).toLocaleString()} đ</span>
+                                                        </div>
+                                                        <div className="d-flex w-100">
+                                                            <span className="d-inline-block w-50">Phí vận chuyển:</span>
+                                                            <span className="d-inline-block w-50 text-end fw-normal">{Number('20000').toLocaleString()} đ</span>
+                                                        </div>
+                                                        <div className="d-flex w-100 mb-5">
+                                                            <span className="d-inline-block w-50">Tổng cộng:</span>
+                                                            <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{Number(orderDetail.order_price).toLocaleString()} đ</span>
+                                                        </div>
+                                                        <div className="d-flex w-100">
+                                                            <span className="d-inline-block w-50 text-muted">Trạng thái:</span>
+                                                            <span className="d-inline-block w-50 text-end fs-20 fw-semibold">
+                                                                <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-3">Đã thanh toán</span>
+                                                            </span>
                                                         </div>
                                                     </div>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
-                            <div className="col-lg-4 offset-lg-1">
+                            {/* <div className="col-lg-4 offset-lg-1">
                                 <div className="box shadow-sm bg-body-tertiary p-6">
                                     <h6 className="mb-6">Thông tin thanh toán</h6>
                                     <div>
@@ -167,7 +179,7 @@ function OrderDetail() {
                                         </p>
                                     </div>
                                 </div>
-                            </div>
+                            </div> */}
                         </div>
                     </div>
                 </div>

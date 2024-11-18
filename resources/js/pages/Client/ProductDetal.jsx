@@ -261,8 +261,8 @@ const ProductDetail = () => {
                       dispatch(setCart([...data]))
                     } catch (error) {
                       notification.error({
-                        message: 'Error',
-                        description: error.message
+                        message: 'Lỗi',
+                        description: error.response.data.error
                       })
                     }
                   }}
