@@ -81,8 +81,8 @@ function EditVariant() {
     if (imageFile) formData.append('image', imageFile);
 
     try {
-      let res = await axios.post(`/api/variants/update/${variantId}`, formData);
-      if (res.status == 200) nav(`/admin/product/detail/${productId}`)
+      let {statusText} = await axios.post(`/api/variants/update/${variantId}`, formData);
+      if (statusText == 'OK') nav(`/admin/product/detail/${productId}`)
     } catch (error) {
       console.log(error)
     }

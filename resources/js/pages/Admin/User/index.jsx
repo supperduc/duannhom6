@@ -149,8 +149,8 @@ function index() {
                         description="Are you sure to delete this user?"
                         onConfirm={async () => {
                             try {
-                                let { status } = await axios.delete(`/api/users/${record.id}`);
-                                if (status === 200) fetchUsers('')
+                                let { statusText } = await axios.delete(`/api/users/${record.id}`);
+                                if (statusText === 'OK') fetchUsers('')
                             } catch (error) {
                                 console.log(error);
                             }
@@ -227,8 +227,8 @@ function index() {
                             if (imageFile) formData.append('image', imageFile);
 
                             try {
-                                let { status } = isEdit ? await axios.post(`/api/users/update/${isEdit}`, formData) : await axios.post(`/api/users/add`, formData);
-                                if (status == 200) {
+                                let { statusText } = isEdit ? await axios.post(`/api/users/update/${isEdit}`, formData) : await axios.post(`/api/users/add`, formData);
+                                if (statusText === 'OK') {
                                     fetchUsers('');
                                     setIsEdit(undefined)
                                     setOpen(false);

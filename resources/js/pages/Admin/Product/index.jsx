@@ -1,43 +1,15 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
-import { Input as AntInput, Button, Col, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
+import { Button, Col, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
 import axios from 'axios';
-import React, { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-const ActionColumn = React.memo(({ record, fetchProducts, search, onEdit }) => {
-    const nav = useNavigate();
-    return (
-        <div className="d-flex flex-nowrap justify-content-center">
-            <a role="button" onClick={() => nav(`edit/${record.id}`)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                <i className="fa-solid fa-pen me-2"></i> Edit
-            </a>
-            <Popconfirm
-                title="Bạn có chắc chắn muốn xóa sản phẩm này?"
-                description="Hành động này không thể hoàn tác."
-                onConfirm={async () => {
-                    try {
-                        const { status } = await axios.delete(`/api/products/${record.id}`);
-                        if (status === 200) fetchProducts(search);
-                    } catch (error) {
-                        console.log(error);
-                    }
-                }}
-                okText="Có"
-                cancelText="Không"
-            >
-                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
-                    <i className="fa-solid fa-trash me-2"></i> Delete
-                </button>
-            </Popconfirm>
-        </div>
-    );
-});
-
-function ListProduct() {
+function index() {
     const nav = useNavigate();
     const theme = useSelector(state => state.toggleMode.theme);
+    const [form] = Form.useForm()
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -51,6 +23,40 @@ function ListProduct() {
     });
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [editingVariant, setEditingVariant] = useState(null);
+
+    const ActionColumn = memo(({ record, fetchProducts, search }) => {
+        return (
+            <div className="d-flex flex-nowrap justify-content-center">
+                <button className="btn btn-success py-4 px-5 btn-xs fs-13px me-4" onClick={() => {
+                    form.resetFields()
+                    setIsModalVisible(true)
+                }}>
+                    <i className="fa-solid fa-plus me-2"></i> Add Variant
+                </button>
+                <a role="button" onClick={() => nav(`edit/${record.id}`)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+                    <i className="fa-solid fa-pen me-2"></i> Edit
+                </a>
+                <Popconfirm
+                    title="Bạn có chắc chắn muốn xóa sản phẩm này?"
+                    description="Hành động này không thể hoàn tác."
+                    onConfirm={async () => {
+                        try {
+                            const { statusText } = await axios.delete(`/api/products/${record.id}`);
+                            if (statusText === 'OK') fetchProducts(search);
+                        } catch (error) {
+                            console.log(error);
+                        }
+                    }}
+                    okText="Có"
+                    cancelText="Không"
+                >
+                    <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
+                        <i className="fa-solid fa-trash me-2"></i> Delete
+                    </button>
+                </Popconfirm>
+            </div>
+        );
+    });
 
     const fetchProducts = async (search) => {
         try {
@@ -99,8 +105,8 @@ function ListProduct() {
 
     const handleEditVariant = async (values) => {
         try {
-            const { status } = await axios.put(`/api/variants/${editingVariant.id}`, values);
-            if (status === 200) {
+            const { statusText } = await axios.put(`/api/variants/${editingVariant.id}`, values);
+            if (statusText === 'OK') {
                 fetchProducts(search);
                 setIsModalVisible(false);
                 setEditingVariant(null);
@@ -177,10 +183,7 @@ function ListProduct() {
             align: 'center',
             fixed: 'right',
             render: (_, record) => (
-                <ActionColumn record={record} fetchProducts={fetchProducts} search={search} onEdit={() => {
-                    setEditingVariant(record);
-                    setIsModalVisible(true);
-                }} />
+                <ActionColumn record={record} fetchProducts={fetchProducts} search={search} />
             ),
         },
     ], [nav, search]);
@@ -236,6 +239,9 @@ function ListProduct() {
                 render: (_, variantRecord) => (
                     <div className="d-flex flex-nowrap justify-content-center">
                         <a role="button" onClick={() => {
+                            console.log('edit')
+                            form.resetFields()
+                            form.setFieldsValue(variantRecord)
                             setEditingVariant(variantRecord);
                             setIsModalVisible(true);
                         }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
@@ -246,8 +252,8 @@ function ListProduct() {
                             description="Hành động này không thể hoàn tác."
                             onConfirm={async () => {
                                 try {
-                                    const { status } = await axios.delete(`/api/variants/${variantRecord.id}`);
-                                    if (status === 200) fetchProducts(search);
+                                    const { statusText } = await axios.delete(`/api/variants/${variantRecord.id}`);
+                                    if (statusText === 'OK') fetchProducts(search);
                                 } catch (error) {
                                     console.log(error);
                                 }
@@ -284,6 +290,13 @@ function ListProduct() {
 
     return (
         <>
+            <style>
+                {`
+                    .ant-pagination-item-link {
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                    }
+                `}
+            </style>
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
                     <h2 className="fs-4 mb-0">List Product</h2>
@@ -326,7 +339,7 @@ function ListProduct() {
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
                 <div className="d-flex justify-content-between">
                     <ConfigFormAdmin>
-                        <AntInput size="large" className='w-30' onChange={(event) => {
+                        <Input size="large" className='w-30' onChange={(event) => {
                             setSearch({ ...search, key: event.target.value })
                         }} placeholder="Search by keyword" />
                         <div className='w-30 d-flex justify-content-end gap-5'>
@@ -385,13 +398,16 @@ function ListProduct() {
             <Modal
                 title="Edit Variant"
                 open={isModalVisible}
-                onCancel={() => setIsModalVisible(false)}
+                onCancel={() => {
+                    setIsModalVisible(false);
+                    form.resetFields();
+                }}
                 footer={null}
             >
                 <Form
+                    form={form}
                     layout="vertical"
                     onFinish={handleEditVariant}
-                    initialValues={editingVariant}
                 >
                     <Row gutter={[24, 24]}>
                         <Col span={12}>
@@ -444,4 +460,4 @@ function ListProduct() {
     );
 }
 
-export default ListProduct;
+export default index;

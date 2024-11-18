@@ -56,8 +56,8 @@ function ListVariant({ productId }) {
                         description="Are you sure to delete this task?"
                         onConfirm={async () => {
                           try {
-                            let res = await axios.delete(`/api/variants/${variant.id}`)
-                            if (res.status == 200) setVariants([...variants.filter(e => e.id != variant.id)])
+                            let {statusText} = await axios.delete(`/api/variants/${variant.id}`)
+                            if (statusText == 'OK') setVariants([...variants.filter(e => e.id != variant.id)])
                           } catch (error) {
                             console.log(error)
                           }

@@ -133,8 +133,8 @@ function ListVoucher() {
                         description="Are you sure to delete this voucher?"
                         onConfirm={async () => {
                             try {
-                                let { status } = await axios.delete(`/api/vouchers/${record.id}`);
-                                if (status === 200) fetchVoucher(search)
+                                let { statusText } = await axios.delete(`/api/vouchers/${record.id}`);
+                                if (statusText === 'OK') fetchVoucher(search)
                             } catch (error) {
                                 console.log(error);
                             }
@@ -156,12 +156,12 @@ function ListVoucher() {
 
         const { date, ...formData } = values
         try {
-            let { status } = isEdit
+            let { statusText } = isEdit
                 ? await axios.put(`/api/vouchers/${isEdit}`,
                     { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') })
                 : await axios.post('/api/vouchers',
                     { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') });
-            if (status == 200) {
+            if (statusText === 'OK') {
                 fetchVoucher(search);
                 setIsEdit(undefined)
                 setOpen(false);
@@ -175,6 +175,13 @@ function ListVoucher() {
 
     return (
         <>
+            <style>
+                {`
+                    .ant-pagination-item-link {
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                    }
+                `}
+            </style>
             <ConfigFormAdmin>
                 <Modal
                     title={`${isEdit ? 'Edit' : 'Add'} Voucher`}

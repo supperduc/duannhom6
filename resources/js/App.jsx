@@ -7,7 +7,7 @@ import Category from './pages/Admin/Category'
 import OrderList from "./pages/Admin/Order/OrderList"
 import AddProduct from "./pages/Admin/Product/AddProduct"
 import EditProduct from "./pages/Admin/Product/EditProduct"
-import ListProduct from "./pages/Admin/Product/ListProduct"
+import ListProduct from "./pages/Admin/Product"
 import Reviews from "./pages/Admin/Reviews/Reviews"
 import User from './pages/Admin/User'
 import Voucher from './pages/Admin/Voucher'

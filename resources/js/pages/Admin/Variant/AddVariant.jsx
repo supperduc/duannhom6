@@ -63,8 +63,8 @@ function AddVariant() {
     if (imageFile) formData.append('image', imageFile);
 
     try {
-      let res = await axios.post('/api/variants', formData);
-      if (res.status == 201) nav(`/admin/product/detail/${productId}`)
+      let {statusText} = await axios.post('/api/variants', formData);
+      if (statusText == 'OK') nav(`/admin/product/detail/${productId}`)
     } catch (error) {
       console.log(error)
     }

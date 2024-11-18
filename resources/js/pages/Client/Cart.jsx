@@ -232,10 +232,8 @@ function Cart() {
                         <td className="align-middle text-end pe-8">
                           <span role='button' onClick={async () => {
                             try {
-                              let res = await axios.delete(`/api/cart/delete/${item.id}`);
-                              if (res.status === 200) {
-                                dispatch(setCart([...cart.filter(e => e.id != item.id)]))
-                              }
+                              let { statusText } = await axios.delete(`/api/cart/delete/${item.id}`);
+                              if (statusText === 'OK') dispatch(setCart([...cart.filter(e => e.id != item.id)]))
                             } catch (error) {
                               console.log(error)
                             }

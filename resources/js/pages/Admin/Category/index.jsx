@@ -60,8 +60,8 @@ function index() {
                         description="Are you sure to delete this task?"
                         onConfirm={async () => {
                             try {
-                                let { status } = await axios.delete(`/api/category/${cate.id}`);
-                                if (status === 200) fetchCate()
+                                let { statusText } = await axios.delete(`/api/category/${cate.id}`);
+                                if (statusText === 'OK') fetchCate()
                             } catch (error) {
                                 console.log(error);
                             }
@@ -80,6 +80,13 @@ function index() {
 
     return (
         <>
+            <style>
+                {`
+                    .ant-pagination-item-link {
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                    }
+                `}
+            </style>
             <ConfigFormAdmin>
                 <Modal
                     title={`${isEdit ? 'Edit' : 'Add'} Category`}
@@ -120,8 +127,8 @@ function index() {
                         onFinish={async (values) => {
                             setConfimrLoading(true)
                             try {
-                                let { status } = isEdit ? await axios.post(`/api/category/${isEdit}`, values) : await axios.post(`/api/category`, values);
-                                if (status == 200) {
+                                let { statusText } = isEdit ? await axios.post(`/api/category/${isEdit}`, values) : await axios.post(`/api/category`, values);
+                                if (statusText === 'OK') {
                                     fetchCate();
                                     setIsEdit(undefined)
                                     setOpen(false);
