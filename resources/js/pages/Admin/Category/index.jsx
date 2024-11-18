@@ -3,8 +3,10 @@ import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
 import { Button, Col, Form, Input, Modal, Popconfirm, Row, Table } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 
 function index() {
+    const theme = useSelector(state => state.toggleMode.theme)
     const [form] = Form.useForm();
     const [cates, setCates] = useState([]);
     const [isEdit, setIsEdit] = useState(undefined);
@@ -32,15 +34,18 @@ function index() {
             title: 'Name',
             dataIndex: 'name',
             key: 'name',
+            align: 'center', // Add this line
         },
         {
             title: 'Slug',
             dataIndex: 'slug',
             key: 'slug',
+            align: 'center', // Add this line
         },
         {
             title: 'Actions',
             key: 'actions',
+            align: 'center', // Add this line
             render: (_, cate) => (
                 <div className="d-flex flex-nowrap justify-content-center">
                     <a role="button" onClick={() => {
@@ -169,10 +174,10 @@ function index() {
                         }} placeholder="Search by name or slug" />
                     </ConfigFormAdmin>
                 </div>
-                <div className="card-body px-0 pt-7 pb-0" style={{ backgroundColor: '#1f261d' }}>
+                <div className="card-body px-0 pt-7 pb-0">
                     <ConfigTableAdmin>
                         <Table
-                            className="custom-table"
+                            className={theme === 'dark' ? 'custom-table-dark' : ''}
                             dataSource={cates}
                             loading={loading}
                             columns={columns}

@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 const CheckOut = () => {
-  const themeMode = useSelector(state => state.toggleMode.theme);
+  const theme = useSelector(state => state.toggleMode.theme);
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
   const [orderSuccess, setOrderSuccess] = useState(false);
@@ -143,7 +143,7 @@ const CheckOut = () => {
                     </div>
                     <div className="card-body px-10 py-8">
                       <div className="d-flex align-items-center mb-2 gap-5">
-                        <span style={{color: themeMode === 'dark' ? 'white' : 'black'}}>Tạm tính: </span>
+                        <span style={{color: theme === 'dark' ? 'white' : 'black'}}>Tạm tính: </span>
                         <span className="d-block ml-auto text-body-emphasis fw-bold">
                           {cart?.reduce((total, e) => {
                             return total + (Number(e.price) * Number(e.quantity));
@@ -198,8 +198,8 @@ const CheckOut = () => {
                       rules={[{ required: true, message: 'Vui lòng chọn phương thức thanh toán' }]}
                     >
                       <Radio.Group>
-                        <Radio value="online" style={{ color: themeMode === 'dark' ? 'white' : 'black' }}>Thanh toán trực tuyến</Radio>
-                        <Radio value="cod" style={{ color: themeMode === 'dark' ? 'white' : 'black' }}>Thanh toán khi nhận hàng</Radio>
+                        <Radio value="online" style={{ color: theme === 'dark' ? 'white' : 'black' }}>Thanh toán trực tuyến</Radio>
+                        <Radio value="cod" style={{ color: theme === 'dark' ? 'white' : 'black' }}>Thanh toán khi nhận hàng</Radio>
                       </Radio.Group>
                     </Form.Item>
                     <Form.Item>

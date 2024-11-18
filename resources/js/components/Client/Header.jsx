@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 
 function Header() {
     const nav = useNavigate()
-    const themeMode = useSelector(state => state.toggleMode.theme)
+    const theme = useSelector(state => state.toggleMode.theme)
     const cart = useSelector(state => state.cart.userCart)
     const dispatch = useDispatch()
     const [products, setProducts] = useState()
@@ -467,10 +467,10 @@ function Header() {
                                                         theme={{
                                                             components: {
                                                                 InputNumber: {
-                                                                    activeBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                    colorBgContainer: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                    colorText: themeMode === 'dark' ? "white" : 'black',
-                                                                    handleBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                                                    activeBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                                                    colorBgContainer: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                                                    colorText: theme === 'dark' ? "white" : 'black',
+                                                                    handleBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
                                                                 },
                                                             },
                                                         }}

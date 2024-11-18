@@ -4,8 +4,10 @@ import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, T
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 function ListVoucher() {
+    const theme = useSelector(state => state.toggleMode.theme)
     const [form] = Form.useForm();
     const [isEdit, setIsEdit] = useState(undefined);
     const [confirmLoading, setConfimrLoading] = useState(false);
@@ -315,7 +317,7 @@ function ListVoucher() {
                 <div className="card-body px-0 pt-7 pb-0">
                     <ConfigTableAdmin>
                         <Table
-                            className="custom-table"
+                            className={theme === 'dark' ? 'custom-table-dark' : ''}
                             dataSource={vouchers}
                             loading={loading}
                             columns={columns}

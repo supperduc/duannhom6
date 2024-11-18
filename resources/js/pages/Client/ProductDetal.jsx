@@ -7,13 +7,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import Slider from 'react-slick';
 
-let dragging = false
-
 const ProductDetail = () => {
   const { id } = useParams();
   const nav = useNavigate();
   const dispatch = useDispatch();
-  const themeMode = useSelector(state => state.toggleMode.theme);
+  const theme = useSelector(state => state.toggleMode.theme);
   const [form] = Form.useForm()
   const [product, setProduct] = useState(null);
   const [sameCate, setSameCate] = useState([]);
@@ -24,6 +22,8 @@ const ProductDetail = () => {
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [uniqueColors, setUniqueColors] = useState()
   const [stock, setStock] = useState();
+
+  let dragging = false
 
   const productSlider = {
     arrows: true,
@@ -316,7 +316,7 @@ const ProductDetail = () => {
                                   form.setFields([{ name: 'quantity', errors: [] }])
                                   setSelectedSize(event.target.id)
                                 }} />
-                                <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-${themeMode === 'dark' ? 'white' : 'black'}`} data-var="full size">{item.size}</label>
+                                <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-${theme === 'dark' ? 'white' : 'black'}`} data-var="full size">{item.size}</label>
                               </li>
                             ))}
                           </ul>
@@ -330,10 +330,10 @@ const ProductDetail = () => {
                           theme={{
                             components: {
                               InputNumber: {
-                                activeBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                colorBgContainer: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                colorText: themeMode === 'dark' ? "white" : 'black',
-                                handleBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                activeBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                colorBgContainer: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                colorText: theme === 'dark' ? "white" : 'black',
+                                handleBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
                                 inputFontSize: 17
                               },
                             },
