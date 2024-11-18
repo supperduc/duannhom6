@@ -1,5 +1,8 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
+import { UploadOutlined } from "@ant-design/icons";
+import { Upload } from "antd";
+import { InputNumber } from "antd";
 import { Button, Col, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
 import axios from 'axios';
 import { memo, useEffect, useMemo, useState } from 'react';
@@ -9,7 +12,7 @@ import { useNavigate } from 'react-router-dom';
 function index() {
     const nav = useNavigate();
     const theme = useSelector(state => state.toggleMode.theme);
-    const [form] = Form.useForm()
+    const [form] = Form.useForm();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -23,13 +26,33 @@ function index() {
     });
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [editingVariant, setEditingVariant] = useState(null);
+    const [selectedColor, setSelectedColor] = useState(null);
+    const [validSizes, setValidSizes] = useState([36, 37, 38, 39, 40, 41, 42, 43, 44, 45]);
+    const [productVariants, setProductVariants] = useState([]);
+
+    const colorOption = [
+        'red', 'orange', 'yellow', 'green', 'blue', 'purple',
+        'pink', 'brown', 'gray', 'black', 'white', 'cyan',
+        'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver',
+        'teal', 'indigo'
+    ];
+
+    const sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
+
+    async function urlToFile(url, filename, mimeType) {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        const file = new File([blob], filename, { type: mimeType });
+        return file;
+    }
 
     const ActionColumn = memo(({ record, fetchProducts, search }) => {
         return (
             <div className="d-flex flex-nowrap justify-content-center">
                 <button className="btn btn-success py-4 px-5 btn-xs fs-13px me-4" onClick={() => {
-                    form.resetFields()
-                    setIsModalVisible(true)
+                    form.resetFields();
+                    setEditingVariant(undefined);
+                    setIsModalVisible(true);
                 }}>
                     <i className="fa-solid fa-plus me-2"></i> Add Variant
                 </button>
@@ -47,7 +70,7 @@ function index() {
                             console.log(error);
                         }
                     }}
-                    okText="Có"
+                    okText=" Có"
                     cancelText="Không"
                 >
                     <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
@@ -105,11 +128,11 @@ function index() {
 
     const handleEditVariant = async (values) => {
         try {
-            const { statusText } = await axios.put(`/api/variants/${editingVariant.id}`, values);
+            const { statusText } = editingVariant ? await axios.put(`/api/variants/${editingVariant.id}`, values) : await axios.post('/api/variants', values);
             if (statusText === 'OK') {
                 fetchProducts(search);
                 setIsModalVisible(false);
-                setEditingVariant(null);
+                setEditingVariant(undefined);
             }
         } catch (error) {
             console.error("Failed to update variant:", error);
@@ -238,12 +261,28 @@ function index() {
                 align: 'center',
                 render: (_, variantRecord) => (
                     <div className="d-flex flex-nowrap justify-content-center">
-                        <a role="button" onClick={() => {
-                            console.log('edit')
-                            form.resetFields()
-                            form.setFieldsValue(variantRecord)
+                        <a role="button" onClick={async () => {
+                            form.resetFields(); // Reset form fields
+                            if (variantRecord.image) {
+                                const file = await urlToFile(`/storage/${variantRecord.image}`, 'image.png', 'image/png');
+                                form.setFieldsValue({
+                                    ...variantRecord,
+                                    image: [{
+                                        uid: '-1',
+                                        name: 'image.png',
+                                        status: 'done',
+                                        url: `/storage/${variantRecord.image}`,
+                                        response: {},
+                                    }]
+                                });
+                            }
                             setEditingVariant(variantRecord);
                             setIsModalVisible(true);
+                            setSelectedColor(variantRecord.color);
+                            const existingSizes = record.variants
+                                .filter(variant => variant.color === variantRecord.color)
+                                .map(variant => variant.size);
+                            setValidSizes(sizeOption.filter(size => !existingSizes.includes(size)));
                         }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
                             <i className="fa-solid fa-pen me-2"></i> Edit
                         </a>
@@ -293,7 +332,7 @@ function index() {
             <style>
                 {`
                     .ant-pagination-item-link {
-                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important;
                     }
                 `}
             </style>
@@ -395,67 +434,107 @@ function index() {
             </div>
 
             {/* Modal for editing variant */}
-            <Modal
-                title="Edit Variant"
-                open={isModalVisible}
-                onCancel={() => {
-                    setIsModalVisible(false);
-                    form.resetFields();
-                }}
-                footer={null}
-            >
-                <Form
-                    form={form}
-                    layout="vertical"
-                    onFinish={handleEditVariant}
+            <ConfigFormAdmin>
+                <Modal
+                    title={`${editingVariant ? 'Edit' : 'Add'} Variant`}
+                    open={isModalVisible}
+                    onCancel={() => {
+                        setIsModalVisible(false);
+                        form.resetFields();
+                        setSelectedColor(null);
+                        setValidSizes(sizeOption);
+                    }}
+                    styles={{
+                        body: {
+                            height: '350px'
+                        }
+                    }}
                 >
-                    <Row gutter={[24, 24]}>
-                        <Col span={12}>
-                            <Form.Item
-                                label="Màu"
-                                name="color"
-                                rules={[{ required: true, message: 'Vui lòng nhập màu!' }]}
+                    <Form
+                        form={form}
+                        layout="vertical"
+                        onFinish={handleEditVariant}
+                    >
+                        <Row gutter={[24, 24]}>
+                            <Col sm={12}>
+                                <Form.Item
+                                    name={`sale_price`}
+                                    label='Sale Price'
+                                    rules={[{ required: true }]}
+                                >
+                                    <InputNumber size="large" min={1} className='w-100' />
+                                </Form.Item>
+                            </Col>
+                            <Col sm={12}>
+                                <Form.Item
+                                    name={`stock`}
+                                    label='Stock'
+                                    rules={[{ required: true }]}
+                                >
+                                    <InputNumber size="large" min={1} className='w-100' />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row gutter={[24, 24]}>
+                            <Col sm={12}>
+                                <Form.Item
+                                    name={`color`}
+                                    label='Color'
+                                    rules={[{ required: true }]}
+                                >
+                                    <Select
+                                        size="large"
+                                        options={colorOption.map(item => ({
+                                            value: item,
+                                            label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
+                                        }))}
+                                        onChange={(value) => {
+                                            setSelectedColor(value);
+                                            const existingSizes = productVariants
+                                                .filter(variant => variant.color === value)
+                                                .map(variant => variant.size);
+                                            setValidSizes(sizeOption.filter(size => !existingSizes.includes(size)));
+                                        }}
+                                    />
+                                </Form.Item>
+                            </Col>
+                            <Col sm={12}>
+                                <Form.Item
+                                    name={`size`}
+                                    label='Sizes'
+                                    rules={[{ required: true }]}
+                                >
+                                    <Select
+                                        size="large"
+                                        options={validSizes.map(item => ({
+                                            value: item,
+                                            label: item
+                                        }))}
+                                    />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Form.Item
+                            name='image'
+                            label="Upload Image"
+                            valuePropName="fileList"
+                            getValueFromEvent={e => Array.isArray(e) ? e : e && e.fileList}
+                            size="large"
+                        >
+                            <Upload
+                                name='image'
+                                maxCount={1}
+                                listType="picture"
+                                customRequest={async ({ file, onSuccess }) => {
+                                    onSuccess(file);
+                                }}
                             >
-                                <Input />
-                            </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item
-                                label="Cỡ"
-                                name="size"
-                                rules={[{ required: true, message: 'Vui lòng nhập cỡ!' }]}
-                            >
-                                <Input />
-                            </Form.Item>
-                        </Col>
-                    </Row>
-                    <Row gutter={[24, 24]}>
-                        <Col span={12}>
-                            <Form.Item
-                                label="Giá biến thể"
-                                name="sale_price"
-                                rules={[{ required: true, message: 'Vui lòng nhập giá!' }]}
-                            >
-                                <Input type="number" />
-                            </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item
-                                label="Tồn kho"
-                                name="stock"
-                                rules={[{ required: true, message: 'Vui lòng nhập số lượng tồn kho!' }]}
-                            >
-                                <Input type="number" />
-                            </Form.Item>
-                        </Col>
-                    </Row>
-                    <Form.Item>
-                        <Button type="primary" htmlType="submit">
-                            Cập nhật
-                        </Button>
-                    </Form.Item>
-                </Form>
-            </Modal>
+                                <Button icon={<UploadOutlined />} size="large">Click to upload</Button>
+                            </Upload>
+                        </Form.Item>
+                    </Form>
+                </Modal>
+            </ConfigFormAdmin>
         </>
     );
 }

@@ -9,10 +9,10 @@ function ConfigFormAdmin({ children }) {
       theme={{
         components: {
           Modal: {
-            contentBg: '#1f261d',
-            headerBg: '#1f261d',
-            colorText: 'white',
-            titleColor: 'white'
+            contentBg: theme === 'dark' ? '#1f261d' : 'white',
+            headerBg: theme === 'dark' ? '#1f261d' : 'white',
+            colorText: theme == 'dark' ? 'white' : 'black',
+            titleColor: theme == 'dark' ? 'white' : 'black'
           },
           Form: {
             labelColor: theme == 'dark' ? 'white' : "black"
