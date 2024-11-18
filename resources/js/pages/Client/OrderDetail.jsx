@@ -153,7 +153,15 @@ function OrderDetail() {
                                                         <div className="d-flex w-100">
                                                             <span className="d-inline-block w-50 text-muted">Trạng thái:</span>
                                                             <span className="d-inline-block w-50 text-end fs-20 fw-semibold">
-                                                                <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-3">Đã thanh toán</span>
+                                                                {orderDetail?.status !== 'dh' ? (
+                                                                    <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-3">{orderDetail.status === 'dgh'
+                                                                        ? 'Đang giao hàng'
+                                                                        : orderDetail.status === 'cxn' ? "Chờ xác nhận"
+                                                                            : orderDetail.status === 'clh' ? 'Chờ liên hệ'
+                                                                                : 'Giao hàng thành công'}</span>
+                                                                ) : (
+                                                                    <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-3">Đã hủy</span>
+                                                                )}
                                                             </span>
                                                         </div>
                                                     </div>
