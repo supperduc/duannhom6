@@ -5,13 +5,15 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import AuthModal from './AuthModal';
 
 function Header() {
     const nav = useNavigate()
     const theme = useSelector(state => state.toggleMode.theme)
     const cart = useSelector(state => state.cart.userCart)
     const dispatch = useDispatch()
-    const [products, setProducts] = useState()
+    const [products, setProducts] = useState();
+    const [open, setOpen] = useState(false);
 
     const fetchProducts = async () => {
         try {
@@ -343,11 +345,15 @@ function Header() {
                                 <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" /></span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">
-                                    <a className="lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="modal" data-bs-target="#signInModal">
+                                    <span
+                                        className="lh-1 color-inherit text-decoration-none"
+                                        role='button'
+                                        onClick={() => setOpen(true)}
+                                    >
                                         <svg className="icon icon-user-light">
                                             <use xlinkHref="#icon-user-light" />
                                         </svg>
-                                    </a>
+                                    </span>
                                 </div>
                                 <div className="px-5 d-none d-xl-inline-block">
                                     <a className="position-relative lh-1 color-inherit text-decoration-none" href="shop/wishlist.html">
@@ -401,6 +407,8 @@ function Header() {
                     </div>
                 </div >
             </header >
+
+            <AuthModal open={open} onClose={() => setOpen(false)} />
 
             <div id="shoppingCart" data-bs-scroll="false" className="offcanvas offcanvas-end">
                 <div className="offcanvas-header fs-4">
