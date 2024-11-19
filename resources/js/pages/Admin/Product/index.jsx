@@ -1,15 +1,13 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
 import { UploadOutlined } from "@ant-design/icons";
-import { Upload } from "antd";
-import { InputNumber } from "antd";
-import { Button, Col, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
+import { Upload, InputNumber, Button, Col, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
 import axios from 'axios';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-function index() {
+function Index() {
     const nav = useNavigate();
     const theme = useSelector(state => state.toggleMode.theme);
     const [form] = Form.useForm();
@@ -18,85 +16,58 @@ function index() {
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const [categories, setCategories] = useState([]);
     const [brands, setBrands] = useState([]);
-    const [search, setSearch] = useState({
-        category: 0,
-        brand: 0,
-        key: '',
-        status: ''
-    });
+    const [search, setSearch] = useState({ category: 0, brand: 0, key: '', status: '' });
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [editingVariant, setEditingVariant] = useState(null);
-    const [selectedColor, setSelectedColor] = useState(null);
     const [validSizes, setValidSizes] = useState([36, 37, 38, 39, 40, 41, 42, 43, 44, 45]);
-    const [productVariants, setProductVariants] = useState([]);
+    const [productId, setProductId] = useState();
 
-    const colorOption = [
-        'red', 'orange', 'yellow', 'green', 'blue', 'purple',
-        'pink', 'brown', 'gray', 'black', 'white', 'cyan',
-        'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver',
-        'teal', 'indigo'
-    ];
-
+    const colorOption = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'gray', 'black', 'white', 'cyan', 'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver', 'teal', 'indigo'];
     const sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
 
-    async function urlToFile(url, filename, mimeType) {
-        const response = await fetch(url);
-        const blob = await response.blob();
-        const file = new File([blob], filename, { type: mimeType });
-        return file;
-    }
-
-    const ActionColumn = memo(({ record, fetchProducts, search }) => {
-        return (
-            <div className="d-flex flex-nowrap justify-content-center">
-                <button className="btn btn-success py-4 px-5 btn-xs fs-13px me-4" onClick={() => {
-                    form.resetFields();
-                    setEditingVariant(undefined);
-                    setIsModalVisible(true);
-                }}>
-                    <i className="fa-solid fa-plus me-2"></i> Add Variant
+    const ActionColumn = memo(({ record, fetchProducts, search }) => (
+        <div className="d-flex flex-nowrap justify-content-center">
+            <button className="btn btn-success py-4 px-5 btn-xs fs-13px me-4" onClick={() => {
+                form.resetFields();
+                setEditingVariant(undefined);
+                setIsModalVisible(true);
+                setProductId(record.id);
+            }}>
+                <i className="fa-solid fa-plus me-2"></i> Add Variant
+            </button>
+            <a role="button" onClick={() => nav(`edit/${record.id}`)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+                <i className="fa-solid fa-pen me-2"></i> Edit
+            </a>
+            <Popconfirm
+                title="Bạn có chắc chắn muốn xóa sản phẩm này?"
+                description="Hành động này không thể hoàn tác."
+                onConfirm={async () => {
+                    try {
+                        const { statusText } = await axios.delete(`/api/products/${record.id}`);
+                        if (statusText === 'OK') fetchProducts(search);
+                    } catch (error) {
+                        console.log(error);
+                    }
+                }}
+                okText=" Có"
+                cancelText="Không"
+            >
+                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
+                    <i className="fa-solid fa-trash me-2"></i> Delete
                 </button>
-                <a role="button" onClick={() => nav(`edit/${record.id}`)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                    <i className="fa-solid fa-pen me-2"></i> Edit
-                </a>
-                <Popconfirm
-                    title="Bạn có chắc chắn muốn xóa sản phẩm này?"
-                    description="Hành động này không thể hoàn tác."
-                    onConfirm={async () => {
-                        try {
-                            const { statusText } = await axios.delete(`/api/products/${record.id}`);
-                            if (statusText === 'OK') fetchProducts(search);
-                        } catch (error) {
-                            console.log(error);
-                        }
-                    }}
-                    okText=" Có"
-                    cancelText="Không"
-                >
-                    <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
-                        <i className="fa-solid fa-trash me-2"></i> Delete
-                    </button>
-                </Popconfirm>
-            </div>
-        );
-    });
+            </Popconfirm>
+        </div>
+    ));
 
     const fetchProducts = async (search) => {
         try {
             let { data } = await axios.get(`/api/products?key=${search.key}&category_id=${search.category}&brand_id=${search.brand}&status=${search.status}`);
             setProducts(data);
             const uniqueCategories = [...new Set(data.map(product => product.category))];
-            const categoryOptions = uniqueCategories.map(category => ({
-                value: category.id,
-                label: category.name,
-            }));
+            const categoryOptions = uniqueCategories.map(category => ({ value: category.id, label: category.name }));
             setCategories(categoryOptions);
-
             const uniqueBrands = [...new Set(data.map(product => product.brand))];
-            const brandOptions = uniqueBrands.map(brand => ({
-                value: brand.id,
-                label: brand.name,
-            }));
+            const brandOptions = uniqueBrands.map(brand => ({ value: brand.id, label: brand.name }));
             setBrands(brandOptions);
             setLoading(false);
         } catch (error) {
@@ -108,7 +79,6 @@ function index() {
         const handler = setTimeout(() => {
             fetchProducts(search);
         }, 300);
-
         return () => {
             clearTimeout(handler);
         };
@@ -127,12 +97,23 @@ function index() {
     };
 
     const handleEditVariant = async (values) => {
+        const formData = new FormData();
+        Object.entries(values).forEach(([key, value]) => {
+            formData.append(key, value);
+        });
+        if (values.image && values.image[0]) {
+            formData.append('image', values.image[0].originFileObj);
+        }
+        formData.append('product_id', productId ?? editingVariant.product_id);
         try {
-            const { statusText } = editingVariant ? await axios.put(`/api/variants/${editingVariant.id}`, values) : await axios.post('/api/variants', values);
+            const { statusText } = editingVariant
+                ? await axios.post(`/api/variants/update/${editingVariant.id}`, formData)
+                : await axios.post('/api/variants', formData);
             if (statusText === 'OK') {
                 fetchProducts(search);
                 setIsModalVisible(false);
                 setEditingVariant(undefined);
+                setProductId(undefined);
             }
         } catch (error) {
             console.error("Failed to update variant:", error);
@@ -174,9 +155,7 @@ function index() {
             key: 'description',
             align: 'center',
             width: '300px',
-            render: (text) => <div className="text-truncate-2line">
-                <p>{text}</p>
-            </div>
+            render: (text) => <div className="text-truncate-2line"><p>{text}</p></div>
         },
         {
             title: 'Danh mục',
@@ -228,11 +207,7 @@ function index() {
                 dataIndex: 'color',
                 key: 'color',
                 align: 'center',
-                render: (text) => (
-                    <span>
-                        {text.charAt(0).toUpperCase() + text.slice(1)}
-                    </span>
-                ),
+                render: (text) => <span>{text.charAt(0).toUpperCase() + text.slice(1)}</span>,
             },
             {
                 title: 'Cỡ',
@@ -262,9 +237,8 @@ function index() {
                 render: (_, variantRecord) => (
                     <div className="d-flex flex-nowrap justify-content-center">
                         <a role="button" onClick={async () => {
-                            form.resetFields(); // Reset form fields
+                            form.resetFields();
                             if (variantRecord.image) {
-                                const file = await urlToFile(`/storage/${variantRecord.image}`, 'image.png', 'image/png');
                                 form.setFieldsValue({
                                     ...variantRecord,
                                     image: [{
@@ -278,7 +252,6 @@ function index() {
                             }
                             setEditingVariant(variantRecord);
                             setIsModalVisible(true);
-                            setSelectedColor(variantRecord.color);
                             const existingSizes = record.variants
                                 .filter(variant => variant.color === variantRecord.color)
                                 .map(variant => variant.size);
@@ -379,12 +352,12 @@ function index() {
                 <div className="d-flex justify-content-between">
                     <ConfigFormAdmin>
                         <Input size="large" className='w-30' onChange={(event) => {
-                            setSearch({ ...search, key: event.target.value })
+                            setSearch({ ...search, key: event.target.value });
                         }} placeholder="Search by keyword" />
                         <div className='w-30 d-flex justify-content-end gap-5'>
                             <Select
                                 onChange={(value) => {
-                                    setSearch({ ...search, category: value })
+                                    setSearch({ ...search, category: value });
                                 }}
                                 style={{ width: '40%' }} defaultValue={''} size='large' options={[
                                     { value: '', label: 'All Category' },
@@ -392,7 +365,7 @@ function index() {
                                 ]} />
                             <Select
                                 onChange={(value) => {
-                                    setSearch({ ...search, brand: value })
+                                    setSearch({ ...search, brand: value });
                                 }}
                                 style={{ width: '40%' }} defaultValue={''} size='large' options={[
                                     { value: '', label: 'All Brand' },
@@ -400,7 +373,7 @@ function index() {
                                 ]} />
                             <Select
                                 onChange={(value) => {
-                                    setSearch({ ...search, status: value })
+                                    setSearch({ ...search, status: value });
                                 }}
                                 style={{ width: '40%' }} defaultValue={''} size='large' options={[
                                     { value: '', label: 'All Status' },
@@ -433,7 +406,6 @@ function index() {
                 </div>
             </div>
 
-            {/* Modal for editing variant */}
             <ConfigFormAdmin>
                 <Modal
                     title={`${editingVariant ? 'Edit' : 'Add'} Variant`}
@@ -441,9 +413,10 @@ function index() {
                     onCancel={() => {
                         setIsModalVisible(false);
                         form.resetFields();
-                        setSelectedColor(null);
                         setValidSizes(sizeOption);
+                        setProductId(undefined);
                     }}
+                    onOk={() => form.submit()}
                     styles={{
                         body: {
                             height: '350px'
@@ -462,7 +435,21 @@ function index() {
                                     label='Sale Price'
                                     rules={[{ required: true }]}
                                 >
-                                    <InputNumber size="large" min={1} className='w-100' />
+                                    <Input
+                                        size="large"
+                                        onKeyPress={(e) => {
+                                            const currentValue = e.target.value;
+                                            if (!/[0-9-]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab' && e.key !== '.') {
+                                                e.preventDefault();
+                                            }
+                                            if (e.key === '-' && currentValue.length > 0) {
+                                                e.preventDefault();
+                                            }
+                                            if (currentValue.includes('-') && e.key === '-') {
+                                                e.preventDefault();
+                                            }
+                                        }}
+                                    />
                                 </Form.Item>
                             </Col>
                             <Col sm={12}>
@@ -488,13 +475,6 @@ function index() {
                                             value: item,
                                             label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
                                         }))}
-                                        onChange={(value) => {
-                                            setSelectedColor(value);
-                                            const existingSizes = productVariants
-                                                .filter(variant => variant.color === value)
-                                                .map(variant => variant.size);
-                                            setValidSizes(sizeOption.filter(size => !existingSizes.includes(size)));
-                                        }}
                                     />
                                 </Form.Item>
                             </Col>
@@ -514,8 +494,7 @@ function index() {
                                 </Form.Item>
                             </Col>
                         </Row>
-                        <Form.Item
-                            name='image'
+                        <Form.Item name='image'
                             label="Upload Image"
                             valuePropName="fileList"
                             getValueFromEvent={e => Array.isArray(e) ? e : e && e.fileList}
@@ -539,4 +518,4 @@ function index() {
     );
 }
 
-export default index;
+export default Index;
