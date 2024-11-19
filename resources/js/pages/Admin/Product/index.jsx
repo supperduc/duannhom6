@@ -306,7 +306,7 @@ function Index() {
                 {`
                     .ant-pagination-item-link {
                         color: ${theme === 'dark' ? 'white' : 'black'} !important;
-                    }
+                    },
                 `}
             </style>
             <div className="row mb-9 align-items-center justify-content-between">
@@ -437,7 +437,7 @@ function Index() {
                                 >
                                     <Input
                                         size="large"
-                                        onKeyPress={(e) => {
+                                        onKeyDown={(e) => {
                                             const currentValue = e.target.value;
                                             if (!/[0-9-]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab' && e.key !== '.') {
                                                 e.preventDefault();

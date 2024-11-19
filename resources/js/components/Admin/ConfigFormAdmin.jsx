@@ -53,8 +53,8 @@ function ConfigFormAdmin({ children }) {
             colorBorder: theme == 'dark' ? "#343a40" : '#f5f5f5'
           },
           Upload: {
-            colorBorder: theme == 'dark' ? "#343a40" : '#f5f5f5',
             colorText: theme == 'dark' ? 'white' : 'black',
+            actionsColor: theme == 'dark' ? 'white' : 'black'
           }
         },
       }}
