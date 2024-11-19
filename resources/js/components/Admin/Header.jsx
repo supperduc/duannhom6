@@ -43,18 +43,6 @@ function Header() {
                                         </svg>
                                     </button>
                                 </li>
-                                <li>
-                                    <button type="button" className="dropdown-item d-flex align-items-center"
-                                        data-bs-theme-value="auto" aria-pressed="false">
-                                        <svg className="bi me-4 opacity-50 theme-icon">
-                                            <use href="#circle-half"></use>
-                                        </svg>
-                                        Auto
-                                        <svg className="bi ms-auto d-none">
-                                            <use href="#check2"></use>
-                                        </svg>
-                                    </button>
-                                </li>
                             </ul>
                         </div>
                         <div className="pe-4">

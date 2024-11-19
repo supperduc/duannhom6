@@ -364,8 +364,9 @@ function index() {
                                 type="danger"
                                 style={{
                                     marginLeft: '8px',
-                                    border: '1px solid black',
-                                    background: 'gray'
+                                    border: `1px solid ${theme === 'dark' ? 'black' : '#91caff'}`,
+                                    background: theme === 'dark' ? 'gray' : '#1677ff',
+                                    color: theme === 'dark' ? 'black' : 'white'
                                 }}
                                 disabled={selectedRowKeys.length === 0}
                             >
