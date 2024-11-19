@@ -60,21 +60,46 @@ function index() {
         </div>
     ));
 
+    const fetchCategories = async () => {
+        try {
+            const { data } = await axios.get('/api/category'); // Giả định có API để lấy danh sách categories
+            const categoryOptions = data.map(category => ({
+                value: category.id,
+                label: category.name
+            }));
+            setCategories(categoryOptions);
+        } catch (error) {
+            console.error("Failed to fetch categories:", error);
+        }
+    };
+
+    const fetchBrands = async () => {
+        try {
+            const { data } = await axios.get('/api/brands'); // Giả định có API để lấy danh sách brands
+            const brandOptions = data.map(brand => ({
+                value: brand.id,
+                label: brand.name
+            }));
+            setBrands(brandOptions);
+        } catch (error) {
+            console.error("Failed to fetch brands:", error);
+        }
+    };
+
     const fetchProducts = async (search) => {
         try {
             let { data } = await axios.get(`/api/products?key=${search.key}&category_id=${search.category}&brand_id=${search.brand}&status=${search.status}`);
             setProducts(data);
-            const uniqueCategories = [...new Set(data.map(product => product.category))];
-            const categoryOptions = uniqueCategories.map(category => ({ value: category.id, label: category.name }));
-            setCategories(categoryOptions);
-            const uniqueBrands = [...new Set(data.map(product => product.brand))];
-            const brandOptions = uniqueBrands.map(brand => ({ value: brand.id, label: brand.name }));
-            setBrands(brandOptions);
             setLoading(false);
         } catch (error) {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        fetchCategories();
+        fetchBrands();
+    }, []);
 
     useEffect(() => {
         const handler = setTimeout(() => {
@@ -356,7 +381,7 @@ function index() {
                         <Input size="large" className='w-30' onChange={(event) => {
                             setSearch({ ...search, key: event.target.value });
                         }} placeholder="Search by keyword" />
-                        <div className='w-30 d-flex justify-content-end gap-5'>
+                        <div className='w-50 d-flex justify-content-end gap-5'>
                             <Select
                                 onChange={(value) => {
                                     setSearch({ ...search, category: value });
