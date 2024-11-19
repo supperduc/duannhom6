@@ -7,7 +7,7 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-function Index() {
+function index() {
     const nav = useNavigate();
     const theme = useSelector(state => state.toggleMode.theme);
     const [form] = Form.useForm();
@@ -531,4 +531,4 @@ function Index() {
     );
 }
 
-export default Index;
+export default index;
