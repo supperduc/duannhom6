@@ -19,8 +19,9 @@ function Index() {
     const [search, setSearch] = useState({ category: 0, brand: 0, key: '', status: '' });
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [editingVariant, setEditingVariant] = useState(null);
-    const [validSizes, setValidSizes] = useState([36, 37, 38, 39, 40, 41, 42, 43, 44, 45]);
+    const [validSizes, setValidSizes] = useState([]);
     const [productId, setProductId] = useState();
+    const [selectedColor, setSelectedColor] = useState(null); // Thêm state để theo dõi màu đã chọn
 
     const colorOption = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'gray', 'black', 'white', 'cyan', 'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver', 'teal', 'indigo'];
     const sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
@@ -114,6 +115,7 @@ function Index() {
                 setIsModalVisible(false);
                 setEditingVariant(undefined);
                 setProductId(undefined);
+                setSelectedColor(null); // Reset màu đã chọn
             }
         } catch (error) {
             console.error("Failed to update variant:", error);
@@ -264,7 +266,7 @@ function Index() {
                             description="Hành động này không thể hoàn tác."
                             onConfirm={async () => {
                                 try {
-                                    const { statusText } = await axios.delete(`/api/variants/${variantRecord.id}`);
+                                    const { statusText } = await axios.delete(`/ api / variants / ${variantRecord.id}`);
                                     if (statusText === 'OK') fetchProducts(search);
                                 } catch (error) {
                                     console.log(error);
@@ -304,9 +306,9 @@ function Index() {
         <>
             <style>
                 {`
-                    .ant-pagination-item-link {
-                        color: ${theme === 'dark' ? 'white' : 'black'} !important;
-                    },
+                .ant - pagination - item - link {
+                    color: ${theme === 'dark' ? 'white' : 'black'} !important;
+                },
                 `}
             </style>
             <div className="row mb-9 align-items-center justify-content-between">
@@ -343,11 +345,11 @@ function Index() {
                                 disabled={selectedRowKeys.length === 0}
                             >
                                 Delete Selected
-                            </Button>
-                        </Popconfirm>
+                            </Button >
+                        </Popconfirm >
                     )}
-                </div>
-            </div>
+                </div >
+            </div >
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
                 <div className="d-flex justify-content-between">
                     <ConfigFormAdmin>
@@ -413,15 +415,11 @@ function Index() {
                     onCancel={() => {
                         setIsModalVisible(false);
                         form.resetFields();
-                        setValidSizes(sizeOption);
+                        setValidSizes([]);
                         setProductId(undefined);
+                        setSelectedColor(null); // Reset màu đã chọn
                     }}
                     onOk={() => form.submit()}
-                    styles={{
-                        body: {
-                            height: '350px'
-                        }
-                    }}
                 >
                     <Form
                         form={form}
@@ -475,6 +473,20 @@ function Index() {
                                             value: item,
                                             label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
                                         }))}
+                                        onChange={async (color) => {
+                                            setSelectedColor(color);
+                                            const existingSizes = products?.find(item => productId ? item.id === productId : editingVariant.product_id).variants
+                                                .filter(variant => variant.color === color)
+                                                .map(variant => variant.size);
+                                            const availableSizes = sizeOption.filter(size => !existingSizes.includes(size));
+                                            setValidSizes(availableSizes);
+
+                                            if (availableSizes.length > 0) {
+                                                form.setFieldsValue({ size: Math.min(...availableSizes) });
+                                            } else {
+                                                form.setFieldsValue({ size: undefined }); // Reset nếu không còn cỡ nào
+                                            }
+                                        }}
                                     />
                                 </Form.Item>
                             </Col>
@@ -490,6 +502,7 @@ function Index() {
                                             value: item,
                                             label: item
                                         }))}
+                                        disabled={!selectedColor && !editingVariant} // Disable nếu không có màu đã chọn
                                     />
                                 </Form.Item>
                             </Col>
