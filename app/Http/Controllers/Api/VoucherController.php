@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Models\Voucher;
@@ -28,7 +29,7 @@ class VoucherController extends Controller
 
         // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
         $data = [
-            'percent' => $request->input('percent'),
+            // 'percent' => $request->input('percent'),
             'condition' => $request->input('condition'),
             'status' => $request->input('status'),
             'start_date' => $request->input('start_date'),
@@ -75,7 +76,7 @@ class VoucherController extends Controller
         $filters =
         [
             'discount_code' => 'LIKE',
-            'percent' => 'LIKE',
+            // 'percent' => 'LIKE',
             'status' => 'LIKE',
             'limit' => 'LIKE',
             'product_ids' => 'LIKE',

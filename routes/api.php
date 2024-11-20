@@ -12,8 +12,10 @@ use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\VariantProductController;
 use App\Http\Controllers\Api\CartController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\VoucherController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\VoucherController;
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -41,6 +43,7 @@ Route::prefix('vouchers')->group(function () {
     Route::get('/{id}', [VoucherController::class, 'show']);
     Route::put('/{id}', [VoucherController::class, 'update']);
     Route::delete('/{id}', [VoucherController::class, 'delete']);
+    Route::post('/apply-voucher', [VoucherController::class, 'applyVoucher']);
 });
 
 //TODO: API login/logout

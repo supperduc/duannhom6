@@ -18,14 +18,14 @@ class OrderController extends Controller
     // Kiểm tra nếu có `key` trong request
     if ($request->has('key')) {
         $key = $request->input('key');
-        
+
         // Tìm kiếm từ khóa trong các trường khác nhau
         $query->where(function ($q) use ($key) {
             $q->where('order_code', 'LIKE', '%' . $key . '%')
               ->orWhere('status', 'LIKE', '%' . $key . '%')
               ->orWhere('payment_method', 'LIKE', '%' . $key . '%')
               ->orWhere('name', 'LIKE', '%' . $key . '%')
-              
+
               ->orWhere('phone', 'LIKE', '%' . $key . '%')
               ->orWhere('address', 'LIKE', '%' . $key . '%')
               ->orWhere('order_price', 'LIKE', '%' . $key . '%');
@@ -34,7 +34,7 @@ class OrderController extends Controller
 
     // Lấy danh sách các đơn hàng đã được lọc
     $orders = $query->get();
-    
+
     return response()->json($orders, 200);
 }
 
