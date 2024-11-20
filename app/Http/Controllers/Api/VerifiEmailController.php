@@ -17,15 +17,11 @@ class VerifiEmailController extends Controller
     {
         $user = User::findOrFail($id);
 
-        // Kiểm tra nếu hash khớp với email
-        if (sha1($user->email) !== $hash) {
-            return response()->json(['message' => 'Xác thực email không thành công'], 400);
-        }
-
         // Xác thực email
         $user->markEmailAsVerified();
 
-        return response()->json(['message' => 'Email xác thực thành công']);
+        // Redirect đến URL mong muốn
+        return redirect('http://127.0.0.1:8000/verifysuccess')->with('message', 'Email xác thực thành công');
     }
 
     // Hàm gửi lại email xác thực nếu ngườid ùng chưa xác thực
