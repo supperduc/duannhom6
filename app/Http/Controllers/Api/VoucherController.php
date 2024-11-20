@@ -80,6 +80,7 @@ class VoucherController extends Controller
             'limit' => 'LIKE',
             'product_ids' => 'LIKE',
             'user_ids' => 'LIKE',
+            'condition' => '='
         ];
         foreach ($filters as $key => $operator) {
             if ($request->has($key)) {
@@ -204,5 +205,46 @@ class VoucherController extends Controller
     //     $product->save();
     //     return response()->json($product);
     // }
+        public function applyVoucher(Request $request)
+    {
+        // Tìm voucher bằng mã discount_code từ request
+        $voucher = Voucher::where('discount_code', $request->input('discount_code'))->first();
+
+        // Nếu không tìm thấy voucher, trả về phản hồi 404
+        if (!$voucher) {
+            return response()->json(['message' => 'Voucher not found'], 404);
+        }
+
+        // Cập nhật trạng thái của voucher
+        $voucher->updateStatus();
+
+        // Nếu voucher đã hết hạn, trả về phản hồi 400
+        if ($voucher->status === 'deactive') {
+            return response()->json(['message' => 'Voucher is deactive'], 400);
+        }
+
+        // Lấy tổng số tiền của đơn hàng từ request
+        $orderTotal = $request->input('order_price');
+
+        // Tính toán số tiền giảm giá bằng phương thức applyDiscount
+        $discount = $voucher->applyDiscount($orderTotal);
+
+        // Nếu không thể áp dụng voucher (giảm giá bằng 0), trả về phản hồi 400
+        if ($discount === 0) {
+            return response()->json(['message' => 'Voucher cannot be applied to this order'], 400);
+        }
+
+        // Giảm giới hạn sử dụng của voucher đi 1
+        $voucher->limit -= 1;
+
+        // Cập nhật trạng thái của voucher sau khi giảm limit
+        $voucher->updateStatus();
+
+        // Lưu lại voucher
+        $voucher->save();
+
+        // Trả về phản hồi thành công với số tiền giảm giá
+        return response()->json($voucher , 200);
+    }
 
 }

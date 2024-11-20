@@ -11,7 +11,7 @@ class Voucher extends Model
     protected $fillable = [
         'id',
         'discount_code',
-        'percent',
+        'type',
         'condition',
         'status',
         'start_date',
@@ -20,15 +20,51 @@ class Voucher extends Model
         'product_ids',
         'user_ids',
         'created_at',
-        'updated_at'
+        'updated_at',
+        'fixed',
+        'value'
+
     ];
     protected $casts = [ 'product_ids' => 'array', 'user_ids' => 'array', ];
     protected $dates = [ 'start_date', 'end_date', 'created_at', 'updated_at' ];
+    //kết nối product
     public function products() {
         return $this->belongsTo(Product::class,'product_ids');
     }
+    //kết nối user
     public function users() {
         return $this->belongsTo(User::class, 'user_ids');
     }
+    public function orders() {
+        return $this->belongsTo(Order::class, 'discount_id');
+    }
+    //xét hạn sử dụng voucher
+    public function isDeactive() {
+        return $this->end_date < now() || $this->limit <= 0;
+    }
+    //cập nhật giá trị voucher nếu áp dụng điều kiện
+    public function updateStatus() {
+        //nếu voucher hết hạn trả về deactive
+        if ($this->isDeactive()) {
+            $this->status = 'deactive'; $this->save();
+        } }
+        //áp dụng voucher
+        public function applyDiscount($orderTotal) {
+            // Kiểm tra điều kiện
+            if ($this->status !== 'active' || $orderTotal < $this->condition) {
+                return 0;
+            }
+
+            // Tính toán giảm giá
+            if ($this->type == 'percent') {
+                $percentDiscount = ($orderTotal * $this->value) / 100;
+                // Sử dụng giá trị fixed làm giới hạn giảm giá tối đa
+                return min($percentDiscount, $this->fixed);
+            }
+
+            // Giảm giá cố định
+            return $this->fixed;
+        }
+
 }
 
