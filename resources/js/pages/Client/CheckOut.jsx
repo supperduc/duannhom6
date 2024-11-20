@@ -7,15 +7,16 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const CheckOut = () => {
+  const nav = useNavigate()
+  const dispatch = useDispatch()
+  const location = useLocation();
   const theme = useSelector(state => state.toggleMode.theme);
   const userCart = useSelector(state => state.cart.userCart);
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderId, setOrderId] = useState(null);
-  const nav = useNavigate()
-  const dispatch = useDispatch()
-  const location = useLocation();
+  const [hasCalledOrderApi, setHasCalledOrderApi] = useState(false);
   const searchParams = new URLSearchParams(location.search);
   const isSuccess = searchParams.get('isSuccess')
   const paramName = searchParams.get('name');
@@ -23,8 +24,9 @@ const CheckOut = () => {
   const paramAddress = searchParams.get('address');
   const paramOrderPrice = searchParams.get('order_price');
 
+
   useEffect(() => {
-    if (isSuccess === 'done') {
+    if (isSuccess === 'done' && !hasCalledOrderApi) { // Kiểm tra biến trạng thái
       setOrderSuccess(true);
       (async () => {
         const { data } = await axios.post('/api/orders/orders', {
@@ -36,11 +38,11 @@ const CheckOut = () => {
           order_price: paramOrderPrice,
         });
         setOrderId(data.order);
-        dispatch(clearCart())
-      }
-      )();
+        dispatch(clearCart());
+        setHasCalledOrderApi(true); // Đánh dấu là đã gọi API
+      })();
     }
-  }, [])
+  }, [isSuccess, hasCalledOrderApi]);
 
 
   useEffect(() => {
@@ -109,7 +111,7 @@ const CheckOut = () => {
         <Result
           status="success"
           title="Đặt hàng thành công!"
-          subTitle={`Cảm ơn bạn đã đặt hàng. Mã đơn hàng của bạn là: ${orderId.order_code}`}
+          // subTitle={`Cảm ơn bạn đã đặt hàng. Mã đơn hàng của bạn là: ${orderId.order_code}`}
           extra={[
             <Button
               key="home"
