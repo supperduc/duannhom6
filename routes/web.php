@@ -25,4 +25,3 @@ Route::prefix('admin')->group(function () {
         return view('admin');
     })->where('any', '.*');
 });
-

@@ -5,13 +5,15 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import AuthModal from './AuthModal';
 
 function Header() {
     const nav = useNavigate()
-    const themeMode = useSelector(state => state.toggleMode.theme)
+    const theme = useSelector(state => state.toggleMode.theme)
     const cart = useSelector(state => state.cart.userCart)
     const dispatch = useDispatch()
-    const [products, setProducts] = useState()
+    const [products, setProducts] = useState();
+    const [open, setOpen] = useState(false);
 
     const fetchProducts = async () => {
         try {
@@ -41,79 +43,9 @@ function Header() {
                             <div className="d-none d-xl-flex w-xl-50">
                                 <ul className="navbar-nav">
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px dropdown-toggle" href="index.html" data-bs-toggle="dropdown" id="menu-item-home" aria-haspopup="true" aria-expanded="false">Home</a>
-                                        <div className="dropdown-menu mega-menu start-0 py-6 " aria-labelledby="menu-item-home" style={{ width: 320 }}>
-                                            <div className="megamenu-home container py-8 px-12">
-                                                <div className="row">
-                                                    <div className="col">
-                                                        <h6 className="fs-18px">Group 1</h6>
-                                                        <ul className="list-unstyled">
-                                                            <li>
-                                                                <a href="home-01.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 01</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-02.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 02</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-03.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 03</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-04.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 04</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-05.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 05</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-06.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 06</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-07.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 07</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-08.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 08</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-09.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 09</span></a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                    <div className="col">
-                                                        <h6 className="fs-18px">Group 2</h6>
-                                                        <ul className="list-unstyled">
-                                                            <li>
-                                                                <a href="home-10.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 10</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-11.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 11</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-12.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 12</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-13.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 13</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-14.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 14</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-15.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 15</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-16.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 16</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-17.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 17</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href="home-18.html" className="border-hover text-decoration-none py-3 d-block"><span className="border-hover-target">Home 18</span></a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/')} data-bs-toggle="dropdown" id="menu-item-home" aria-haspopup="true" aria-expanded="false">Home</a>
                                     </li>
-                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth position-static">
+                                    {/* <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth position-static">
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px dropdown-toggle" href="store.html" data-bs-toggle="dropdown" id="menu-item-shop" aria-haspopup="true" aria-expanded="false">Shop</a>
                                         <div className="dropdown-menu mega-menu start-0 py-6  w-100" aria-labelledby="menu-item-shop">
                                             <div className="megamenu-shop container-wide py-8 px-12">
@@ -405,7 +337,7 @@ function Header() {
                                                 </a>
                                             </li>
                                         </ul>
-                                    </li>
+                                    </li> */}
                                 </ul>
                             </div>
                             <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
@@ -413,11 +345,15 @@ function Header() {
                                 <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" /></span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">
-                                    <a className="lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="modal" data-bs-target="#signInModal">
+                                    <span
+                                        className="lh-1 color-inherit text-decoration-none"
+                                        role='button'
+                                        onClick={() => setOpen(true)}
+                                    >
                                         <svg className="icon icon-user-light">
                                             <use xlinkHref="#icon-user-light" />
                                         </svg>
-                                    </a>
+                                    </span>
                                 </div>
                                 <div className="px-5 d-none d-xl-inline-block">
                                     <a className="position-relative lh-1 color-inherit text-decoration-none" href="shop/wishlist.html">
@@ -464,17 +400,6 @@ function Header() {
                                                 </svg>
                                             </button>
                                         </li>
-                                        <li>
-                                            <button type="button" className="dropdown-item d-flex align-items-center" data-bs-theme-value="auto" aria-pressed="false">
-                                                <svg className="bi me-4 opacity-50 theme-icon">
-                                                    <use href="#circle-half" />
-                                                </svg>
-                                                Auto
-                                                <svg className="bi ms-auto d-none">
-                                                    <use href="#check2" />
-                                                </svg>
-                                            </button>
-                                        </li>
                                     </ul>
                                 </div>
                             </div>
@@ -482,6 +407,8 @@ function Header() {
                     </div>
                 </div >
             </header >
+
+            <AuthModal open={open} onClose={() => setOpen(false)} />
 
             <div id="shoppingCart" data-bs-scroll="false" className="offcanvas offcanvas-end">
                 <div className="offcanvas-header fs-4">
@@ -501,10 +428,8 @@ function Header() {
                                             <td className="align-middle text-center">
                                                 <span role='button' onClick={async () => {
                                                     try {
-                                                        let res = await axios.delete(`/api/cart/delete/${item.id}`);
-                                                        if (res.status === 200) {
-                                                            dispatch(setCart([...cart.filter(e => e.id != item.id)]))
-                                                        }
+                                                        let { statusText } = await axios.delete(`/api/cart/delete/${item.id}`);
+                                                        if (statusText === 'OK') dispatch(setCart([...cart.filter(e => e.id != item.id)]))
                                                     } catch (error) {
                                                         console.log(error)
                                                     }
@@ -537,10 +462,10 @@ function Header() {
                                                         theme={{
                                                             components: {
                                                                 InputNumber: {
-                                                                    activeBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                    colorBgContainer: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                    colorText: themeMode === 'dark' ? "white" : 'black',
-                                                                    handleBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                                                    activeBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                                                    colorBgContainer: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                                                    colorText: theme === 'dark' ? "white" : 'black',
+                                                                    handleBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
                                                                 },
                                                             },
                                                         }}

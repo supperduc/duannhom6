@@ -26,7 +26,6 @@ function AddBrand() {
         if (input.image) {
             formData.append("image", input.image);
         }
-        console.log(input);
 
         try {
             await axios.post("/api/brands", formData);

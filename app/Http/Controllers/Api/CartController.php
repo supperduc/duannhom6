@@ -103,8 +103,23 @@ class CartController extends Controller
 
     public function deleteUserCart($user_id)
     {
-        $cartItems = Cart::where('user_id', $user_id)->delete(); // Giả sử bạn có model là Cart
+        Cart::where('user_id', $user_id)->delete(); // Giả sử bạn có model là Cart
 
         return response()->json("Success", 200);
+    }
+
+    /**
+     * Xóa sản phẩm trong giỏ hàng theo ID.
+     */
+    public function delete($id)
+    {
+        // Tìm sản phẩm trong giỏ hàng theo ID
+        $cartItem = Cart::findOrFail($id);
+
+        // Xóa sản phẩm
+        $cartItem->delete();
+
+        // Trả về phản hồi thành công
+        return response()->json(['message' => 'Sản phẩm đã được xóa khỏi giỏ hàng.'], 200);
     }
 }

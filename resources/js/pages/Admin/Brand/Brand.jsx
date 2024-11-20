@@ -1,69 +1,275 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Image, Button, Col, Form, Input, Modal, Popconfirm, Row, Table, Upload, message } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 
-function Brand() {
-    const navigate = useNavigate();
+function Brands() {
+  const theme = useSelector((state) => state.toggleMode.theme);
+  const [form] = Form.useForm();
   const [brands, setBrands] = useState([]);
+  const [isEdit, setIsEdit] = useState(undefined);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState("");
+  const [confirmLoading, setConfirmLoading] = useState(false);
+  const [fileList, setFileList] = useState([]);
+  const [imageChanged, setImageChanged] = useState(false);
+
+  const fetchBrands = async () => {
+    setLoading(true);
+    try {
+      const { data } = await axios.get(`/api/brands?key=${search}`);
+      setBrands(data);
+    } catch (error) {
+      console.error("Error fetching brands:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    fetch("/api/brands")
-      .then(response => response.json())
-      .then(data => setBrands(data))
-      .catch(error => console.error('Error fetching brand data:', error));
-  }, []);
+    fetchBrands();
+  }, [search]);
 
-  const handleBrands = () => {
-    navigate(`/admin/brands/add`);
-  }
+  const handleUploadChange = ({ file, fileList }) => {
+    setFileList(fileList);
+    setImageChanged(true);
+  };
+
+  const handleRemoveImage = (file) => {
+    setFileList(fileList.filter(item => item.uid !== file.uid));
+    setImageChanged(true);
+  };
+
+  const columns = [
+    {
+      title: "ID",
+      dataIndex: "id",
+      key: "id",
+      align: "center",
+    },
+    {
+      title: "Name",
+      dataIndex: "name",
+      key: "name",
+      align: "center",
+    },
+    {
+      title: "Image",
+      dataIndex: "image",
+      key: "image",
+      align: "center",
+      render: (img) => (
+        <Image
+          src={`/storage/${img}`}
+          alt="brand"
+          style={{ width: 120, height: 100, objectFit: "cover" }}
+        />
+      ),
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      align: "center",
+      render: (_, record) => (
+        <div className="d-flex flex-nowrap justify-content-center">
+          <a
+            role="button"
+            onClick={() => {
+              form.setFieldsValue(record);
+              setIsEdit(record.id);
+              setOpen(true);
+              setFileList([{
+                uid: record.id,
+                name: record.name,
+                url: `/storage/${record.image}`,
+                status: "done",
+              }]);
+              setImageChanged(false);
+            }}
+            className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"
+          >
+            <i className="fa-solid fa-pen me-2"></i> Edit
+          </a>
+          <Popconfirm
+            title="Delete the task"
+            description="Are you sure to delete this task?"
+            onConfirm={async () => {
+              try {
+                await axios.delete(`/api/brands/${record.id}`);
+                fetchBrands();
+              } catch (error) {
+                console.error("Error deleting brand:", error);
+              }
+            }}
+            okText="Yes"
+            cancelText="No"
+          >
+            <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+              <i className="fa-solid fa-trash me-2"></i> Delete
+            </button>
+          </Popconfirm>
+        </div>
+      ),
+    },
+  ];
 
   return (
-    <div>
-      <div className="dashboard-page-content">
-        <div className="row mb-9 align-items-center">
-          <div className="col-sm-6 mb-8 mb-sm-0">
-            <h2 className="fs-4 mb-0">Brands</h2>
-            <p className="mb-0">Brand and vendor management</p>
-          </div>
-          <div className="col-sm-6 d-flex flex-wrap justify-content-sm-end">
-          <button
-                                                onClick={() =>
-                                                    handleBrands()
-                                                }
-                                                className="btn btn-sm btn-primary"
-                                            >
-                                                <i className="fa-solid fa-pen me-1"></i>
-                                                Add new Brands
-                                            </button>
-          </div>
-        </div>
+    <>
+      <Modal
+        title={`${isEdit ? "Edit" : "Add"} Brand`}
+        open={open}
+        footer={[
+          <Button
+            key="cancel"
+            onClick={() => {
+              setIsEdit(undefined);
+              setOpen(false);
+              form.resetFields();
+              setFileList([]);
+            }}
+          >
+            Cancel
+          </Button>,
+          <Button
+            key="submit"
+            type="primary"
+            loading={confirmLoading}
+            onClick={() => form.submit()}
+          >
+            Save
+          </Button>,
+        ]}
+        onCancel={() => {
+          setIsEdit(undefined);
+          setOpen(false);
+          form.resetFields();
+          setFileList([]);
+        }}
+      >
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={async (values) => {
+            setConfirmLoading(true);
 
-        <div className="card mb-4 rounded-4 p-7">
-          <div className="card-body pt-7 pb-0 px-0">
-            <div className="row mx-n5">
-              {brands.map(brand => (
-                <div className="col-6 col-sm-4 col-lg-3 col-xl-2 px-5 mb-8" key={brand.id}>
-                  <div className="card rounded-4">
-                    <div className="card-header p-7 bg-transparent">
-                      <img src={brand.image}
-                       alt={brand.name} width="166" height="84" />
+            try {
+              const formData = new FormData();
+              formData.append("name", values.name);
+
+              if (!isEdit && fileList.length === 0) {
+                message.error("Image is required");
+                return;
+              }
+
+              if (imageChanged && fileList.length > 0 && fileList[0].originFileObj) {
+                formData.append("image", fileList[0].originFileObj);
+              } else if (!imageChanged && isEdit) {
+                const existingImage = brands.find((brand) => brand.id === isEdit)?.image;
+                if (existingImage) {
+                  formData.append("image", existingImage);
+                } else {
+                  message.error("Image is required");
+                  return;
+                }
+              }
+
+              if (isEdit) {
+                await axios.post(`/api/brands/${isEdit}`, formData, {
+                  headers: { "Content-Type": "multipart/form-data" },
+                });
+              } else {
+                await axios.post("/api/brands", formData, {
+                  headers: { "Content-Type": "multipart/form-data" },
+                });
+              }
+
+              fetchBrands();
+              setOpen(false);
+              form.resetFields();
+              setFileList([]);
+              setImageChanged(false);
+            } catch (error) {
+              console.error("Error saving brand:", error.response?.data || error.message);
+            } finally {
+              setConfirmLoading(false);
+            }
+          }}
+        >
+          <Row gutter={[24, 24]}>
+            <Col xs={24} md={12}>
+              <Form.Item
+                name="name"
+                label="Name"
+                rules={[{ required: true, message: "Please enter brand name!" }]}>
+                <Input size="large" placeholder="Enter brand name" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={12}>
+              <Form.Item
+                name="image"
+                label="Upload Logo"
+                valuePropName="file"
+                getValueFromEvent={(e) => e.file}
+              >
+                <Upload
+                  name="logo"
+                  listType="picture-card"
+                  fileList={fileList}
+                  onChange={handleUploadChange}
+                  beforeUpload={() => false}
+                  onRemove={handleRemoveImage}
+                >
+                  {fileList.length === 0 && (
+                    <div>
+                      <PlusOutlined />
+                      <div style={{ marginTop: 8 }}>Upload</div>
                     </div>
-                    <div className="card-body text-center p-7">
-                      <h6 className="card-title m-0 fs-15px fw-600">
-                        {brand.name}
-                        </h6>
-                      <a href="#" className="text-primary text-decoration-none fs-14px">
-                        {brand.items_count} items
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+                  )}
+                </Upload>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </Modal>
+
+      <div className="row mb-9 align-items-center justify-content-between">
+        <div className="col-md-6 mb-8 mb-md-0">
+          <h2 className="fs-4 mb-0">List Category</h2>
+        </div>
+        <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
+          <Button
+            size="large"
+            style={{ background: "#4e7661", border: "none", color: "white" }}
+            onClick={() => {
+              setOpen(true);
+              setIsEdit(undefined);
+              setFileList([]);
+              setImageChanged(false);
+            }}
+          >
+            Create new
+          </Button>
         </div>
       </div>
-    </div>
+      <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
+        <div className="d-flex w-30">
+          <Input
+            size="large"
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name"
+          />
+        </div>
+        <Table
+          columns={columns}
+          dataSource={brands}
+          loading={loading}
+          rowKey="id"
+        />
+      </div>
+    </>
   );
 }
 
-export default Brand;
+export default Brands;
