@@ -1,23 +1,8 @@
-import { Image, Button, Col, Form, Input, Modal, Popconfirm, Row, Table, Upload } from "antd";
+import { Image, Button, Col, Form, Input, Modal, Popconfirm, Row, Table, Upload, message } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-
-// Hook debounce để trì hoãn việc cập nhật giá trị
-function useDebounce(value, delay) {
-  const [debouncedValue, setDebouncedValue] = useState(value);
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
-
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-
-  return debouncedValue;
-}
 
 function Brands() {
   const theme = useSelector((state) => state.toggleMode.theme);
@@ -30,14 +15,10 @@ function Brands() {
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
 
-  // Debounced search value
-  const debouncedSearch = useDebounce(search, 500);
-
-  // Fetch brands data from API
   const fetchBrands = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get(`/api/brands?key=${debouncedSearch}`);
+      const { data } = await axios.get(`/api/brands?key=${search}`);
       setBrands(data);
     } catch (error) {
       console.error("Error fetching brands:", error);
@@ -48,14 +29,16 @@ function Brands() {
 
   useEffect(() => {
     fetchBrands();
-  }, [debouncedSearch]);
+  }, [search]);
 
-  // Handle file upload change
-  const handleUploadChange = ({ fileList: newFileList }) => {
-    setFileList(newFileList);
+  const handleUploadChange = ({ file, fileList }) => {
+    setFileList(fileList);
   };
 
-  // Table columns definition
+  const handleRemoveImage = (file) => {
+    setFileList(fileList.filter(item => item.uid !== file.uid));
+  };
+
   const columns = [
     {
       title: "ID",
@@ -94,7 +77,12 @@ function Brands() {
               form.setFieldsValue(record);
               setIsEdit(record.id);
               setOpen(true);
-              setFileList([{ url: `/storage/${record.image}` }]);
+              setFileList([{
+                uid: record.id,
+                name: record.name,
+                url: `/storage/${record.image}`,
+                status: "done",
+              }]);
             }}
             className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"
           >
@@ -125,7 +113,7 @@ function Brands() {
 
   return (
     <>
-      {/* Modal for Create/Edit Brand */}
+      {/* Modal cho Thêm/Sửa Brand */}
       <Modal
         title={`${isEdit ? "Edit" : "Add"} Brand`}
         open={open}
@@ -167,12 +155,16 @@ function Brands() {
               const formData = new FormData();
               formData.append("name", values.name);
 
-              if (fileList.length > 0) {
-                formData.append("image", fileList[0].originFileObj);
+              // Kiểm tra ảnh đã được chọn chưa
+              if (fileList.length === 0 || !fileList[0].originFileObj) {
+                message.error("Image is required");
+                return;
               }
 
+              formData.append("image", fileList[0].originFileObj);
+
               if (isEdit) {
-                await axios.put(`/api/brands/${isEdit}`, formData, {
+                await axios.post(`/api/brands/${isEdit}`, formData, {
                   headers: { "Content-Type": "multipart/form-data" },
                 });
               } else {
@@ -197,8 +189,7 @@ function Brands() {
               <Form.Item
                 name="name"
                 label="Name"
-                rules={[{ required: true, message: "Please enter brand name!" }]}
-              >
+                rules={[{ required: true, message: "Please enter brand name!" }]} >
                 <Input size="large" placeholder="Enter brand name" />
               </Form.Item>
             </Col>
@@ -206,8 +197,8 @@ function Brands() {
               <Form.Item
                 name="image"
                 label="Upload Logo"
-                valuePropName="fileList"
-                getValueFromEvent={(e) => e.fileList}
+                valuePropName="file"
+                getValueFromEvent={(e) => e.file}
               >
                 <Upload
                   name="logo"
@@ -215,8 +206,9 @@ function Brands() {
                   fileList={fileList}
                   onChange={handleUploadChange}
                   beforeUpload={() => false}
+                  onRemove={handleRemoveImage}
                 >
-                  {fileList.length < 1 && (
+                  {fileList.length === 0 && (
                     <div>
                       <PlusOutlined />
                       <div style={{ marginTop: 8 }}>Upload</div>
@@ -229,7 +221,7 @@ function Brands() {
         </Form>
       </Modal>
 
-      {/* Search and Create Button */}
+      {/* Tìm kiếm và Nút Thêm mới */}
       <div className="row mb-9 align-items-center justify-content-between">
         <div className="col-md-6 mb-8 mb-md-0">
           <h2 className="fs-4 mb-0">List Category</h2>
@@ -238,7 +230,11 @@ function Brands() {
           <Button
             size="large"
             style={{ background: "#4e7661", border: "none", color: "white" }}
-            onClick={() => setOpen(true)}
+            onClick={() => {
+              setOpen(true);
+              setIsEdit(undefined);
+              setFileList([]);
+            }}
           >
             Create new
           </Button>
@@ -252,16 +248,12 @@ function Brands() {
             placeholder="Search by name"
           />
         </div>
-        <div className="card-body px-0 pt-7 pb-0">
-          <Table
-            className={theme === "dark" ? "custom-table-dark" : ""}
-            dataSource={brands}
-            loading={loading}
-            columns={columns}
-            rowKey="id"
-            pagination={{ pageSize: 10 }}
-          />
-        </div>
+        <Table
+          columns={columns}
+          dataSource={brands}
+          loading={loading}
+          rowKey="id"
+        />
       </div>
     </>
   );
