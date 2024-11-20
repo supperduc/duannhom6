@@ -25,6 +25,7 @@ const CheckOut = () => {
 
   useEffect(() => {
     if (isSuccess === 'done') {
+      setOrderSuccess(true);
       (async () => {
         const { data } = await axios.post('/api/orders/orders', {
           name: paramName,
@@ -35,7 +36,6 @@ const CheckOut = () => {
           order_price: paramOrderPrice,
         });
         setOrderId(data.order);
-        setOrderSuccess(true);
         dispatch(clearCart())
       }
       )();
