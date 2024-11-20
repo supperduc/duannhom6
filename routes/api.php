@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Api\AddressController;
 
 /*
 |--------------------------------------------------------------------------
@@ -149,3 +150,12 @@ Route::prefix('category')->group(function () {
 });
 //cong thanh toan
 Route::post('/vnpay_payment', [PaymentController::class, 'vnpay_payment']);
+
+
+Route::prefix('address')->group(function () {
+    Route::get('/', [AddressController::class, 'index']);
+    Route::post('/', [AddressController::class, 'store']);
+    Route::get('/{id}', [AddressController::class, 'show']);
+    Route::post('/{id}', [AddressController::class, 'update']);
+    Route::delete('/{id}', [AddressController::class, 'destroy']);
+});
