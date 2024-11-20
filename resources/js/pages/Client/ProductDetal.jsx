@@ -26,8 +26,6 @@ const ProductDetail = () => {
   let dragging = false
 
   const productSlider = {
-    arrows: true,
-    dots: false,
     speed: 500,
     autoplay: true,
     autoplaySpeed: 3000,

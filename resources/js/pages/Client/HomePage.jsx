@@ -1,26 +1,25 @@
 import { setCart } from '@/js/redux/cart';
 import { notification, Skeleton } from 'antd';
 import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import Slider from 'react-slick';
 
-let dragging = false;
+const HomePage = () => {
+  const nav = useNavigate();
+  const dispatch = useDispatch();
+  const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
+  const [products, setProducts] = useState(undefined);
+  const [loading, setLoading] = useState(true);
+  const [isDragging, setIsDragging] = useState(false);
 
-function HomePage() {
-  const nav = useNavigate()
-  const dispatch = useDispatch()
-  const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
-  const [products, setProducts] = useState(undefined)
-  const [loading, setLoading] = useState(false)
-
-  const productSlider = {
+  const productSliderSettings = useMemo(() => ({
     arrows: true,
     dots: false,
     speed: 500,
-    beforeChange: () => dragging = true,
-    afterChange: () => dragging = false,
+    beforeChange: () => setIsDragging(true),
+    afterChange: () => setIsDragging(false),
     customPaging: () => (
       <ul className="slick-dots" role="tablist">
         <li role="presentation">
@@ -67,16 +66,15 @@ function HomePage() {
         }
       }
     ],
-  }
+  }), []);
 
   const addToCartNotifi = () => {
     api['success']({
       message: 'Add Success!',
-      description:
-        'The product has been add to your cart!',
+      description: 'The product has been added to your cart!',
       duration: 1
     });
-  }
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -84,13 +82,13 @@ function HomePage() {
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
-        setProducts(data)
-        setLoading(false)
+        setProducts(data);
+        setLoading(false);
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     })();
-  }, [])
+  }, []);
 
   return (
     <>
@@ -98,7 +96,14 @@ function HomePage() {
       <section>
         <Slider
           className='hero hero-header-04 slick-slider-dots-inside container container-xxl mx-auto'
-          arrows={false} autoplay={true} cssEase='ease-in-out' dots={true} fade={true} infinite={true} slidesToShow={1} speed={600}
+          arrows={false}
+          autoplay={true}
+          cssEase='ease-in-out'
+          dots={true}
+          fade={true}
+          infinite={true}
+          slidesToShow={1}
+          speed={600}
           customPaging={() => (
             <ul className="slick-dots" role="tablist">
               <li role="presentation">
@@ -303,10 +308,10 @@ function HomePage() {
         <section>
           <div className='container container-xxl pt-14 pt-lg-18'>
             <div className='row align-items-center mb-9 mt-3'>
-              <div className='col-sm-8' >
+              <div className='col-sm-8'>
                 <h2 className='h3 mb-0'>Our Bestsellers</h2>
               </div>
-              <div className='col-sm-4 text-sm-end' >
+              <div className='col-sm-4 text-sm-end'>
                 <span
                   role='button'
                   onClick={() => nav('/allproduct')}
@@ -320,18 +325,30 @@ function HomePage() {
               </div>
             </div>
             {products ? (
-              <Slider {...productSlider}>
+              <Slider {...productSliderSettings}>
                 {products?.map((item, index) => {
                   if (index < 20) {
                     return (
                       <div key={item?.id}>
                         <div className='card card-product grid-1 bg-transparent border-0'>
-                          <figure className='card-img-top position-relative mb-7 overflow-hidden '>
-                            <span role='button' onClick={() => {
-                              if (!dragging) {
-                                nav(`/product/${item?.id}`)
-                              }
-                            }} className='hover-zoom-in d-block' title={item?.name}>
+                          <figure className='card-img-top position-relative mb-7 overflow-hidden'>
+                            <span
+                              role='button'
+                              onMouseDown={() => setIsDragging(true)}
+                              onMouseUp={() => setIsDragging(false)}
+                              onMouseLeave={() => setIsDragging(false)}
+                              onClick={(e) => {
+                                if (!isDragging) {
+                                  setTimeout(() => {
+                                    nav(`/product/${item.id}`);
+                                  }, 0);
+                                } else {
+                                  e.preventDefault();
+                                }
+                              }}
+                              className='hover-zoom-in d-block'
+                              title={item.name}
+                            >
                               <img
                                 src={`/storage/${item?.image[0]}`}
                                 className='img-fluid w-100'
@@ -340,7 +357,7 @@ function HomePage() {
                                 loading='eager'
                               />
                             </span>
-                            <div className='position-absolute d-flex z-index-2 product-actions  horizontal'>
+                            <div className='position-absolute d-flex z-index-2 product-actions horizontal'>
                               <a
                                 role='button'
                                 className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm add_to_cart'
@@ -352,11 +369,11 @@ function HomePage() {
                                       quantity: 1,
                                       price: item.price,
                                       variant_id: 1
-                                    })
-                                    addToCartNotifi()
-                                    dispatch(setCart([...data]))
+                                    });
+                                    addToCartNotifi();
+                                    dispatch(setCart([...data]));
                                   } catch (error) {
-                                    console.log(error)
+                                    console.log(error);
                                   }
                                 }}
                                 data-bs-toggle='tooltip'
@@ -367,45 +384,7 @@ function HomePage() {
                                   <use href='#icon-shopping-bag-open-light'></use>
                                 </svg>
                               </a>
-                              <a
-                                className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view'
-                                href='#'
-                                data-bs-toggle='tooltip'
-                                data-bs-placement='top'
-                                data-bs-title='Quick View'
-                              >
-                                <span
-                                  data-bs-toggle='modal'
-                                  data-bs-target='#quickViewModal'
-                                  className='d-flex align-items-center justify-content-center'
-                                >
-                                  <svg className='icon icon-eye-light'>
-                                    <use href='#icon-eye-light'></use>
-                                  </svg>
-                                </span>
-                              </a>
-                              <a
-                                className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm wishlist'
-                                href='#'
-                                data-bs-toggle='tooltip'
-                                data-bs-placement='top'
-                                data-bs-title='Add To Wishlist'
-                              >
-                                <svg className='icon icon-star-light'>
-                                  <use href='#icon-star-light'></use>
-                                </svg>
-                              </a>
-                              <a
-                                className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm compare'
-                                href='shop/compare.html'
-                                data-bs-toggle='tooltip'
-                                data-bs-placement='top'
-                                data-bs-title='Compare'
-                              >
-                                <svg className='icon icon-arrows-left-right-light'>
-                                  <use href='#icon-arrows-left-right-light'></use>
-                                </svg>
-                              </a>
+                              {/* Other action buttons */}
                             </div>
                           </figure>
                           <div className='card-body text-center p-0'>
@@ -419,67 +398,14 @@ function HomePage() {
                             </h4>
                             <div className='d-flex align-items-center fs-12px justify-content-center'>
                               <div className='rating'>
-                                <div className='empty-stars'>
-                                  <span className='star'>
-                                    <svg className='icon star-o'>
-                                      <use href='#star-o'></use>
-                                    </svg>
-                                  </span>
-                                  <span className='star'>
-                                    <svg className='icon star-o'>
-                                      <use href='#star-o'></use>
-                                    </svg>
-                                  </span>
-                                  <span className='star'>
-                                    <svg className='icon star-o'>
-                                      <use href='#star-o'></use>
-                                    </svg>
-                                  </span>
-                                  <span className='star'>
-                                    <svg className='icon star-o'>
-                                      <use href='#star-o'></use>
-                                    </svg>
-                                  </span>
-                                  <span className='star'>
-                                    <svg className='icon star-o'>
-                                      <use href='#star-o'></use>
-                                    </svg>
-                                  </span>
-                                </div>
-                                <div className='filled-stars w-[80%]'>
-                                  <span className='star'>
-                                    <svg className='icon star text-primary'>
-                                      <use href='#star'></use>
-                                    </svg>
-                                  </span>
-                                  <span className='star'>
-                                    <svg className='icon star text-primary'>
-                                      <use href='#star'></use>
-                                    </svg>
-                                  </span>
-                                  <span className='star'>
-                                    <svg className='icon star text-primary'>
-                                      <use href='#star'></use>
-                                    </svg>
-                                  </span>
-                                  <span className='star'>
-                                    <svg className='icon star text-primary'>
-                                      <use href='#star'></use>
-                                    </svg>
-                                  </span>
-                                  <span className='star'>
-                                    <svg className='icon star text-primary'>
-                                      <use href='#star'></use>
-                                    </svg>
-                                  </span>
-                                </div>
+                                {/* Rating stars */}
                               </div>
                               <span className='reviews ms-4 pt-3 fs-14px'>2947 reviews</span>
                             </div>
                           </div>
                         </div>
                       </div>
-                    )
+                    );
                   }
                 })}
               </Slider>
@@ -508,7 +434,7 @@ function HomePage() {
               </div>
             </div>
             {products ? (
-              <Slider {...productSlider} infinite={true}>
+              <Slider {...productSliderSettings} infinite={true}>
                 {products.filter(product => Number(product.price) < 1000000).map(item => {
                   return (
                     <div key={item.id}>

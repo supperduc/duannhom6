@@ -1,4 +1,6 @@
 <?php
+
+use App\Http\Controllers\Api\VerifiEmailController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BonutsPointsController;
@@ -49,6 +51,10 @@ Route::prefix('/account')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login');
     // Route đăng ký
     Route::post('/register', [AuthController::class, 'register']);
+    // Route gửi xác thực email
+    Route::post('email/verification-notification', [VerifiEmailController::class, 'sendVerificationEmail']);
+    // Route xác thực email
+    Route::get('email/verify/{id}/{hash}', [VerifiEmailController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
     // Route quên mật khẩu
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     // Route đặt lại mật khẩu
@@ -89,12 +95,8 @@ Route::prefix('posts')->group(function () {
     Route::patch('/restore/{id}', [PostsController::class, 'restore']);
 });
 
-Route::prefix('reviews')->group(function () {
-    // TODO: API Quản lí bình luận
-    // Lọc theo số sao
-    Route::get('/filter/star', [ReviewsController::class, 'filterByStar']);
-    // Lọc theo sản phẩm
-    Route::get('/filter/pro', [ReviewsController::class, 'filterByPro']);
+// TODO: API Quản lí bình luận
+Route::prefix('/reviews')->group(function () {
     Route::get('/', [ReviewsController::class, 'index']);
     Route::get('reviews/{id}', [ReviewsController::class, 'show']);
     Route::middleware(['auth:sanctum'])->group(function () {
