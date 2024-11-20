@@ -495,10 +495,12 @@ function index() {
                                 >
                                     <Select
                                         size="large"
-                                        options={colorOption.map(item => ({
+                                        options={[
+                                            { label: 'Add New Color', value: 'new' },
+                                            ...colorOption.map(item => ({
                                             value: item,
                                             label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
-                                        }))}
+                                        }))]}
                                         onChange={async (color) => {
                                             setSelectedColor(color);
                                             const existingSizes = products?.find(item => productId ? item.id === productId : editingVariant.product_id).variants

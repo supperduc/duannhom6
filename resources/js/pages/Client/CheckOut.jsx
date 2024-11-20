@@ -4,16 +4,44 @@ import { Button, Form, Input, notification, Radio, Result } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const CheckOut = () => {
   const theme = useSelector(state => state.toggleMode.theme);
+  const userCart = useSelector(state => state.cart.userCart);
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const nav = useNavigate()
   const dispatch = useDispatch()
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const isSuccess = searchParams.get('isSuccess')
+  const paramName = searchParams.get('name');
+  const paramPhone = searchParams.get('phone');
+  const paramAddress = searchParams.get('address');
+  const paramOrderPrice = searchParams.get('order_price');
+
+  useEffect(() => {
+    if (isSuccess === 'done') {
+      (async () => {
+        const { data } = await axios.post('/api/orders/orders', {
+          name: paramName,
+          phone: paramPhone,
+          address: paramAddress,
+          payment_method: 'online',
+          user_id: 13,
+          order_price: paramOrderPrice,
+        });
+        setOrderId(data.order);
+        setOrderSuccess(true);
+        dispatch(clearCart())
+      }
+      )();
+    }
+  }, [])
+
 
   useEffect(() => {
     (async () => {
@@ -28,7 +56,7 @@ const CheckOut = () => {
 
   const carts = async () => {
     try {
-      let { data } = await axios.get('api/cart/user/13');
+      let { data } = await axios.get('/api/cart/user/13');
       setCart(data);
     } catch (error) {
       console.log(error);
@@ -49,10 +77,22 @@ const CheckOut = () => {
         }, 0),
       };
 
-      const { data } = await axios.post('/api/orders/orders', orderData);
-      setOrderId(data.order);
-      setOrderSuccess(true);
-      dispatch(clearCart())
+      let { data } = await axios.post('/api/vnpay_payment', orderData)
+      if (data && data.data) {
+        window.location.href = data.data;
+      } else {
+        notification.error({
+          message: 'Có lỗi xảy ra',
+          description: 'Đã xảy ra lỗi khi gửi yêu cầu thanh toán. Vui lòng thử lại sau.',
+          placement: 'topRight',
+        });
+      }
+      console.log(data)
+
+      // const { data } = await axios.post('/api/orders/orders', orderData);
+      // setOrderId(data.order);
+      // setOrderSuccess(true);
+      // dispatch(clearCart())
     } catch (error) {
       console.log(error)
       notification.error({
@@ -143,7 +183,7 @@ const CheckOut = () => {
                     </div>
                     <div className="card-body px-10 py-8">
                       <div className="d-flex align-items-center mb-2 gap-5">
-                        <span style={{color: theme === 'dark' ? 'white' : 'black'}}>Tạm tính: </span>
+                        <span style={{ color: theme === 'dark' ? 'white' : 'black' }}>Tạm tính: </span>
                         <span className="d-block ml-auto text-body-emphasis fw-bold">
                           {cart?.reduce((total, e) => {
                             return total + (Number(e.price) * Number(e.quantity));

@@ -15,9 +15,6 @@ use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\PaymentController;
 
-
-
-
 /*
 |--------------------------------------------------------------------------
 | API Routes
