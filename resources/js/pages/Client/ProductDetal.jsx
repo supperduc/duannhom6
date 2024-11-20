@@ -7,13 +7,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import Slider from 'react-slick';
 
-let dragging = false
-
 const ProductDetail = () => {
   const { id } = useParams();
   const nav = useNavigate();
   const dispatch = useDispatch();
-  const themeMode = useSelector(state => state.toggleMode.theme);
+  const theme = useSelector(state => state.toggleMode.theme);
   const [form] = Form.useForm()
   const [product, setProduct] = useState(null);
   const [sameCate, setSameCate] = useState([]);
@@ -25,10 +23,14 @@ const ProductDetail = () => {
   const [uniqueColors, setUniqueColors] = useState()
   const [stock, setStock] = useState();
 
+  let dragging = false
+
   const productSlider = {
     arrows: true,
     dots: false,
     speed: 500,
+    autoplay: true,
+    autoplaySpeed: 3000,
     beforeChange: () => dragging = true,
     afterChange: () => dragging = false,
     customPaging: () => (
@@ -72,6 +74,9 @@ const ProductDetail = () => {
         }
       }
     ],
+    slidesToShow: 3,
+    arrows: false,
+    dots: true,
   };
 
   const fetchProduct = async (id) => {
@@ -260,9 +265,10 @@ const ProductDetail = () => {
                       addToCartNotifi()
                       dispatch(setCart([...data]))
                     } catch (error) {
-                      notification.error({
-                        message: 'Error',
-                        description: error.message
+                      api.error({
+                        message: 'Lỗi',
+                        description: error.response.data.error,
+                        duration: 1
                       })
                     }
                   }}
@@ -310,7 +316,7 @@ const ProductDetail = () => {
                                   form.setFields([{ name: 'quantity', errors: [] }])
                                   setSelectedSize(event.target.id)
                                 }} />
-                                <label htmlFor={`${item.size}`} className="fs-14px p-4 d-block rounded text-decoration-none border text-white" data-var="full size">{item.size}</label>
+                                <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-${theme === 'dark' ? 'white' : 'black'}`} data-var="full size">{item.size}</label>
                               </li>
                             ))}
                           </ul>
@@ -324,10 +330,10 @@ const ProductDetail = () => {
                           theme={{
                             components: {
                               InputNumber: {
-                                activeBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                colorBgContainer: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                colorText: themeMode === 'dark' ? "white" : 'black',
-                                handleBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
+                                activeBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                colorBgContainer: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                colorText: theme === 'dark' ? "white" : 'black',
+                                handleBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
                                 inputFontSize: 17
                               },
                             },
@@ -339,7 +345,7 @@ const ProductDetail = () => {
                             style={{ margin: 0 }}
                           >
                             <InputNumber
-                              className='w-100 border-0 px-6 py-4'
+                              className='w-50 border-0 px-6 py-4'
                               size='large'
                               controls={false}
                               onChange={(value) => {

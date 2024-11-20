@@ -13,7 +13,6 @@ function Cart() {
   const [products, setProducts] = useState(undefined);
   const [voucher, setVoucher] = useState()
   const [voucherCode, setVoucherCode] = useState();
-  const [variants, setVariants] = useState()
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false)
 
@@ -27,15 +26,6 @@ function Cart() {
       console.log(error)
     }
   };
-
-  const fetchVariant = async () => {
-    try {
-      let { data } = await axios.get('/api/variants');
-      setVariants(data)
-    } catch (error) {
-      console.log(error)
-    }
-  }
 
   const fetchVoucher = async () => {
     try {
@@ -56,14 +46,13 @@ function Cart() {
   useEffect(() => {
     window.scrollTo(0, 0);
     setLoading(true)
-
-    if (!localStorage.getItem('cartHaveItem')) {
-      nav('/')
-    } else {
-      fetchProduct();
-      fetchVariant();
-    }
   }, [])
+
+  useEffect(() => {
+    if (cart.length != 0) {
+      fetchProduct();
+    }
+  }, [cart])
 
   useEffect(() => {
     setTotal(cart?.reduce((total, item) => {
@@ -124,7 +113,13 @@ function Cart() {
                 </thead>
                 <tbody>
                   {cart?.map(item => {
-                    let product = products?.find(product => product.id == item.product_id)
+                    const product = products?.find(product => product.id == item.product_id)
+                    const uniqueColors = [...new Set(product?.variants?.flatMap(variant => variant.color))];
+                    const availableSizes = product?.variants?.filter(variant => variant.color.includes(item.color)).map(variant => variant.size);
+                    const uniqueSizes = [...new Set(availableSizes)];
+                    const variantStock = product?.variants.find(variant =>
+                      variant.color === item.color && variant.size === item.size
+                    )?.stock;
                     return (
                       <tr key={item.id} className="position-relative">
                         <th scope="row" className="pe-5 ps-8 py-7 shop-product" style={{ width: 550 }}>
@@ -150,9 +145,16 @@ function Cart() {
                                   let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
                                     user_id: 13,
                                     product_id: product?.id,
-                                    quantity: item?.quantity,
-                                    price: Number(product?.price) + Number(variants?.filter(variant => variant.product_id == item.product_id).find(variant => variant.color == item.color)?.sale_price),
-                                    size: variants?.filter(variant => variant.product_id == item.product_id).find(variant => variant.color == item.color).sizes.split(',')[0],
+                                    quantity: 1,
+                                    price: Number(product?.price) + Number(product?.variants?.find(variant =>
+                                      variant.color === item.color &&
+                                      variant.size === item.size
+                                    )?.sale_price || 0),
+                                    size: Math.min(...product?.variants
+                                      .filter(variant => variant.color === value)
+                                      .map(variant => Number(variant.size))
+                                      .filter(size => !isNaN(size))
+                                    ),
                                     color: value
                                   })
                                   dispatch(setCart(data))
@@ -163,9 +165,9 @@ function Cart() {
                               size='large'
                               style={{ width: 100 }}
                               value={item.color}
-                              options={products?.variants?.filter(variant => variant.product_id == item.product_id).map(option => ({
-                                value: option.color,
-                                label: option.color.charAt(0).toUpperCase() + option.color.slice(1)
+                              options={uniqueColors.map(color => ({
+                                value: color,
+                                label: color.charAt(0).toUpperCase() + color.slice(1)
                               }))}
                             />
                           </td>
@@ -176,8 +178,11 @@ function Cart() {
                                   let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
                                     user_id: 13,
                                     product_id: product?.id,
-                                    quantity: item?.quantity,
-                                    price: item?.price,
+                                    quantity: 1,
+                                    price: Number(product?.price) + Number(product?.variants?.find(variant =>
+                                      variant.color === item.color &&
+                                      variant.size === item.size
+                                    )?.sale_price || 0),
                                     size: value,
                                     color: item?.color
                                   })
@@ -189,7 +194,7 @@ function Cart() {
                               size='large'
                               style={{ width: 100 }}
                               value={item.size}
-                              options={products?.variants?.filter(variant => variant.product_id == item.product_id).find(variant => variant.color == item.color).sizes.split(',').map(size => ({
+                              options={uniqueSizes.map(size => ({
                                 value: size,
                                 label: size
                               }))} />
@@ -197,6 +202,10 @@ function Cart() {
                           <td className="align-middle text-center">
                             <InputNumber
                               onChange={async (value) => {
+                                if (value > variantStock) {
+                                  alert(`Số lượng không được vượt quá tồn kho (${product?.stock})`);
+                                  return; // Ngừng xử lý nếu số lượng lớn hơn tồn kho
+                                }
                                 try {
                                   let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
                                     user_id: 13,
@@ -205,16 +214,16 @@ function Cart() {
                                     price: item?.price,
                                     size: item?.size,
                                     color: item?.color
-                                  })
-                                  dispatch(setCart(data))
+                                  });
+                                  dispatch(setCart(data));
                                 } catch (error) {
-                                  console.log(error)
+                                  console.log(error);
                                 }
                               }}
                               value={item?.quantity}
                               size='large'
                               min={1}
-                              max={50} />
+                              max={variantStock} />
                           </td>
                         </ConfigFormAdmin>
                         <td className="align-middle text-center">
@@ -223,10 +232,8 @@ function Cart() {
                         <td className="align-middle text-end pe-8">
                           <span role='button' onClick={async () => {
                             try {
-                              let res = await axios.delete(`/api/cart/delete/${item.id}`);
-                              if (res.status === 200) {
-                                dispatch(setCart([...cart.filter(e => e.id != item.id)]))
-                              }
+                              let { statusText } = await axios.delete(`/api/cart/delete/${item.id}`);
+                              if (statusText === 'OK') dispatch(setCart([...cart.filter(e => e.id != item.id)]))
                             } catch (error) {
                               console.log(error)
                             }
@@ -271,14 +278,14 @@ function Cart() {
             </form>
             <div className='row pt-8 pt-lg-11 pb-16 pb-lg-18'>
               <div className='col-lg-4 pt-2'>
-                <h4 className='fs-24 mb-6'>Coupon Discount</h4>
+                {/* <h4 className='fs-24 mb-6'>Coupon Discount</h4>
                 <p className='mb-7'>Enter you coupon code if you have one.</p>
                 <form onSubmit={submitVoucher}>
                   <input name='voucherCode' type='text' className='form-control mb-7' placeholder='Enter coupon code here' />
                   <button type='submit' className='btn btn-dark btn-hover-bg-primary btn-hover-border-primary'>
                     Apply coupon
                   </button>
-                </form>
+                </form> */}
               </div>
               <div className='col-lg-4 pt-lg-2 pt-10'>
               </div>

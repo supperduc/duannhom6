@@ -7,7 +7,7 @@ import Category from './pages/Admin/Category'
 import OrderList from "./pages/Admin/Order/OrderList"
 import AddProduct from "./pages/Admin/Product/AddProduct"
 import EditProduct from "./pages/Admin/Product/EditProduct"
-import ListProduct from "./pages/Admin/Product/ListProduct"
+import ListProduct from "./pages/Admin/Product"
 import Reviews from "./pages/Admin/Reviews/Reviews"
 import User from './pages/Admin/User'
 import Voucher from './pages/Admin/Voucher'
@@ -17,6 +17,7 @@ import CheckOut from "./pages/Client/CheckOut"
 import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import OrderDetail from './pages/Client/OrderDetail'
+import OrderDetailAdmin from './pages/Admin/Order/OrderDetail'
 
 function App() {
     return (
@@ -39,7 +40,7 @@ function App() {
 
                 {/* Order */}
                 <Route path="order" element={<OrderList />} />
-                {/* <Route path="order/detail/:orderId" element={<OrderDetail />} /> */}
+                <Route path="order/detail/:id" element={<OrderDetailAdmin />} />
                 {/* /Order */}
 
                 {/* Reviews */}

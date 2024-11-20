@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\VerifiEmailController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BonutsPointsController;
@@ -15,9 +16,6 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\PaymentController;
-
-
-
 
 /*
 |--------------------------------------------------------------------------
@@ -53,6 +51,10 @@ Route::prefix('/account')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login');
     // Route đăng ký
     Route::post('/register', [AuthController::class, 'register']);
+    // Route gửi xác thực email
+    Route::post('email/verification-notification', [VerifiEmailController::class, 'sendVerificationEmail']);
+    // Route xác thực email
+    Route::get('email/verify/{id}/{hash}', [VerifiEmailController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
     // Route quên mật khẩu
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     // Route đặt lại mật khẩu

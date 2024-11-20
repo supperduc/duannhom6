@@ -132,10 +132,10 @@ function HomePage() {
             </div>
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 light-mode-img'
-              src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-02.jpg" alt="" />
+              src="/images/banner/Banner1.jpg" alt="" />
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 dark-mode-img'
-              src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-white-02-2.jpg" alt="" />
+              src="/images/banner/Banner1.jpg" alt="" />
           </div>
           <div className='vh-100 d-flex align-items-center py-lg-21 px-0'>
             <div className='z-index-2 container container-xxl py-21 pt-xl-10 pb-xl-11 ps-lg-19 ps-6'>
@@ -162,11 +162,11 @@ function HomePage() {
             </div>
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
-              src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-08.jpg'
+              src='/images/banner/Banner2.jpg'
             />
             <img
               className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
-              src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-white-08.jpg'
+              src='/images/banner/Banner2.jpg'
             />
           </div>
           <div className='vh-100 d-flex align-items-center py-lg-21 px-0'>
@@ -194,16 +194,16 @@ function HomePage() {
             </div>
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
-              src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-09.jpg'
+              src='/images/banner/Banner4.jpg'
             />
             <img
               className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
-              src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/hero-slider/hero-slider-white-09.jpg'
+              src='/images/banner/Banner4.jpg'
             />
           </div>
         </Slider>
       </section>
-      <section className='pt-10'>
+      {/* <section className='pt-10'>
         <div className='container container-xxl'>
           <div className='row gx-30px gy-30px'>
             <div className='col-12 col-lg-4' >
@@ -298,7 +298,7 @@ function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
       {loading ? <Skeleton active /> : (
         <section>
           <div className='container container-xxl pt-14 pt-lg-18'>

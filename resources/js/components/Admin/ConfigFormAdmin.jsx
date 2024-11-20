@@ -9,10 +9,10 @@ function ConfigFormAdmin({ children }) {
       theme={{
         components: {
           Modal: {
-            contentBg: '#1f261d',
-            headerBg: '#1f261d',
-            colorText: 'white',
-            titleColor: 'white'
+            contentBg: theme === 'dark' ? '#1f261d' : 'white',
+            headerBg: theme === 'dark' ? '#1f261d' : 'white',
+            colorText: theme == 'dark' ? 'white' : 'black',
+            titleColor: theme == 'dark' ? 'white' : 'black'
           },
           Form: {
             labelColor: theme == 'dark' ? 'white' : "black"
@@ -53,7 +53,8 @@ function ConfigFormAdmin({ children }) {
             colorBorder: theme == 'dark' ? "#343a40" : '#f5f5f5'
           },
           Upload: {
-            colorBorder: theme == 'dark' ? "#343a40" : '#f5f5f5'
+            colorText: theme == 'dark' ? 'white' : 'black',
+            actionsColor: theme == 'dark' ? 'white' : 'black'
           }
         },
       }}

@@ -1,19 +1,12 @@
 .custom-table-dark .ant-table-thead>tr>th {
   background-color: #343a40;
   color: #ffffff;
-  text-align: center;
 }
 
 .custom-table-dark .ant-table-tbody>tr>td {
-  text-align: center;
   border-bottom: none;
 }
 
 .custom-table-dark .ant-table-tbody>tr:last-child>td {
   border-bottom: 1px solid #f0f0f0;
-}
-
-/* Giữ nguyên màu cho nút trước và sau */
-.ant-pagination-item-link-dark {
-  color: white !important; /* Màu cho nút trước và sau */
 }
