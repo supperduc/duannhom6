@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Carbon\Carbon;
@@ -78,15 +79,21 @@ class AuthController extends Controller
         // Tạo bản ghi mới và lưu vào biến
         $user = User::create($data);
 
+        // Gửi email xác nhận đăng kí
+        event(new Registered($user));
+
         // Tạo token
         $token = $user->createToken(Str::random(10))->plainTextToken;
 
         // Trả về phản hồi JSON với đối tượng vừa tạo
         return response()->json([
             'status' => 'success',
-            'message' => 'Đăng kí thành công !!!',
+            'message' => 'Đăng kí thành công! Vui lòng kiểm tra email để xác thực tài khoản.',
             // Trả về đối tượng, bao gồm cả id
-            'data' => $user,
+            'data' => [
+                'user' => $user,
+                'email_verify_at' => $user->email_verify_at,
+            ],
             'token' => $token
         ], Response::HTTP_CREATED);
     }

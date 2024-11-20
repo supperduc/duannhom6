@@ -15,13 +15,17 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $key = $request->input('key');  // Lấy từ khóa tìm kiếm
+        $key = $request->input('key');        // Lấy từ khóa tìm kiếm
         $status = $request->input('status');  // Lấy trạng thái tìm kiếm
-        $role = $request->input('role');  // Lấy vai trò tìm kiếm
+        $role = $request->input('role');      // Lấy vai trò tìm kiếm
 
-        // Tìm kiếm theo từ khóa
+        // Loại bỏ admin khỏi truy vấn
         $query = User::where('role', '!=', 'admin'); // Chỉ tìm kiếm người dùng không phải admin
 
+        // Tạo thông báo tìm kiếm
+        $message = "Kết quả tìm kiếm ";
+
+        // Tìm kiếm theo từ khóa
         if ($key) {
             $query->where(function ($q) use ($key) {
                 $q->where('name', 'LIKE', "%{$key}%")
@@ -29,21 +33,39 @@ class UserController extends Controller
                     ->orWhere('phone', 'LIKE', "%{$key}%")
                     ->orWhere('address', 'LIKE', "%{$key}%");
             });
+            $message .= "với từ khóa '{$key}' ";
         }
 
+        // Lọc theo trạng thái
         if ($status) {
-            $query->where('status', $status); // Lọc theo trạng thái
+            $query->where('status', $status);
+            $message .= "với trạng thái '{$status}' ";
         }
 
+        // Lọc theo vai trò
         if ($role) {
-            $query->where('role', $role); // Lọc theo vai trò
+            $query->where('role', $role);
+            $message .= "với vai trò '{$role}' ";
         }
 
-        $search = $query->get(); // Thực hiện truy vấn
+        // Thực hiện truy vấn và lấy kết quả
+        $search = $query->get();
 
-        return response()->json($search, Response::HTTP_OK); // Trả về kết quả tìm kiếm
+        // Kiểm tra nếu không tìm thấy người dùng nào
+        if ($search->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy người dùng nào với điều kiện đã thực hiện.'
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        // Trả về kết quả tìm kiếm
+        return response()->json([
+            'status' => true,
+            'message' => $message,
+            'data' => $search
+        ], Response::HTTP_OK);
     }
-
 
     public function store(Request $request)
     {
