@@ -290,12 +290,21 @@ class ProductController extends Controller
 
     return response()->json($product,200);
 }
+// public function getAllProducts()
+// {
+//     // Lấy tất cả sản phẩm bao gồm cả những sản phẩm đã xóa mềm
+//     $products = Product::withTrashed()->get();
+//     return response()->json($products);
+// }
 
-
-
-
-
-    //details-product
+// Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
+public function getTrashedProducts()
+{
+    // Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
+    $trashedProducts = Product::onlyTrashed()->get();
+    return response()->json($trashedProducts);
+}
+ //details-product
     public function getProductDetails($id)
 {
     $product = Product::with('variants', 'category', 'brand')->find($id);

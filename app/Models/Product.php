@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
     protected $table = "products";
     protected $fillable = [
         'id',
@@ -31,6 +32,7 @@ class Product extends Model
     protected $casts = [
         'image' => 'array' // Chuyển đổi JSON thành mảng
     ];
+    protected $dates = ['deleted_at']; // Đảm bảo 'deleted_at' được định nghĩa
     public function variants() {
         return $this->hasMany(VariantProduct::class,'product_id');
     }

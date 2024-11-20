@@ -39,7 +39,10 @@ class VoucherController extends Controller
             'user_ids' => $request->input('user_ids'),
             'discount_code' => $discount_code,
             'created_at' => $request->input('created_at'),
-            'updated_at' => $request->input('updated_at')
+            'updated_at' => $request->input('updated_at'),
+            'type' => $request->input('type'),
+            'fixed' => $request->input('fixed'),
+            'value' => $request->input('value'),
         ];
 
         // Thêm dữ liệu vào bảng vouchers
@@ -81,7 +84,10 @@ class VoucherController extends Controller
             'limit' => 'LIKE',
             'product_ids' => 'LIKE',
             'user_ids' => 'LIKE',
-            'condition' => '='
+            'condition' => '=',
+            'type' => 'LIKE',
+            'fixed' => '=',
+            'value' => '=',
         ];
         foreach ($filters as $key => $operator) {
             if ($request->has($key)) {

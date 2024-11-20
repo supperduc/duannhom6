@@ -35,6 +35,8 @@ Route::prefix('products')->group(function () {
     Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
     Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
+    Route::get('/products/trashed', [ProductController::class, 'getTrashedProducts']);
+    // Route::get('/products/all', [ProductController::class, 'getAllProducts']);
 });
 
 Route::prefix('vouchers')->group(function () {
