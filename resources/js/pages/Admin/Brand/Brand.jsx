@@ -14,6 +14,7 @@ function Brands() {
   const [search, setSearch] = useState("");
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
+  const [imageChanged, setImageChanged] = useState(false);
 
   const fetchBrands = async () => {
     setLoading(true);
@@ -33,10 +34,12 @@ function Brands() {
 
   const handleUploadChange = ({ file, fileList }) => {
     setFileList(fileList);
+    setImageChanged(true);
   };
 
   const handleRemoveImage = (file) => {
     setFileList(fileList.filter(item => item.uid !== file.uid));
+    setImageChanged(true);
   };
 
   const columns = [
@@ -83,6 +86,7 @@ function Brands() {
                 url: `/storage/${record.image}`,
                 status: "done",
               }]);
+              setImageChanged(false);
             }}
             className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"
           >
@@ -113,7 +117,6 @@ function Brands() {
 
   return (
     <>
-      {/* Modal cho Thêm/Sửa Brand */}
       <Modal
         title={`${isEdit ? "Edit" : "Add"} Brand`}
         open={open}
@@ -155,13 +158,22 @@ function Brands() {
               const formData = new FormData();
               formData.append("name", values.name);
 
-              // Kiểm tra ảnh đã được chọn chưa
-              if (fileList.length === 0 || !fileList[0].originFileObj) {
+              if (!isEdit && fileList.length === 0) {
                 message.error("Image is required");
                 return;
               }
 
-              formData.append("image", fileList[0].originFileObj);
+              if (imageChanged && fileList.length > 0 && fileList[0].originFileObj) {
+                formData.append("image", fileList[0].originFileObj);
+              } else if (!imageChanged && isEdit) {
+                const existingImage = brands.find((brand) => brand.id === isEdit)?.image;
+                if (existingImage) {
+                  formData.append("image", existingImage);
+                } else {
+                  message.error("Image is required");
+                  return;
+                }
+              }
 
               if (isEdit) {
                 await axios.post(`/api/brands/${isEdit}`, formData, {
@@ -177,6 +189,7 @@ function Brands() {
               setOpen(false);
               form.resetFields();
               setFileList([]);
+              setImageChanged(false);
             } catch (error) {
               console.error("Error saving brand:", error.response?.data || error.message);
             } finally {
@@ -189,7 +202,7 @@ function Brands() {
               <Form.Item
                 name="name"
                 label="Name"
-                rules={[{ required: true, message: "Please enter brand name!" }]} >
+                rules={[{ required: true, message: "Please enter brand name!" }]}>
                 <Input size="large" placeholder="Enter brand name" />
               </Form.Item>
             </Col>
@@ -221,7 +234,6 @@ function Brands() {
         </Form>
       </Modal>
 
-      {/* Tìm kiếm và Nút Thêm mới */}
       <div className="row mb-9 align-items-center justify-content-between">
         <div className="col-md-6 mb-8 mb-md-0">
           <h2 className="fs-4 mb-0">List Category</h2>
@@ -234,6 +246,7 @@ function Brands() {
               setOpen(true);
               setIsEdit(undefined);
               setFileList([]);
+              setImageChanged(false);
             }}
           >
             Create new
