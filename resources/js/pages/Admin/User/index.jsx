@@ -104,11 +104,6 @@ function index() {
             align: 'center',
         },
         {
-            title: 'Address',
-            dataIndex: 'address',
-            align: 'center',
-        },
-        {
             title: 'Role',
             dataIndex: 'role',
             align: 'center',
