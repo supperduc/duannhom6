@@ -66,7 +66,7 @@ class OrderController extends Controller
         // Danh sách trạng thái hợp lệ và quy tắc chuyển đổi
         $validTransitions = [
             'donhangdadat' => ['daxacnhanthongtinnt', 'dahuy'], // Chờ xác nhận -> Đã xác nhận hoặc Hủy
-            'daxacnhanthongtinnt' => ['danggiaohang'],       // Đã xác nhận -> Đang giao hàng
+            'daxacnhanthongtintt' => ['danggiaohang'],       // Đã xác nhận -> Đang giao hàng
             'danggiaohang' => ['dagiaohang'],       // Đang giao hàng -> Đã thanh toán
             'dagiaohang' => ['danhan'],            // Đã thanh toán -> Không thể chuyển đổi
             'danhan' => ['danhgia'],            // Đã thanh toán -> Không thể chuyển đổi
