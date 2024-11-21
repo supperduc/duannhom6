@@ -1,7 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import DefaultLayout from './layout/AdminLayout'
 import ClientLayout from './layout/ClientLayout'
-import AddBrands from "./pages/Admin/Brand/AddBrand"
 import Brands from "./pages/Admin/Brand/Brand"
 import Category from './pages/Admin/Category'
 import OrderList from "./pages/Admin/Order"
@@ -49,7 +48,6 @@ function App() {
 
                 {/* Brands */}
                 <Route path="brands" element={<Brands />} />
-                <Route path="brands/add" element={<AddBrands />} />
                 {/* /brands */}
 
                 {/* Cate */}

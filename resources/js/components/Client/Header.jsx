@@ -26,7 +26,6 @@ const Header = React.memo(() => {
         }
     };
 
-    console.log(JSON.parse(localStorage.getItem('user')))
 
     useEffect(() => {
         fetchProducts();
