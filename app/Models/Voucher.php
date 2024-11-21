@@ -1,13 +1,15 @@
 <?php
 namespace App\Models;
 
+use App\Events\VoucherUpdated;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Voucher extends Model
 {
-    use HasFactory;
-
+    use HasFactory, SoftDeletes;
+    protected $table = "vouchers";
     protected $fillable = [
         'id',
         'discount_code',
@@ -22,11 +24,12 @@ class Voucher extends Model
         'created_at',
         'updated_at',
         'fixed',
-        'value'
+        'value',
+        'deleted_at'
 
     ];
     protected $casts = [ 'product_ids' => 'array', 'user_ids' => 'array', ];
-    protected $dates = [ 'start_date', 'end_date', 'created_at', 'updated_at' ];
+    protected $dates = [ 'start_date', 'end_date', 'created_at', 'updated_at','deleted_at' ];
     //kết nối product
     public function products() {
         return $this->belongsTo(Product::class,'product_ids');
@@ -65,6 +68,11 @@ class Voucher extends Model
             // Giảm giá cố định
             return $this->fixed;
         }
-
+    protected static function booted()
+    {
+        static::updated(function ($voucher) {
+            event(new VoucherUpdated($voucher));
+        });
+    }
 }
 

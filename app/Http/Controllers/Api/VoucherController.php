@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
 
+
 class VoucherController extends Controller
 {
     //random
@@ -175,9 +176,12 @@ class VoucherController extends Controller
     }
 
     //delete-voucher
-    public function delete($id)
+    public function delete($id, Request $request)
     {
-        $voucher = Voucher::findOrFail($id);
+        $voucher = Voucher::find($id);
+        if (!$voucher) {
+            return response()->json(['message' => 'Voucher not found'], 404);
+        }
         $voucher->delete();
 
         return response()->json($voucher,200);
@@ -212,6 +216,16 @@ class VoucherController extends Controller
     //     $product->save();
     //     return response()->json($product);
     // }
+
+    // Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
+    public function getTrashedVoucher()
+    {
+        // Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
+        $trashedVoucher = Voucher::onlyTrashed()->get();
+        return response()->json($trashedVoucher);
+    }
+
+    //áp mã voucher
         public function applyVoucher(Request $request)
     {
         // Tìm voucher bằng mã discount_code từ request
@@ -251,7 +265,7 @@ class VoucherController extends Controller
         $voucher->save();
 
         // Trả về phản hồi thành công với số tiền giảm giá
-        return response()->json($voucher , 200);
+        return response()->json($discount , 200);
     }
 
 }
