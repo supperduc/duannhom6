@@ -1,153 +1,184 @@
-import axios from "axios";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
+import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
+import { Button, Form, Select, Table } from 'antd';
+import axios from 'axios';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 
-function OrderList() {
-    const navigate = useNavigate();
+function Index() {
+    const [form] = Form.useForm();
+    const theme = useSelector(state => state.toggleMode.theme);
     const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [editingRow, setEditingRow] = useState(null);
+
+    const OrderTable = React.memo(({ orders, loading, handleEdit, editingRow, form, handleSave }) => {
+        const columns = useMemo(() => [
+            {
+                title: 'Order Code',
+                dataIndex: 'order_code',
+                align: 'center',
+            },
+            {
+                title: 'Status',
+                dataIndex: 'status',
+                align: 'center',
+                width: 150,
+                render: (status, record) => (
+                    editingRow && editingRow.id === record.id ? (
+                        <ConfigFormAdmin>
+                            <Form form={form} name='form'>
+                                <Form.Item name="status" style={{ margin: 0 }}>
+                                    <Select>
+                                        <Select.Option value="donhangdadat">Đơn hàng đã đặt</Select.Option>
+                                        <Select.Option value="daxacnhanthongtintt">Đã xác nhận thông tin thanh toán</Select.Option>
+                                        <Select.Option value="danggiaohang">Đang giao hàng</Select.Option>
+                                        <Select.Option value="dagiaohang">Đã giao hàng</Select.Option>
+                                        <Select.Option value="danhan">Đã nhận</Select.Option>
+                                        <Select.Option value="danhgia">Đang đánh giá</Select.Option>
+                                        <Select.Option value="dahuy">Đã hủy</Select.Option>
+                                    </Select>
+                                </Form.Item>
+                            </Form>
+                        </ConfigFormAdmin>
+                    ) : (
+                        <span className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${status === 'dahuy' ? 'alert-danger' : status === 'danggiaohang' ? 'alert-warning' : 'alert-success'} border-0 text-capitalize fs-12`}>
+                            {status === 'dahuy' ? 'Đã hủy' :
+                                status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
+                                    status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
+                                        status === 'danggiaohang' ? 'Đang giao hàng' :
+                                            status === 'dagiaohang' ? 'Đã giao hàng' :
+                                                status === 'danhan' ? 'Đã nhận' :
+                                                    status === 'danhgia' ? 'Đang đánh giá' :
+                                                        'Trạng thái không xác định'}
+                        </span>
+                    )
+                ),
+            },
+            {
+                title: 'Payment Method',
+                dataIndex: 'payment_method',
+                align: 'center',
+            },
+            {
+                title: 'Name',
+                dataIndex: 'name',
+                align: 'center',
+            },
+            {
+                title: 'Phone',
+                dataIndex: 'phone',
+                align: 'center',
+            },
+            {
+                title: 'Address',
+                dataIndex: 'address',
+                align: 'center',
+            },
+            {
+                title: 'Order Price',
+                dataIndex: 'order_price',
+                align: 'center',
+                render: (price) => `${Number(price).toLocaleString()} đ`
+            },
+            {
+                title: 'Action',
+                fixed: 'right',
+                align: 'center',
+                render: (_, record) => (
+                    <div className="d-flex flex-nowrap justify-content-center">
+                        {editingRow && editingRow.id === record.id ? (
+                            <>
+                                <Button onClick={handleSave} className="btn btn-success py-4 px-5 btn-xs fs-13px me-2">
+                                    <i className="fa-solid fa-check me-2"></i> Save
+                                </Button>
+                                <Button onClick={() => handleEdit(null)} className="btn btn-danger py-4 px-5 btn-xs fs-13px">
+                                    <i className="fa-solid fa-times me-2"></i> Cancel
+                                </Button>
+                            </>
+                        ) : (
+                            <Button onClick={() => handleEdit(record)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+                                <i className="fa-solid fa-pen me-2"></i> Edit
+                            </Button>
+                        )}
+                    </div>
+                ),
+            }
+        ], [editingRow, form, handleEdit, handleSave]);
+
+        return (
+            <ConfigTableAdmin>
+                <Table
+                    className={theme === 'dark' ? 'custom-table-dark' : ''}
+                    dataSource={orders}
+                    loading={loading}
+                    columns={columns}
+                    rowKey="id"
+                    pagination={{ pageSize: 5 }}
+                    scroll={{ x: 'max-content' }}
+                />
+            </ConfigTableAdmin>
+        );
+    });
+
+    const fetchOrders = async () => {
+        try {
+            const { data } = await axios.get(`/api/orders`);
+            setOrders(data);
+            setLoading(false);
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
     useEffect(() => {
-        axios
-            .get("/api/orders")
-            .then((response) => setOrders(response.data))
-            .catch((error) => console.error("Error fetching data:", error));
+        fetchOrders();
     }, []);
 
-    const handleDetailClick = (orderId) => {
-        // Điều hướng đến trang chi tiết đơn hàng với ID đơn hàng
-        navigate(`/admin/order/detail/${orderId}`);
+    const handleEdit = (record) => {
+        setEditingRow(record);
+        form.setFieldsValue({ status: record.status });
+    };
+
+    const handleSave = async () => {
+        try {
+            const values = await form.validateFields();
+            const { statusText } = await axios.post(`/api/orders/${editingRow.id}/update-status`, values);
+            if (statusText === 'OK') fetchOrders();
+            setEditingRow(null);
+        } catch (error) {
+            console.log(error);
+        }
     };
 
     return (
         <>
-            <div className="dashboard-page-content">
-                <div className="row mb-9 align-items-center justify-content-between">
-                    <div className="col-sm-6 mb-8 mb-sm-0">
-                        <h2 className="fs-4 mb-0">Order List</h2>
-                        <p className="mb-0">Lorem ipsum dolor sit amet.</p>
-                    </div>
-                    <div className="col-sm-6 col-md-3 d-flex flex-wrap justify-content-sm-end">
-                        <input
-                            className="form-control border-primary w-100"
-                            type="text"
-                            placeholder="Search Categories"
-                        />
-                    </div>
+            <style>
+                {`
+                    .ant-pagination-item-link {
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                    }
+                `}
+            </style>
+            <div className="row mb-9 align-items-center justify-content-between">
+                <div className="col-md-6 mb-8 mb-md-0">
+                    <h2 className="fs-4 mb-0">List Order</h2>
                 </div>
-                <div className="card mb-4 rounded-4 p-7">
-                    <div className="card-header bg-transparent px-0 pt-0 pb-7">
-                        <div className="row align-items-center justify-content-between">
-                            <div className="col-md-4 col-12 mr-auto mb-md-0 mb-6">
-                                <input
-                                    type="text"
-                                    placeholder="Search..."
-                                    className="form-control bg-input border-0"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                    <div className="card-body px-0 pt-7 pb-0">
-                        <div className="table-responsive">
-                            <table className="table table-hover align-middle table-nowrap mb-0 table-borderless">
-                                <thead className="table-light">
-                                    <tr>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Name
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Email
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Phone
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Address
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Total
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Status
-                                        </th>
-                                        <th
-                                            className="align-middle"
-                                            scope="col"
-                                        >
-                                            Create
-                                        </th>
-                                        <th
-                                            className="align-middle text-center"
-                                            scope="col"
-                                        >
-                                            Actions
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {orders.map((order) => (
-                                        <tr key={order.id}>
-                                            <td className="text-body-emphasis">
-                                                {order.name}
-                                            </td>
-                                            <td>{order.email}</td>
-                                            <td>{order.phone}</td>
-                                            <td>{order.address}</td>
-                                            <td>${order.total}</td>
-                                            <td>
-                                                <span
-                                                    className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 alert-${
-                                                        order.status ===
-                                                        "pending"
-                                                            ? "warning"
-                                                            : "success"
-                                                    } border-0 text-capitalize fs-12`}
-                                                >
-                                                    {order.status}
-                                                </span>
-                                            </td>
-                                            <td>{order.date}</td>
-                                            <td className="text-center">
-                                                <div className="d-flex flex-nowrap justify-content-center">
-                                                    <button
-                                                        onClick={() =>
-                                                            handleDetailClick(
-                                                                order.id
-                                                            )
-                                                        }
-                                                        className="btn btn-primary py-4 fs-13px btn-xs me-4"
-                                                    >
-                                                        Detail
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+            </div>
+            <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
+                <div className="card-body px-0 pt-7 pb-0">
+                    <OrderTable
+                        orders={orders}
+                        loading={loading}
+                        handleEdit={handleEdit}
+                        editingRow={editingRow}
+                        form={form}
+                        handleSave={handleSave}
+                    />
                 </div>
             </div>
         </>
     );
 }
 
-export default OrderList;
+export default Index;

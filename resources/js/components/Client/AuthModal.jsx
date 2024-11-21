@@ -17,6 +17,8 @@ const AuthModal = ({ open, onClose }) => {
         try {
             const { data } = await axios.post('/api/account/login', values);
             if (data.status === 'success') {
+                localStorage.setItem('accessToken', data.token)
+                localStorage.setItem('user', JSON.stringify(data.user))
                 api.success({
                     message: 'Success',
                     description: data.message,

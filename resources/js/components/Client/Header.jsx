@@ -1,8 +1,8 @@
-import React, { useEffect, useState, useMemo } from 'react';
 import { setCart } from '@/js/redux/cart';
 import { toggleMode } from '@/js/redux/toggleTheme';
 import { ConfigProvider, InputNumber, notification } from 'antd';
 import axios from 'axios';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AuthModal from './AuthModal';
@@ -14,6 +14,7 @@ const Header = React.memo(() => {
     const dispatch = useDispatch();
     const [products, setProducts] = useState();
     const [open, setOpen] = useState(false);
+    const accessToken = localStorage.getItem('accessToken');
 
     const fetchProducts = async () => {
         try {
@@ -24,6 +25,8 @@ const Header = React.memo(() => {
             console.log(error);
         }
     };
+
+    console.log(JSON.parse(localStorage.getItem('user')))
 
     useEffect(() => {
         fetchProducts();
@@ -54,7 +57,7 @@ const Header = React.memo(() => {
                             <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
                                 <img className="light-mode-img" src="/images/logo/logo-light.png" width={200} height={50} alt="Glowing - Bootstrap 5 HTML Templates" style={{
                                     objectFit: 'cover'
-                                }}/>
+                                }} />
                                 <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={23} alt="Glowing - Bootstrap 5 HTML Templates" />
                             </span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
@@ -110,7 +113,11 @@ const Header = React.memo(() => {
                 </div>
             </header>
 
-            <AuthModal open={open} onClose={() => setOpen(false)} />
+            {accessToken ? (
+                ''
+            ) : (
+                <AuthModal open={open} onClose={() => setOpen(false)} /> // render AuthModal when accessToken does not exist
+            )}
 
             <div id="shoppingCart" data-bs-scroll="false" className="offcanvas offcanvas-end">
                 <div className="offcanvas-header fs-4">
