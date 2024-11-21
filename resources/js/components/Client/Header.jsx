@@ -18,7 +18,7 @@ const Header = React.memo(() => {
     const fetchProducts = async () => {
         try {
             const productIds = cart?.map(item => item.product_id);
-            let { data } = await axios.post('/api/products/bulk', { ids: productIds });
+            const { data } = await axios.post('/api/products/bulk', { ids: productIds });
             setProducts(data);
         } catch (error) {
             console.log(error);
