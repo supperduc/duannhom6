@@ -22,6 +22,7 @@ const AuthModal = ({ open, onClose }) => {
                     description: data.message,
                     placement: 'topRight',
                 });
+                onClose();
             } else {
                 api.error({
                     message: 'Error',

@@ -18,6 +18,7 @@ import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import OrderDetail from './pages/Client/OrderDetail'
 import OrderDetailAdmin from './pages/Admin/Order/OrderDetail'
+import VerifyEmail from './components/Client/VerifyEmail'
 
 function App() {
     return (
@@ -29,6 +30,7 @@ function App() {
                 <Route path='allproduct' element={<AllProduct />} />
                 <Route path="checkout" element={<CheckOut />} />
                 <Route path="order/detail/:id" element={<OrderDetail />} />
+                <Route path="verifysuccess" element={<VerifyEmail isSuccess={true} />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>
