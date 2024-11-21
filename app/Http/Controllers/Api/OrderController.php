@@ -50,18 +50,48 @@ class OrderController extends Controller
     // Cập nhật trạng thái đơn hàng
     public function updateStatus(Request $request, $id)
     {
-        // Xác thực dữ liệu đầu vào
-        $request->validate([
-            'status' => 'required|string',
-        ]);
+        // Lấy đơn hàng
+        $order = Order::find($id);
+        if (!$order) {
+            return response()->json(['error' => 'Order not found'], 404);
+        }
 
-        // Tìm đơn hàng và cập nhật trạng thái
-        $order = Order::findOrFail($id);
-        $order->status = $request->input('status');
-        $order->save();
+        $newStatus = $request->status;
 
-        // Trả về phản hồi thành công
-        return response()->json($order, 200);
+        // Kiểm tra trạng thái mới không trùng với trạng thái cũ
+        if ($order->status === $newStatus) {
+            return response()->json(['error' => 'Cannot update to the same status'], 400);
+        }
+
+        // Danh sách trạng thái hợp lệ và quy tắc chuyển đổi
+        $validTransitions = [
+            'donhangdadat' => ['daxacnhanthongtinnt', 'dahuy'], // Chờ xác nhận -> Đã xác nhận hoặc Hủy
+            'daxacnhanthongtinnt' => ['danggiaohang'],       // Đã xác nhận -> Đang giao hàng
+            'danggiaohang' => ['dagiaohang'],       // Đang giao hàng -> Đã thanh toán
+            'dagiaohang' => ['danhan'],            // Đã thanh toán -> Không thể chuyển đổi
+            'danhan' => ['danhgia'],            // Đã thanh toán -> Không thể chuyển đổi
+            'danhgia' => [],             // Hủy -> Không thể chuyển đổi
+            'dahuy' => [],             // Hủy -> Không thể chuyển đổi
+        ];
+
+        $currentStatus = $order->status;
+
+        // Kiểm tra trạng thái mới có hợp lệ không
+        if (!isset($validTransitions[$currentStatus]) || !in_array($newStatus, $validTransitions[$currentStatus])) {
+            return response()->json([
+                'error' => 'Invalid status transition',
+                'current_status' => $currentStatus,
+                'allowed_transitions' => $validTransitions[$currentStatus] ?? []
+            ], 400);
+        }
+
+        // Cập nhật trạng thái mới
+        $order->update(['status' => $newStatus]);
+
+        return response()->json([
+            'message' => 'Order status updated successfully',
+            'order' => $order
+        ], 200);
     }
     public function update(Request $request, $id)
     {
@@ -104,7 +134,7 @@ class OrderController extends Controller
             'address' => $request->address,
             'email' => $request->email,
             'user_id' => $request->user_id,
-            'status' => 'cxn',  // Trạng thái mặc định khi tạo mới
+            'status' => 'donhangdadat',  // Trạng thái mặc định khi tạo mới
             'order_code' => 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
             'date' => now(), // Thời gian tạo đơn hàng
             'discount_id' => null, // Bạn có thể thêm logic cho mã giảm giá nếu cần
