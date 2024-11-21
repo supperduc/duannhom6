@@ -144,7 +144,7 @@ function Sidebar() {
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
                                 >
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fa-solid fa-shopping-cart"></i>
+                                        <i className="fa-solid fa-print"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Order</span>
                                 </Link>
@@ -155,7 +155,7 @@ function Sidebar() {
                                     className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
                                 >
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fa-solid fa-shopping-cart"></i>
+                                        <i className="fa-solid fa-copyright"></i>
                                     </span>
                                     <span className="sidebar-item-text fs-14px fw-semibold">Brands</span>
                                 </Link>

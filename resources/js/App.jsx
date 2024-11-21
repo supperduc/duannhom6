@@ -4,7 +4,7 @@ import ClientLayout from './layout/ClientLayout'
 import AddBrands from "./pages/Admin/Brand/AddBrand"
 import Brands from "./pages/Admin/Brand/Brand"
 import Category from './pages/Admin/Category'
-import OrderList from "./pages/Admin/Order/OrderList"
+import OrderList from "./pages/Admin/Order"
 import AddProduct from "./pages/Admin/Product/AddProduct"
 import EditProduct from "./pages/Admin/Product/EditProduct"
 import ListProduct from "./pages/Admin/Product"
@@ -17,7 +17,6 @@ import CheckOut from "./pages/Client/CheckOut"
 import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import OrderDetail from './pages/Client/OrderDetail'
-import OrderDetailAdmin from './pages/Admin/Order/OrderDetail'
 import VerifyEmail from './components/Client/VerifyEmail'
 
 function App() {
@@ -42,7 +41,6 @@ function App() {
 
                 {/* Order */}
                 <Route path="order" element={<OrderList />} />
-                <Route path="order/detail/:id" element={<OrderDetailAdmin />} />
                 {/* /Order */}
 
                 {/* Reviews */}

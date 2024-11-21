@@ -3,6 +3,8 @@ import { PlusOutlined } from "@ant-design/icons";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
+import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 
 function Brands() {
   const theme = useSelector((state) => state.toggleMode.theme);
@@ -255,18 +257,25 @@ function Brands() {
       </div>
       <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
         <div className="d-flex w-30">
-          <Input
-            size="large"
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name"
-          />
+          <ConfigFormAdmin>
+            <Input
+              size="large"
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name"
+            />
+          </ConfigFormAdmin>
         </div>
-        <Table
-          columns={columns}
-          dataSource={brands}
-          loading={loading}
-          rowKey="id"
-        />
+        <div className="card-body px-0 pt-7 pb-0">
+          <ConfigTableAdmin>
+            <Table
+              className={theme === 'dark' ? 'custom-table-dark' : ''}
+              columns={columns}
+              dataSource={brands}
+              loading={loading}
+              rowKey="id"
+            />
+          </ConfigTableAdmin>
+        </div>
       </div>
     </>
   );
