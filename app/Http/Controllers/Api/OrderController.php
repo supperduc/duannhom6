@@ -15,29 +15,29 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $query = Order::query();
-
+    
         // Kiểm tra nếu có `key` trong request
         if ($request->has('key')) {
             $key = $request->input('key');
-
+    
             // Tìm kiếm từ khóa trong các trường khác nhau
             $query->where(function ($q) use ($key) {
                 $q->where('order_code', 'LIKE', '%' . $key . '%')
                     ->orWhere('status', 'LIKE', '%' . $key . '%')
                     ->orWhere('payment_method', 'LIKE', '%' . $key . '%')
                     ->orWhere('name', 'LIKE', '%' . $key . '%')
-
                     ->orWhere('phone', 'LIKE', '%' . $key . '%')
                     ->orWhere('address', 'LIKE', '%' . $key . '%')
                     ->orWhere('order_price', 'LIKE', '%' . $key . '%');
             });
         }
-
-        // Lấy danh sách các đơn hàng đã được lọc
-        $orders = $query->get();
-
+    
+        // Lấy danh sách các đơn hàng kèm theo order_items
+        $orders = $query->with('orderItems')->get();
+    
         return response()->json($orders, 200);
     }
+    
 
 
     // Hiển thị chi tiết đơn hàng
@@ -70,8 +70,10 @@ class OrderController extends Controller
             'danggiaohang' => ['dagiaohang'],       // Đang giao hàng -> Đã thanh toán
             'dagiaohang' => ['danhan'],            // Đã thanh toán -> Không thể chuyển đổi
             'danhan' => ['danhgia'],            // Đã thanh toán -> Không thể chuyển đổi
-            'danhgia' => [],             // Hủy -> Không thể chuyển đổi
+            'danhgia' => ['dangtrahang'],             // Hủy -> Không thể chuyển đổi
             'dahuy' => [],             // Hủy -> Không thể chuyển đổi
+            'dangtrahang' => ['trahangthanhcong'],             // Hủy -> Không thể chuyển đổi
+            'trahangthanhcong' => [],             // Hủy -> Không thể chuyển đổi
         ];
 
         $currentStatus = $order->status;
