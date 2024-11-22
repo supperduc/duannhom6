@@ -119,6 +119,13 @@ function Brands() {
 
   return (
     <>
+      <style>
+        {`
+          .ant-pagination-item-link {
+            color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+          }
+        `}
+      </style>
       <ConfigFormAdmin>
         <Modal
           title={`${isEdit ? "Edit" : "Add"} Brand`}
