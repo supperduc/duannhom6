@@ -4,9 +4,10 @@ import axios from 'axios';
 import { useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import ConfigFormAdmin from '../Admin/ConfigFormAdmin';
-import { login } from '@/js/redux/user';
 
 const AuthModal = ({ open, onClose }) => {
+    const [login] = Form.useForm();
+    const [register] = Form.useForm();
     const theme = useSelector(state => state.toggleMode.theme);
     const dispatch = useDispatch()
     const [activeTab, setActiveTab] = useState("login");
@@ -30,6 +31,8 @@ const AuthModal = ({ open, onClose }) => {
                     placement: 'topRight',
                 });
                 onClose();
+                login.resetFields();
+                register.resetFields();
             } else {
                 api.error({
                     message: 'Error',
@@ -43,6 +46,15 @@ const AuthModal = ({ open, onClose }) => {
                 description: error.response.data.message,
                 placement: 'topRight',
             });
+            if (error.response.data.message === 'Tài khoản không tồn tại, vui lòng đăng ký') {
+                setActiveTab('register');
+                const email = login.getFieldValue('email'); // Lấy email từ form login
+                const password = login.getFieldValue('password'); // Lấy tên đăng nhập từ form login (nếu có)
+                register.setFieldsValue({
+                    email: email, // Điền email vào form register
+                    password: password // Điền tên đăng nhập (nếu cần)
+                });
+            }
         } finally {
             setLoading(false);
         }
@@ -58,6 +70,9 @@ const AuthModal = ({ open, onClose }) => {
                     description: data.message,
                     placement: 'topRight',
                 });
+                onClose();
+                login.resetFields();
+                register.resetFields();
             } else {
                 api.error({
                     message: 'Error',
@@ -81,7 +96,7 @@ const AuthModal = ({ open, onClose }) => {
             key: 'login',
             label: 'Đăng Nhập',
             children: (
-                <Form layout="vertical" onFinish={handleLogin}>
+                <Form form={login} layout="vertical" onFinish={handleLogin}>
                     <Form.Item
                         label="Email"
                         name="email"
@@ -108,7 +123,7 @@ const AuthModal = ({ open, onClose }) => {
             key: 'register',
             label: 'Đăng Ký',
             children: (
-                <Form layout="vertical" onFinish={handleRegister}>
+                <Form form={register} layout="vertical" onFinish={handleRegister}>
                     <Form.Item
                         label="Tên đăng nhập"
                         name="name"
@@ -130,6 +145,23 @@ const AuthModal = ({ open, onClose }) => {
                     >
                         <Input.Password placeholder="Mật khẩu" />
                     </Form.Item>
+                    <Form.Item
+                        label="Nhập lại mật khẩu"
+                        name="rePassword"
+                        rules={[
+                            { required: true, message: 'Vui lòng nhập lại mật khẩu!' },
+                            ({ getFieldValue }) => ({
+                                validator(_, value) {
+                                    if (!value || getFieldValue('password') === value) {
+                                        return Promise.resolve();
+                                    }
+                                    return Promise.reject(new Error('Mật khẩu không khớp!'));
+                                },
+                            }),
+                        ]}
+                    >
+                        <Input.Password placeholder="Nhập lại mật khẩu" />
+                    </Form.Item>
                     <Form.Item>
                         <Button type="primary" htmlType="submit" block>
                             Đăng Ký
@@ -137,7 +169,7 @@ const AuthModal = ({ open, onClose }) => {
                     </Form.Item>
                 </Form>
             ),
-        },
+        }
     ], []);
 
     return (

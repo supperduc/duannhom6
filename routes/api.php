@@ -96,7 +96,7 @@ Route::prefix('posts')->group(function () {
 });
 
 // TODO: API Quản lí bình luận
-Route::prefix('/reviews')->group(function () {
+Route::prefix('reviews')->group(function () {
     Route::get('/', [ReviewsController::class, 'index']);
     Route::get('reviews/{id}', [ReviewsController::class, 'show']);
     Route::middleware(['auth:sanctum'])->group(function () {
