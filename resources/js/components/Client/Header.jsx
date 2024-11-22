@@ -1,23 +1,23 @@
 import { setCart } from '@/js/redux/cart';
 import { toggleMode } from '@/js/redux/toggleTheme';
-import { ConfigProvider, InputNumber, notification } from 'antd';
+import { logout } from '@/js/redux/user';
+import { ConfigProvider, Dropdown, InputNumber, notification, Popconfirm } from 'antd';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AuthModal from './AuthModal';
-import { Dropdown } from 'antd';
 
 const Header = React.memo(() => {
     const nav = useNavigate();
     const theme = useSelector(state => state.toggleMode.theme);
     const cart = useSelector(state => state.cart.userCart);
+    const accessToken = useSelector(state => state.user.accessToken);
     const dispatch = useDispatch();
     const [products, setProducts] = useState();
     const [open, setOpen] = useState(false);
-    const accessToken = localStorage.getItem('accessToken');
 
-    const items = [
+    const items = useMemo(() => [
         {
             key: '1',
             label: (
@@ -36,13 +36,31 @@ const Header = React.memo(() => {
         },
         {
             key: '3',
+            danger: true,
             label: (
-                <span onClick={() => nav('/logout')} style={{ cursor: 'pointer' }}>
-                    Đăng xuất
-                </span>
+                <Popconfirm
+                    title="Xác nhận đăng xuất"
+                    description="Bạn có chắc chắn muốn đăng xuất?"
+                    onClick={(e) => e.stopPropagation()}
+                    onConfirm={() => {
+                        dispatch(logout())
+                        localStorage.removeItem('accessToken');
+                        localStorage.removeItem('user');
+                        // Không cần điều hướng đến trang đăng xuất
+                    }}
+                    onCancel={() => {
+                        // Không làm gì khi người dùng chọn hủy
+                    }}
+                    okText="Đồng ý"
+                    cancelText="Hủy"
+                >
+                    <span style={{ cursor: 'pointer', width: '100%' }}>
+                        Đăng xuất
+                    </span>
+                </Popconfirm>
             ),
         },
-    ];
+    ], [nav]);
 
     const fetchProducts = async () => {
         try {
@@ -93,10 +111,11 @@ const Header = React.memo(() => {
                                         menu={{
                                             items,
                                         }}
-                                        placement='bottomCenter'
+                                        placement='bottom'
                                         arrow={{
                                             pointAtCenter: true
                                         }}
+                                        disabled={!accessToken}
                                     >
                                         <span
                                             className="lh-1 color-inherit text-decoration-none"

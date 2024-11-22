@@ -1,13 +1,14 @@
-import { Button, Form, Input, Modal, Tabs, Spin, notification } from 'antd';
-import { ConfigProvider } from 'antd';
 import { LoadingOutlined } from '@ant-design/icons';
+import { Button, ConfigProvider, Form, Input, Modal, Spin, Tabs, notification } from 'antd';
 import axios from 'axios';
-import { useState, useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import ConfigFormAdmin from '../Admin/ConfigFormAdmin';
+import { login } from '@/js/redux/user';
 
 const AuthModal = ({ open, onClose }) => {
     const theme = useSelector(state => state.toggleMode.theme);
+    const dispatch = useDispatch()
     const [activeTab, setActiveTab] = useState("login");
     const [loading, setLoading] = useState(false);
     const [api, contextHolder] = notification.useNotification();
@@ -19,6 +20,10 @@ const AuthModal = ({ open, onClose }) => {
             if (data.status === 'success') {
                 localStorage.setItem('accessToken', data.token)
                 localStorage.setItem('user', JSON.stringify(data.user))
+                dispatch(login({
+                    accessToken: data.token,
+                    user: JSON.stringify(data.user)
+                }))
                 api.success({
                     message: 'Success',
                     description: data.message,
