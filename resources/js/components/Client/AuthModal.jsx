@@ -9,7 +9,7 @@ const AuthModal = ({ open, onClose }) => {
     const [login] = Form.useForm();
     const [register] = Form.useForm();
     const theme = useSelector(state => state.toggleMode.theme);
-    const dispatch = useDispatch()
+    const dispatch = useDispatch();
     const [activeTab, setActiveTab] = useState("login");
     const [loading, setLoading] = useState(false);
     const [api, contextHolder] = notification.useNotification();
@@ -19,41 +19,23 @@ const AuthModal = ({ open, onClose }) => {
         try {
             const { data } = await axios.post('/api/account/login', values);
             if (data.status === 'success') {
-                localStorage.setItem('accessToken', data.token)
-                localStorage.setItem('user', JSON.stringify(data.user))
-                dispatch(login({
-                    accessToken: data.token,
-                    user: JSON.stringify(data.user)
-                }))
-                api.success({
-                    message: 'Success',
-                    description: data.message,
-                    placement: 'topRight',
-                });
+                localStorage.setItem('accessToken', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                dispatch(login({ accessToken: data.token, user: JSON.stringify(data.user) }));
+                api.success({ message: 'Success', description: data.message, placement: 'topRight' });
                 onClose();
                 login.resetFields();
                 register.resetFields();
             } else {
-                api.error({
-                    message: 'Error',
-                    description: data.message || 'Đã xảy ra lỗi khi đăng nhập!',
-                    placement: 'topRight',
-                });
+                api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng nhập!', placement: 'topRight' });
             }
         } catch (error) {
-            api.error({
-                message: 'Error',
-                description: error.response.data.message,
-                placement: 'topRight',
-            });
+            api.error({ message: 'Error', description: error.response.data.message, placement: 'topRight' });
             if (error.response.data.message === 'Tài khoản không tồn tại, vui lòng đăng ký') {
                 setActiveTab('register');
-                const email = login.getFieldValue('email'); // Lấy email từ form login
-                const password = login.getFieldValue('password'); // Lấy tên đăng nhập từ form login (nếu có)
-                register.setFieldsValue({
-                    email: email, // Điền email vào form register
-                    password: password // Điền tên đăng nhập (nếu cần)
-                });
+                const email = login.getFieldValue('email');
+                const password = login.getFieldValue('password');
+                register.setFieldsValue({ email, password });
             }
         } finally {
             setLoading(false);
@@ -65,27 +47,15 @@ const AuthModal = ({ open, onClose }) => {
         try {
             const { data } = await axios.post('/api/account/register', values);
             if (data.status === 'success') {
-                api.success({
-                    message: 'Success',
-                    description: data.message,
-                    placement: 'topRight',
-                });
+                api.success({ message: 'Success', description: data.message, placement: 'topRight' });
                 onClose();
                 login.resetFields();
                 register.resetFields();
             } else {
-                api.error({
-                    message: 'Error',
-                    description: data.message || 'Đã xảy ra lỗi khi đăng ký!',
-                    placement: 'topRight',
-                });
+                api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng ký!', placement: 'topRight' });
             }
-        } catch (error) {
-            api.error({
-                message: 'Error',
-                description: 'Đã xảy ra lỗi khi kết nối đến máy chủ!',
-                placement: 'topRight',
-            });
+        } catch {
+            api.error({ message: 'Error', description: 'Đã xảy ra lỗi khi kết nối đến máy chủ!', placement: 'topRight' });
         } finally {
             setLoading(false);
         }
@@ -138,8 +108,7 @@ const AuthModal = ({ open, onClose }) => {
                     >
                         <Input placeholder="Email" />
                     </Form.Item>
-                    <Form.Item
-                        label="Mật khẩu"
+                    <Form.Item label="Mật khẩu"
                         name="password"
                         rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
                     >
@@ -170,7 +139,7 @@ const AuthModal = ({ open, onClose }) => {
                 </Form>
             ),
         }
-    ], []);
+    ], [login, register]);
 
     return (
         <>
