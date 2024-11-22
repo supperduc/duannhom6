@@ -124,6 +124,7 @@ function Index() {
     const fetchOrders = async () => {
         try {
             const { data } = await axios.get(`/api/orders`);
+            console.log(data)
             setOrders(data);
             setLoading(false);
         } catch (error) {

@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AuthModal from './AuthModal';
+import { Dropdown } from 'antd';
 
 const Header = React.memo(() => {
     const nav = useNavigate();
@@ -15,6 +16,33 @@ const Header = React.memo(() => {
     const [products, setProducts] = useState();
     const [open, setOpen] = useState(false);
     const accessToken = localStorage.getItem('accessToken');
+
+    const items = [
+        {
+            key: '1',
+            label: (
+                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer' }}>
+                    Tài khoản của tôi
+                </span>
+            ),
+        },
+        {
+            key: '2',
+            label: (
+                <span onClick={() => nav('/my-orders')} style={{ cursor: 'pointer' }}>
+                    Đơn mua
+                </span>
+            ),
+        },
+        {
+            key: '3',
+            label: (
+                <span onClick={() => nav('/logout')} style={{ cursor: 'pointer' }}>
+                    Đăng xuất
+                </span>
+            ),
+        },
+    ];
 
     const fetchProducts = async () => {
         try {
@@ -61,11 +89,26 @@ const Header = React.memo(() => {
                             </span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">
-                                    <span className="lh-1 color-inherit text-decoration-none" role='button' onClick={() => setOpen(true)}>
-                                        <svg className="icon icon-user-light">
-                                            <use xlinkHref="#icon-user-light" />
-                                        </svg>
-                                    </span>
+                                    <Dropdown
+                                        menu={{
+                                            items,
+                                        }}
+                                        trigger={['click']}
+                                        placement='bottomCenter'
+                                        arrow={{
+                                            pointAtCenter: true
+                                        }}
+                                    >
+                                        <span
+                                            className="lh-1 color-inherit text-decoration-none"
+                                            role='button'
+                                            onClick={() => setOpen(true)}
+                                        >
+                                            <svg className="icon icon-user-light">
+                                                <use xlinkHref="#icon-user-light" />
+                                            </svg>
+                                        </span>
+                                    </Dropdown>
                                 </div>
                                 <div className="px-5 d-none d-xl-inline-block">
                                     <a className="position-relative lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shopping Cart" aria-expanded="false">
