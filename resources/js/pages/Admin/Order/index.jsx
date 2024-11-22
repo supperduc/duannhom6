@@ -1,6 +1,6 @@
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
-import { Button, Form, Select, Table } from 'antd';
+import { Button, Form, notification, Select, Table } from 'antd';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -11,6 +11,7 @@ function Index() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [editingRow, setEditingRow] = useState(null);
+    const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
 
     const OrderTable = React.memo(({ orders, loading, handleEdit, editingRow, form, handleSave }) => {
         const columns = useMemo(() => [
@@ -37,6 +38,8 @@ function Index() {
                                         <Select.Option value="danhan">Đã nhận</Select.Option>
                                         <Select.Option value="danhgia">Đang đánh giá</Select.Option>
                                         <Select.Option value="dahuy">Đã hủy</Select.Option>
+                                        <Select.Option value="dangtrahang">Đang trả hàng</Select.Option>
+                                        <Select.Option value="trahangthanhcong">Trả hàng thành công</Select.Option>
                                     </Select>
                                 </Form.Item>
                             </Form>
@@ -50,7 +53,9 @@ function Index() {
                                             status === 'dagiaohang' ? 'Đã giao hàng' :
                                                 status === 'danhan' ? 'Đã nhận' :
                                                     status === 'danhgia' ? 'Đang đánh giá' :
-                                                        'Trạng thái không xác định'}
+                                                        status === 'dangtrahang' ? 'Đang trả hàng' :
+                                                            status === 'trahangthanhcong' ? 'Trả hàng thành công' :
+                                                                'Trạng thái không xác định'}
                         </span>
                     )
                 ),
@@ -89,10 +94,10 @@ function Index() {
                     <div className="d-flex flex-nowrap justify-content-center">
                         {editingRow && editingRow.id === record.id ? (
                             <>
-                                <Button onClick={handleSave} className="btn btn-success py-4 px-5 btn-xs fs-13px me-2">
+                                <Button onClick={handleSave} className="btn btn-success py-4 px-5 btn-xs fs - 13px me-2">
                                     <i className="fa-solid fa-check me-2"></i> Save
                                 </Button>
-                                <Button onClick={() => handleEdit(null)} className="btn btn-danger py-4 px-5 btn-xs fs-13px">
+                                <Button onClick={() => handleEdit(undefined)} className="btn btn-danger py-4 px-5 btn-xs fs-13px">
                                     <i className="fa-solid fa-times me-2"></i> Cancel
                                 </Button>
                             </>
@@ -106,6 +111,61 @@ function Index() {
             }
         ], [editingRow, form, handleEdit, handleSave]);
 
+        const expandedRowRender = (record) => {
+            const orderItemsColumns = [
+                {
+                    title: 'Name',
+                    dataIndex: ['product', 'name'],
+                    align: 'center',
+                },
+                {
+                    title: 'Image',
+                    dataIndex: ['product', 'image'],
+                    align: 'center',
+                    render: (image) => (
+                        <img src={`/storage/${image}`} alt="Product" style={{ width: 50, height: 50 }} />
+                    ),
+                },
+                {
+                    title: 'Color',
+                    dataIndex: 'color',
+                    align: 'center',
+                    render: (color) => color.charAt(0).toUpperCase() + color.slice(1)
+                },
+                {
+                    title: 'Size',
+                    dataIndex: 'size',
+                    align: 'center',
+                },
+                {
+                    title: 'Quantity',
+                    dataIndex: 'quantity',
+                    align: 'center',
+                },
+                {
+                    title: 'Price',
+                    dataIndex: 'price',
+                    align: 'center',
+                    render: (price) => `${Number(price).toLocaleString()} đ`
+                },
+                {
+                    title: 'Total Price',
+                    dataIndex: 'total_price',
+                    align: 'center',
+                    render: (totalPrice) => `${Number(totalPrice).toLocaleString()} đ`
+                },
+            ];
+
+            return (
+                <Table
+                    columns={orderItemsColumns}
+                    dataSource={record.order_items}
+                    pagination={false}
+                    rowKey="id"
+                />
+            );
+        };
+
         return (
             <ConfigTableAdmin>
                 <Table
@@ -116,6 +176,10 @@ function Index() {
                     rowKey="id"
                     pagination={{ pageSize: 5 }}
                     scroll={{ x: 'max-content' }}
+                    expandable={{
+                        expandedRowRender,
+                        rowExpandable: (record) => record.order_items && record.order_items.length > 0,
+                    }}
                 />
             </ConfigTableAdmin>
         );
@@ -124,7 +188,6 @@ function Index() {
     const fetchOrders = async () => {
         try {
             const { data } = await axios.get(`/api/orders`);
-            console.log(data)
             setOrders(data);
             setLoading(false);
         } catch (error) {
@@ -138,26 +201,36 @@ function Index() {
 
     const handleEdit = (record) => {
         setEditingRow(record);
-        form.setFieldsValue({ status: record.status });
+        if (record) form.setFieldsValue({ status: record.status });
     };
 
     const handleSave = async () => {
         try {
             const values = await form.validateFields();
             const { statusText } = await axios.post(`/api/orders/${editingRow.id}/update-status`, values);
-            if (statusText === 'OK') fetchOrders();
+            if (statusText === 'OK') {
+                fetchOrders();
+                api.success({
+                    message: 'Cập nhật thành công!',
+                    description: 'Trạng thái đơn hàng đã được cập nhật.',
+                });
+            }
             setEditingRow(null);
         } catch (error) {
-            console.log(error);
+            api.error({
+                message: 'Cập nhật thất bại!',
+                description: 'Đã xảy ra lỗi khi cập nhật trạng thái đơn hàng.',
+            });
         }
     };
 
     return (
         <>
+            {contextHolder}
             <style>
                 {`
                     .ant-pagination-item-link {
-                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important;
                     }
                 `}
             </style>

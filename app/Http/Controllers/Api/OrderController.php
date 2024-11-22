@@ -33,7 +33,7 @@ class OrderController extends Controller
         }
     
         // Lấy danh sách các đơn hàng kèm theo order_items
-        $orders = $query->with('orderItems')->get();
+        $orders = $query->with(['orderItems.product'])->get();
     
         return response()->json($orders, 200);
     }
@@ -65,7 +65,7 @@ class OrderController extends Controller
 
         // Danh sách trạng thái hợp lệ và quy tắc chuyển đổi
         $validTransitions = [
-            'donhangdadat' => ['daxacnhanthongtinnt', 'dahuy'], // Chờ xác nhận -> Đã xác nhận hoặc Hủy
+            'donhangdadat' => ['daxacnhanthongtintt', 'dahuy'], // Chờ xác nhận -> Đã xác nhận hoặc Hủy
             'daxacnhanthongtintt' => ['danggiaohang'],       // Đã xác nhận -> Đang giao hàng
             'danggiaohang' => ['dagiaohang'],       // Đang giao hàng -> Đã thanh toán
             'dagiaohang' => ['danhan'],            // Đã thanh toán -> Không thể chuyển đổi
