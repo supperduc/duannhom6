@@ -100,7 +100,7 @@ Route::prefix('/reviews')->group(function () {
     Route::get('/', [ReviewsController::class, 'index']);
     Route::get('reviews/{id}', [ReviewsController::class, 'show']);
     Route::middleware(['auth:sanctum'])->group(function () {
-        Route::post('products/{id}/review', [ReviewsController::class, 'storeProduct']);
+        Route::post('/order_item/{order_item_id}', [ReviewsController::class, 'storeOrderItem']);
         Route::post('posts/{id}/review', [ReviewsController::class, 'storePost']);
     });
     Route::apiResource('/', ReviewsController::class);
