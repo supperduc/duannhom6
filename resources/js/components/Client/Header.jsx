@@ -93,7 +93,6 @@ const Header = React.memo(() => {
                                         menu={{
                                             items,
                                         }}
-                                        trigger={['click']}
                                         placement='bottomCenter'
                                         arrow={{
                                             pointAtCenter: true
