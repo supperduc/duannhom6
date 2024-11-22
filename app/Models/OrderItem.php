@@ -13,6 +13,7 @@ class OrderItem extends Model
     // Định nghĩa quan hệ với Order
     public function order()
     {
-        return $this->belongsTo(Order::class);
+        return $this->belongsTo(Order::class, 'order_id', 'id');
     }
+    
 }
