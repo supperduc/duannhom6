@@ -23,9 +23,9 @@ const AuthModal = ({ open, onClose }) => {
                 localStorage.setItem('user', JSON.stringify(data.user));
                 dispatch(login({ accessToken: data.token, user: JSON.stringify(data.user) }));
                 api.success({ message: 'Success', description: data.message, placement: 'topRight' });
-                onClose();
                 login.resetFields();
                 register.resetFields();
+                onClose();
             } else {
                 api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng nhập!', placement: 'topRight' });
             }
@@ -48,9 +48,9 @@ const AuthModal = ({ open, onClose }) => {
             const { data } = await axios.post('/api/account/register', values);
             if (data.status === 'success') {
                 api.success({ message: 'Success', description: data.message, placement: 'topRight' });
-                onClose();
                 login.resetFields();
                 register.resetFields();
+                onClose();
             } else {
                 api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng ký!', placement: 'topRight' });
             }

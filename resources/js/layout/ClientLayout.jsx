@@ -8,6 +8,7 @@ import "slick-carousel/slick/slick.css";
 import Footer from '../components/Client/Footer';
 import Header from '../components/Client/Header';
 import { setCart } from '../redux/cart';
+import { login } from '../redux/user';
 
 function ClientLayout() {
   const dispatch = useDispatch()
@@ -15,12 +16,25 @@ function ClientLayout() {
   const fetchCart = async () => {
     let { data } = await axios.get("/api/cart/user/13");
     dispatch(setCart(data))
-  }
+  };
+
+  const checkLoginStatus = () => {
+    const accessToken = localStorage.getItem('accessToken'); // Hoặc từ Redux store
+    const user = JSON.parse(localStorage.getItem('user')); // Hoặc từ Redux store
+
+    if (accessToken && user) {
+      dispatch(login({
+        user,
+        accessToken
+      })); // Dispatch login action
+    }
+  };
 
   useEffect(() => {
-    fetchCart()
+    checkLoginStatus();
+    fetchCart();
   }, []);
-  
+
   return (
     <div>
       <Header />
