@@ -258,6 +258,15 @@ class VoucherController extends Controller
         // Giảm giới hạn sử dụng của voucher đi 1
         $voucher->limit -= 1;
 
+        // Lấy ID của người dùng từ request
+        $userId = $request->input('user_id');
+
+        // Xóa user_id khỏi danh sách user_ids để user chỉ sử dụng mã đó 1 lần
+        $voucher->user_ids = array_filter(
+            $voucher->user_ids, function($id) use ($userId) {
+                return $id !== $userId;
+            });
+
         // Cập nhật trạng thái của voucher sau khi giảm limit
         $voucher->updateStatus();
 

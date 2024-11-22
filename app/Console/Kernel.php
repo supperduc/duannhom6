@@ -14,9 +14,11 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->call(function () {
-            Voucher::where('end_date', '<', now())->orWhere('limit', '<=', 0)
-            ->update(['status' => 'deactive']);
-        })->daily();
+            $vouchers = Voucher::all();
+            foreach ($vouchers as $voucher) {
+                $voucher->updateStatus();
+            }
+        })->hourly();
     }
 
     /**

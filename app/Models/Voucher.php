@@ -25,10 +25,11 @@ class Voucher extends Model
         'updated_at',
         'fixed',
         'value',
-        'deleted_at'
+        'deleted_at',
+        'is_special'
 
     ];
-    protected $casts = [ 'product_ids' => 'array', 'user_ids' => 'array', ];
+    protected $casts = [ 'product_ids' => 'array', 'user_ids' => 'array','is_special' => 'boolean' ];
     protected $dates = [ 'start_date', 'end_date', 'created_at', 'updated_at','deleted_at' ];
     //kết nối product
     public function products() {
@@ -41,16 +42,25 @@ class Voucher extends Model
     public function orders() {
         return $this->belongsTo(Order::class, 'discount_id');
     }
-    //xét hạn sử dụng voucher
+    // Xét voucher có phải đặc biệt không và hạn sử dụng
     public function isDeactive() {
-        return $this->end_date < now() || $this->limit <= 0;
-    }
+        if ($this->is_special) {
+            return $this->end_date < now();
+        }
+        else {
+            return $this->end_date < now() || $this->limit <= 0;
+        } }
+
     //cập nhật giá trị voucher nếu áp dụng điều kiện
     public function updateStatus() {
-        //nếu voucher hết hạn trả về deactive
+        //voucher lưu trạng thái
         if ($this->isDeactive()) {
-            $this->status = 'deactive'; $this->save();
-        } }
+            $this->status = 'deactive';
+        } else {
+            $this->status = 'active';
+        }
+        $this->save();
+    }
         //áp dụng voucher
         public function applyDiscount($orderTotal) {
             // Kiểm tra điều kiện
