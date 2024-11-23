@@ -1,4 +1,4 @@
-import { setCart } from '@/js/redux/cart';
+import { clearCart, setCart } from '@/js/redux/cart';
 import { toggleMode } from '@/js/redux/toggleTheme';
 import { logout } from '@/js/redux/user';
 import { ConfigProvider, Dropdown, InputNumber, notification, Popconfirm } from 'antd';
@@ -45,6 +45,7 @@ const Header = React.memo(() => {
                     onConfirm={(e) => {
                         e.stopPropagation()
                         dispatch(logout())
+                        dispatch(clearCart())
                         localStorage.removeItem('accessToken');
                         localStorage.removeItem('user');
                         // Không cần điều hướng đến trang đăng xuất
