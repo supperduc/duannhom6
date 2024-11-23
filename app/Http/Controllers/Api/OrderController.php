@@ -60,7 +60,7 @@ class OrderController extends Controller
 
         // Kiểm tra trạng thái mới không trùng với trạng thái cũ
         if ($order->status === $newStatus) {
-            return response()->json(['error' => 'Cannot update to the same status'], 400);
+            return response()->json(['error' => 'Không được trùng trạng thái cũ'], 400);
         }
 
         // Danh sách trạng thái hợp lệ và quy tắc chuyển đổi
@@ -81,7 +81,7 @@ class OrderController extends Controller
         // Kiểm tra trạng thái mới có hợp lệ không
         if (!isset($validTransitions[$currentStatus]) || !in_array($newStatus, $validTransitions[$currentStatus])) {
             return response()->json([
-                'error' => 'Invalid status transition',
+                'error' => 'Không thể quay lại trạng thái này',
                 'current_status' => $currentStatus,
                 'allowed_transitions' => $validTransitions[$currentStatus] ?? []
             ], 400);
@@ -91,7 +91,7 @@ class OrderController extends Controller
         $order->update(['status' => $newStatus]);
 
         return response()->json([
-            'message' => 'Order status updated successfully',
+            'message' => 'Đổi trạng thái thành công',
             'order' => $order
         ], 200);
     }
@@ -131,14 +131,15 @@ class OrderController extends Controller
         // Tạo đơn hàng mới
         $order = Order::create([
             'payment_method' => $request->payment_method,
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'address' => $request->address,
+            // 'name' => $request->name,
+            // 'phone' => $request->phone,
+            'address_id' => $request->address_id,
             'email' => $request->email,
             'user_id' => $request->user_id,
             'status' => 'donhangdadat',  // Trạng thái mặc định khi tạo mới
             'order_code' => 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
             'date' => now(), // Thời gian tạo đơn hàng
+            'note' => $request->note,
             'discount_id' => null, // Bạn có thể thêm logic cho mã giảm giá nếu cần
             'order_price' => 0, // Tổng giá trị đơn hàng, có thể tính sau
         ]);
@@ -195,4 +196,5 @@ class OrderController extends Controller
             'cart' => $cartItems
         ], 200);
     }
+
 }
