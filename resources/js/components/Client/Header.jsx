@@ -144,7 +144,7 @@ const Header = React.memo(() => {
                                     </a>
                                     <ul className="dropdown-menu dropdown-menu-end fs-14px" data-bs-popper="static">
                                         <li>
-                                            <button onClick={() => dispatch(toggleMode('light'))} type="button" className="dropdown-item d-flex align-items-center active" data-bs-theme-value="light" aria-pressed="true">
+                                            <button onClick={() => dispatch(toggleMode('light'))} type="button" className="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="true">
                                                 <svg className="bi me-4 opacity-50 theme-icon">
                                                     <use href="#sun-fill" />
                                                 </svg>

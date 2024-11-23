@@ -17,8 +17,46 @@ import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import OrderDetail from './pages/Client/OrderDetail'
 import VerifyEmail from './components/Client/VerifyEmail'
+import { useDispatch } from 'react-redux'
+import { useEffect } from 'react'
+import { login } from './redux/user'
+import { setCart } from './redux/cart'
+import axios from 'axios'
+import { toggleMode } from './redux/toggleTheme'
 
 function App() {
+    const dispatch = useDispatch();
+
+    const fetchTheme = () => {
+        const theme = localStorage.getItem('theme'); // Lấy theme từ localStorage
+        if (theme) {
+            console.log(theme)
+            dispatch(toggleMode(theme)); // Dispatch action với theme lấy được
+        }
+    };
+
+    const fetchCart = async () => {
+        let { data } = await axios.get("/api/cart/user/13");
+        dispatch(setCart(data))
+    };
+
+    const checkLoginStatus = () => {
+        const accessToken = localStorage.getItem('accessToken'); // Hoặc từ Redux store
+        const user = JSON.parse(localStorage.getItem('user')); // Hoặc từ Redux store
+
+        if (accessToken && user) {
+            dispatch(login({
+                user,
+                accessToken
+            })); // Dispatch login action
+        }
+    };
+
+    useEffect(() => {
+        fetchTheme();
+        checkLoginStatus();
+        fetchCart();
+    }, []);
     return (
         <Routes>
             <Route path='/' element={<ClientLayout />}>
