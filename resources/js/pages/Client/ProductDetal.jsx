@@ -12,6 +12,7 @@ const ProductDetail = () => {
   const nav = useNavigate();
   const dispatch = useDispatch();
   const theme = useSelector(state => state.toggleMode.theme);
+  const userInfo = useSelector(state => state.user.user);
   const [form] = Form.useForm()
   const [product, setProduct] = useState(null);
   const [sameCate, setSameCate] = useState([]);
@@ -253,7 +254,7 @@ const ProductDetail = () => {
                   <Form form={form} onFinish={async (value) => {
                     try {
                       let { data } = await axios.post('/api/cart/add', {
-                        user_id: 13,
+                        user_id: userInfo.id,
                         product_id: product.id,
                         quantity: value.quantity,
                         price: Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.sale_price),
@@ -486,7 +487,7 @@ const ProductDetail = () => {
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: item.id,
                                     quantity: 1,
                                     price: item.price,
@@ -623,7 +624,7 @@ const ProductDetail = () => {
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: item?.id,
                                     quantity: 1,
                                     price: item?.price,

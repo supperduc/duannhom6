@@ -11,6 +11,7 @@ const CheckOut = () => {
   const dispatch = useDispatch()
   const location = useLocation();
   const theme = useSelector(state => state.toggleMode.theme);
+  const userInfo = useSelector(state => state.user.user);
   const userCart = useSelector(state => state.cart.userCart);
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
@@ -34,7 +35,7 @@ const CheckOut = () => {
           phone: paramPhone,
           address: paramAddress,
           payment_method: 'online',
-          user_id: 13,
+          user_id: userInfo.id,
           order_price: paramOrderPrice,
         });
         setOrderId(data.order);
@@ -73,7 +74,7 @@ const CheckOut = () => {
     try {
       const orderData = {
         ...values,
-        user_id: 13,
+        user_id: userInfo.id,
         order_price: cart?.reduce((total, e) => {
           return total + (Number(e.price) * Number(e.quantity));
         }, 0),
