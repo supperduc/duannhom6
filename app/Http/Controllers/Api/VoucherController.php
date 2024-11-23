@@ -141,6 +141,12 @@ class VoucherController extends Controller
         //     $userIds = explode(',', $request->user_ids); // Chuyển đổi chuỗi thành mảng
         //     $query->where('user_ids', $userIds);
         // }
+        // Xử lý điều kiện lọc is_special
+        if ($request->has('is_special')) {
+            $isSpecial = filter_var($request->input('is_special'), FILTER_VALIDATE_BOOLEAN);
+            $query->where('is_special', $isSpecial);
+        }
+
         // Lọc theo start_date
         if ($request->has('start_from') && $request->has('start_to')) {
             $query->whereBetween('start_date', [$request->start_from, $request->start_to]);
