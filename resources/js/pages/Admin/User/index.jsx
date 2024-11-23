@@ -1,7 +1,7 @@
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
 import { PlusOutlined } from '@ant-design/icons';
-import { Button, Col, Form, Image, Input, InputNumber, Modal, Pagination, Popconfirm, Row, Select, Table, Upload } from 'antd';
+import { Button, Col, Form, Image, Input, Modal, Popconfirm, Row, Select, Table, Upload } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -101,11 +101,6 @@ function index() {
         {
             title: 'Phone',
             dataIndex: 'phone',
-            align: 'center',
-        },
-        {
-            title: 'Address',
-            dataIndex: 'address',
             align: 'center',
         },
         {
@@ -393,17 +388,6 @@ function index() {
                                             </button>
                                         )}
                                     </Upload>
-                                </Form.Item>
-                            </Col>
-                            <Col sm={18}>
-                                <Form.Item
-                                    name='address'
-                                    label='Address'
-                                    rules={[
-                                        { required: true }
-                                    ]}
-                                >
-                                    <Input.TextArea rows={4} style={{ resize: 'none' }} />
                                 </Form.Item>
                             </Col>
                         </Row>

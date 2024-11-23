@@ -60,11 +60,7 @@ class UserController extends Controller
         }
 
         // Trả về kết quả tìm kiếm
-        return response()->json([
-            'status' => true,
-            'message' => $message,
-            'data' => $search
-        ], Response::HTTP_OK);
+        return response()->json($search, Response::HTTP_OK);
     }
 
     public function store(Request $request)
