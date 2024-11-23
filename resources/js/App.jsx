@@ -30,7 +30,6 @@ function App() {
     const fetchTheme = () => {
         const theme = localStorage.getItem('theme'); // Lấy theme từ localStorage
         if (theme) {
-            console.log(theme)
             dispatch(toggleMode(theme)); // Dispatch action với theme lấy được
         }
     };

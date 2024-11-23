@@ -41,8 +41,8 @@ const Header = React.memo(() => {
                 <Popconfirm
                     title="Xác nhận đăng xuất"
                     description="Bạn có chắc chắn muốn đăng xuất?"
-                    onClick={(e) => e.stopPropagation()}
-                    onConfirm={() => {
+                    onConfirm={(e) => {
+                        e.stopPropagation()
                         dispatch(logout())
                         localStorage.removeItem('accessToken');
                         localStorage.removeItem('user');
@@ -120,7 +120,10 @@ const Header = React.memo(() => {
                                         <span
                                             className="lh-1 color-inherit text-decoration-none"
                                             role='button'
-                                            onClick={() => setOpen(true)}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpen(true)
+                                            }}
                                         >
                                             <svg className="icon icon-user-light">
                                                 <use xlinkHref="#icon-user-light" />
