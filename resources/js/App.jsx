@@ -27,6 +27,7 @@ import { toggleMode } from './redux/toggleTheme'
 function App() {
     const dispatch = useDispatch();
 
+
     const fetchTheme = () => {
         const theme = localStorage.getItem('theme'); // Lấy theme từ localStorage
         if (theme) {
@@ -34,8 +35,8 @@ function App() {
         }
     };
 
-    const fetchCart = async () => {
-        let { data } = await axios.get("/api/cart/user/13");
+    const fetchCart = async (id) => {
+        let { data } = await axios.get(`/api/cart/user/${id}`);
         dispatch(setCart(data))
     };
 
@@ -48,13 +49,13 @@ function App() {
                 user,
                 accessToken
             })); // Dispatch login action
+            fetchCart(user.id)
         }
     };
 
     useEffect(() => {
         fetchTheme();
         checkLoginStatus();
-        fetchCart();
     }, []);
     return (
         <Routes>

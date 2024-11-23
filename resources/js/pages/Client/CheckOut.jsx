@@ -14,7 +14,6 @@ const CheckOut = () => {
   const userInfo = useSelector(state => state.user.user);
   const userCart = useSelector(state => state.cart.userCart);
   const [products, setProducts] = useState([]);
-  const [cart, setCart] = useState([]);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const [hasCalledOrderApi, setHasCalledOrderApi] = useState(false);
@@ -57,25 +56,12 @@ const CheckOut = () => {
     })();
   }, []);
 
-  const carts = async () => {
-    try {
-      let { data } = await axios.get('/api/cart/user/13');
-      setCart(data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  useEffect(() => {
-    carts();
-  }, []);
-
   const handlePayment = async (values) => {
     try {
       const orderData = {
         ...values,
         user_id: userInfo.id,
-        order_price: cart?.reduce((total, e) => {
+        order_price: userCart?.reduce((total, e) => {
           return total + (Number(e.price) * Number(e.quantity));
         }, 0),
       };
@@ -146,7 +132,7 @@ const CheckOut = () => {
                     <div className="card-header px-0 mx-10 bg-transparent py-8">
                       <h4 className="fs-4 mb-8">Tóm tắt đơn hàng</h4>
                       <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
-                        {cart?.map((e, key) => {
+                        {userCart?.map((e, key) => {
                           const product = products.find((x) => x.id === e.product_id);
                           return product ? (
                             <div key={key} className="d-flex w-100 mb-7">
@@ -188,7 +174,7 @@ const CheckOut = () => {
                       <div className="d-flex align-items-center mb-2 gap-5">
                         <span style={{ color: theme === 'dark' ? 'white' : 'black' }}>Tạm tính: </span>
                         <span className="d-block ml-auto text-body-emphasis fw-bold">
-                          {cart?.reduce((total, e) => {
+                          {userCart?.reduce((total, e) => {
                             return total + (Number(e.price) * Number(e.quantity));
                           }, 0).toLocaleString()} đ
                         </span>
