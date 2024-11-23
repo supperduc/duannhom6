@@ -55,25 +55,9 @@ class ProductController extends Controller
             }
         }
 
-        return response()->json($listProduct,200);
+        return response()->json($listProduct, 200);
     }
 
-    //lấy product theo id
-    public function getProductsByIds(Request $request)
-    {
-        // Kiểm tra xem có tham số 'ids' trong yêu cầu không
-        if ($request->has('ids') && is_array($request->ids)) {
-            // Lấy danh sách ID từ yêu cầu
-            $ids = $request->ids;
-
-            // Lấy các sản phẩm theo ID
-            $products = Product::with('variants', 'category', 'brand')
-                ->whereIn('id', $ids)
-                ->get();
-
-            return response()->json($products, 200);
-        }
-    }
     //random_product-code
     protected function generateRandomProductCode($length = 8)
     {
@@ -186,74 +170,74 @@ class ProductController extends Controller
 
         $product->update($data);
 
-        return response()->json($product->load('variants', 'category', 'brand'),200);
+        return response()->json($product->load('variants', 'category', 'brand'), 200);
     }
     //update-product
 
     public function delete($id, Request $request)
-{
-    $product = Product::find($id);
-    if ($product) {
-        // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
-        if ($product->image && is_string($product->image)) {
-            // Trường hợp image là chuỗi JSON hợp lệ
-            $paths = json_decode($product->image, true);
-            if (json_last_error() === JSON_ERROR_NONE && is_array($paths)) {
-                // Xóa tất cả các ảnh trong mảng
-                foreach ($paths as $path) {
-                    if (Storage::disk('public')->exists($path)) {
-                        Storage::disk('public')->delete($path);
+    {
+        $product = Product::find($id);
+        if ($product) {
+            // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
+            if ($product->image && is_string($product->image)) {
+                // Trường hợp image là chuỗi JSON hợp lệ
+                $paths = json_decode($product->image, true);
+                if (json_last_error() === JSON_ERROR_NONE && is_array($paths)) {
+                    // Xóa tất cả các ảnh trong mảng
+                    foreach ($paths as $path) {
+                        if (Storage::disk('public')->exists($path)) {
+                            Storage::disk('public')->delete($path);
+                        }
+                    }
+                } else {
+                    // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
+                    if (Storage::disk('public')->exists($product->image)) {
+                        Storage::disk('public')->delete($product->image);
                     }
                 }
-            } else {
-                // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
-                if (Storage::disk('public')->exists($product->image)) {
-                    Storage::disk('public')->delete($product->image);
-                }
             }
+
+            // Xóa sản phẩm
+            $product->delete();
         }
 
-        // Xóa sản phẩm
-        $product->delete();
+        return response()->json($product, 200);
     }
+    // public function getAllProducts()
+    // {
+    //     // Lấy tất cả sản phẩm bao gồm cả những sản phẩm đã xóa mềm
+    //     $products = Product::withTrashed()->get();
+    //     return response()->json($products);
+    // }
 
-    return response()->json($product,200);
-}
-// public function getAllProducts()
-// {
-//     // Lấy tất cả sản phẩm bao gồm cả những sản phẩm đã xóa mềm
-//     $products = Product::withTrashed()->get();
-//     return response()->json($products);
-// }
-
-// Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
-public function getTrashedProducts()
-{
     // Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
-    $trashedProducts = Product::onlyTrashed()->get();
-    return response()->json($trashedProducts);
-}
- //details-product
-    public function getProductDetails($id)
-{
-    $product = Product::with('variants', 'category', 'brand')->find($id);
-
-    if ($product) {
-        // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
-        if ($product->image && is_string($product->image)) {
-            // Trường hợp image là chuỗi JSON hợp lệ
-            $images = json_decode($product->image, true);
-            if (json_last_error() === JSON_ERROR_NONE && is_array($images)) {
-                $product->images = $images;
-            } else {
-                // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
-                $product->images = [$product->image];
-            }
-        } else {
-            // Trường hợp không có ảnh hoặc dữ liệu không hợp lệ
-            $product->images = []; // Gán mảng trống cho 'images'
-        }
+    public function getTrashedProducts()
+    {
+        // Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
+        $trashedProducts = Product::onlyTrashed()->get();
+        return response()->json($trashedProducts);
     }
+    //details-product
+    public function getProductDetails($id)
+    {
+        $product = Product::with('variants', 'category', 'brand')->find($id);
+
+        if ($product) {
+            // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
+            if ($product->image && is_string($product->image)) {
+                // Trường hợp image là chuỗi JSON hợp lệ
+                $images = json_decode($product->image, true);
+                if (json_last_error() === JSON_ERROR_NONE && is_array($images)) {
+                    $product->images = $images;
+                } else {
+                    // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
+                    $product->images = [$product->image];
+                }
+            } else {
+                // Trường hợp không có ảnh hoặc dữ liệu không hợp lệ
+                $product->images = []; // Gán mảng trống cho 'images'
+            }
+        }
 
         return response()->json($product, 200);
     }

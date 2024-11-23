@@ -15,7 +15,6 @@ use App\Http\Controllers\Api\VariantProductController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VoucherController;
-use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Api\AddressController;
 
