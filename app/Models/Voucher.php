@@ -29,6 +29,7 @@ class Voucher extends Model
         'is_special'
 
     ];
+    
     protected $casts = [ 'product_ids' => 'array', 'user_ids' => 'array','is_special' => 'boolean' ];
     protected $dates = [ 'start_date', 'end_date', 'created_at', 'updated_at','deleted_at' ];
     //kết nối product

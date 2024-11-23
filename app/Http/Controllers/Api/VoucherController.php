@@ -7,6 +7,7 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 
 class VoucherController extends Controller
@@ -31,19 +32,18 @@ class VoucherController extends Controller
         // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
         $data = [
             // 'percent' => $request->input('percent'),
-            'condition' => $request->input('condition'),
-            'status' => $request->input('status'),
-            'start_date' => $request->input('start_date'),
-            'end_date' => $request->input('end_date'),
-            'limit' => $request->input('limit'),
-            'product_ids' => $request->input('product_ids'),
-            'user_ids' => $request->input('user_ids'),
+            'condition' => $request->condition,
+            'status' => $request->status,
+            'start_date' => $request->start_date,
+            'end_date' => $request->end_date,
+            'limit' => $request->limit,
+            'product_ids' => $request->product_ids,
+            'user_ids' => $request->user_ids,
             'discount_code' => $discount_code,
-            'created_at' => $request->input('created_at'),
-            'updated_at' => $request->input('updated_at'),
-            'type' => $request->input('type'),
-            'fixed' => $request->input('fixed'),
-            'value' => $request->input('value'),
+            'type' => $request->type,
+            'fixed' => $request->fixed,
+            'value' => $request->value,
+            'is_special' => $request->is_special,
         ];
 
         // Thêm dữ liệu vào bảng vouchers
@@ -168,12 +168,46 @@ class VoucherController extends Controller
     //update-voucher
 
     public function update(Request $request, $id)
-    {
-        $voucher = Voucher::findOrFail($id);
-        $voucher->update($request->all());
+{
+    // Tìm voucher theo id
+    $voucher = Voucher::findOrFail($id);
 
-        return response()->json($voucher,200);
+    // Tăng giới hạn thời gian thực thi
+    // set_time_limit(120); // 120 giây
+
+    // Tạo đối tượng Voucher với dữ liệu từ request
+    $data = [
+        'condition' => $request->condition,
+        'status' => $request->status,
+        'start_date' => $request->start_date,
+        'end_date' => $request->end_date,
+        'limit' => $request->limit,
+        'product_ids' => $request->product_ids,
+        'user_ids' => $request->user_ids,
+        'discount_code' => $request->discount_code ?? $voucher->discount_code, // Giữ mã giảm giá cũ nếu không có mã mới
+        'type' => $request->type,
+        'fixed' => $request->fixed,
+        'value' => $request->value,
+        'is_special' => $request->is_special,
+    ];
+
+    //Chuyển đổi mảng thành chuỗi JSON nếu cần
+    if ($request->has('product_ids')) {
+        $data['product_ids'] = json_encode($request->input('product_ids'));
     }
+
+    if ($request->has('user_ids')) {
+        $data['user_ids'] = json_encode($request->input('user_ids'));
+    }
+    // Kiểm tra dữ liệu trước khi cập nhật
+    // dd($data);
+
+    // Cập nhật voucher với dữ liệu đã chỉnh sửa
+    $voucher->update($data);
+
+    return response()->json($voucher, 200);
+
+}
 
     //delete-voucher
     public function delete($id, Request $request)
