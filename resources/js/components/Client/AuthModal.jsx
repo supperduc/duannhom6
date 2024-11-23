@@ -1,35 +1,78 @@
-import { Button, Form, Input, Modal, Tabs } from 'antd';
-import { useState } from 'react';
+import { LoadingOutlined } from '@ant-design/icons';
+import { Button, ConfigProvider, Form, Input, Modal, Spin, Tabs, notification } from 'antd';
+import axios from 'axios';
+import { useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import ConfigFormAdmin from '../Admin/ConfigFormAdmin';
-import { ConfigProvider } from 'antd';
-import { useSelector } from 'react-redux';
 
 const AuthModal = ({ open, onClose }) => {
-    const theme = useSelector(state => state.toggleMode.theme)
+    const [login] = Form.useForm();
+    const [register] = Form.useForm();
+    const theme = useSelector(state => state.toggleMode.theme);
+    const dispatch = useDispatch();
     const [activeTab, setActiveTab] = useState("login");
+    const [loading, setLoading] = useState(false);
+    const [api, contextHolder] = notification.useNotification();
 
-    const handleLogin = (values) => {
-        console.log('Login values:', values);
-        onClose();
+    const handleLogin = async (values) => {
+        setLoading(true);
+        try {
+            const { data } = await axios.post('/api/account/login', values);
+            if (data.status === 'success') {
+                localStorage.setItem('accessToken', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                dispatch(login({ accessToken: data.token, user: JSON.stringify(data.user) }));
+                api.success({ message: 'Success', description: data.message, placement: 'topRight' });
+                login.resetFields();
+                register.resetFields();
+                onClose();
+            } else {
+                api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng nhập!', placement: 'topRight' });
+            }
+        } catch (error) {
+            api.error({ message: 'Error', description: error.response.data.message, placement: 'topRight' });
+            if (error.response.data.message === 'Tài khoản không tồn tại, vui lòng đăng ký') {
+                setActiveTab('register');
+                const email = login.getFieldValue('email');
+                const password = login.getFieldValue('password');
+                register.setFieldsValue({ email, password });
+            }
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const handleRegister = (values) => {
-        console.log('Register values:', values);
-        onClose();
+    const handleRegister = async (values) => {
+        setLoading(true);
+        try {
+            const { data } = await axios.post('/api/account/register', values);
+            if (data.status === 'success') {
+                api.success({ message: 'Success', description: data.message, placement: 'topRight' });
+                login.resetFields();
+                register.resetFields();
+                onClose();
+            } else {
+                api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng ký!', placement: 'topRight' });
+            }
+        } catch {
+            api.error({ message: 'Error', description: 'Đã xảy ra lỗi khi kết nối đến máy chủ!', placement: 'topRight' });
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const items = [
+    const items = useMemo(() => [
         {
             key: 'login',
             label: 'Đăng Nhập',
             children: (
-                <Form layout="vertical" onFinish={handleLogin}>
+                <Form form={login} layout="vertical" onFinish={handleLogin}>
                     <Form.Item
-                        label="Tên đăng nhập"
-                        name="username"
-                        rules={[{ required: true, message: 'Vui lòng nhập tên đăng nhập!' }]}
+                        label="Email"
+                        name="email"
+                        rules={[{ required: true, message: 'Vui lòng nhập email!' }, { type: 'email', message: 'Email không hợp lệ!' }]}
                     >
-                        <Input placeholder="Tên đăng nhập" />
+                        <Input placeholder="Email" />
                     </Form.Item>
                     <Form.Item
                         label="Mật khẩu"
@@ -50,10 +93,10 @@ const AuthModal = ({ open, onClose }) => {
             key: 'register',
             label: 'Đăng Ký',
             children: (
-                <Form layout="vertical" onFinish={handleRegister}>
+                <Form form={register} layout="vertical" onFinish={handleRegister}>
                     <Form.Item
                         label="Tên đăng nhập"
-                        name="username"
+                        name="name"
                         rules={[{ required: true, message: 'Vui lòng nhập tên đăng nhập!' }]}
                     >
                         <Input placeholder="Tên đăng nhập" />
@@ -65,12 +108,28 @@ const AuthModal = ({ open, onClose }) => {
                     >
                         <Input placeholder="Email" />
                     </Form.Item>
-                    <Form.Item
-                        label="Mật khẩu"
+                    <Form.Item label="Mật khẩu"
                         name="password"
                         rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
                     >
                         <Input.Password placeholder="Mật khẩu" />
+                    </Form.Item>
+                    <Form.Item
+                        label="Nhập lại mật khẩu"
+                        name="rePassword"
+                        rules={[
+                            { required: true, message: 'Vui lòng nhập lại mật khẩu!' },
+                            ({ getFieldValue }) => ({
+                                validator(_, value) {
+                                    if (!value || getFieldValue('password') === value) {
+                                        return Promise.resolve();
+                                    }
+                                    return Promise.reject(new Error('Mật khẩu không khớp!'));
+                                },
+                            }),
+                        ]}
+                    >
+                        <Input.Password placeholder="Nhập lại mật khẩu" />
                     </Form.Item>
                     <Form.Item>
                         <Button type="primary" htmlType="submit" block>
@@ -79,35 +138,40 @@ const AuthModal = ({ open, onClose }) => {
                     </Form.Item>
                 </Form>
             ),
-        },
-    ];
+        }
+    ], [login, register]);
 
     return (
-        <ConfigFormAdmin>
-            <Modal
-                title="Đăng Nhập / Đăng Ký"
-                open={open}
-                onCancel={onClose}
-                footer={null}
-            >
-                <ConfigProvider
-                    theme={{
-                        components: {
-                            Tabs: {
-                                itemColor: theme === 'dark' ? 'white' : 'black',
-                            }
-                        }
-                    }}
+        <>
+            {contextHolder}
+            <ConfigFormAdmin>
+                <Modal
+                    title="Đăng Nhập / Đăng Ký"
+                    open={open}
+                    onCancel={onClose}
+                    footer={null}
                 >
-                    <Tabs
-                        defaultActiveKey="login"
-                        activeKey={activeTab}
-                        onChange={setActiveTab}
-                        items={items}
-                    />
-                </ConfigProvider>
-            </Modal>
-        </ConfigFormAdmin>
+                    <ConfigProvider
+                        theme={{
+                            components: {
+                                Tabs: {
+                                    itemColor: theme === 'dark' ? 'white' : 'black',
+                                }
+                            }
+                        }}
+                    >
+                        <Spin spinning={loading} size="large" tip="Loading..." indicator={<LoadingOutlined />}>
+                            <Tabs
+                                defaultActiveKey="login"
+                                activeKey={activeTab}
+                                onChange={setActiveTab}
+                                items={items}
+                            />
+                        </Spin>
+                    </ConfigProvider>
+                </Modal>
+            </ConfigFormAdmin>
+        </>
     );
 };
 

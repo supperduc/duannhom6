@@ -331,9 +331,9 @@ function index() {
         <>
             <style>
                 {`
-                .ant - pagination - item - link {
-                    color: ${theme === 'dark' ? 'white' : 'black'} !important;
-                },
+                .ant-pagination-item-link {
+                    color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                }
                 `}
             </style>
             <div className="row mb-9 align-items-center justify-content-between">

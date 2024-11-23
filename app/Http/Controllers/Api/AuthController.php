@@ -24,18 +24,16 @@ class AuthController extends Controller
         $validate = Validator::make(
             $request->all(),
             [
-                'name' => ['min:1', 'max:255'],
-                'email' => ['required', 'email',],
-                'phone' => ['min:10'],
+                'name' => ['required', 'min:1', 'max:255'],
+                'email' => ['required', 'email'],
                 'password' => ['required', 'min:4', 'max:255'],
             ],
-
             [
+                'name.required' => 'Tên người dùng không được để trống',
                 'name.min' => 'Tên người dùng phải có ít nhất 1 ký tự',
                 'name.max' => 'Tên người dùng không quá 255 ký tự',
                 'email.required' => 'Email không được để trống',
                 'email.email' => 'Email không đúng định dạng "VD: abc@gmail.com"',
-                'phone.min' => 'Số điện thoại ít nhất là 10 số',
                 'password.required' => 'Mật khẩu không được để trống',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
@@ -49,21 +47,11 @@ class AuthController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        // Lấy dữ liệu yêu cầu và xử lí ảnh
-        $data = $request->except('image');
-        $data['image'] = "";
+        // Lấy dữ liệu yêu cầu
+        $data = $request->only(['name', 'email', 'password']);
 
         // Tạo mã user_code ngẫu nhiên và chuyển thành chuỗi in hoa với 'strtoupper'
         $data['user_code'] = 'USER-' . strtoupper(Str::random(3)) . rand(100, 999);
-
-        if ($request->hasFile('image')) {
-            // Lấy tệp ảnh
-            $image = $request->file('image');
-            // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' .  time() . '.' . $image->getClientOriginalExtension();
-            $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
-            $data['image'] = $path_img;
-        }
 
         // Trường 'status' luôn là 'active'
         $data['status'] = 'active';
@@ -103,10 +91,9 @@ class AuthController extends Controller
         $validator = Validator::make(
             $request->all(),
             [
-                'email' => ['required', 'email',],
+                'email' => ['required', 'email'],
                 'password' => ['required'],
             ],
-
             [
                 'email.required' => 'Vui lòng nhập email',
                 'email.email' => 'Email phải có dạng: abc@gmail.com',
@@ -121,8 +108,16 @@ class AuthController extends Controller
         // Kiểm tra thông tin đăng nhập
         $user = User::where('email', $request->email)->first();
 
+        // Kiểm tra nếu email không tồn tại
+        if (!$user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Tài khoản không tồn tại, vui lòng đăng ký',
+            ], 404); // 404 Not Found
+        }
+
         // Kiểm tra nếu password sai thì báo lỗi
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (!Hash::check($request->password, $user->password)) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Lỗi. Thông tin không chính xác',

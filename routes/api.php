@@ -12,10 +12,11 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\VariantProductController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VoucherController;
-use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Api\AddressController;
 
 /*
 |--------------------------------------------------------------------------
@@ -30,20 +31,26 @@ use App\Http\Controllers\PaymentController;
 
 Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
+    Route::get('/ids', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
     Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
     Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
     Route::delete('/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
     Route::post('/bulk', [ProductController::class, 'getProductsByIds']);
+    Route::get('/trashed', [ProductController::class, 'getTrashedProducts']);
+    // Route::get('/all', [ProductController::class, 'getAllProducts']);
 });
 
 Route::prefix('vouchers')->group(function () {
-    Route::get('/', [VoucherController::class, 'listVoucher']);
-    Route::post('/', [VoucherController::class, 'createVoucher']);
-    Route::get('/{id}', [VoucherController::class, 'show']);
-    Route::put('/{id}', [VoucherController::class, 'update']);
-    Route::delete('/{id}', [VoucherController::class, 'delete']);
+    Route::get('/', [VoucherController::class, 'listVoucher'])->name('listVoucher');
+    Route::post('/', [VoucherController::class, 'createVoucher'])->name('createVoucher');
+    Route::get('/{id}', [VoucherController::class, 'show'])->name('show');
+    Route::put('/{id}', [VoucherController::class, 'update'])->name('update');
+    Route::delete('/delete/{id}', [VoucherController::class, 'delete'])->name('delete');
+    Route::post('/apply-voucher', [VoucherController::class, 'applyVoucher'])->name('applyVoucher');
+    Route::post('/trashed', [VoucherController::class, 'getTrashedVoucher'])->name('getTrashedVoucher');
 });
+
 
 //TODO: API login/logout
 Route::prefix('/account')->group(function () {
@@ -96,7 +103,7 @@ Route::prefix('posts')->group(function () {
 });
 
 // TODO: API Quản lí bình luận
-Route::prefix('/reviews')->group(function () {
+Route::prefix('reviews')->group(function () {
     Route::get('/', [ReviewsController::class, 'index']);
     Route::get('reviews/{id}', [ReviewsController::class, 'show']);
     Route::middleware(['auth:sanctum'])->group(function () {
@@ -149,3 +156,12 @@ Route::prefix('category')->group(function () {
 });
 //cong thanh toan
 Route::post('/vnpay_payment', [PaymentController::class, 'vnpay_payment']);
+
+
+Route::prefix('address')->group(function () {
+    Route::get('/', [AddressController::class, 'index']);
+    Route::post('/', [AddressController::class, 'store']);
+    Route::get('/{id}', [AddressController::class, 'show']);
+    Route::post('/{id}', [AddressController::class, 'update']);
+    Route::delete('/{id}', [AddressController::class, 'destroy']);
+});
