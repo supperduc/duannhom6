@@ -15,11 +15,11 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $query = Order::query();
-    
+
         // Kiểm tra nếu có `key` trong request
         if ($request->has('key')) {
             $key = $request->input('key');
-    
+
             // Tìm kiếm từ khóa trong các trường khác nhau
             $query->where(function ($q) use ($key) {
                 $q->where('order_code', 'LIKE', '%' . $key . '%')
@@ -31,13 +31,13 @@ class OrderController extends Controller
                     ->orWhere('order_price', 'LIKE', '%' . $key . '%');
             });
         }
-    
+
         // Lấy danh sách các đơn hàng kèm theo order_items
         $orders = $query->with(['orderItems.product'])->get();
     
         return response()->json($orders, 200);
     }
-    
+
 
 
     // Hiển thị chi tiết đơn hàng
@@ -60,7 +60,7 @@ class OrderController extends Controller
 
         // Kiểm tra trạng thái mới không trùng với trạng thái cũ
         if ($order->status === $newStatus) {
-            return response()->json(['error' => 'Cannot update to the same status'], 400);
+            return response()->json(['error' => 'Không được trùng trạng thái cũ'], 400);
         }
 
         // Danh sách trạng thái hợp lệ và quy tắc chuyển đổi
@@ -81,7 +81,7 @@ class OrderController extends Controller
         // Kiểm tra trạng thái mới có hợp lệ không
         if (!isset($validTransitions[$currentStatus]) || !in_array($newStatus, $validTransitions[$currentStatus])) {
             return response()->json([
-                'error' => 'Invalid status transition',
+                'error' => 'Không thể quay lại trạng thái này',
                 'current_status' => $currentStatus,
                 'allowed_transitions' => $validTransitions[$currentStatus] ?? []
             ], 400);
@@ -91,7 +91,7 @@ class OrderController extends Controller
         $order->update(['status' => $newStatus]);
 
         return response()->json([
-            'message' => 'Order status updated successfully',
+            'message' => 'Đổi trạng thái thành công',
             'order' => $order
         ], 200);
     }
@@ -131,14 +131,15 @@ class OrderController extends Controller
         // Tạo đơn hàng mới
         $order = Order::create([
             'payment_method' => $request->payment_method,
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'address' => $request->address,
+            // 'name' => $request->name,
+            // 'phone' => $request->phone,
+            'address_id' => $request->address_id,
             'email' => $request->email,
             'user_id' => $request->user_id,
             'status' => 'donhangdadat',  // Trạng thái mặc định khi tạo mới
             'order_code' => 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
             'date' => now(), // Thời gian tạo đơn hàng
+            'note' => $request->note,
             'discount_id' => null, // Bạn có thể thêm logic cho mã giảm giá nếu cần
             'order_price' => 0, // Tổng giá trị đơn hàng, có thể tính sau
         ]);
@@ -193,6 +194,62 @@ class OrderController extends Controller
         return response()->json([
             'order' => $order,
             'cart' => $cartItems
+        ], 200);
+    }
+    public function updateStatushuytrahang(Request $request, $id)
+    {
+        // Lấy đơn hàng
+        $order = Order::find($id);
+
+        if (!$order) {
+            return response()->json(['error' => 'Order not found'], 404);
+        }
+
+        // Xác định trạng thái mới và lý do
+        $newStatus = $request->input('status');
+        $note = $request->input('note');
+
+        // Định nghĩa các trạng thái chuyển đổi hợp lệ
+        $validTransitions = [
+            'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
+            'danhgia' => ['dangtrahang'], // Chuyển từ `danh_gia` sang `tra_hang`
+        ];
+
+        // Kiểm tra trạng thái mới hợp lệ
+        if (!isset($validTransitions[$order->status]) || !in_array($newStatus, $validTransitions[$order->status])) {
+            return response()->json([
+                'error' => "Invalid status transition from '{$order->status}' to '{$newStatus}'"
+            ], 400);
+        }
+
+        // Kiểm tra lý do nếu trạng thái yêu cầu lý do
+        if (in_array($newStatus, ['dahuy', 'dangtrahang']) && !$note) {
+            return response()->json(['error' => 'Reason (note) is required for this status'], 400);
+        }
+
+        // Nếu trạng thái mới là `huy`, kiểm tra số lần hủy của user trong ngày
+        if ($newStatus === 'dahuy') {
+            $cancelCount = Order::where('user_id', $order->user_id)
+                ->where('status', 'dahuy')
+                ->whereDate('updated_at', now()->toDateString())
+                ->count();
+
+            if ($cancelCount >= 5) {
+                return response()->json([
+                    'error' => 'User has reached the daily limit of 5 cancellations'
+                ], 400);
+            }
+        }
+
+        // Thực hiện cập nhật trạng thái và ghi chú
+        $order->update([
+            'status' => $newStatus,
+            'note' => $note,
+        ]);
+
+        return response()->json([
+            'message' => 'Order status updated successfully',
+            'order' => $order,
         ], 200);
     }
 }
