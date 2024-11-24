@@ -252,7 +252,17 @@ const ProductDetail = () => {
                   </div>
                   <p className="fs-15px">{product?.short_description}</p>
                   <Form form={form} onFinish={async (value) => {
+                    if (!userInfo) {
+                      // Nếu người dùng chưa đăng nhập, hiển thị thông báo hoặc redirect
+                      api.error({
+                        message: 'Chưa đăng nhập',
+                        description: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!',
+                        duration: 1,
+                      });
+                      return; // Dừng lại không thực hiện thêm vào giỏ hàng
+                    }
                     try {
+                      console.log(userInfo)
                       let { data } = await axios.post('/api/cart/add', {
                         user_id: userInfo.id,
                         product_id: product.id,
@@ -264,6 +274,7 @@ const ProductDetail = () => {
                       addToCartNotifi()
                       dispatch(setCart([...data]))
                     } catch (error) {
+                      console.log(error)
                       api.error({
                         message: 'Lỗi',
                         description: error.response.data.error,

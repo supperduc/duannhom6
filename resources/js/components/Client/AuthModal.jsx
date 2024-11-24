@@ -22,7 +22,7 @@ const AuthModal = ({ open, onClose }) => {
             if (data.status === 'success') {
                 localStorage.setItem('accessToken', data.token);
                 localStorage.setItem('user', JSON.stringify(data.user));
-                dispatch(login({ accessToken: data.token, user: JSON.stringify(data.user) }));
+                dispatch(login({ accessToken: data.token, user: data.user }));
                 api.success({ message: 'Success', description: data.message, placement: 'topRight' });
                 loginForm.resetFields();
                 register.resetFields();
