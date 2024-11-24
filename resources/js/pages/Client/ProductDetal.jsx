@@ -133,11 +133,12 @@ const ProductDetail = () => {
 
   const addToCartNotifi = () => {
     api.success({
-      message: 'Add Success!',
-      description: 'The product has been added to your cart!',
+      message: 'Thêm thành công!',
+      description: 'Sản phẩm đã được thêm vào giỏ hàng của bạn!',
       duration: 1,
     });
   };
+
   return (
     <>
       {contextHolder}
@@ -262,7 +263,6 @@ const ProductDetail = () => {
                       return; // Dừng lại không thực hiện thêm vào giỏ hàng
                     }
                     try {
-                      console.log(userInfo)
                       let { data } = await axios.post('/api/cart/add', {
                         user_id: userInfo.id,
                         product_id: product.id,
@@ -274,10 +274,9 @@ const ProductDetail = () => {
                       addToCartNotifi()
                       dispatch(setCart([...data]))
                     } catch (error) {
-                      console.log(error)
                       api.error({
                         message: 'Lỗi',
-                        description: error.response.data.error,
+                        description: 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
                         duration: 1
                       })
                     }
