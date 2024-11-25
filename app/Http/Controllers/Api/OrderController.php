@@ -7,6 +7,8 @@ use App\Models\Order;
 use App\Models\Cart;
 use App\Models\VariantProduct;
 use App\Models\OrderItem;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\OrderCreatedMail;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -190,6 +192,8 @@ class OrderController extends Controller
 
         // Xóa các mục trong bảng cart của người dùng sau khi đã chuyển vào order_items
         Cart::where('user_id', $request->user_id)->delete();
+        // Gửi email xác nhận đơn hàng
+         Mail::to($order->email)->send(new OrderCreatedMail($order));
 
         return response()->json([
             'order' => $order,

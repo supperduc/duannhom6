@@ -16,6 +16,7 @@ class Order extends Model
         'payment_method',
         'note',
         'address_id',
+        'email',
         'user_id',
         'discount_id',
         'order_price',
