@@ -25,7 +25,7 @@ const CheckOut = () => {
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [open, setOpen] = useState(false);
   const [addresses, setAddresses] = useState([]);
-  const [api, contextHolder] = notification.useNotification();
+  const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [defaultAddress, setDefaultAddress] = useState();
 
   const fetchAddress = async () => {
@@ -33,8 +33,12 @@ const CheckOut = () => {
       try {
         const { data } = await axios.get(`/api/address/${userInfo.id}`);
         setAddresses(data);
-        const newDefaultAddress = data.find(address => address.is_default === 1);
-        setDefaultAddress(newDefaultAddress);
+        if (data.message === "Không tìm thấy địa chỉ cho người dùng này") {
+          setOpen(true);
+        } else {
+          const newDefaultAddress = data.find(address => address.is_default === 1);
+          setDefaultAddress(newDefaultAddress);
+        }
       } catch (error) {
         console.log(error)
       }
@@ -50,6 +54,15 @@ const CheckOut = () => {
   };
 
   const handleCloseModal = () => {
+    if (!defaultAddress) {
+      api.error({
+        message: 'Vui lòng chọn địa chỉ nhận hàng',
+        description: 'Bạn chưa chọn địa chỉ nhận hàng. Vui lòng chọn một địa chỉ trước khi đóng modal.',
+        placement: 'topRight',
+        duration: 1
+      });
+      return;
+    }
     setOpen(false);
   };
 
@@ -64,6 +77,7 @@ const CheckOut = () => {
       })
       if (statusText === 'Created') {
         fetchAddress();
+        setOpen(false)
       }
     } catch (error) {
       api.error({
@@ -212,40 +226,42 @@ const CheckOut = () => {
                       </div>
                     </div>
                     <div className="d-flex align-items-center">
-                      <div className="d-flex align-items-center" style={{
-                        fontSize: '1rem',
-                        wordBreak: 'break-word'
-                      }}>
-                        {/* Name + Phone */}
-                        <div style={{
-                          fontWeight: 700,
-                          color: '#222'
+                      {addresses && addresses.length > 0 ? (
+                        <div className="d-flex align-items-center" style={{
+                          fontSize: '1rem',
+                          wordBreak: 'break-word'
                         }}>
-                          {`${defaultAddress?.recipient_name} (+84) ${defaultAddress?.phone_number}`}
+                          {/* Name + Phone */}
+                          <div style={{
+                            fontWeight: 700,
+                            color: '#222'
+                          }}>
+                            {`${defaultAddress?.recipient_name} (+84) ${defaultAddress?.phone_number}`}
+                          </div>
+                          {/* Name + Phone */}
+                          {/* Address */}
+                          <div style={{
+                            marginLeft: '20px',
+                            wordBreak: 'break-word',
+                            color: 'rgba(0,0,0,.8)'
+                          }}>
+                            {`${defaultAddress?.street_address}, ${defaultAddress?.district}, ${defaultAddress?.city}`}
+                          </div>
+                          {/* Address */}
+                          <div style={{
+                            border: '.5px solid',
+                            borderRadius: '1px',
+                            color: '#ee4d2d',
+                            flexShrink: 0,
+                            fontSize: '10px',
+                            marginLeft: '1.5em',
+                            padding: '2px 5px',
+                            textTransform: 'capitalize'
+                          }}>
+                            Mặc định
+                          </div>
                         </div>
-                        {/* Name + Phone */}
-                        {/* Address */}
-                        <div style={{
-                          marginLeft: '20px',
-                          wordBreak: 'break-word',
-                          color: 'rgba(0,0,0,.8)'
-                        }}>
-                          {`${defaultAddress?.street_address}, ${defaultAddress?.district}, ${defaultAddress?.city}`}
-                        </div>
-                        {/* Address */}
-                        <div style={{
-                          border: '.5px solid',
-                          borderRadius: '1px',
-                          color: '#ee4d2d',
-                          flexShrink: 0,
-                          fontSize: '10px',
-                          marginLeft: '1.5em',
-                          padding: '2px 5px',
-                          textTransform: 'capitalize'
-                        }}>
-                          Mặc định
-                        </div>
-                      </div>
+                      ) : ''}
                       <button
                         onClick={handleOpenModal}
                         style={{
@@ -263,6 +279,7 @@ const CheckOut = () => {
                         open={open}
                         onClose={handleCloseModal}
                         onSave={handleSaveAddress}
+                        forceDefault={addresses.length > 0 ? false : true}
                       />
                     </div>
                   </div>

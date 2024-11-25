@@ -4,10 +4,14 @@ import provincesData from '@/js/provinces.json';
 import { ConfigProvider } from 'antd';
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 
-const AddressModal = ({ open, onClose, onSave }) => {
+const AddressModal = ({ open, onClose, onSave, forceDefault }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const [options, setOptions] = useState([]);
+
+  useEffect(() => {
+    form.setFieldValue('is_default', forceDefault)
+  }, [forceDefault])
 
   useEffect(() => {
     const formattedOptions = provincesData.options.map(province => ({
@@ -25,7 +29,6 @@ const AddressModal = ({ open, onClose, onSave }) => {
       message: 'Thêm địa chỉ thành công!',
     });
     form.resetFields();
-    onClose();
   };
 
   return (
@@ -88,7 +91,7 @@ const AddressModal = ({ open, onClose, onSave }) => {
 
             <div className='d-flex justify-content-between align-items-center'>
               <Form.Item name='is_default' layout='horizontal' label="Đặt làm địa chỉ mặc định" valuePropName="checked">
-                <Switch />
+                <Switch disabled={forceDefault} />
               </Form.Item>
               <Form.Item>
                 <Button type="primary" htmlType="submit" >

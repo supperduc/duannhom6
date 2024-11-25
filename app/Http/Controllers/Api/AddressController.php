@@ -97,7 +97,7 @@ class AddressController extends Controller
         $addresses = Address::where('user_id', $user_id)->get();
 
         if ($addresses->isEmpty()) {
-            return response()->json(['message' => 'Không tìm thấy địa chỉ cho người dùng này'], 404);
+            return response()->json(['message' => 'Không tìm thấy địa chỉ cho người dùng này'], 200);
         }
 
         return response()->json($addresses, 200);
