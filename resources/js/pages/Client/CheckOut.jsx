@@ -13,7 +13,6 @@ const CheckOut = () => {
   const theme = useSelector(state => state.toggleMode.theme);
   const userInfo = useSelector(state => state.user.user);
   const userCart = useSelector(state => state.cart.userCart);
-  const [products, setProducts] = useState([]);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const [hasCalledOrderApi, setHasCalledOrderApi] = useState(false);
@@ -25,6 +24,26 @@ const CheckOut = () => {
   const paramOrderPrice = searchParams.get('order_price');
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [open, setOpen] = useState(false);
+  const [addresses, setAddresses] = useState([]);
+  const [api, contextHolder] = notification.useNotification();
+  const [defaultAddress, setDefaultAddress] = useState();
+
+  const fetchAddress = async () => {
+    if (userInfo) {
+      try {
+        const { data } = await axios.get(`/api/address/${userInfo.id}`);
+        setAddresses(data);
+        const newDefaultAddress = data.find(address => address.is_default === 1);
+        setDefaultAddress(newDefaultAddress);
+      } catch (error) {
+        console.log(error)
+      }
+    }
+  }
+
+  useEffect(() => {
+    fetchAddress();
+  }, [userInfo])
 
   const handleOpenModal = () => {
     setOpen(true);
@@ -34,9 +53,25 @@ const CheckOut = () => {
     setOpen(false);
   };
 
-  const handleSaveAddress = (newAddress) => {
-    // Xử lý lưu địa chỉ mới ở đây
-    console.log('Địa chỉ mới:', newAddress);
+  const handleSaveAddress = async (newAddress) => {
+    try {
+      let { statusText } = await axios.post(`/api/address`, {
+        ...newAddress,
+        user_id: userInfo.id,
+        city: newAddress.address[0],
+        district: newAddress.address[1],
+        is_default: newAddress.is_default ? 1 : 0
+      })
+      if (statusText === 'Created') {
+        fetchAddress();
+      }
+    } catch (error) {
+      api.error({
+        message: 'Có lỗi xảy ra',
+        description: 'Đã xảy ra lỗi khi thêm địa chỉ. Vui lòng thử lại.',
+        placement: 'topRight',
+      });
+    }
     // Bạn có thể cập nhật state hoặc gửi yêu cầu API tại đây
   };
 
@@ -58,18 +93,6 @@ const CheckOut = () => {
       })();
     }
   }, [isSuccess, hasCalledOrderApi]);
-
-
-  useEffect(() => {
-    (async () => {
-      try {
-        let { data } = await axios.get('/api/products');
-        setProducts(data);
-      } catch (error) {
-        console.log(error);
-      }
-    })();
-  }, []);
 
   const handlePayment = async (values) => {
     try {
@@ -109,6 +132,7 @@ const CheckOut = () => {
 
   return (
     <div>
+      {contextHolder}
       {orderSuccess ? (
         <Result
           status="success"
@@ -197,13 +221,16 @@ const CheckOut = () => {
                           fontWeight: 700,
                           color: '#222'
                         }}>
+                          {`${defaultAddress?.recipient_name} (+84) ${defaultAddress?.phone_number}`}
                         </div>
                         {/* Name + Phone */}
                         {/* Address */}
                         <div style={{
                           marginLeft: '20px',
-                          wordBreak: 'break-word'
+                          wordBreak: 'break-word',
+                          color: 'rgba(0,0,0,.8)'
                         }}>
+                          {`${defaultAddress?.street_address}, ${defaultAddress?.district}, ${defaultAddress?.city}`}
                         </div>
                         {/* Address */}
                         <div style={{

@@ -17,7 +17,7 @@ class Address extends Model
         'recipient_name',
         'phone_number',
         'street_address',
-        'ward',
+        // 'ward',
         'district',
         'city',
         'is_default',

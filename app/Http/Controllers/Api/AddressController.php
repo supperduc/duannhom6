@@ -25,7 +25,7 @@ class AddressController extends Controller
             'recipient_name' => 'required|string|max:255',
             'phone_number' => 'required|string|max:15',
             'street_address' => 'required|string|max:255',
-            'ward' => 'required|string|max:255',
+            // 'ward' => 'required|string|max:255',
             'district' => 'required|string|max:255',
             'city' => 'required|string|max:255',
             'is_default' => 'sometimes|boolean',
@@ -35,11 +35,19 @@ class AddressController extends Controller
             return response()->json($validator->errors(), 400);
         }
 
-        $address = Address::create($request->all());
+        // Nếu is_default là 1, cập nhật tất cả địa chỉ của user_id để đặt is_default thành 0
+        if ($request->is_default == 1) {
+            Address::where('user_id', $request->user_id)->update(['is_default' => 0]);
+        }
 
-        return response()->json($address, 201);
+        // Tạo địa chỉ mới
+        Address::create($request->all());
+
+        // Lấy tất cả địa chỉ của user_id
+        $addresses = Address::where('user_id', $request->user_id)->get();
+
+        return response()->json($addresses, 201);
     }
-
     // Lấy chi tiết địa chỉ
 
 
@@ -56,7 +64,7 @@ class AddressController extends Controller
             'recipient_name' => 'sometimes|required|string|max:255',
             'phone_number' => 'sometimes|required|string|max:15',
             'street_address' => 'sometimes|required|string|max:255',
-            'ward' => 'sometimes|required|string|max:255',
+            // 'ward' => 'sometimes|required|string|max:255',
             'district' => 'sometimes|required|string|max:255',
             'city' => 'sometimes|required|string|max:255',
             'is_default' => 'sometimes|boolean',
