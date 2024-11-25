@@ -2,6 +2,7 @@ import { setCart } from '@/js/redux/cart';
 import { notification, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import Slider from 'react-slick';
@@ -9,6 +10,7 @@ import Slider from 'react-slick';
 const HomePage = () => {
   const nav = useNavigate();
   const dispatch = useDispatch();
+  const userInfo = useSelector(state => state.user.user)
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [products, setProducts] = useState(undefined);
   const [loading, setLoading] = useState(true);
@@ -364,7 +366,7 @@ const HomePage = () => {
                                 onClick={async () => {
                                   try {
                                     let { data } = await axios.post('/api/cart/add', {
-                                      user_id: 13,
+                                      user_id: userInfo.id,
                                       product_id: item.id,
                                       quantity: 1,
                                       price: item.price,
@@ -460,7 +462,7 @@ const HomePage = () => {
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: item.id,
                                     quantity: 1,
                                     price: item.price,

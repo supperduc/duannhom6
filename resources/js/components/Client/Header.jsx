@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { setCart } from '@/js/redux/cart';
+import { clearCart, setCart } from '@/js/redux/cart';
 import { toggleMode } from '@/js/redux/toggleTheme';
-import { ConfigProvider, InputNumber, notification } from 'antd';
+import { logout } from '@/js/redux/user';
+import { ConfigProvider, Dropdown, InputNumber, notification, Popconfirm } from 'antd';
 import axios from 'axios';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AuthModal from './AuthModal';
@@ -10,20 +11,70 @@ import AuthModal from './AuthModal';
 const Header = React.memo(() => {
     const nav = useNavigate();
     const theme = useSelector(state => state.toggleMode.theme);
+    const userInfo = useSelector(state => state.user.user);
     const cart = useSelector(state => state.cart.userCart);
+    const accessToken = useSelector(state => state.user.accessToken);
     const dispatch = useDispatch();
     const [products, setProducts] = useState();
     const [open, setOpen] = useState(false);
 
+    const items = useMemo(() => [
+        {
+            key: '1',
+            label: (
+                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer' }}>
+                    Tài khoản của tôi
+                </span>
+            ),
+        },
+        {
+            key: '2',
+            label: (
+                <span onClick={() => nav('/my-orders')} style={{ cursor: 'pointer' }}>
+                    Đơn mua
+                </span>
+            ),
+        },
+        {
+            key: '3',
+            danger: true,
+            label: (
+                <Popconfirm
+                    title="Xác nhận đăng xuất"
+                    description="Bạn có chắc chắn muốn đăng xuất?"
+                    onConfirm={(e) => {
+                        e.stopPropagation()
+                        dispatch(logout())
+                        dispatch(clearCart())
+                        localStorage.removeItem('accessToken');
+                        localStorage.removeItem('user');
+                        setOpen(false);
+                        notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                    }}
+                    onCancel={() => {
+                        // Không làm gì khi người dùng chọn hủy
+                    }}
+                    okText="Đồng ý"
+                    cancelText="Hủy"
+                >
+                    <span style={{ cursor: 'pointer', width: '100%' }}>
+                        Đăng xuất
+                    </span>
+                </Popconfirm>
+            ),
+        },
+    ], [nav]);
+
     const fetchProducts = async () => {
         try {
             const productIds = cart?.map(item => item.product_id);
-            let { data } = await axios.post('/api/products/bulk', { ids: productIds });
+            const { data } = await axios.post('/api/products/bulk', { ids: productIds });
             setProducts(data);
         } catch (error) {
             console.log(error);
         }
     };
+
 
     useEffect(() => {
         fetchProducts();
@@ -52,16 +103,36 @@ const Header = React.memo(() => {
                                 </ul>
                             </div>
                             <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
-                                <img className="light-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
-                                <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
+                                <img className="light-mode-img" src="/images/logo/logo-light.png" width={200} height={50} alt="Glowing - Bootstrap 5 HTML Templates" style={{
+                                    objectFit: 'cover'
+                                }} />
+                                <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={23} alt="Glowing - Bootstrap 5 HTML Templates" />
                             </span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">
-                                    <span className="lh-1 color-inherit text-decoration-none" role='button' onClick={() => setOpen(true)}>
-                                        <svg className="icon icon-user-light">
-                                            <use xlinkHref="#icon-user-light" />
-                                        </svg>
-                                    </span>
+                                    <Dropdown
+                                        menu={{
+                                            items,
+                                        }}
+                                        placement='bottom'
+                                        arrow={{
+                                            pointAtCenter: true
+                                        }}
+                                        disabled={!accessToken}
+                                    >
+                                        <span
+                                            className="lh-1 color-inherit text-decoration-none"
+                                            role='button'
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpen(true)
+                                            }}
+                                        >
+                                            <svg className="icon icon-user-light">
+                                                <use xlinkHref="#icon-user-light" />
+                                            </svg>
+                                        </span>
+                                    </Dropdown>
                                 </div>
                                 <div className="px-5 d-none d-xl-inline-block">
                                     <a className="position-relative lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shopping Cart" aria-expanded="false">
@@ -79,7 +150,7 @@ const Header = React.memo(() => {
                                     </a>
                                     <ul className="dropdown-menu dropdown-menu-end fs-14px" data-bs-popper="static">
                                         <li>
-                                            <button onClick={() => dispatch(toggleMode('light'))} type="button" className="dropdown-item d-flex align-items-center active" data-bs-theme-value="light" aria-pressed="true">
+                                            <button onClick={() => dispatch(toggleMode('light'))} type="button" className="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="true">
                                                 <svg className="bi me-4 opacity-50 theme-icon">
                                                     <use href="#sun-fill" />
                                                 </svg>
@@ -108,7 +179,11 @@ const Header = React.memo(() => {
                 </div>
             </header>
 
-            <AuthModal open={open} onClose={() => setOpen(false)} />
+            {accessToken ? (
+                ''
+            ) : (
+                <AuthModal open={open} onClose={() => setOpen(false)} /> // render AuthModal when accessToken does not exist
+            )}
 
             <div id="shoppingCart" data-bs-scroll="false" className="offcanvas offcanvas-end">
                 <div className="offcanvas-header fs-4">
@@ -181,7 +256,7 @@ const Header = React.memo(() => {
                                                                     if (variant) {
                                                                         if (value <= variant.stock) {
                                                                             let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
-                                                                                user_id: 13,
+                                                                                user_id: userInfo.id,
                                                                                 product_id: product.id,
                                                                                 quantity: value,
                                                                                 price: Number(product.price) + Number(variant.sale_price),

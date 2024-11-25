@@ -3,32 +3,34 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
 
+
 class VoucherController extends Controller
 {
-
-    protected function generateRandomCode()
+    //random
+    protected function generateRandomVoucher($length = 8)
     {
         $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
         $charactersLength = strlen($characters);
-        $randomString = 'VOUC-';
+        $randomString = 'VOU-';
         for ($i = 0; $i < 3; $i++) {
             $randomString .= $characters[rand(0, $charactersLength - 1)];
         }
         return $randomString;
     }
-
+    //create-voucher
     public function createVoucher(Request $request)
     {
         // Tạo mã giảm giá ngẫu nhiên
-        $discount_code = $this->generateRandomCode();
+        $discount_code = $this->generateRandomVoucher();
 
         // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
         $data = [
-            'percent' => $request->input('percent'),
+            // 'percent' => $request->input('percent'),
             'condition' => $request->input('condition'),
             'status' => $request->input('status'),
             'start_date' => $request->input('start_date'),
@@ -38,77 +40,130 @@ class VoucherController extends Controller
             'user_ids' => $request->input('user_ids'),
             'discount_code' => $discount_code,
             'created_at' => $request->input('created_at'),
-            'updated_at' => $request->input('updated_at')
+            'updated_at' => $request->input('updated_at'),
+            'type' => $request->input('type'),
+            'fixed' => $request->input('fixed'),
+            'value' => $request->input('value'),
         ];
 
         // Thêm dữ liệu vào bảng vouchers
         $voucher = Voucher::create($data);
 
-        return response()->json($voucher, 200);
+        return response()->json($voucher,200);
     }
 
-    //     create ngắn gọn
-    //     public function createVoucher(Request $request)
-    // {
-    //     // Lấy tất cả các giá trị từ request trừ discount_code
-    //     $data = $request->except('discount_code');
+//     create ngắn gọn
+//     public function createVoucher(Request $request)
+// {
+//     // Lấy tất cả các giá trị từ request trừ discount_code
+//     $data = $request->except('discount_code');
 
-    //     // Tạo mã giảm giá ngẫu nhiên
-    //     $discount_code = $this->generateRandomVoucher();
+//     // Tạo mã giảm giá ngẫu nhiên
+//     $discount_code = $this->generateRandomVoucher();
 
-    //     // Thêm mã giảm giá vào mảng dữ liệu
-    //     $data['discount_code'] = $discount_code;
+//     // Thêm mã giảm giá vào mảng dữ liệu
+//     $data['discount_code'] = $discount_code;
 
-    //     // Tạo đối tượng Voucher
-    //     $voucher = Voucher::create($data);
+//     // Tạo đối tượng Voucher
+//     $voucher = Voucher::create($data);
 
-    //     return response()->json($voucher);
-    // }
+//     return response()->json($voucher);
+// }
 
 
     //list-voucher
     public function listVoucher(Request $request)
     {
-        $query = Voucher::with('products', 'users');
 
-        if ($request->has('key')) {
-            $searchKey = $request->input('key');
-            $query->where(function ($q) use ($searchKey) {
-                $q->where('discount_code', 'LIKE', '%' . $searchKey . '%')
-                    ->orWhere('percent', 'LIKE', '%' . $searchKey . '%')
-                    ->orWhere('condition', 'LIKE', '%' . $searchKey . '%')
-                    ->orWhere('limit', 'LIKE', '%' . $searchKey . '%');
-            });
+        $query = Voucher::with('products','users');
+        // Áp dụng các bộ lọc
+        $filters =
+        [
+            'discount_code' => 'LIKE',
+            // 'percent' => 'LIKE',
+            'status' => 'LIKE',
+            'limit' => 'LIKE',
+            'product_ids' => 'LIKE',
+            'user_ids' => 'LIKE',
+            'condition' => '=',
+            'type' => 'LIKE',
+            'fixed' => '=',
+            'value' => '=',
+        ];
+        foreach ($filters as $key => $operator) {
+            if ($request->has($key)) {
+                $query->where($key, $operator, '%' . $request->$key . '%');
+            }
         }
+        // //lọc theo discount_code
+        // if ($request->has('discount_code')) {
+        //     $query->where('discount_code', 'LIKE', '%' . $request->discount_code . '%');
+        // }
+        // //lọc theo percent
+        // if ($request->has('percent')) {
+        //     $query->where('percent', 'LIKE', '%' . $request->percent . '%');
+        // }
+        //lọc theo status
+        // if ($request->has('status')) {
+        //     $query->where('status', $request->status );
+        // }
+        // //lọc theo start_date
+        // if ($request->has('start_date')) {
+        //     $query->where('start_date','LIKE','%' . $request->start_date . '%');
+        // }
+        // //lọc theo end_date
+        // if ($request->has('end_date')) {
+        //     $query->where('end_date','LIKE','%' . $request->end_date . '%' );
+        // }
 
+        //lọc theo limit
+        // if ($request->has('limit')) {
+        //     $query->where('limit', 'LIKE', '%' . $request->limit . '%');
+        // }
+        // //lọc theo product_ids
+        // if ($request->has('product_ids')) {
+        //     $query->where('product_ids', 'LIKE', '%' . $request->product_ids . '%');
+        // }
+        // if ($request->has('product_ids')) {
+        //     $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
+        //     $query->where('product_ids', $productIds);
+        //  }
+        // if ($request->has('product_ids')) {
+        //     $productIds = explode(',', $request->product_ids); // Chuyển đổi chuỗi thành mảng
+        //     dd($productIds); // Kiểm tra giá trị của productIds
+        //     $query->whereJsonContains('product_ids', $productIds); }
+
+        //lọc theo user_ids
+        // if ($request->has('user_ids')) {
+        //     $query->where('user_ids', 'LIKE', '%' . $request->user_ids . '%');
+        // }
+        // if ($request->has('user_ids')) {
+        //     $userIds = explode(',', $request->user_ids); // Chuyển đổi chuỗi thành mảng
+        //     $query->where('user_ids', $userIds);
+        // }
+        // Lọc theo start_date
         if ($request->has('start_from') && $request->has('start_to')) {
             $query->whereBetween('start_date', [$request->start_from, $request->start_to]);
         }
-
+        // Lọc theo end_date
         if ($request->has('end_from') && $request->has('end_to')) {
             $query->whereBetween('end_date', [$request->end_from, $request->end_to]);
         }
-
-        if ($request->has('status') && $request->input('status') !== null) {
-            if ($request->input('status') !== '') {
-                $query->where('status', $request->input('status'));
-            }
-        }
-
+        //phân trang
         if ($request->has('page') && $request->page > 0) {
             $listVoucher = $query->paginate(12);
         } else {
             $listVoucher = $query->get();
         }
 
-        return response()->json($listVoucher, 200);
+        return response()->json($listVoucher,200);
     }
 
     //show-voucher
     public function show($id)
     {
         $voucher = Voucher::findOrFail($id);
-        return response()->json($voucher, 200);
+        return response()->json($voucher,200);
     }
     //update-voucher
 
@@ -117,16 +172,19 @@ class VoucherController extends Controller
         $voucher = Voucher::findOrFail($id);
         $voucher->update($request->all());
 
-        return response()->json($voucher, 200);
+        return response()->json($voucher,200);
     }
 
     //delete-voucher
-    public function delete($id)
+    public function delete($id, Request $request)
     {
-        $voucher = Voucher::findOrFail($id);
+        $voucher = Voucher::find($id);
+        if (!$voucher) {
+            return response()->json(['message' => 'Voucher not found'], 404);
+        }
         $voucher->delete();
 
-        return response()->json($voucher, 200);
+        return response()->json($voucher,200);
     }
     //danh sách các voucher mà một người dùng sở hữu khi họ mua sản phẩm và nhập voucher
     public function getUserVouchers()
@@ -137,7 +195,7 @@ class VoucherController extends Controller
         $vouchers = Voucher::whereHas('users', function ($query) use ($user_id) {
             $query->where('user_id', $user_id);
         })->get();
-        return response()->json($vouchers, 200);
+        return response()->json($vouchers,200);
     }
     //apply-voucher
     // public function applyVoucher(Request $request, $productId)
@@ -158,5 +216,65 @@ class VoucherController extends Controller
     //     $product->save();
     //     return response()->json($product);
     // }
+
+    // Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
+    public function getTrashedVoucher()
+    {
+        // Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
+        $trashedVoucher = Voucher::onlyTrashed()->get();
+        return response()->json($trashedVoucher);
+    }
+
+    //áp mã voucher
+        public function applyVoucher(Request $request)
+    {
+        // Tìm voucher bằng mã discount_code từ request
+        $voucher = Voucher::where('discount_code', $request->input('discount_code'))->first();
+
+        // Nếu không tìm thấy voucher, trả về phản hồi 404
+        if (!$voucher) {
+            return response()->json(['message' => 'Voucher not found'], 404);
+        }
+
+        // Cập nhật trạng thái của voucher
+        $voucher->updateStatus();
+
+        // Nếu voucher đã hết hạn, trả về phản hồi 400
+        if ($voucher->status === 'deactive') {
+            return response()->json(['message' => 'Voucher is deactive'], 400);
+        }
+
+        // Lấy tổng số tiền của đơn hàng từ request
+        $orderTotal = $request->input('order_price');
+
+        // Tính toán số tiền giảm giá bằng phương thức applyDiscount
+        $discount = $voucher->applyDiscount($orderTotal);
+
+        // Nếu không thể áp dụng voucher (giảm giá bằng 0), trả về phản hồi 400
+        if ($discount === 0) {
+            return response()->json(['message' => 'Voucher cannot be applied to this order'], 400);
+        }
+
+        // Giảm giới hạn sử dụng của voucher đi 1
+        $voucher->limit -= 1;
+
+        // Lấy ID của người dùng từ request
+        $userId = $request->input('user_id');
+
+        // Xóa user_id khỏi danh sách user_ids để user chỉ sử dụng mã đó 1 lần
+        $voucher->user_ids = array_filter(
+            $voucher->user_ids, function($id) use ($userId) {
+                return $id !== $userId;
+            });
+
+        // Cập nhật trạng thái của voucher sau khi giảm limit
+        $voucher->updateStatus();
+
+        // Lưu lại voucher
+        $voucher->save();
+
+        // Trả về phản hồi thành công với số tiền giảm giá
+        return response()->json($discount , 200);
+    }
 
 }

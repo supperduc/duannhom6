@@ -10,6 +10,7 @@ function Cart() {
   const nav = useNavigate()
   const dispatch = useDispatch()
   const cart = useSelector(state => state.cart.userCart);
+  const userInfo = useSelector(state => state.user.user);
   const [products, setProducts] = useState(undefined);
   const [voucher, setVoucher] = useState()
   const [voucherCode, setVoucherCode] = useState();
@@ -143,7 +144,7 @@ function Cart() {
                               onChange={async (value) => {
                                 try {
                                   let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: product?.id,
                                     quantity: 1,
                                     price: Number(product?.price) + Number(product?.variants?.find(variant =>
@@ -176,7 +177,7 @@ function Cart() {
                               onChange={async (value) => {
                                 try {
                                   let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: product?.id,
                                     quantity: 1,
                                     price: Number(product?.price) + Number(product?.variants?.find(variant =>
@@ -208,7 +209,7 @@ function Cart() {
                                 }
                                 try {
                                   let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: product?.id,
                                     quantity: value,
                                     price: item?.price,
