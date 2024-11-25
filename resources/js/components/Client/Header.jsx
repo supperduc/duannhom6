@@ -48,7 +48,8 @@ const Header = React.memo(() => {
                         dispatch(clearCart())
                         localStorage.removeItem('accessToken');
                         localStorage.removeItem('user');
-                        // Không cần điều hướng đến trang đăng xuất
+                        setOpen(false);
+                        notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
                     }}
                     onCancel={() => {
                         // Không làm gì khi người dùng chọn hủy

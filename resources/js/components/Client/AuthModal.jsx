@@ -23,10 +23,10 @@ const AuthModal = ({ open, onClose }) => {
                 localStorage.setItem('accessToken', data.token);
                 localStorage.setItem('user', JSON.stringify(data.user));
                 dispatch(login({ accessToken: data.token, user: data.user }));
-                api.success({ message: 'Success', description: data.message, placement: 'topRight' });
                 loginForm.resetFields();
                 register.resetFields();
                 onClose();
+                notification.success({ message: 'Success', description: "Đăng nhập thành công!", placement: 'topRight', duration: 1 });
             } else {
                 api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng nhập!', placement: 'topRight' });
             }
