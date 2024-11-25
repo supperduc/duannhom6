@@ -14,21 +14,25 @@ class VerifyEmail extends Mailable
     use Queueable, SerializesModels;
 
     public $verificationUrl;
+    public $resend;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($verificationUrl)
+    public function __construct($verificationUrl, $resend = false)
     {
         $this->verificationUrl = $verificationUrl;
+        $this->resend = $resend;
     }
 
     public function build()
     {
-        return $this->markdown('emails.verify-email')
+        // Chọn view để hiển thị là mail xác thực khi đăg ký hay gửi lại mail xác thực
+        $viewName = $this->resend ? 'emails.reset-verify-email' : 'emails.verify-email';
+        return $this->markdown($viewName)
             ->subject('Xác thực email của bạn')
             ->with([
-                'verificationUrl' => $this->verificationUrl,
+                'url' => $this->verificationUrl,
             ]);
     }
 
@@ -48,7 +52,7 @@ class VerifyEmail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.reset-verify-email',
         );
     }
 
