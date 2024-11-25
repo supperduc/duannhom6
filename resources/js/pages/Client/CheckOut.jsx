@@ -1,10 +1,10 @@
-import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import { clearCart } from '@/js/redux/cart';
-import { Button, Form, Input, notification, Radio, Result } from 'antd';
+import { Button, notification, Result } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
+import AddressModal from './AddressModal';
 
 const CheckOut = () => {
   const nav = useNavigate()
@@ -24,7 +24,21 @@ const CheckOut = () => {
   const paramAddress = searchParams.get('address');
   const paramOrderPrice = searchParams.get('order_price');
   const [paymentMethod, setPaymentMethod] = useState('cod');
+  const [open, setOpen] = useState(false);
 
+  const handleOpenModal = () => {
+    setOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setOpen(false);
+  };
+
+  const handleSaveAddress = (newAddress) => {
+    // Xử lý lưu địa chỉ mới ở đây
+    console.log('Địa chỉ mới:', newAddress);
+    // Bạn có thể cập nhật state hoặc gửi yêu cầu API tại đây
+  };
 
   useEffect(() => {
     if (isSuccess === 'done' && !hasCalledOrderApi) { // Kiểm tra biến trạng thái
@@ -205,17 +219,24 @@ const CheckOut = () => {
                           Mặc định
                         </div>
                       </div>
-                      <button style={{
-                        color: '#4080ee',
-                        cursor: 'pointer',
-                        textTransform: 'capitalize',
-                        background: 'none',
-                        border: 'none',
-                        display: 'block',
-                        margin: '0 0 0 2.5rem',
-                        padding: 0,
-                        textAlign: 'center'
-                      }}>Thay đổi</button>
+                      <button
+                        onClick={handleOpenModal}
+                        style={{
+                          color: '#4080ee',
+                          cursor: 'pointer',
+                          textTransform: 'capitalize',
+                          background: 'none',
+                          border: 'none',
+                          display: 'block',
+                          margin: '0 0 0 2.5rem',
+                          padding: 0,
+                          textAlign: 'center'
+                        }}>Thay đổi</button>
+                      <AddressModal
+                        open={open}
+                        onClose={handleCloseModal}
+                        onSave={handleSaveAddress}
+                      />
                     </div>
                   </div>
                 </div>
