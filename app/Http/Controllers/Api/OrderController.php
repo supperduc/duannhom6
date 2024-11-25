@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Cart;
+use App\Models\User;
 use App\Models\VariantProduct;
 use App\Models\OrderItem;
 use Illuminate\Support\Facades\Mail;
@@ -36,7 +37,7 @@ class OrderController extends Controller
 
         // Lấy danh sách các đơn hàng kèm theo order_items
         $orders = $query->with(['orderItems.product'])->get();
-    
+
         return response()->json($orders, 200);
     }
 
@@ -136,7 +137,7 @@ class OrderController extends Controller
             // 'name' => $request->name,
             // 'phone' => $request->phone,
             'address_id' => $request->address_id,
-            'email' => $request->email,
+            // 'email' => $request->email,
             'user_id' => $request->user_id,
             'status' => 'donhangdadat',  // Trạng thái mặc định khi tạo mới
             'order_code' => 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
@@ -148,6 +149,12 @@ class OrderController extends Controller
 
         // Lấy tất cả các mục từ giỏ hàng của người dùng
         $cartItems = Cart::where('user_id', $request->user_id)->get();
+
+        // Lấy email từ bảng `users` dựa vào `user_id`
+        $user = User::find($order->user_id);
+        if (!$user || !$user->email) {
+            return response()->json(['error' => 'User email not found'], 404);
+        }
 
         // Tính tổng giá trị đơn hàng
         $orderPrice = $cartItems->sum('total_price');
@@ -192,8 +199,8 @@ class OrderController extends Controller
 
         // Xóa các mục trong bảng cart của người dùng sau khi đã chuyển vào order_items
         Cart::where('user_id', $request->user_id)->delete();
-        // Gửi email xác nhận đơn hàng
-         Mail::to($order->email)->send(new OrderCreatedMail($order));
+        // Gửi email sử dụng email từ bảng `users`
+        Mail::to($user->email)->send(new OrderCreatedMail($order));
 
         return response()->json([
             'order' => $order,
