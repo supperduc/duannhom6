@@ -121,8 +121,16 @@ class AuthController extends Controller
         // Kiểm tra thông tin đăng nhập
         $user = User::where('email', $request->email)->first();
 
+        // Kiểm tra nếu email không tồn tại
+        if (!$user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Tài khoản không tồn tại, vui lòng đăng ký',
+            ], 404); // 404 Not Found
+        }
+
         // Kiểm tra nếu password sai thì báo lỗi
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (!Hash::check($request->password, $user->password)) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Lỗi. Thông tin không chính xác',
