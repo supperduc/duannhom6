@@ -14,9 +14,8 @@ class Order extends Model
         'order_code',
         'status',
         'payment_method',
-        'name',
-        'phone',
-        'address',
+        'note',
+        'address_id',
         'user_id',
         'discount_id',
         'order_price',
@@ -25,6 +24,10 @@ class Order extends Model
     // Định nghĩa quan hệ một-nhiều với OrderItem
     public function orderItem()
     {
-        return $this->hasMany(OrderItem::class, 'order_id');
+        return $this->hasMany(OrderItem::class, 'order_id','id');
     }
+    public function orderItems()
+{
+    return $this->hasMany(OrderItem::class, 'order_id', 'id');
+}
 }

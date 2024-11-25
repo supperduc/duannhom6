@@ -38518,3 +38518,15 @@ ul.single-product-meta li span:first-child {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+.shopee-tick::before {
+  border: .9375rem solid transparent;
+  border-bottom-width: 0.9375rem;
+  border-bottom-style: solid;
+  border-bottom-color: transparent;
+  border-bottom: .9375rem solid var(--brand-primary-color, #ee4d2d);
+  bottom: 0;
+  content: "";
+  position: absolute;
+  right: -.9375rem;
+}

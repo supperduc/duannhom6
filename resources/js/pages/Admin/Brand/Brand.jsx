@@ -3,6 +3,8 @@ import { PlusOutlined } from "@ant-design/icons";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
+import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 
 function Brands() {
   const theme = useSelector((state) => state.toggleMode.theme);
@@ -117,123 +119,131 @@ function Brands() {
 
   return (
     <>
-      <Modal
-        title={`${isEdit ? "Edit" : "Add"} Brand`}
-        open={open}
-        footer={[
-          <Button
-            key="cancel"
-            onClick={() => {
-              setIsEdit(undefined);
-              setOpen(false);
-              form.resetFields();
-              setFileList([]);
-            }}
-          >
-            Cancel
-          </Button>,
-          <Button
-            key="submit"
-            type="primary"
-            loading={confirmLoading}
-            onClick={() => form.submit()}
-          >
-            Save
-          </Button>,
-        ]}
-        onCancel={() => {
-          setIsEdit(undefined);
-          setOpen(false);
-          form.resetFields();
-          setFileList([]);
-        }}
-      >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={async (values) => {
-            setConfirmLoading(true);
+      <style>
+        {`
+          .ant-pagination-item-link {
+            color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+          }
+        `}
+      </style>
+      <ConfigFormAdmin>
+        <Modal
+          title={`${isEdit ? "Edit" : "Add"} Brand`}
+          open={open}
+          footer={[
+            <Button
+              key="cancel"
+              onClick={() => {
+                setIsEdit(undefined);
+                setOpen(false);
+                form.resetFields();
+                setFileList([]);
+              }}
+            >
+              Cancel
+            </Button>,
+            <Button
+              key="submit"
+              type="primary"
+              loading={confirmLoading}
+              onClick={() => form.submit()}
+            >
+              Save
+            </Button>,
+          ]}
+          onCancel={() => {
+            setIsEdit(undefined);
+            setOpen(false);
+            form.resetFields();
+            setFileList([]);
+          }}
+        >
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={async (values) => {
+              setConfirmLoading(true);
 
-            try {
-              const formData = new FormData();
-              formData.append("name", values.name);
+              try {
+                const formData = new FormData();
+                formData.append("name", values.name);
 
-              if (!isEdit && fileList.length === 0) {
-                message.error("Image is required");
-                return;
-              }
-
-              if (imageChanged && fileList.length > 0 && fileList[0].originFileObj) {
-                formData.append("image", fileList[0].originFileObj);
-              } else if (!imageChanged && isEdit) {
-                const existingImage = brands.find((brand) => brand.id === isEdit)?.image;
-                if (existingImage) {
-                  formData.append("image", existingImage);
-                } else {
+                if (!isEdit && fileList.length === 0) {
                   message.error("Image is required");
                   return;
                 }
-              }
 
-              if (isEdit) {
-                await axios.post(`/api/brands/${isEdit}`, formData, {
-                  headers: { "Content-Type": "multipart/form-data" },
-                });
-              } else {
-                await axios.post("/api/brands", formData, {
-                  headers: { "Content-Type": "multipart/form-data" },
-                });
-              }
+                if (imageChanged && fileList.length > 0 && fileList[0].originFileObj) {
+                  formData.append("image", fileList[0].originFileObj);
+                } else if (!imageChanged && isEdit) {
+                  const existingImage = brands.find((brand) => brand.id === isEdit)?.image;
+                  if (existingImage) {
+                    formData.append("image", existingImage);
+                  } else {
+                    message.error("Image is required");
+                    return;
+                  }
+                }
 
-              fetchBrands();
-              setOpen(false);
-              form.resetFields();
-              setFileList([]);
-              setImageChanged(false);
-            } catch (error) {
-              console.error("Error saving brand:", error.response?.data || error.message);
-            } finally {
-              setConfirmLoading(false);
-            }
-          }}
-        >
-          <Row gutter={[24, 24]}>
-            <Col xs={24} md={12}>
-              <Form.Item
-                name="name"
-                label="Name"
-                rules={[{ required: true, message: "Please enter brand name!" }]}>
-                <Input size="large" placeholder="Enter brand name" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} md={12}>
-              <Form.Item
-                name="image"
-                label="Upload Logo"
-                valuePropName="file"
-                getValueFromEvent={(e) => e.file}
-              >
-                <Upload
-                  name="logo"
-                  listType="picture-card"
-                  fileList={fileList}
-                  onChange={handleUploadChange}
-                  beforeUpload={() => false}
-                  onRemove={handleRemoveImage}
+                if (isEdit) {
+                  await axios.post(`/api/brands/${isEdit}`, formData, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  });
+                } else {
+                  await axios.post("/api/brands", formData, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  });
+                }
+
+                fetchBrands();
+                setOpen(false);
+                form.resetFields();
+                setFileList([]);
+                setImageChanged(false);
+              } catch (error) {
+                console.error("Error saving brand:", error.response?.data || error.message);
+              } finally {
+                setConfirmLoading(false);
+              }
+            }}
+          >
+            <Row gutter={[24, 24]}>
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="name"
+                  label="Name"
+                  rules={[{ required: true, message: "Please enter brand name!" }]}>
+                  <Input size="large" placeholder="Enter brand name" />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="image"
+                  label="Upload Logo"
+                  valuePropName="file"
+                  getValueFromEvent={(e) => e.file}
                 >
-                  {fileList.length === 0 && (
-                    <div>
-                      <PlusOutlined />
-                      <div style={{ marginTop: 8 }}>Upload</div>
-                    </div>
-                  )}
-                </Upload>
-              </Form.Item>
-            </Col>
-          </Row>
-        </Form>
-      </Modal>
-
+                  <Upload
+                    name="logo"
+                    listType="picture-card"
+                    fileList={fileList}
+                    onChange={handleUploadChange}
+                    beforeUpload={() => false}
+                    onRemove={handleRemoveImage}
+                  >
+                    {fileList.length === 0 && (
+                      <div>
+                        <PlusOutlined />
+                        <div style={{ marginTop: 8 }}>Upload</div>
+                      </div>
+                    )}
+                  </Upload>
+                </Form.Item>
+              </Col>
+            </Row>
+          </Form>
+        </Modal>
+      </ConfigFormAdmin>
       <div className="row mb-9 align-items-center justify-content-between">
         <div className="col-md-6 mb-8 mb-md-0">
           <h2 className="fs-4 mb-0">List Category</h2>
@@ -255,18 +265,25 @@ function Brands() {
       </div>
       <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
         <div className="d-flex w-30">
-          <Input
-            size="large"
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name"
-          />
+          <ConfigFormAdmin>
+            <Input
+              size="large"
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name"
+            />
+          </ConfigFormAdmin>
         </div>
-        <Table
-          columns={columns}
-          dataSource={brands}
-          loading={loading}
-          rowKey="id"
-        />
+        <div className="card-body px-0 pt-7 pb-0">
+          <ConfigTableAdmin>
+            <Table
+              className={theme === 'dark' ? 'custom-table-dark' : ''}
+              columns={columns}
+              dataSource={brands}
+              loading={loading}
+              rowKey="id"
+            />
+          </ConfigTableAdmin>
+        </div>
       </div>
     </>
   );

@@ -32,6 +32,7 @@ function ListVoucher() {
     const fetchVoucher = async (search) => {
         try {
             let { data } = await axios.get(`/api/vouchers?key=${search.key}&status=${search.status}`);
+            console.log(data)
             setVouchers(data);
             setLoading(false)
         } catch (error) {

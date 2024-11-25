@@ -29,7 +29,7 @@ class VerifyEmail extends Mailable
     {
         // Chọn view để hiển thị là mail xác thực khi đăg ký hay gửi lại mail xác thực
         $viewName = $this->resend ? 'emails.reset-verify-email' : 'emails.verify-email';
-        return $this->markdown($viewName)
+        return $this->view($viewName)
             ->subject('Xác thực email của bạn')
             ->with([
                 'url' => $this->verificationUrl,

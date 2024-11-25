@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use App\Mail\VerifyEmail;
+use Illuminate\Support\Facades\URL;
 
 
 class AuthController extends Controller
@@ -77,8 +79,15 @@ class AuthController extends Controller
         // Tạo bản ghi mới và lưu vào biến
         $user = User::create($data);
 
-        // Gửi email xác nhận đăng kí
-        event(new Registered($user));
+        // Tạo url xác minh
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        // Gửi lại email với flag $resend = true
+        Mail::to($user->email)->send(new VerifyEmail($verificationUrl));
 
         // Tạo token
         $token = $user->createToken(Str::random(10))->plainTextToken;
@@ -103,10 +112,9 @@ class AuthController extends Controller
         $validator = Validator::make(
             $request->all(),
             [
-                'email' => ['required', 'email',],
+                'email' => ['required', 'email'],
                 'password' => ['required'],
             ],
-
             [
                 'email.required' => 'Vui lòng nhập email',
                 'email.email' => 'Email phải có dạng: abc@gmail.com',

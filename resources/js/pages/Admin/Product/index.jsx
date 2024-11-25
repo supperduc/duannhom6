@@ -21,12 +21,13 @@ function index() {
     const [editingVariant, setEditingVariant] = useState(null);
     const [validSizes, setValidSizes] = useState([]);
     const [productId, setProductId] = useState();
-    const [selectedColor, setSelectedColor] = useState(null); // Thêm state để theo dõi màu đã chọn
+    const [isAddingNewColor, setIsAddingNewColor] = useState(false);
+    const [selectedColor, setSelectedColor] = useState(null);
 
-    const colorOption = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'gray', 'black', 'white', 'cyan', 'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver', 'teal', 'indigo'];
-    const sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
+    const colorOptions = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'gray', 'black', 'white', 'cyan', 'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver', 'teal', 'indigo'];
+    const sizeOptions = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
 
-    const ActionColumn = memo(({ record, fetchProducts, search }) => (
+    const ActionColumn = memo(({ record }) => (
         <div className="d-flex flex-nowrap justify-content-center">
             <button className="btn btn-success py-4 px-5 btn-xs fs-13px me-4" onClick={() => {
                 form.resetFields();
@@ -62,7 +63,7 @@ function index() {
 
     const fetchCategories = async () => {
         try {
-            const { data } = await axios.get('/api/category'); // Giả định có API để lấy danh sách categories
+            const { data } = await axios.get('/api/category');
             const categoryOptions = data.map(category => ({
                 value: category.id,
                 label: category.name
@@ -75,7 +76,7 @@ function index() {
 
     const fetchBrands = async () => {
         try {
-            const { data } = await axios.get('/api/brands'); // Giả định có API để lấy danh sách brands
+            const { data } = await axios.get('/api/brands');
             const brandOptions = data.map(brand => ({
                 value: brand.id,
                 label: brand.name
@@ -88,11 +89,19 @@ function index() {
 
     const fetchProducts = async (search) => {
         try {
-            let { data } = await axios.get(`/api/products?key=${search.key}&category_id=${search.category}&brand_id=${search.brand}&status=${search.status}`);
+            const queryParams = [];
+            if (search.key) queryParams.push(`key=${ search.key}`);
+            if (search.category) queryParams.push(`category_id=${search.category}`);
+            if (search.brand) queryParams.push(`brand_id=${search.brand}`);
+            if (search.status) queryParams.push(`status=${search.status}`);
+
+            const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+            const { data } = await axios.get(`/api/products${queryString}`);
             setProducts(data);
             setLoading(false);
         } catch (error) {
             setLoading(false);
+            console.error("Failed to fetch products:", error);
         }
     };
 
@@ -105,9 +114,7 @@ function index() {
         const handler = setTimeout(() => {
             fetchProducts(search);
         }, 300);
-        return () => {
-            clearTimeout(handler);
-        };
+        return () => clearTimeout(handler);
     }, [search]);
 
     const deleteSelectedProducts = async () => {
@@ -122,7 +129,11 @@ function index() {
         }
     };
 
-    const handleEditVariant = async (values) => {
+    const handleSubmitModal = async (values) => {
+        if (isAddingNewColor) {
+            values.color = values.new_color;
+        }
+
         const formData = new FormData();
         Object.entries(values).forEach(([key, value]) => {
             formData.append(key, value);
@@ -140,7 +151,7 @@ function index() {
                 setIsModalVisible(false);
                 setEditingVariant(undefined);
                 setProductId(undefined);
-                setSelectedColor(null); // Reset màu đã chọn
+                setSelectedColor(null);
             }
         } catch (error) {
             console.error("Failed to update variant:", error);
@@ -212,7 +223,7 @@ function index() {
             align: 'center',
             fixed: 'right',
             render: (_, record) => (
-                <ActionColumn record={record} fetchProducts={fetchProducts} search={search} />
+                <ActionColumn record={record} />
             ),
         },
     ], [nav, search]);
@@ -282,7 +293,7 @@ function index() {
                             const existingSizes = record.variants
                                 .filter(variant => variant.color === variantRecord.color)
                                 .map(variant => variant.size);
-                            setValidSizes(sizeOption.filter(size => !existingSizes.includes(size)));
+                            setValidSizes(sizeOptions.filter(size => !existingSizes.includes(size)));
                         }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
                             <i className="fa-solid fa-pen me-2"></i> Edit
                         </a>
@@ -291,7 +302,7 @@ function index() {
                             description="Hành động này không thể hoàn tác."
                             onConfirm={async () => {
                                 try {
-                                    const { statusText } = await axios.delete(`/ api / variants / ${variantRecord.id}`);
+                                    const { statusText } = await axios.delete(`/api/variants/${variantRecord.id}`);
                                     if (statusText === 'OK') fetchProducts(search);
                                 } catch (error) {
                                     console.log(error);
@@ -331,9 +342,9 @@ function index() {
         <>
             <style>
                 {`
-                .ant - pagination - item - link {
+                .ant-pagination-item-link {
                     color: ${theme === 'dark' ? 'white' : 'black'} !important;
-                },
+                }
                 `}
             </style>
             <div className="row mb-9 align-items-center justify-content-between">
@@ -361,7 +372,7 @@ function index() {
                         >
                             <Button
                                 size="large"
-                                type="danger"
+                                type=" danger"
                                 style={{
                                     marginLeft: '8px',
                                     border: `1px solid ${theme === 'dark' ? 'black' : '#91caff'}`,
@@ -371,11 +382,11 @@ function index() {
                                 disabled={selectedRowKeys.length === 0}
                             >
                                 Delete Selected
-                            </Button >
-                        </Popconfirm >
+                            </Button>
+                        </Popconfirm>
                     )}
-                </div >
-            </div >
+                </div>
+            </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
                 <div className="d-flex justify-content-between">
                     <ConfigFormAdmin>
@@ -443,14 +454,14 @@ function index() {
                         form.resetFields();
                         setValidSizes([]);
                         setProductId(undefined);
-                        setSelectedColor(null); // Reset màu đã chọn
+                        setSelectedColor(null);
                     }}
                     onOk={() => form.submit()}
                 >
                     <Form
                         form={form}
                         layout="vertical"
-                        onFinish={handleEditVariant}
+                        onFinish={handleSubmitModal}
                     >
                         <Row gutter={[24, 24]}>
                             <Col sm={12}>
@@ -487,7 +498,7 @@ function index() {
                             </Col>
                         </Row>
                         <Row gutter={[24, 24]}>
-                            <Col sm={12}>
+                            <Col sm={isAddingNewColor ? 8 : 12}>
                                 <Form.Item
                                     name={`color`}
                                     label='Color'
@@ -497,28 +508,41 @@ function index() {
                                         size="large"
                                         options={[
                                             { label: 'Add New Color', value: 'new' },
-                                            ...colorOption.map(item => ({
+                                            ...colorOptions.map(item => ({
                                                 value: item,
                                                 label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
-                                            }))]}
+                                            }))
+                                        ]}
                                         onChange={async (color) => {
                                             setSelectedColor(color);
+                                            setIsAddingNewColor(color === 'new');
                                             const existingSizes = products?.find(item => productId ? item.id === productId : editingVariant.product_id).variants
                                                 .filter(variant => variant.color === color)
                                                 .map(variant => variant.size);
-                                            const availableSizes = sizeOption.filter(size => !existingSizes.includes(size));
+                                            const availableSizes = sizeOptions.filter(size => !existingSizes.includes(size));
                                             setValidSizes(availableSizes);
 
                                             if (availableSizes.length > 0) {
                                                 form.setFieldsValue({ size: Math.min(...availableSizes) });
                                             } else {
-                                                form.setFieldsValue({ size: undefined }); // Reset nếu không còn cỡ nào
+                                                form.setFieldsValue({ size: undefined });
                                             }
                                         }}
                                     />
                                 </Form.Item>
                             </Col>
-                            <Col sm={12}>
+                            {isAddingNewColor && (
+                                <Col sm={8}>
+                                    <Form.Item
+                                        name={`new_color`}
+                                        label='New Color'
+                                        rules={[{ required: true }]}
+                                    >
+                                        <Input size="large" placeholder="Enter new color" />
+                                    </Form.Item>
+                                </Col>
+                            )}
+                            <Col sm={isAddingNewColor ? 8 : 12}>
                                 <Form.Item
                                     name={`size`}
                                     label='Sizes'
@@ -530,7 +554,7 @@ function index() {
                                             value: item,
                                             label: item
                                         }))}
-                                        disabled={!selectedColor && !editingVariant} // Disable nếu không có màu đã chọn
+                                        disabled={!selectedColor && !editingVariant}
                                     />
                                 </Form.Item>
                             </Col>

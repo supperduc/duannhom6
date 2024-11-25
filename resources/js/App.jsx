@@ -1,10 +1,9 @@
 import { Route, Routes } from 'react-router-dom'
 import DefaultLayout from './layout/AdminLayout'
 import ClientLayout from './layout/ClientLayout'
-import AddBrands from "./pages/Admin/Brand/AddBrand"
 import Brands from "./pages/Admin/Brand/Brand"
 import Category from './pages/Admin/Category'
-import OrderList from "./pages/Admin/Order/OrderList"
+import OrderList from "./pages/Admin/Order"
 import AddProduct from "./pages/Admin/Product/AddProduct"
 import EditProduct from "./pages/Admin/Product/EditProduct"
 import ListProduct from "./pages/Admin/Product"
@@ -17,9 +16,47 @@ import CheckOut from "./pages/Client/CheckOut"
 import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import OrderDetail from './pages/Client/OrderDetail'
-import OrderDetailAdmin from './pages/Admin/Order/OrderDetail'
+import VerifyEmail from './components/Client/VerifyEmail'
+import { useDispatch } from 'react-redux'
+import { useEffect } from 'react'
+import { login } from './redux/user'
+import { setCart } from './redux/cart'
+import axios from 'axios'
+import { toggleMode } from './redux/toggleTheme'
 
 function App() {
+    const dispatch = useDispatch();
+
+
+    const fetchTheme = () => {
+        const theme = localStorage.getItem('theme'); // Lấy theme từ localStorage
+        if (theme) {
+            dispatch(toggleMode(theme)); // Dispatch action với theme lấy được
+        }
+    };
+
+    const fetchCart = async (id) => {
+        let { data } = await axios.get(`/api/cart/user/${id}`);
+        dispatch(setCart(data))
+    };
+
+    const checkLoginStatus = () => {
+        const accessToken = localStorage.getItem('accessToken'); // Hoặc từ Redux store
+        const user = JSON.parse(localStorage.getItem('user')); // Hoặc từ Redux store
+
+        if (accessToken && user) {
+            dispatch(login({
+                user,
+                accessToken
+            })); // Dispatch login action
+            fetchCart(user.id)
+        }
+    };
+
+    useEffect(() => {
+        fetchTheme();
+        checkLoginStatus();
+    }, []);
     return (
         <Routes>
             <Route path='/' element={<ClientLayout />}>
@@ -29,6 +66,7 @@ function App() {
                 <Route path='allproduct' element={<AllProduct />} />
                 <Route path="checkout" element={<CheckOut />} />
                 <Route path="order/detail/:id" element={<OrderDetail />} />
+                <Route path="verifysuccess" element={<VerifyEmail isSuccess={true} />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>
@@ -40,7 +78,6 @@ function App() {
 
                 {/* Order */}
                 <Route path="order" element={<OrderList />} />
-                <Route path="order/detail/:id" element={<OrderDetailAdmin />} />
                 {/* /Order */}
 
                 {/* Reviews */}
@@ -49,7 +86,6 @@ function App() {
 
                 {/* Brands */}
                 <Route path="brands" element={<Brands />} />
-                <Route path="brands/add" element={<AddBrands />} />
                 {/* /brands */}
 
                 {/* Cate */}

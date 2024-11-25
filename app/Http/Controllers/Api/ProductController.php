@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\Category;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Variant;
 use Illuminate\Http\Request;
@@ -36,13 +36,8 @@ class ProductController extends Controller
         }
 
         foreach ($filters as $key => $operator) {
-            if ($request->has($key) && !empty($request->$key)) {
-                $hasFilters = true;
-                if ($operator === 'LIKE') {
-                    $query->where($key, $operator, '%' . $request->$key . '%');
-                } else {
-                    $query->where($key, $request->$key);
-                }
+            if ($request->has($key)) {
+                $query->where($key, $operator, '%' . $request->$key . '%');
             }
         }
 
@@ -63,7 +58,8 @@ class ProductController extends Controller
         return response()->json($listProduct, 200);
     }
 
-    protected function generateRandomProductCode()
+    //random_product-code
+    protected function generateRandomProductCode($length = 8)
     {
         $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
         $charactersLength = strlen($characters);
@@ -76,6 +72,7 @@ class ProductController extends Controller
     //random_product-code
     public function addProduct(Request $request)
     {
+
         // Khởi tạo mảng $paths để lưu trữ đường dẫn các ảnh
         $paths = [];
 
@@ -122,6 +119,8 @@ class ProductController extends Controller
 
     public function updateProduct($id, Request $request)
     {
+
+
         $product = Product::find($id);
 
         // Kiểm tra và chuyển đổi trường 'image' thành mảng nếu nó là chuỗi JSON
@@ -204,11 +203,24 @@ class ProductController extends Controller
 
         return response()->json($product, 200);
     }
+    // public function getAllProducts()
+    // {
+    //     // Lấy tất cả sản phẩm bao gồm cả những sản phẩm đã xóa mềm
+    //     $products = Product::withTrashed()->get();
+    //     return response()->json($products);
+    // }
 
+    // Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
+    public function getTrashedProducts()
+    {
+        // Lấy tất cả sản phẩm chỉ bao gồm những sản phẩm đã xóa mềm
+        $trashedProducts = Product::onlyTrashed()->get();
+        return response()->json($trashedProducts);
+    }
+    //details-product
     public function getProductDetails($id)
     {
         $product = Product::with('variants', 'category', 'brand')->find($id);
-
 
         if ($product) {
             // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
