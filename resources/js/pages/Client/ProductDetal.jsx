@@ -12,6 +12,7 @@ const ProductDetail = () => {
   const nav = useNavigate();
   const dispatch = useDispatch();
   const theme = useSelector(state => state.toggleMode.theme);
+  const userInfo = useSelector(state => state.user.user);
   const [form] = Form.useForm()
   const [product, setProduct] = useState(null);
   const [sameCate, setSameCate] = useState([]);
@@ -132,11 +133,12 @@ const ProductDetail = () => {
 
   const addToCartNotifi = () => {
     api.success({
-      message: 'Add Success!',
-      description: 'The product has been added to your cart!',
+      message: 'Thêm thành công!',
+      description: 'Sản phẩm đã được thêm vào giỏ hàng của bạn!',
       duration: 1,
     });
   };
+
   return (
     <>
       {contextHolder}
@@ -251,9 +253,18 @@ const ProductDetail = () => {
                   </div>
                   <p className="fs-15px">{product?.short_description}</p>
                   <Form form={form} onFinish={async (value) => {
+                    if (!userInfo) {
+                      // Nếu người dùng chưa đăng nhập, hiển thị thông báo hoặc redirect
+                      api.error({
+                        message: 'Chưa đăng nhập',
+                        description: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!',
+                        duration: 1,
+                      });
+                      return; // Dừng lại không thực hiện thêm vào giỏ hàng
+                    }
                     try {
                       let { data } = await axios.post('/api/cart/add', {
-                        user_id: 13,
+                        user_id: userInfo.id,
                         product_id: product.id,
                         quantity: value.quantity,
                         price: Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.sale_price),
@@ -265,7 +276,7 @@ const ProductDetail = () => {
                     } catch (error) {
                       api.error({
                         message: 'Lỗi',
-                        description: error.response.data.error,
+                        description: 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
                         duration: 1
                       })
                     }
@@ -486,7 +497,7 @@ const ProductDetail = () => {
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: item.id,
                                     quantity: 1,
                                     price: item.price,
@@ -623,7 +634,7 @@ const ProductDetail = () => {
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: item?.id,
                                     quantity: 1,
                                     price: item?.price,

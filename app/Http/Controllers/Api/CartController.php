@@ -12,7 +12,7 @@ class CartController extends Controller
 {
     public function getUserCart($user_id)
     {
-        $cartItems = Cart::where('user_id', $user_id)->get(); // Giả sử bạn có model là Cart
+        $cartItems = Cart::with('product')->where('user_id', $user_id)->get(); // Giả sử bạn đã định nghĩa mối quan hệ trong model Cart
         return response()->json($cartItems, 200);
     }
 

@@ -1,3 +1,4 @@
+import { login } from '@/js/redux/user';
 import { LoadingOutlined } from '@ant-design/icons';
 import { Button, ConfigProvider, Form, Input, Modal, Spin, Tabs, notification } from 'antd';
 import axios from 'axios';
@@ -6,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import ConfigFormAdmin from '../Admin/ConfigFormAdmin';
 
 const AuthModal = ({ open, onClose }) => {
-    const [login] = Form.useForm();
+    const [loginForm] = Form.useForm();
     const [register] = Form.useForm();
     const theme = useSelector(state => state.toggleMode.theme);
     const dispatch = useDispatch();
@@ -21,11 +22,11 @@ const AuthModal = ({ open, onClose }) => {
             if (data.status === 'success') {
                 localStorage.setItem('accessToken', data.token);
                 localStorage.setItem('user', JSON.stringify(data.user));
-                dispatch(login({ accessToken: data.token, user: JSON.stringify(data.user) }));
-                api.success({ message: 'Success', description: data.message, placement: 'topRight' });
-                login.resetFields();
+                dispatch(login({ accessToken: data.token, user: data.user }));
+                loginForm.resetFields();
                 register.resetFields();
                 onClose();
+                notification.success({ message: 'Success', description: "Đăng nhập thành công!", placement: 'topRight', duration: 1 });
             } else {
                 api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng nhập!', placement: 'topRight' });
             }
@@ -48,7 +49,7 @@ const AuthModal = ({ open, onClose }) => {
             const { data } = await axios.post('/api/account/register', values);
             if (data.status === 'success') {
                 api.success({ message: 'Success', description: data.message, placement: 'topRight' });
-                login.resetFields();
+                loginForm.resetFields();
                 register.resetFields();
                 onClose();
             } else {
@@ -66,7 +67,7 @@ const AuthModal = ({ open, onClose }) => {
             key: 'login',
             label: 'Đăng Nhập',
             children: (
-                <Form form={login} layout="vertical" onFinish={handleLogin}>
+                <Form form={loginForm} layout="vertical" onFinish={handleLogin}>
                     <Form.Item
                         label="Email"
                         name="email"

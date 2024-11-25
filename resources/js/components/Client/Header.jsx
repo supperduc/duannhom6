@@ -1,4 +1,4 @@
-import { setCart } from '@/js/redux/cart';
+import { clearCart, setCart } from '@/js/redux/cart';
 import { toggleMode } from '@/js/redux/toggleTheme';
 import { logout } from '@/js/redux/user';
 import { ConfigProvider, Dropdown, InputNumber, notification, Popconfirm } from 'antd';
@@ -11,6 +11,7 @@ import AuthModal from './AuthModal';
 const Header = React.memo(() => {
     const nav = useNavigate();
     const theme = useSelector(state => state.toggleMode.theme);
+    const userInfo = useSelector(state => state.user.user);
     const cart = useSelector(state => state.cart.userCart);
     const accessToken = useSelector(state => state.user.accessToken);
     const dispatch = useDispatch();
@@ -41,12 +42,14 @@ const Header = React.memo(() => {
                 <Popconfirm
                     title="Xác nhận đăng xuất"
                     description="Bạn có chắc chắn muốn đăng xuất?"
-                    onClick={(e) => e.stopPropagation()}
-                    onConfirm={() => {
+                    onConfirm={(e) => {
+                        e.stopPropagation()
                         dispatch(logout())
+                        dispatch(clearCart())
                         localStorage.removeItem('accessToken');
                         localStorage.removeItem('user');
-                        // Không cần điều hướng đến trang đăng xuất
+                        setOpen(false);
+                        notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
                     }}
                     onCancel={() => {
                         // Không làm gì khi người dùng chọn hủy
@@ -120,7 +123,10 @@ const Header = React.memo(() => {
                                         <span
                                             className="lh-1 color-inherit text-decoration-none"
                                             role='button'
-                                            onClick={() => setOpen(true)}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpen(true)
+                                            }}
                                         >
                                             <svg className="icon icon-user-light">
                                                 <use xlinkHref="#icon-user-light" />
@@ -250,7 +256,7 @@ const Header = React.memo(() => {
                                                                     if (variant) {
                                                                         if (value <= variant.stock) {
                                                                             let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
-                                                                                user_id: 13,
+                                                                                user_id: userInfo.id,
                                                                                 product_id: product.id,
                                                                                 quantity: value,
                                                                                 price: Number(product.price) + Number(variant.sale_price),
