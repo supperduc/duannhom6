@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Form, Input, Button, notification, Row, Col, Switch, Cascader } from 'antd';
 import provincesData from '@/js/provinces.json';
+import { ConfigProvider } from 'antd';
 
 const AddressModal = ({ open, onClose, onSave }) => {
   const [form] = Form.useForm();
@@ -62,12 +63,23 @@ const AddressModal = ({ open, onClose, onSave }) => {
             label="Chọn địa chỉ"
             rules={[{ required: true, message: 'Vui lòng chọn địa chỉ!' }]}
           >
+            <ConfigProvider
+              theme={{
+                components: {
+                  Cascader: {
+                    controlItemWidth: 236
+                  }
+                }
+              }}
+            >
             <Cascader options={options} placeholder="Chọn địa chỉ" />
+            </ConfigProvider>
           </Form.Item>
 
           <Form.Item
             name="street_address"
             label="Địa chỉ cụ thể"
+            className="custom-cascader"
             rules={[{ required: true, message: 'Vui lòng nhập địa chỉ!' }]}
           >
             <Input />
