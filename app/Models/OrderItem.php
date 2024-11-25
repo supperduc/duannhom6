@@ -13,7 +13,8 @@ class OrderItem extends Model
         'price',
         'total_price',
         'size',
-        'color'
+        'color',
+        'is_reviews'
     ];
 
     // Định nghĩa quan hệ với Order

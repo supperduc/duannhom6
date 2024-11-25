@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\OrderItem;
 use App\Models\Posts;
 use App\Models\Product;
 use App\Models\Reviews;
@@ -84,35 +85,15 @@ class ReviewsController extends Controller
     }
 
 
-    public function storeProduct(Request $request, $id)
+    public function storeOrderItem(Request $request, $orderItemId)
     {
-        $validate = Validator::make(
-            $request->all(),
-            [
-                'star' => ['required'],
-                'content' => ['max:500'],
-            ],
-            [
-                'star.required' => 'Vui lòng đánh giá số sao phù hợp',
-                'content.max' => 'Nội dung bình luận không quá 500 ký tự'
-            ]
-        );
+        // Validate dữ liệu nhập vào
+        $validated = $request->validate([
+            'star' => 'required|integer|min:1|max:5',
+            'content' => 'required|string|max:255',
+        ]);
 
-        if ($validate->fails()) {
-            return response()->json([
-                'status' => false,
-                'errors' => $validate->errors()
-            ], 442);
-        }
-
-        // Lấy sản phẩm từ ID trong URL
-        $product = Product::find($id); // $id từ URL
-        if (!$product) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Sản phẩm không tồn tại!!!'
-            ], 404);
-        }
+        $userId = auth()->id();
 
         // Kiểm tra người dùng đã đăng nhập chưa
         $user = Auth::id();
@@ -123,24 +104,42 @@ class ReviewsController extends Controller
             ], 401);
         }
 
+        // Tìm order_item có tồn tại và có thể bình luận
+        $orderItem = OrderItem::where('id', $orderItemId)
+            ->whereHas('order', function ($query) use ($userId) {
+                $query->where('user_id', $userId)
+                    ->where('status', 'danhgia'); // Trạng thái cho bình luận
+            })
+            ->where('is_reviews', false)    // Sản phẩm chưa có đánh giá
+            ->first();
+
+        // Nếu đã có đánh giá thì không được đánh giá nữa
+        if (!$orderItem) {
+            return response()->json(['message' => 'Bạn đã đạnh giá cho đơn hàng này rồi'], 403);
+        }
+
         // Tạo bản ghi mới và lưu vào biến
         $review = Reviews::create([
             'star' => $request->star,
             'content' => $request->content,
-            'product_id' => $product->id,
-            'user_id' => $user,
+            'order_item_id' => $orderItemId,
+            'user_id' => $userId,
         ]);
+
+        // Cập nhật lại order_item là đã bình luận
+        $orderItem->update(['is_reviews' => true]);
 
         // Trả về phản hồi JSON với đối tượng vừa tạo
         return response()->json([
             'status' => 'success',
-            'message' => 'Bình luận thành công !!!',
+            'message' => 'Bình luận thành công!',
             'data' => [
-                'id' => $review->id,
+                'review_id' => $review->id,
                 'star' => $review->star,
                 'content' => $review->content,
-                'product_id' => $review->product_id,
-                'user_id' => $review->user_id
+                'order_item_id' => $review->order_item_id,
+                'user_id' => $review->user_id,
+                'created_at' => $review->created_at->toDateTimeString(), // Thêm thời gian tạo
             ]
         ], 201);
     }
