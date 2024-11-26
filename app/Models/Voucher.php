@@ -27,7 +27,6 @@ class Voucher extends Model
         'value',
         'deleted_at',
         'is_special'
-
     ];
     
     protected $casts = [ 'product_ids' => 'array', 'user_ids' => 'array','is_special' => 'boolean' ];

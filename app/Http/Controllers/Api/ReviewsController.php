@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\OrderItem;
 use App\Models\Posts;
 use App\Models\Product;
 use App\Models\Reviews;
@@ -13,9 +14,55 @@ use Illuminate\Support\Facades\Validator;
 
 class ReviewsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $reviews = Reviews::all();
+        $star = $request->input('star');    // Lấy theo số sao
+        $pro = $request->input('pro');      // Lấy theo sản phẩm
+        $message = 'Danh sách đánh giá ';    // Thông báo lọc
+
+        // Khởi tạo truy vấn
+        $reviews = Reviews::query();
+
+        //* Lọc theo số sao nếu có
+        if ($star) {
+            $reviews->where('star', $star);
+            $message .= " với số sao '{$star}' ";
+        }
+
+        //* Tìm sản phẩm theo tên nếu có
+        if ($pro) {
+            $product = Product::where('name', $pro)->first();
+
+            // Kiểm tra nếu sản phẩm không tồn tại
+            if (!$product) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Sản phẩm không tồn tại'
+                ], 400);
+            }
+            // Lọc theo product_id của sản phẩm tìm được
+            $reviews->where('product_id', $product->id);
+            $message .= "dành cho sản phẩm '{$pro}' ";
+        }
+
+        // Thực hiện truy vấn và lấy kết quả
+        $filter = $reviews->get();
+
+        // Kiểm tra xem có bình luận nào không
+        if ($filter->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy đánh giá nào tưong ứng với điều kiện đã cho'
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        // Trả về kết quả
+        return response()->json([
+            'status' => true,
+            'message' => $message,
+            'data' => $filter
+        ], 200);
+
         return response()->json($reviews, Response::HTTP_OK);
     }
 
@@ -38,35 +85,15 @@ class ReviewsController extends Controller
     }
 
 
-    public function storeProduct(Request $request, $id)
+    public function storeOrderItem(Request $request, $orderItemId)
     {
-        $validate = Validator::make(
-            $request->all(),
-            [
-                'star' => ['required'],
-                'content' => ['max:500'],
-            ],
-            [
-                'star.required' => 'Vui lòng đánh giá số sao phù hợp',
-                'content.max' => 'Nội dung bình luận không quá 500 ký tự'
-            ]
-        );
+        // Validate dữ liệu nhập vào
+        $validated = $request->validate([
+            'star' => 'required|integer|min:1|max:5',
+            'content' => 'required|string|max:255',
+        ]);
 
-        if ($validate->fails()) {
-            return response()->json([
-                'status' => false,
-                'errors' => $validate->errors()
-            ], 442);
-        }
-
-        // Lấy sản phẩm từ ID trong URL
-        $product = Product::find($id); // $id từ URL
-        if (!$product) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Sản phẩm không tồn tại!!!'
-            ], 404);
-        }
+        $userId = auth()->id();
 
         // Kiểm tra người dùng đã đăng nhập chưa
         $user = Auth::id();
@@ -77,24 +104,42 @@ class ReviewsController extends Controller
             ], 401);
         }
 
+        // Tìm order_item có tồn tại và có thể bình luận
+        $orderItem = OrderItem::where('id', $orderItemId)
+            ->whereHas('order', function ($query) use ($userId) {
+                $query->where('user_id', $userId)
+                    ->where('status', 'danhgia'); // Trạng thái cho bình luận
+            })
+            ->where('is_reviews', false)    // Sản phẩm chưa có đánh giá
+            ->first();
+
+        // Nếu đã có đánh giá thì không được đánh giá nữa
+        if (!$orderItem) {
+            return response()->json(['message' => 'Bạn đã đạnh giá cho đơn hàng này rồi'], 403);
+        }
+
         // Tạo bản ghi mới và lưu vào biến
         $review = Reviews::create([
             'star' => $request->star,
             'content' => $request->content,
-            'product_id' => $product->id,
-            'user_id' => $user,
+            'order_item_id' => $orderItemId,
+            'user_id' => $userId,
         ]);
+
+        // Cập nhật lại order_item là đã bình luận
+        $orderItem->update(['is_reviews' => true]);
 
         // Trả về phản hồi JSON với đối tượng vừa tạo
         return response()->json([
             'status' => 'success',
-            'message' => 'Bình luận thành công !!!',
+            'message' => 'Bình luận thành công!',
             'data' => [
-                'id' => $review->id,
+                'review_id' => $review->id,
                 'star' => $review->star,
                 'content' => $review->content,
-                'product_id' => $review->product_id,
-                'user_id' => $review->user_id
+                'order_item_id' => $review->order_item_id,
+                'user_id' => $review->user_id,
+                'created_at' => $review->created_at->toDateTimeString(), // Thêm thời gian tạo
             ]
         ], 201);
     }
@@ -170,72 +215,5 @@ class ReviewsController extends Controller
             'status' => false,
             'message' => 'Không tìm thấy đánh giá phù hợp !!!'
         ], Response::HTTP_NOT_FOUND);
-    }
-
-    // Lọc bình luận theo sao
-    public function filterByStar(Request $request)
-    {
-        // Lấy giá trị số sao từ input
-        $starRating = $request->input('star');
-
-        // Kiểm tra giá trị nhập vào có hợp lệ không
-        if (!$starRating || !in_array($starRating, [1, 2, 3, 4, 5])) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Giá trị số sao không hợp lệ, vui lòng nhập từ 1 đến 5'
-            ], 400);
-        }
-
-        // Lọc theo số sao
-        $reviews = Reviews::where('star', $starRating)->get();
-
-        // Kiểm tra xem có bình luận nào không
-        if ($reviews->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy đánh giá nào tưong ứng'
-            ], Response::HTTP_NOT_FOUND);
-        }
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Kết quả lọc theo số sao ' . $starRating . ' là',
-            'data' => $reviews
-        ], 200);
-    }
-
-    // Lọc bình luận theo sản phẩm
-    public function filterByPro(Request $request)
-    {
-        // Lấy giá trị số sao từ input
-        $starPro = $request->input('pro');
-
-        // Tìm tất cả sản phẩm theo tên
-        $pro = Product::where('name', $starPro)->first();
-
-        // Kiểm tra giá trị nhập vào có hợp lệ không
-        if (!$pro) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Sản phẩm không tồn tại'
-            ], 400);
-        }
-
-        // Lọc theo số sao
-        $reviews = Reviews::where('product_id', $pro->id)->get();
-
-        // Kiểm tra xem có bình luận nào không
-        if ($reviews->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy đánh giá nào tưong ứng cho sản phẩm này'
-            ], Response::HTTP_NOT_FOUND);
-        }
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Kết quả lọc theo sản phẩm "' . $starPro . '" là',
-            'data' => $reviews
-        ], 200);
     }
 }

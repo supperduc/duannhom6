@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+
 
     protected $dates = ['deleted_at'];
 
@@ -20,7 +22,6 @@ class User extends Authenticatable
         'email',
         'phone',
         'image',
-        'address',
         'password',
         'status',
         'role',
@@ -35,9 +36,9 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    
+
     //   Kiểm tra vai trò của người dùng.
-     
+
     public function isAdmin()
     {
         return $this->role === 'admin';
@@ -59,9 +60,9 @@ class User extends Authenticatable
         return $this->hasMany(Reviews::class);
     }
 
-   
+
     //   Quan hệ với Cart: Mỗi người dùng có thể có nhiều sản phẩm trong giỏ hàng.
-    
+
     public function cartItems()
     {
         return $this->hasMany(Cart::class);

@@ -4,8 +4,10 @@ import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, T
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 function ListVoucher() {
+    const theme = useSelector(state => state.toggleMode.theme)
     const [form] = Form.useForm();
     const [isEdit, setIsEdit] = useState(undefined);
     const [confirmLoading, setConfimrLoading] = useState(false);
@@ -30,6 +32,7 @@ function ListVoucher() {
     const fetchVoucher = async (search) => {
         try {
             let { data } = await axios.get(`/api/vouchers?key=${search.key}&status=${search.status}`);
+            console.log(data)
             setVouchers(data);
             setLoading(false)
         } catch (error) {
@@ -131,8 +134,8 @@ function ListVoucher() {
                         description="Are you sure to delete this voucher?"
                         onConfirm={async () => {
                             try {
-                                let { status } = await axios.delete(`/api/vouchers/${record.id}`);
-                                if (status === 200) fetchVoucher(search)
+                                let { statusText } = await axios.delete(`/api/vouchers/${record.id}`);
+                                if (statusText === 'OK') fetchVoucher(search)
                             } catch (error) {
                                 console.log(error);
                             }
@@ -154,12 +157,12 @@ function ListVoucher() {
 
         const { date, ...formData } = values
         try {
-            let { status } = isEdit
+            let { statusText } = isEdit
                 ? await axios.put(`/api/vouchers/${isEdit}`,
                     { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') })
                 : await axios.post('/api/vouchers',
                     { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') });
-            if (status == 200) {
+            if (statusText === 'OK') {
                 fetchVoucher(search);
                 setIsEdit(undefined)
                 setOpen(false);
@@ -173,6 +176,13 @@ function ListVoucher() {
 
     return (
         <>
+            <style>
+                {`
+                    .ant-pagination-item-link {
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                    }
+                `}
+            </style>
             <ConfigFormAdmin>
                 <Modal
                     title={`${isEdit ? 'Edit' : 'Add'} Voucher`}
@@ -315,7 +325,7 @@ function ListVoucher() {
                 <div className="card-body px-0 pt-7 pb-0">
                     <ConfigTableAdmin>
                         <Table
-                            className="custom-table"
+                            className={theme === 'dark' ? 'custom-table-dark' : ''}
                             dataSource={vouchers}
                             loading={loading}
                             columns={columns}

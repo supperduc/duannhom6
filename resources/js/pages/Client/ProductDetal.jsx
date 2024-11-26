@@ -1,4 +1,5 @@
 import { setCart } from '@/js/redux/cart';
+import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { ConfigProvider, Form, InputNumber, notification, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
@@ -10,20 +11,25 @@ const ProductDetail = () => {
   const { id } = useParams();
   const nav = useNavigate();
   const dispatch = useDispatch();
-  const themeMode = useSelector(state => state.toggleMode.theme);
+  const theme = useSelector(state => state.toggleMode.theme);
+  const userInfo = useSelector(state => state.user.user);
+  const [form] = Form.useForm()
   const [product, setProduct] = useState(null);
   const [sameCate, setSameCate] = useState([]);
   const [sameBrand, setSameBrand] = useState([]);
-  const [variants, setVariants] = useState([]);
-  const [selectedColor, setSelectedColor] = useState(null);
-  const [selectedSize, setSelectedSize] = useState(null);
+  const [selectedColor, setSelectedColor] = useState('');
+  const [selectedSize, setSelectedSize] = useState(0);
   const [loading, setLoading] = useState(true);
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
+  const [uniqueColors, setUniqueColors] = useState()
+  const [stock, setStock] = useState();
+
+  let dragging = false
 
   const productSlider = {
-    arrows: true,
-    dots: false,
     speed: 500,
+    autoplay: true,
+    autoplaySpeed: 3000,
     beforeChange: () => dragging = true,
     afterChange: () => dragging = false,
     customPaging: () => (
@@ -67,13 +73,27 @@ const ProductDetail = () => {
         }
       }
     ],
+    slidesToShow: 3,
+    arrows: false,
+    dots: true,
   };
 
   const fetchProduct = async (id) => {
     try {
       const { data } = await axios.get(`/api/products/details/${id}`);
-      console.log(data)
       setProduct(data);
+      if (data.variants.length > 0) {
+        const uniqueColors = [...new Set(data.variants.map(variant => variant.color))];
+        setUniqueColors(uniqueColors);
+        setSelectedColor(uniqueColors[0]);
+        const sizesForColor = data.variants.filter(item => item.color === uniqueColors[0]);
+        const minSize = Math.min(...sizesForColor.map(item => item.size));
+        setSelectedSize(minSize);
+        const currentVariant = sizesForColor.find(item => item.size === minSize);
+        if (currentVariant) {
+          setStock(currentVariant.stock);
+        }
+      }
       return data;
     } catch (error) {
       console.error(error);
@@ -99,23 +119,9 @@ const ProductDetail = () => {
     }
   };
 
-  const fetchVariant = async (id) => {
-    try {
-      const { data } = await axios.get(`/api/variants/product/${id}`);
-      setVariants(data);
-      if (data.length > 0) {
-        setSelectedColor(data[0].id);
-        setSelectedSize(data[0].sizes.split(',')[0]);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   useEffect(() => {
     const loadData = async () => {
       window.scrollTo(0, 0);
-      await fetchVariant(id);
       const productData = await fetchProduct(id);
       if (productData) {
         fetchCate(productData.category_id);
@@ -127,8 +133,8 @@ const ProductDetail = () => {
 
   const addToCartNotifi = () => {
     api.success({
-      message: 'Add Success!',
-      description: 'The product has been added to your cart!',
+      message: 'Thêm thành công!',
+      description: 'Sản phẩm đã được thêm vào giỏ hàng của bạn!',
       duration: 1,
     });
   };
@@ -172,7 +178,7 @@ const ProductDetail = () => {
                           </div>
                         </div>
                         <div id="slide-5" className="slick-slider slick-slider-arrow-inside slick-slider-dots-inside slick-slider-dots-light g-0" data-slick-options="{&quot;arrows&quot;:false,&quot;asNavFor&quot;:&quot;#slide-thumb-5&quot;,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1,&quot;vertical&quot;:true}">
-                          <img src={`/storage/${product?.image}`} className="h-auto lazy-image" width={540} height={540} />
+                          <img src={`/storage/${product?.image[0]}`} className="h-auto lazy-image" width={540} height={540} />
                         </div>
                       </div>
                     </div>
@@ -181,7 +187,7 @@ const ProductDetail = () => {
                 <div className="col-md-6 pt-md-0 pt-10">
                   <h1 className="mb-4 pb-2 fs-4">{product?.name}</h1>
                   <p className="d-flex align-items-center mb-6">
-                    <span className="text-body-emphasis fw-bold" style={{ fontSize: '35px' }}>{(Number(product?.price) + Number(variants?.find(variant => variant?.id == selectedColor)?.sale_price)).toLocaleString()} đ</span>
+                    <span className="text-body-emphasis fw-bold" style={{ fontSize: '35px' }}>{(Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.sale_price)).toLocaleString()} đ</span>
                   </p>
                   <div className="d-flex align-items-center fs-15px mb-6">
                     <p className="mb-0 fw-semibold text-body-emphasis">4.86</p>
@@ -246,39 +252,63 @@ const ProductDetail = () => {
                     <a href="#" className="border-start ps-6 text-body">Read 2947 reviews</a>
                   </div>
                   <p className="fs-15px">{product?.short_description}</p>
-                  <Form onFinish={async (value) => {
+                  <Form form={form} onFinish={async (value) => {
+                    if (!userInfo) {
+                      // Nếu người dùng chưa đăng nhập, hiển thị thông báo hoặc redirect
+                      api.error({
+                        message: 'Chưa đăng nhập',
+                        description: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!',
+                        duration: 1,
+                      });
+                      return; // Dừng lại không thực hiện thêm vào giỏ hàng
+                    }
                     try {
                       let { data } = await axios.post('/api/cart/add', {
-                        user_id: 13,
+                        user_id: userInfo.id,
                         product_id: product.id,
                         quantity: value.quantity,
-                        price: Number(product?.price) + Number(variants?.find(variant => variant?.id == selectedColor)?.sale_price),
-                        color: variants?.find(variant => variant?.id == selectedColor).color,
-                        size: Number(selectedSize)
+                        price: Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.sale_price),
+                        color: selectedColor,
+                        size: selectedSize
                       })
                       addToCartNotifi()
                       dispatch(setCart([...data]))
                     } catch (error) {
-                      console.log(error)
+                      api.error({
+                        message: 'Lỗi',
+                        description: 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
+                        duration: 1
+                      })
                     }
                   }}
                     initialValues={{ quantity: 1 }} className="pb-8">
-                    {variants?.length > 0 ? (
+                    {product?.variants.length > 0 ? (
                       <>
                         <div className="form-group product-color mb-7 mt-3">
                           <label className="mb-2 pb-4">
                             <span className="fw-semibold text-body-emphasis me-2 pe-4">Color:</span>
-                            <span className='text-white'>{variants?.find(variant => variant?.id == selectedColor)?.color.charAt(0).toUpperCase() + variants?.find(variant => variant?.id == selectedColor)?.color.slice(1)}</span>
+                            <span className='text-white'>{selectedColor?.charAt(0).toUpperCase() + selectedColor?.slice(1)}</span>
                           </label>
-                          {variants?.find(variant => variant?.id == selectedColor)?.color != 'default' ? (
+                          {uniqueColors?.find(color => color != 'default') ? (
                             <ul className="list-inline d-flex justify-content-start mb-0">
-                              {variants?.map(variant => {
+                              {uniqueColors?.map(color => {
                                 return (
-                                  <li key={variant?.id} className={`list-inline-item list-color-product p-3 ${variant?.id == selectedColor ? 'selected' : ''}`}>
+                                  <li key={color} className={`list-inline-item list-color-product p-3 ${color == selectedColor ? 'selected' : ''}`}>
                                     <span role='button' onClick={() => {
-                                      setSelectedSize(variant?.sizes.split(',')[0]);
-                                      setSelectedColor(variant?.id);
-                                    }} className="d-block color-item" style={{ backgroundColor: variant?.color }} />
+                                      setSelectedColor(color);
+                                      form.setFieldValue('quantity', 1)
+                                      form.setFields([{ name: 'quantity', errors: [] }])
+                                      const sizesForColor = product?.variants.filter(item => item.color === color);
+                                      if (sizesForColor.length > 0) {
+                                        const minSize = Math.min(...sizesForColor.map(item => item.size));
+                                        setSelectedSize(minSize);
+                                        const currentVariant = sizesForColor.find(item => item.size === minSize);
+
+                                        if (currentVariant) {
+                                          setStock(currentVariant.stock);
+                                        }
+                                      }
+                                    }} className="d-block color-item" style={{ backgroundColor: color }} />
                                   </li>
                                 )
                               })}
@@ -288,41 +318,86 @@ const ProductDetail = () => {
                         <div className="form-group shop-swatch mb-7 d-flex align-items-center">
                           <span className="fw-semibold text-body-emphasis me-7">Size: </span>
                           <ul className="list-inline d-flex justify-content-start mb-0">
-                            {variants.find(item => item.id == selectedColor).sizes.split(',').map(item => (
-                              <li key={item} className="list-inline-item me-4 fw-semibold">
-                                <input type="radio" id={`${item}`} name="radio" className="product-info-size d-none" checked={item == selectedSize} onChange={event => setSelectedSize(event.target.id)} />
-                                <label htmlFor={`${item}`} className="fs-14px p-4 d-block rounded text-decoration-none border text-white" data-var="full size">{item}</label>
+                            {product?.variants.filter(item => item.color == selectedColor).sort((a, b) => a.size - b.size).map(item => (
+                              <li key={item.size} className="list-inline-item me-4 fw-semibold">
+                                <input type="radio" id={`${item.size}`} name="radio" className="product-info-size d-none" checked={item.size == selectedSize} onChange={event => {
+                                  form.setFieldValue('quantity', 1)
+                                  form.setFields([{ name: 'quantity', errors: [] }])
+                                  setSelectedSize(event.target.id)
+                                }} />
+                                <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-${theme === 'dark' ? 'white' : 'black'}`} data-var="full size">{item.size}</label>
                               </li>
                             ))}
                           </ul>
                         </div>
                       </>
                     ) : ''}
-                    <div className="row align-items-end">
-                      <div className="form-group col-sm-4">
-                        <label className=" text-body-emphasis fw-semibold fs-15px pb-6">Quantity: </label>
-                        <div className="input-group position-relative w-100 input-group-lg">
-                          <ConfigProvider
-                            theme={{
-                              components: {
-                                InputNumber: {
-                                  activeBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                  colorBgContainer: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                  colorText: themeMode === 'dark' ? "white" : 'black',
-                                  handleBg: themeMode === 'dark' ? '#343a40' : '#f5f5f5',
-                                  inputFontSize: 17
-                                },
+                    <div style={{ display: 'flex', gap: '20px', flexDirection: 'column' }}>
+                      <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'start', height: '100px' }}>
+                        <label className="text-body-emphasis fw-semibold fs-15px pt-5">Quantity: </label>
+                        <ConfigProvider
+                          theme={{
+                            components: {
+                              InputNumber: {
+                                activeBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                colorBgContainer: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                colorText: theme === 'dark' ? "white" : 'black',
+                                handleBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
+                                inputFontSize: 17
                               },
-                            }}
+                            },
+                          }}
+                        >
+                          <Form.Item
+                            layout='horizontal'
+                            name="quantity"
+                            style={{ margin: 0 }}
                           >
-                            <Form.Item name="quantity" style={{ margin: 0 }}>
-                              <InputNumber className='w-100 border-0 px-6 py-4' min={1} max={50} />
-                            </Form.Item>
-                          </ConfigProvider>
-                        </div>
+                            <InputNumber
+                              className='w-50 border-0 px-6 py-4'
+                              size='large'
+                              controls={false}
+                              onChange={(value) => {
+                                // Cập nhật giá trị
+                                if (value < 1) {
+                                  form.setFields([{ name: 'quantity', errors: ['Số lượng tối thiểu là 1!'] }]);
+                                } else if (value > stock) {
+                                  // Thiết lập thông báo lỗi khi vượt quá giới hạn
+                                  form.setFields([{ name: 'quantity', errors: [`Số lượng tối đa là ${stock}!`] }]);
+                                  // Reset giá trị về max
+                                  form.setFieldValue('quantity', stock);
+                                } else {
+                                  // Xóa lỗi nếu giá trị hợp lệ
+                                  form.setFields([{ name: 'quantity', errors: [] }]);
+                                  // Cập nhật giá trị nếu hợp lệ
+                                  form.setFieldValue('quantity', value);
+                                }
+                              }}
+                              addonBefore={<MinusOutlined role='button' onClick={() => {
+                                const currentValue = form.getFieldValue('quantity');
+                                if (currentValue > 1) {
+                                  form.setFieldValue('quantity', currentValue - 1);
+                                  form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
+                                } else {
+                                  form.setFields([{ name: 'quantity', errors: [`Số lượng tối thiểu là 1!`] }]);
+                                }
+                              }} />}
+                              addonAfter={<PlusOutlined role='button' onClick={() => {
+                                const currentValue = form.getFieldValue('quantity');
+                                if (currentValue < stock) {
+                                  form.setFieldValue('quantity', currentValue + 1);
+                                  form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
+                                } else {
+                                  form.setFields([{ name: 'quantity', errors: [`Số lượng còn trong kho là ${stock}!`] }]); // Set error 
+                                }
+                              }} />}
+                            />
+                          </Form.Item>
+                        </ConfigProvider>
                       </div>
                       <div className="col-sm-8 pt-9 mt-2 mt-sm-0 pt-sm-0">
-                        <button type="submit" className="btn-hover-bg-primary btn-hover-border-primary btn btn-lg btn-dark w-100">Add To Cart
+                        <button type="submit" className="btn-hover-bg-primary btn-hover-border-primary btn btn-lg btn-dark w-100">
+                          Add To Cart
                         </button>
                       </div>
                     </div>
@@ -354,14 +429,14 @@ const ProductDetail = () => {
                     </li>
                     <li className="d-flex mb-4 pb-2 align-items-center">
                       <span className="text-body-emphasis fw-semibold fs-14px">Categories:</span>
-                      <span className="ps-4"></span>
+                      <span className="ps-4">{product?.category?.name}</span>
                     </li>
                   </ul>
                   <div className="mt-13">
                     <div className="accordion accordion-flush" id="accordionFlushExample">
                       <div className="accordion-item pb-4">
                         <h2 className="accordion-header" id="flush-headingOne">
-                          <a className="product-info-accordion text-decoration-none" href="#" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
+                          <a className=" text-decoration-none" href="#" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
                             <span className="fs-4">Product Detail</span>
                           </a>
                         </h2>
@@ -422,7 +497,7 @@ const ProductDetail = () => {
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: item.id,
                                     quantity: 1,
                                     price: item.price,
@@ -559,7 +634,7 @@ const ProductDetail = () => {
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
-                                    user_id: 13,
+                                    user_id: userInfo.id,
                                     product_id: item?.id,
                                     quantity: 1,
                                     price: item?.price,
@@ -798,23 +873,23 @@ const ProductDetail = () => {
                           <div className="rate-input">
                             <input type="radio" id="star5" name="rate" defaultValue={5} style={{}} />
                             <label htmlFor="star5" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="far fa-star" />
+                              <i className="fa-solid fa-star" />
                             </label>
                             <input type="radio" id="star4" name="rate" defaultValue={5} style={{}} />
                             <label htmlFor="star4" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="far fa-star" />
+                              <i className="fa-solid fa-star" />
                             </label>
                             <input type="radio" id="star3" name="rate" defaultValue={5} style={{}} />
                             <label htmlFor="star3" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="far fa-star" />
+                              <i className="fa-solid fa-star" />
                             </label>
                             <input type="radio" id="star2" name="rate" defaultValue={5} style={{}} />
                             <label htmlFor="star2" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="far fa-star" />
+                              <i className="fa-solid fa-star" />
                             </label>
                             <input type="radio" id="star1" name="rate" defaultValue={5} style={{}} />
                             <label htmlFor="star1" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="far fa-star" />
+                              <i className="fa-solid fa-star" />
                             </label>
                           </div>
                         </div>
@@ -935,7 +1010,7 @@ const ProductDetail = () => {
                       <div className="col-auto search-review w-100 px-4">
                         <div className="form-group product-review-form">
                           <div className="input-group-prepend position-absolute z-index-10">
-                            <button className="btn btn-link text-secondary fs-15px px-7" type="submit"><i className="far fa-search" />
+                            <button className="btn btn-link text-secondary fs-15px px-7" type="submit"><i className="fa-solid fa-search" />
                             </button>
                           </div>
                           <input type="text" id="search_reviews" name="search_reviews" className="form-control fs-15px pe-7 ps-13  rounded" placeholder="Search reviews" />

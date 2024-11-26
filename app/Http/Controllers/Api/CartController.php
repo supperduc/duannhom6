@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
+use App\Models\VariantProduct;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -11,7 +12,7 @@ class CartController extends Controller
 {
     public function getUserCart($user_id)
     {
-        $cartItems = Cart::where('user_id', $user_id)->get(); // Giả sử bạn có model là Cart
+        $cartItems = Cart::with('product')->where('user_id', $user_id)->get(); // Giả sử bạn đã định nghĩa mối quan hệ trong model Cart
         return response()->json($cartItems, 200);
     }
 
@@ -20,7 +21,6 @@ class CartController extends Controller
      */
     public function add(Request $request)
     {
-
         // Kiểm tra dữ liệu đầu vào
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
@@ -31,6 +31,17 @@ class CartController extends Controller
             'price' => 'required|numeric',
         ]);
 
+        // Lấy thông tin biến thể dựa trên product_id, color và size
+        $variant = VariantProduct::where('product_id', $validatedData['product_id'])
+            ->where('color', $validatedData['color'])
+            ->where('size', $validatedData['size'])
+            ->first();
+
+        // Kiểm tra xem biến thể có tồn tại không và có đủ hàng không
+        if (!$variant || $variant->stock < $validatedData['quantity']) {
+            return response()->json(['error' => 'Sản phẩm không đủ hàng trong kho.'], 400);
+        }
+
         // Kiểm tra xem sản phẩm với color và size đã tồn tại trong giỏ hàng của người dùng chưa
         $cartItem = Cart::where('user_id', $validatedData['user_id'])
             ->where('product_id', $validatedData['product_id'])
@@ -39,12 +50,22 @@ class CartController extends Controller
             ->first();
 
         if ($cartItem) {
-            // Nếu đã có, tăng số lượng và tính lại tổng giá
+            // Nếu đã có, kiểm tra số lượng mới có vượt quá tồn kho không
+            if ($cartItem->quantity + $validatedData['quantity'] > $variant->stock) {
+                return response()->json(['error' => 'Sản phẩm không đủ hàng trong kho.'], 400);
+            }
+
+            // Nếu không vượt quá, tăng số lượng và tính lại tổng giá
             $cartItem->quantity += $validatedData['quantity'];
             $cartItem->total_price = $cartItem->quantity * $cartItem->price;
             $cartItem->save();
         } else {
-            // Nếu chưa có, tính tổng giá và tạo bản ghi mới
+            // Nếu chưa có, kiểm tra số lượng có vượt quá tồn kho không
+            if ($validatedData['quantity'] > $variant->stock) {
+                return response()->json(['error' => 'Sản phẩm không đủ hàng trong kho.'], 400);
+            }
+
+            // Nếu không vượt quá, tính tổng giá và tạo bản ghi mới
             $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
             $cartItem = Cart::create($validatedData);
         }
@@ -70,43 +91,35 @@ class CartController extends Controller
             'price' => 'required|numeric',
         ]);
 
-        // Kiểm tra xem có sản phẩm nào khác trong giỏ hàng có cùng product_id, color, và size
-        $existingCartItem = Cart::where('user_id', $validatedData['user_id'])
-            ->where('product_id', $validatedData['product_id'])
-            ->where('color', $validatedData['color'])
-            ->where('size', $validatedData['size'])
-            ->where('id', '!=', $id) // Loại trừ sản phẩm hiện tại
-            ->first();
+        // Nếu không có sản phẩm trùng, cập nhật thông tin cho sản phẩm hiện tại
+        $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
+        $cartItem->update($validatedData);
 
-        if ($existingCartItem) {
-            // Nếu tìm thấy sản phẩm trùng, tăng số lượng và tính lại tổng giá cho sản phẩm gộp
-            $existingCartItem->quantity += $validatedData['quantity'];
-            $existingCartItem->total_price = $existingCartItem->quantity * $validatedData['price'];
-            $existingCartItem->save();
+        // Lấy lại giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
+        $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
 
-            // Xóa sản phẩm hiện tại vì đã gộp vào sản phẩm trùng
-            $cartItem->delete();
-
-            // Lấy lại giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
-            $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
-
-            return response()->json($cartItems, Response::HTTP_OK);
-        } else {
-            // Nếu không có sản phẩm trùng, cập nhật thông tin cho sản phẩm hiện tại
-            $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
-            $cartItem->update($validatedData);
-
-            // Lấy lại giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
-            $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
-
-            return response()->json($cartItems, Response::HTTP_OK);
-        }
+        return response()->json($cartItems, Response::HTTP_OK);
     }
 
     public function deleteUserCart($user_id)
     {
-        $cartItems = Cart::where('user_id', $user_id)->delete(); // Giả sử bạn có model là Cart
+        Cart::where('user_id', $user_id)->delete(); // Giả sử bạn có model là Cart
 
         return response()->json("Success", 200);
+    }
+
+    /**
+     * Xóa sản phẩm trong giỏ hàng theo ID.
+     */
+    public function delete($id)
+    {
+        // Tìm sản phẩm trong giỏ hàng theo ID
+        $cartItem = Cart::findOrFail($id);
+
+        // Xóa sản phẩm
+        $cartItem->delete();
+
+        // Trả về phản hồi thành công
+        return response()->json(['message' => 'Sản phẩm đã được xóa khỏi giỏ hàng.'], 200);
     }
 }

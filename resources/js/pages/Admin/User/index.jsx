@@ -1,9 +1,10 @@
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
 import { PlusOutlined } from '@ant-design/icons';
-import { Button, Col, Form, Image, Input, InputNumber, Modal, Pagination, Popconfirm, Row, Select, Table, Upload } from 'antd';
+import { Button, Col, Form, Image, Input, Modal, Popconfirm, Row, Select, Table, Upload } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 const getBase64 = async (img, callback) => {
     const reader = new FileReader();
@@ -29,6 +30,7 @@ function dataURLtoFile(dataurl, filename) {
 
 function index() {
     const [form] = Form.useForm();
+    const theme = useSelector(state => state.toggleMode.theme)
     const [users, setUsers] = useState([]);
     const [search, setSearch] = useState({
         key: '',
@@ -71,9 +73,10 @@ function index() {
 
     const columns = [
         {
-            title: 'User ',
+            title: 'User  ',
             dataIndex: 'name',
             fixed: 'left',
+            align: 'center',
             render: (text, record) => (
                 <div className="d-flex align-items-center flex-nowrap">
                     <img
@@ -93,23 +96,23 @@ function index() {
         {
             title: 'Email',
             dataIndex: 'email',
+            align: 'center',
         },
         {
             title: 'Phone',
             dataIndex: 'phone',
-        },
-        {
-            title: 'Address',
-            dataIndex: 'address',
+            align: 'center',
         },
         {
             title: 'Role',
             dataIndex: 'role',
+            align: 'center',
             render: (role) => role.charAt(0).toUpperCase() + role.slice(1)
         },
         {
             title: 'Status',
             dataIndex: 'status',
+            align: 'center',
             render: (status) => (
                 <span className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${status !== 'active' ? 'alert-danger' : 'alert-success'} border-0 text-capitalize fs-12`}>
                     {status !== 'active' ? 'Deactive' : 'Active'}
@@ -119,6 +122,7 @@ function index() {
         {
             title: 'Action',
             fixed: 'right',
+            align: 'center',
             render: (_, record) => (
                 <div className="d-flex flex-nowrap justify-content-center">
                     <a role="button" onClick={async () => {
@@ -140,8 +144,8 @@ function index() {
                         description="Are you sure to delete this user?"
                         onConfirm={async () => {
                             try {
-                                let { status } = await axios.delete(`/api/users/${record.id}`);
-                                if (status === 200) fetchUsers('')
+                                let { statusText } = await axios.delete(`/api/users/${record.id}`);
+                                if (statusText === 'OK') fetchUsers('')
                             } catch (error) {
                                 console.log(error);
                             }
@@ -160,6 +164,13 @@ function index() {
 
     return (
         <>
+            <style>
+                {`
+                    .ant-pagination-item-link {
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                    }
+                `}
+            </style>
             <ConfigFormAdmin>
                 <Modal
                     title={`${isEdit ? 'Edit' : 'Add'} User`}
@@ -211,8 +222,8 @@ function index() {
                             if (imageFile) formData.append('image', imageFile);
 
                             try {
-                                let { status } = isEdit ? await axios.post(`/api/users/update/${isEdit}`, formData) : await axios.post(`/api/users/add`, formData);
-                                if (status == 200) {
+                                let { statusText } = isEdit ? await axios.post(`/api/users/update/${isEdit}`, formData) : await axios.post(`/api/users/add`, formData);
+                                if (statusText === 'OK') {
                                     fetchUsers('');
                                     setIsEdit(undefined)
                                     setOpen(false);
@@ -379,17 +390,6 @@ function index() {
                                     </Upload>
                                 </Form.Item>
                             </Col>
-                            <Col sm={18}>
-                                <Form.Item
-                                    name='address'
-                                    label='Address'
-                                    rules={[
-                                        { required: true }
-                                    ]}
-                                >
-                                    <Input.TextArea rows={4} style={{ resize: 'none' }} />
-                                </Form.Item>
-                            </Col>
                         </Row>
                     </Form>
                 </Modal>
@@ -435,7 +435,7 @@ function index() {
                 <div className="card-body px-0 pt-7 pb-0">
                     <ConfigTableAdmin>
                         <Table
-                            className="custom-table"
+                            className={theme === 'dark' ? 'custom-table-dark' : ''}
                             dataSource={users}
                             loading={loading}
                             columns={columns}

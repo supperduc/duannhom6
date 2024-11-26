@@ -1,27 +1,63 @@
 import { Route, Routes } from 'react-router-dom'
 import DefaultLayout from './layout/AdminLayout'
 import ClientLayout from './layout/ClientLayout'
-import AddBrands from "./pages/Admin/Brand/AddBrand"
 import Brands from "./pages/Admin/Brand/Brand"
 import Category from './pages/Admin/Category'
-import OrderDetail from "./pages/Admin/Order/OrderDetail"
-import OrderList from "./pages/Admin/Order/OrderList"
+import OrderList from "./pages/Admin/Order"
 import AddProduct from "./pages/Admin/Product/AddProduct"
 import EditProduct from "./pages/Admin/Product/EditProduct"
-import ListProduct from "./pages/Admin/Product/ListProduct"
-import ProductDetail from "./pages/Admin/Product/ProductDetail"
+import ListProduct from "./pages/Admin/Product"
 import Reviews from "./pages/Admin/Reviews/Reviews"
 import User from './pages/Admin/User'
-import AddVariant from './pages/Admin/Variant/AddVariant'
-import EditVariant from './pages/Admin/Variant/EditVariant'
 import Voucher from './pages/Admin/Voucher'
 import AllProduct from './pages/Client/AllProduct'
 import Cart from './pages/Client/Cart'
 import CheckOut from "./pages/Client/CheckOut"
 import HomePage from './pages/Client/HomePage'
 import ProductDetailClient from './pages/Client/ProductDetal'
+import OrderDetail from './pages/Client/OrderDetail'
+import VerifyEmail from './components/Client/VerifyEmail'
+import { useDispatch } from 'react-redux'
+import { useEffect } from 'react'
+import { login } from './redux/user'
+import { setCart } from './redux/cart'
+import axios from 'axios'
+import { toggleMode } from './redux/toggleTheme'
+import NotFound from './components/NotFound'
 
 function App() {
+    const dispatch = useDispatch();
+
+
+    const fetchTheme = () => {
+        const theme = localStorage.getItem('theme'); // Lấy theme từ localStorage
+        if (theme) {
+            dispatch(toggleMode(theme)); // Dispatch action với theme lấy được
+        }
+    };
+
+    const fetchCart = async (id) => {
+        let { data } = await axios.get(`/api/cart/user/${id}`);
+        dispatch(setCart(data))
+    };
+
+    const checkLoginStatus = () => {
+        const accessToken = localStorage.getItem('accessToken'); // Hoặc từ Redux store
+        const user = JSON.parse(localStorage.getItem('user')); // Hoặc từ Redux store
+
+        if (accessToken && user) {
+            dispatch(login({
+                user,
+                accessToken
+            })); // Dispatch login action
+            fetchCart(user.id)
+        }
+    };
+
+    useEffect(() => {
+        fetchTheme();
+        checkLoginStatus();
+    }, []);
     return (
         <Routes>
             <Route path='/' element={<ClientLayout />}>
@@ -30,22 +66,19 @@ function App() {
                 <Route path='product/:id' element={<ProductDetailClient />} />
                 <Route path='allproduct' element={<AllProduct />} />
                 <Route path="checkout" element={<CheckOut />} />
+                <Route path="order/detail/:id" element={<OrderDetail />} />
+                <Route path="verifysuccess" element={<VerifyEmail isSuccess={true} />} />
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>
                 {/* product */}
                 <Route path="product" element={<ListProduct />} />
                 <Route path="product/add" element={<AddProduct />} />
-                <Route path="product/:id" element={<EditProduct />} />
-                <Route path="product/detail/:productId" element={<ProductDetail />} />
-                <Route path="product/detail/:productId/add" element={<AddVariant />} />
-                <Route path="product/detail/:productId/edit/:variantId" element={<EditVariant />} />
+                <Route path="product/edit/:id" element={<EditProduct />} />
                 {/* /product */}
 
                 {/* Order */}
                 <Route path="order" element={<OrderList />} />
-                <Route path="order/detail/:orderId" element={<OrderDetail />} />
-
                 {/* /Order */}
 
                 {/* Reviews */}
@@ -54,7 +87,6 @@ function App() {
 
                 {/* Brands */}
                 <Route path="brands" element={<Brands />} />
-                <Route path="brands/add" element={<AddBrands />} />
                 {/* /brands */}
 
                 {/* Cate */}
@@ -69,6 +101,7 @@ function App() {
                 <Route path="voucher" element={<Voucher />} />
                 {/* /Voucer */}
             </Route>
+            <Route path="*" element={<NotFound />} />
         </Routes>
     );
 }

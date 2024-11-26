@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Carbon\Carbon;
@@ -12,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use App\Mail\VerifyEmail;
+use Illuminate\Support\Facades\URL;
 
 
 class AuthController extends Controller
@@ -26,7 +29,6 @@ class AuthController extends Controller
                 'name' => ['min:1', 'max:255'],
                 'email' => ['required', 'email',],
                 'phone' => ['min:10'],
-                'address' => ['max:255'],
                 'password' => ['required', 'min:4', 'max:255'],
             ],
 
@@ -36,7 +38,6 @@ class AuthController extends Controller
                 'email.required' => 'Email không được để trống',
                 'email.email' => 'Email không đúng định dạng "VD: abc@gmail.com"',
                 'phone.min' => 'Số điện thoại ít nhất là 10 số',
-                'address.max' => 'Địa chỉ không quá 255 ký tự',
                 'password.required' => 'Mật khẩu không được để trống',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
@@ -78,15 +79,28 @@ class AuthController extends Controller
         // Tạo bản ghi mới và lưu vào biến
         $user = User::create($data);
 
+        // Tạo url xác minh
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        // Gửi lại email với flag $resend = true
+        Mail::to($user->email)->send(new VerifyEmail($verificationUrl));
+
         // Tạo token
         $token = $user->createToken(Str::random(10))->plainTextToken;
 
         // Trả về phản hồi JSON với đối tượng vừa tạo
         return response()->json([
             'status' => 'success',
-            'message' => 'Đăng kí thành công !!!',
+            'message' => 'Đăng kí thành công! Vui lòng kiểm tra email để xác thực tài khoản.',
             // Trả về đối tượng, bao gồm cả id
-            'data' => $user,
+            'data' => [
+                'user' => $user,
+                'email_verify_at' => $user->email_verify_at,
+            ],
             'token' => $token
         ], Response::HTTP_CREATED);
     }
@@ -98,10 +112,9 @@ class AuthController extends Controller
         $validator = Validator::make(
             $request->all(),
             [
-                'email' => ['required', 'email',],
+                'email' => ['required', 'email'],
                 'password' => ['required'],
             ],
-
             [
                 'email.required' => 'Vui lòng nhập email',
                 'email.email' => 'Email phải có dạng: abc@gmail.com',
@@ -116,12 +129,28 @@ class AuthController extends Controller
         // Kiểm tra thông tin đăng nhập
         $user = User::where('email', $request->email)->first();
 
+        // Kiểm tra nếu email không tồn tại
+        if (!$user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Tài khoản không tồn tại, vui lòng đăng ký',
+            ], 404); // 404 Not Found
+        }
+
         // Kiểm tra nếu password sai thì báo lỗi
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (!Hash::check($request->password, $user->password)) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Lỗi. Thông tin không chính xác',
             ], 401);
+        }
+
+        // Kiểm tra xem email đã được xác thực chưa
+        if (is_null($user->email_verified_at)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Lỗi. Email chưa xác thực',
+            ], 403);
         }
 
         // Trả về token cho người dùng

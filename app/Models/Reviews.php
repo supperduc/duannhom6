@@ -17,8 +17,8 @@ class Reviews extends Model
         'star',
         'content',
         'user_id',
-        'product_id',
-        'post_id'
+        'post_id',
+        'order_item_id',
     ];
 
     // Taọ quan hệ với các bảng để lấy dữ liệu
@@ -27,13 +27,13 @@ class Reviews extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function product()
-    {
-        return $this->belongsTo(Product::class);
-    }
-
     public function post()
     {
         return $this->belongsTo(Posts::class);
+    }
+
+    public function orderItem()
+    {
+        return $this->belongsTo(OrderItem::class);
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\VerifiEmailController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BonutsPointsController;
@@ -14,8 +15,8 @@ use App\Http\Controllers\Api\VariantProductController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VoucherController;
-
-
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Api\AddressController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,6 +36,7 @@ Route::prefix('products')->group(function () {
     Route::put('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
     Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
+    Route::post('/bulk', [ProductController::class, 'getProductsByIds']);
     Route::get('/trashed', [ProductController::class, 'getTrashedProducts']);
     // Route::get('/all', [ProductController::class, 'getAllProducts']);
 });
@@ -56,6 +58,10 @@ Route::prefix('/account')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login');
     // Route đăng ký
     Route::post('/register', [AuthController::class, 'register']);
+    // Route gửi xác thực email
+    Route::post('email/verification-notification', [VerifiEmailController::class, 'sendVerificationEmail']);
+    // Route xác thực email
+    Route::get('email/verify/{id}/{hash}', [VerifiEmailController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
     // Route quên mật khẩu
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     // Route đặt lại mật khẩu
@@ -96,16 +102,12 @@ Route::prefix('posts')->group(function () {
     Route::patch('/restore/{id}', [PostsController::class, 'restore']);
 });
 
+// TODO: API Quản lí bình luận
 Route::prefix('reviews')->group(function () {
-    // TODO: API Quản lí bình luận
-    // Lọc theo số sao
-    Route::get('/filter/star', [ReviewsController::class, 'filterByStar']);
-    // Lọc theo sản phẩm
-    Route::get('/filter/pro', [ReviewsController::class, 'filterByPro']);
     Route::get('/', [ReviewsController::class, 'index']);
     Route::get('reviews/{id}', [ReviewsController::class, 'show']);
     Route::middleware(['auth:sanctum'])->group(function () {
-        Route::post('products/{id}/review', [ReviewsController::class, 'storeProduct']);
+        Route::post('/order_item/{order_item_id}', [ReviewsController::class, 'storeOrderItem']);
         Route::post('posts/{id}/review', [ReviewsController::class, 'storePost']);
     });
     Route::apiResource('/', ReviewsController::class);
@@ -125,6 +127,7 @@ Route::prefix('orders')->group(function () {
     Route::get('/', [OrderController::class, 'index']); // Danh sách đơn hàng
     Route::get('/{id}', [OrderController::class, 'show']); // Chi tiết đơn hàng
     Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
+    Route::post('/{id}/updatehuytrahang', [OrderController::class, 'updateStatushuytrahang']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders', [OrderController::class, 'store']);
 });
 
