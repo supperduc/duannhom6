@@ -26,7 +26,12 @@ const AuthModal = ({ open, onClose }) => {
                 loginForm.resetFields();
                 register.resetFields();
                 onClose();
-                notification.success({ message: 'Success', description: "Đăng nhập thành công!", placement: 'topRight', duration: 1 });
+                notification.success({
+                    message: 'Success',
+                    description: "Đăng nhập thành công!",
+                    placement: 'topRight',
+                    duration: 2
+                });
             } else {
                 api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng nhập!', placement: 'topRight' });
             }
