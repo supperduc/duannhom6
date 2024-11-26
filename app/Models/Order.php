@@ -23,7 +23,7 @@ class Order extends Model
 
     ];
     // Định nghĩa quan hệ một-nhiều với OrderItem
-    public function items()
+    public function orderItem()
     {
         return $this->hasMany(OrderItem::class, 'order_id','id');
     }

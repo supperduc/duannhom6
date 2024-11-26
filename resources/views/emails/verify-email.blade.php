@@ -1,18 +1,11 @@
-@component('mail:message')
-#Xác thực email
+<html>
 
-Xin chào
+<body>
+    <h1>Xác thực email</h1>
+    <p>Xin chào,</p>
+    <p>Vui lòng nhấn vào liên kết bên dưới để xác thực email của bạn:</p>
+    <a href="{{ $url }}">Xác thực email</a>
+    <p>Cảm ơn bạn!</p>
+</body>
 
-Vui lòng nhấn nút bên dưới để xác thực email của bạn
-
-@component('mail::button', ['url' => $verificationUrl])
-Xác thực email
-@endcomponent
-
-Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email này.
-
-Cảm ơn, <br>
-{{ config('app.name') }}
-
-@endcomponent
-@endcomponent
+</html>

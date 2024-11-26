@@ -24,7 +24,7 @@ class VerifiEmailController extends Controller
         return redirect('http://127.0.0.1:8000/verifysuccess')->with('message', 'Email xác thực thành công');
     }
 
-    // Hàm gửi lại email xác thực nếu ngườid ùng chưa xác thực
+    // Hàm gửi lại email xác thực nếu người dùng chưa xác thực
     public function sendVerificationEmail(Request $request)
     {
         // Validate email
@@ -46,8 +46,8 @@ class VerifiEmailController extends Controller
             ['id' => $user->id, 'hash' => sha1($user->email)]
         );
 
-        // Gửi email
-        Mail::to($user->email)->send(new VerifyEmail($verificationUrl));
+        // Gửi lại email với flag $resend = true
+        Mail::to($user->email)->send(new VerifyEmail($verificationUrl, true));
 
         return response()->json(['message' => 'Đã gửi email xác thực, vui lòng kiểm tra email của bạn']);
     }
