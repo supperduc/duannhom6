@@ -1,4 +1,5 @@
-<?php 
+<?php
+
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -8,9 +9,18 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::all();
+        $key = $request->query('key'); // Lấy giá trị của query key
+
+        if ($key === "") {
+            // Nếu key trống, trả về tất cả các danh mục
+            $categories = Category::all();
+        } else {
+            // Nếu key không trống, lọc danh mục theo key
+            $categories = Category::where('name', 'LIKE', '%' . $key . '%')->get();
+        }
+
         return response()->json($categories, 200);
     }
 
@@ -57,7 +67,7 @@ class CategoryController extends Controller
         return response()->json("Success", 200);
     }
 
-    public function destroy($id) 
+    public function destroy($id)
     {
         $id = Category::query()->find($id);
         if ($id) {
