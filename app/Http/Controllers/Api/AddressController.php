@@ -43,12 +43,9 @@ class AddressController extends Controller
         }
 
         // Tạo địa chỉ mới
-        Address::create($request->all());
+        $address =  Address::create($request->all());
 
-        // Lấy tất cả địa chỉ của user_id
-        $addresses = Address::where('user_id', $request->user_id)->get();
-
-        return response()->json($addresses, 201);
+        return response()->json($address, 201);
     }
     // Lấy chi tiết địa chỉ
 
