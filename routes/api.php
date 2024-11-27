@@ -165,4 +165,6 @@ Route::prefix('address')->group(function () {
     Route::get('/{id}', [AddressController::class, 'show']);
     Route::post('/{id}', [AddressController::class, 'update']);
     Route::delete('/{id}', [AddressController::class, 'destroy']);
+    Route::post('/{orderId}/address', [AddressController::class, 'updateOrderAddress']);
+
 });
