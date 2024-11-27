@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Cart;
 use App\Models\User;
+use Carbon\Carbon;
+use App\Models\Address;
 use App\Models\VariantProduct;
 use App\Models\OrderItem;
 use Illuminate\Support\Facades\Mail;
@@ -260,4 +262,46 @@ class OrderController extends Controller
             'order' => $order,
         ], 200);
     }
+    public function updateAddress(Request $request, $orderId)
+{
+    // Tìm đơn hàng theo ID
+    $order = Order::find($orderId);
+    if (!$order) {
+        return response()->json(['error' => 'Đơn hàng không tồn tại'], 404);
+    }
+
+    // Kiểm tra trạng thái đơn hàng
+    if ($order->status !== 'donhangdadat') {
+        return response()->json(['error' => 'Không thể thay đổi địa chỉ khi đơn hàng đã xác nhận'], 403);
+    }
+
+    // Kiểm tra thời gian tạo đơn hàng
+    $createdTime = new Carbon($order->created_at);
+    $currentTime = Carbon::now();
+    $timeDifference = $currentTime->diffInMinutes($createdTime);
+
+    if ($timeDifference > 20) {
+        return response()->json(['error' => 'Thời gian thay đổi địa chỉ đã hết.'], 403);
+    }
+
+    // Kiểm tra xem địa chỉ có thuộc về user_id của đơn hàng hay không
+    $address = Address::where('id', $request->address_id)
+        ->where('user_id', $order->user_id)
+        ->first();
+
+    if (!$address) {
+        return response()->json(['error' => 'Địa chỉ không hợp lệ hoặc không thuộc về người dùng này'], 403);
+    }
+
+    // Cập nhật địa chỉ
+    $order->update([
+        'address_id' => $request->address_id,
+    ]);
+
+    return response()->json([
+        'message' => 'Address updated successfully.',
+        'order' => $order,
+    ], 200);
+}
+
 }
