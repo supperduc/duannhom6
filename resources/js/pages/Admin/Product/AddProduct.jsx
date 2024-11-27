@@ -10,7 +10,7 @@ function AddProduct() {
     const [formVariant] = Form.useForm();
     const nav = useNavigate();
     const [cate, setCate] = useState([]);
-    const [variants, setVariants] = useState([{ id: 0 }]);
+    const [variants, setVariants] = useState([{ id: 0, newColor: false }]);
     const [brand, setBrand] = useState([]);
     const colorOption = [
         'red', 'orange', 'yellow', 'green', 'blue', 'purple',
@@ -51,7 +51,7 @@ function AddProduct() {
         );
 
         return (
-            <div>
+            <>
                 <Row gutter={[24, 24]}>
                     <Col sm={12}>
                         <Form.Item
@@ -73,30 +73,64 @@ function AddProduct() {
                     </Col>
                 </Row>
                 <Row gutter={[24, 24]}>
-                    <Col sm={12}>
+                    <Col sm={currentVariant.newColor ? 8 : 12}>
                         <Form.Item
                             name={`variant[${index}].color`}
                             label='Color'
                             rules={[{ required: true }]}
                         >
-                            <Select size="large" options={colorOption.map(item => ({
-                                value: item,
-                                label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
-                            }))} onChange={(value) => {
-                                currentVariant.color = value;
-                                setSelectedVariants(prev => {
-                                    const newVariants = [...prev];
-                                    if (!newVariants[index]) {
-                                        newVariants[index] = { color: value, size: currentVariant.size };
+                            <Select size="large" options={[
+                                { label: 'Add New Color', value: 'new' },
+                                ...colorOption.map(item => ({
+                                    value: item,
+                                    label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
+                                }))]} onChange={(value) => {
+                                    currentVariant.color = value;
+
+                                    if (value === 'new') {
+                                        setVariants(prev => {
+                                            const newVariants = [...prev];
+                                            newVariants[index].newColor = true; // Reset input khi chọn "Add New Color"
+                                            return newVariants;
+                                        });
                                     } else {
-                                        newVariants[index].color = value;
+                                        setVariants(prev => {
+                                            const newVariants = [...prev];
+                                            newVariants[index].newColor = false; // Ẩn input màu mới khi chọn màu khác
+                                            return newVariants;
+                                        });
                                     }
-                                    return newVariants;
-                                });
-                            }} />
+
+                                    setSelectedVariants(prev => {
+                                        const newVariants = [...prev];
+                                        if (!newVariants[index]) {
+                                            newVariants[index] = { color: value, size: currentVariant.size };
+                                        } else {
+                                            newVariants[index].color = value;
+                                        }
+                                        return newVariants;
+                                    });
+                                }} />
                         </Form.Item>
                     </Col>
-                    <Col sm={12}>
+                    {currentVariant.newColor ? (
+                        <Col sm={8}>
+                            <Form.Item
+                                name={`variant[${index}].new_color`}
+                                label='New Color'
+                                rules={[{ required: true }]}
+                            >
+                                <Input
+                                    placeholder="Enter new color"
+                                    size="large"
+                                    onChange={(e) => {
+                                        currentVariant.newColorValue = e.target.value;
+                                    }}
+                                />
+                            </Form.Item>
+                        </Col>
+                    ) : null}
+                    <Col sm={currentVariant.newColor ? 8 : 12}>
                         <Form.Item
                             name={`variant[${index}].sizes`}
                             label='Sizes'
@@ -131,14 +165,14 @@ function AddProduct() {
                     >
                         <Button icon={<UploadOutlined />} size="large">Click to upload</Button>
                     </Upload>
-                </Form.Item>
+                </Form.Item >
                 <Button type="link" onClick={handleRemove}>Remove Variant</Button>
-            </div>
+            </>
         );
     };
 
     const addVariant = () => {
-        setVariants([...variants, { id: variants.length }]);
+        setVariants([...variants, { id: variants.length, newColor: false }]);
     };
 
     const removeVariant = (index) => {
@@ -192,9 +226,15 @@ function AddProduct() {
                 const variantsData = formVariant.getFieldsValue();
                 const variantArray = [];
 
-                for (let i = 0; i < Object.keys(variantsData).length / 5; i++) {
+                // Lặp qua các variant và lấy dữ liệu chính xác
+                const variantCount = variants.length; // Sử dụng số lượng variant hiện tại
+                for (let i = 0; i < variantCount; i++) {
+                    const color = variantsData[`variant[${i}].new_color`] && variantsData[`variant[${i}].new_color`] !== ''
+                        ? variantsData[`variant[${i}].new_color`]
+                        : variantsData[`variant[${i}].color`];
+
                     variantArray.push({
-                        color: variantsData[`variant[${i}].color`],
+                        color: color,
                         image_variant: variantsData[`variant[${i}].image_variant`],
                         sale_price: variantsData[`variant[${i}].sale_price`],
                         size: variantsData[`variant[${i}].sizes`],
@@ -219,7 +259,7 @@ function AddProduct() {
                     });
                 }
 
-                nav('/admin/product')
+                nav('/admin/product');
             }
         } catch (error) {
             console.log(error);
@@ -377,7 +417,7 @@ function AddProduct() {
                         </div>
                     </Col>
                     <Col md={10}>
-                        <div className="card mb-8 rounded-4" style={{ transform: 'none' }}>
+                        <div className="card mb- 8 rounded-4" style={{ transform: 'none' }}>
                             <div className="card-body p-7 d-flex flex-column gap-5">
                                 <h5>Variant Forms</h5>
                                 <ConfigFormAdmin>
