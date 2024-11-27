@@ -86,7 +86,7 @@ class AuthController extends Controller
             ['id' => $user->id, 'hash' => sha1($user->email)]
         );
 
-        // Gửi lại email với flag $resend = true
+        // Gửi email
         Mail::to($user->email)->send(new VerifyEmail($verificationUrl));
 
         // Tạo token
