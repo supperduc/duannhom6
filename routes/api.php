@@ -129,6 +129,7 @@ Route::prefix('orders')->group(function () {
     Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
     Route::post('/{id}/updatehuytrahang', [OrderController::class, 'updateStatushuytrahang']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders', [OrderController::class, 'store']);
+    Route::post('/{id}/address', [OrderController::class, 'updateAddress']);
 });
 
 Route::prefix('variants')->group(callback: function () {
@@ -154,4 +155,17 @@ Route::prefix('category')->group(function () {
     Route::post('/', [CategoryController::class, 'store']);           // Thêm sản phẩm mới vào giỏ hàng
     Route::post('/{id}', [CategoryController::class, 'update']);      // Sửa sản phẩm trong giỏ hàng theo ID
     Route::delete('/{id}', [CategoryController::class, 'destroy']); // Xóa sản phẩm trong giỏ hàng theo ID
+});
+//cong thanh toan
+Route::post('/vnpay_payment', [PaymentController::class, 'vnpay_payment']);
+
+
+Route::prefix('address')->group(function () {
+    Route::get('/', [AddressController::class, 'index']);
+    Route::post('/', [AddressController::class, 'store']);
+    Route::get('/{id}', [AddressController::class, 'show']);
+    Route::post('/{id}', [AddressController::class, 'update']);
+    Route::delete('/{id}', [AddressController::class, 'destroy']);
+    Route::post('/{orderId}/address', [AddressController::class, 'updateOrderAddress']);
+
 });
