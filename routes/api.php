@@ -33,8 +33,8 @@ Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
     Route::get('/ids', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
     Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
-    Route::put('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
-    Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
+    Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
+    Route::delete('/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
     Route::post('/bulk', [ProductController::class, 'getProductsByIds']);
     Route::get('/trashed', [ProductController::class, 'getTrashedProducts']);

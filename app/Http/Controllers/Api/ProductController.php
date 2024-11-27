@@ -19,9 +19,9 @@ class ProductController extends Controller
         $hasFilters = false;
 
         $filters = [
-            'status' => '=',
-            'category_id' => '=',
-            'brand_id' => '=',
+            'status' => 'LIKE',
+            'category_id' => 'LIKE',
+            'brand_id' => 'LIKE',
         ];
 
         if ($request->has('key') && !empty($request->key)) {

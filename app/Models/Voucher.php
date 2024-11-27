@@ -28,7 +28,7 @@ class Voucher extends Model
         'deleted_at',
         'is_special'
     ];
-    
+
     protected $casts = [ 'product_ids' => 'array', 'user_ids' => 'array','is_special' => 'boolean' ];
     protected $dates = [ 'start_date', 'end_date', 'created_at', 'updated_at','deleted_at' ];
     //kết nối product
@@ -56,6 +56,8 @@ class Voucher extends Model
         //voucher lưu trạng thái
         if ($this->isDeactive()) {
             $this->status = 'deactive';
+            $this->product_ids = null; // Chuyển product_ids về null
+            $this->user_ids = null; // Chuyển user_ids về null
         } else {
             $this->status = 'active';
         }
@@ -82,6 +84,11 @@ class Voucher extends Model
     {
         static::updated(function ($voucher) {
             event(new VoucherUpdated($voucher));
+        });
+        static::deleting(function ($voucher) { // Chuyển các trường product_ids và user_ids về null khi xóa mềm
+            $voucher->product_ids = null;
+            $voucher->user_ids = null;
+            $voucher->save();
         });
     }
 }

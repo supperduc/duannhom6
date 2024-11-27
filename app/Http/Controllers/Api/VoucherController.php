@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,26 @@ class VoucherController extends Controller
     {
         // Tạo mã giảm giá ngẫu nhiên
         $discount_code = $this->generateRandomVoucher();
+
+        $user_ids = $request->input('user_ids', []);
+        $product_ids = $request->input('product_ids', []);
+
+        if (!is_array($user_ids)) {
+            return response()->json(['message' => 'user_ids sai dinh dang'], 400);
+        }
+
+        if (!is_array($product_ids)) {
+            return response()->json(['message' => 'product_ids sai dinh dang'], 400);
+        }
+        // Kiểm tra các user_ids có tồn tại
+        if (User::whereIn('id', $user_ids)->count() !== count($user_ids)) {
+            return response()->json(['message' => 'user IDs ko ton tai'], 400);
+        }
+            // Kiểm tra các product_ids có tồn tại
+        if (Product::whereIn('id', $product_ids)->count() !== count($product_ids)) {
+            return response()->json(['message' => 'product IDs ko ton tai'], 400);
+        }
+
 
         // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
         $data = [
