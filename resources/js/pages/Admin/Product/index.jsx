@@ -96,7 +96,6 @@ function index() {
             if (search.status) queryParams.push(`status=${search.status}`);
 
             const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
-            console.log(queryString)
             const { data } = await axios.get(`/api/products${queryString}`);
             setProducts(data);
             setLoading(false);
