@@ -120,9 +120,6 @@
         <div class="submit">
             <a href="{{ $url }}">Xác minh tài khoản</a>
         </div>
-        <p class="note">
-            hoặc <b><a href="{{ route('login') }}">đăng nhập</a></b> tài khoản của bạn
-        </p>
     </div>
 </body>
 
