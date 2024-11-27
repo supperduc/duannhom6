@@ -25,10 +25,15 @@ class Order extends Model
     // Định nghĩa quan hệ một-nhiều với OrderItem
     public function orderItem()
     {
-        return $this->hasMany(OrderItem::class, 'order_id','id');
+        return $this->hasMany(OrderItem::class, 'order_id', 'id');
     }
     public function orderItems()
-{
-    return $this->hasMany(OrderItem::class, 'order_id', 'id');
-}
+    {
+        return $this->hasMany(OrderItem::class, 'order_id', 'id');
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class);
+    }
 }

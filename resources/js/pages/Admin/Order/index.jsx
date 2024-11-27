@@ -67,17 +67,17 @@ function Index() {
             },
             {
                 title: 'Name',
-                dataIndex: 'name',
+                dataIndex: ['address', 'recipient_name'],
                 align: 'center',
             },
             {
                 title: 'Phone',
-                dataIndex: 'phone',
+                dataIndex: ['address', 'phone_number'],
                 align: 'center',
             },
             {
                 title: 'Address',
-                dataIndex: 'address',
+                dataIndex: ['address', 'street_address'],
                 align: 'center',
             },
             {
