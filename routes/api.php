@@ -33,8 +33,8 @@ Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
     Route::get('/ids', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
     Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
-    Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
-    Route::delete('/{id}', [ProductController::class, 'delete'])->name('delete');
+    Route::put('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
+    Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
     Route::post('/bulk', [ProductController::class, 'getProductsByIds']);
     Route::get('/trashed', [ProductController::class, 'getTrashedProducts']);
@@ -43,9 +43,9 @@ Route::prefix('products')->group(function () {
 
 Route::prefix('vouchers')->group(function () {
     Route::get('/', [VoucherController::class, 'listVoucher'])->name('listVoucher');
-    Route::post('/', [VoucherController::class, 'createVoucher'])->name('createVoucher');
+    Route::post('/add', [VoucherController::class, 'createVoucher'])->name('createVoucher');
     Route::get('/{id}', [VoucherController::class, 'show'])->name('show');
-    Route::put('/{id}', [VoucherController::class, 'update'])->name('update');
+    Route::post('/update/{id}', [VoucherController::class, 'update'])->name('update');
     Route::delete('/delete/{id}', [VoucherController::class, 'delete'])->name('delete');
     Route::post('/apply-voucher', [VoucherController::class, 'applyVoucher'])->name('applyVoucher');
     Route::post('/trashed', [VoucherController::class, 'getTrashedVoucher'])->name('getTrashedVoucher');
@@ -154,15 +154,4 @@ Route::prefix('category')->group(function () {
     Route::post('/', [CategoryController::class, 'store']);           // Thêm sản phẩm mới vào giỏ hàng
     Route::post('/{id}', [CategoryController::class, 'update']);      // Sửa sản phẩm trong giỏ hàng theo ID
     Route::delete('/{id}', [CategoryController::class, 'destroy']); // Xóa sản phẩm trong giỏ hàng theo ID
-});
-//cong thanh toan
-Route::post('/vnpay_payment', [PaymentController::class, 'vnpay_payment']);
-
-
-Route::prefix('address')->group(function () {
-    Route::get('/', [AddressController::class, 'index']);
-    Route::post('/', [AddressController::class, 'store']);
-    Route::get('/{id}', [AddressController::class, 'show']);
-    Route::post('/{id}', [AddressController::class, 'update']);
-    Route::delete('/{id}', [AddressController::class, 'destroy']);
 });
