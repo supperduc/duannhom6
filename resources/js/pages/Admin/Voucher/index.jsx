@@ -87,6 +87,7 @@ function ListVoucher() {
             dataIndex: 'fixed',
             key: 'fixed',
             align: 'center',
+            render: (value) => `${Number(value).toLocaleString()} đ`
         },
         {
             title: 'Condition',
@@ -124,6 +125,13 @@ function ListVoucher() {
             dataIndex: 'user_ids',
             key: 'user_ids',
             align: 'center',
+            render: (ids) => {
+                if (!ids) return ''; // Nếu không có dữ liệu
+                const userIds = ids.split(',').map(id => Number(id)); // Tách và chuyển đổi thành số
+                console.log(userIds)
+                const userNames = users.filter(user => userIds.includes(user.id)).map(user => user.name); // Tìm tên người dùng
+                return userNames.join(', '); // Ghép tên lại thành chuỗi
+            }
         },
         {
             title: 'Status',
@@ -156,7 +164,7 @@ function ListVoucher() {
                         description="Are you sure to delete this voucher?"
                         onConfirm={async () => {
                             try {
-                                let { statusText } = await axios.delete(`/api/vouchers/${record.id}`);
+                                let { statusText } = await axios.delete(`/api/vouchers/delete/${record.id}`);
                                 if (statusText === 'OK') fetchVoucher(search)
                             } catch (error) {
                                 console.log(error);
