@@ -262,9 +262,7 @@ class OrderController extends Controller
             'order' => $order,
         ], 200);
     }
-<<<<<<< HEAD
-}
-=======
+
     public function updateAddress(Request $request, $orderId)
     {
         // Tìm đơn hàng theo ID
@@ -307,4 +305,3 @@ class OrderController extends Controller
         ], 200);
     }
 }
->>>>>>> dfd2dfb938fd674c785bebee79881ca31ce56f13
