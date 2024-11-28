@@ -79,7 +79,7 @@ function Reviews() {
         },
         {
             title: 'Order',
-            dataIndex: 'order_id',
+            dataIndex: ['order_item', 'order', 'order_code'],
             key: 'order_id',
             align: 'center', // Add this line
         },
