@@ -14,9 +14,12 @@ function ListVoucher() {
     const [loading, setLoading] = useState(true);
     const [open, setOpen] = useState(false);
     const [users, setUsers] = useState([]);
+    const [products, setProducts] = useState([])
     const [vouchers, setVouchers] = useState([]);
     const [search, setSearch] = useState({
-        key: '',
+        discount_code: '',
+        user_ids: '',
+        product_ids: '',
         status: ''
     });
 
@@ -29,10 +32,18 @@ function ListVoucher() {
         }
     }
 
+    const fetchProducts = async () => {
+        try {
+            let { data } = await axios.get(`/api/products`);
+            setProducts(data);
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
     const fetchVoucher = async (search) => {
         try {
-            let { data } = await axios.get(`/api/vouchers?key=${search.key}&status=${search.status}`);
-            console.log(data)
+            let { data } = await axios.get(`/api/vouchers?discount_code=${search.discount_code}&status=${search.status}&user_ids=${search.user_ids}&product_ids=${search.product_ids}`);
             setVouchers(data);
             setLoading(false)
         } catch (error) {
@@ -42,6 +53,7 @@ function ListVoucher() {
 
     useEffect(() => {
         fetchUsers();
+        fetchProducts();
     }, [])
 
     useEffect(() => {
@@ -67,6 +79,10 @@ function ListVoucher() {
             dataIndex: 'type',
             key: 'type',
             align: 'center',
+            render: (type) => {
+                if (!type) return ''; // Nếu không có dữ liệu
+                return type.charAt(0).toUpperCase() + type.slice(1); // Viết hoa chữ cái đầu tiên
+            },
         },
         {
             title: 'Value',
@@ -115,10 +131,16 @@ function ListVoucher() {
             align: 'center',
         },
         {
-            title: 'Product ID',
+            title: 'Product Name',
             dataIndex: 'product_ids',
             key: 'product_ids',
             align: 'center',
+            render: (ids) => {
+                if (!ids) return ''; // Nếu không có dữ liệu
+                const productIds = ids.split(',').map(id => Number(id)); // Tách và chuyển đổi thành số
+                const productNames = products.filter(product => productIds.includes(product.id)).map(product => product.name); // Tìm tên sản phẩm
+                return productNames.join(', '); // Ghép tên lại thành chuỗi
+            }
         },
         {
             title: 'Users Own',
@@ -128,7 +150,6 @@ function ListVoucher() {
             render: (ids) => {
                 if (!ids) return ''; // Nếu không có dữ liệu
                 const userIds = ids.split(',').map(id => Number(id)); // Tách và chuyển đổi thành số
-                console.log(userIds)
                 const userNames = users.filter(user => userIds.includes(user.id)).map(user => user.name); // Tìm tên người dùng
                 return userNames.join(', '); // Ghép tên lại thành chuỗi
             }
@@ -337,14 +358,43 @@ function ListVoucher() {
                 <div className="d-flex justify-content-between">
                     <ConfigFormAdmin>
                         <Input size="large" className='w-30' onChange={(event) => {
-                            setSearch({ ...search, key: event.target.value })
+                            setSearch({ ...search, discount_code: event.target.value })
                         }} placeholder="Search by keyword" />
-                        <div className='w-30 d-flex justify-content-end gap-5'>
+                        <div className='w-60 d-flex justify-content-end gap-5'>
+                            <Select
+                                showSearch
+                                mode='multiple'
+                                optionFilterProp='label'
+                                onChange={(value) => {
+                                    setSearch({ ...search, user_ids: value.join(',') })
+                                }}
+                                allowClear
+                                style={{ width: '40%' }} size='large' options={users.map(user => ({
+                                    value: user.id, // Set the value to user ID
+                                    label: user.name // Set the label to user name
+                                }))
+                                } />
+                            <Select
+                                showSearch
+                                mode='multiple'
+                                optionFilterProp='label'
+                                allowClear
+                                onChange={(value) => {
+                                    setSearch({ ...search, product_ids: value.join(',') })
+                                }}
+                                style={{ width: '40%' }}
+
+                                size='large'
+                                options={products.map(product => ({
+                                    value: product.id, // Set the value to product ID
+                                    label: product.name // Set the label to product name
+                                }))}
+                            />
                             <Select
                                 onChange={(value) => {
                                     setSearch({ ...search, status: value })
                                 }}
-                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                style={{ width: '20%' }} defaultValue={''} size='large' options={[
                                     { value: '', label: 'All Status' },
                                     { value: 'active', label: 'Active' },
                                     { value: 'deactive', label: 'Deactive' },
