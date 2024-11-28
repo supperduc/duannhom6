@@ -19,13 +19,13 @@ function AllProduct() {
     window.scrollTo(0, 0);
   }, [])
 
-  const fetchProducts = async (search) => {
+  const fetchProducts = async (searchParams, search) => {
     try {
       const queryParams = [];
-      if (search.key) queryParams.push(`key=${search.key}`);
-      if (search.category) queryParams.push(`category_id=${search.category}`);
-      if (search.brand) queryParams.push(`brand_id=${search.brand}`);
-      if (search.status) queryParams.push(`status=${search.status}`);
+      if (search) queryParams.push(`key=${search}`);
+      if (searchParams.get('category')) queryParams.push(`category_id=${searchParams.get('category')}`);
+      if (searchParams.get('brand')) queryParams.push(`brand_id=${searchParams.get('brand')}`);
+      if (searchParams.get('status')) queryParams.push(`status=${searchParams.get('status')}`);
 
       const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
       const { data } = await axios.get(`/api/products${queryString}`);
@@ -256,7 +256,6 @@ function AllProduct() {
         </div>
       </div>
     </>
-
   )
 }
 
