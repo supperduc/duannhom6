@@ -30,6 +30,7 @@ class VoucherController extends Controller
         // Tạo mã giảm giá ngẫu nhiên
         $discount_code = $this->generateRandomVoucher();
 
+        // Lấy các `user_ids` và `product_ids` từ request và đảm bảo rằng chúng là mảng
         $user_ids = $request->input('user_ids', []);
         $product_ids = $request->input('product_ids', []);
 
@@ -40,13 +41,17 @@ class VoucherController extends Controller
         if (!is_array($product_ids)) {
             return response()->json(['message' => 'product_ids sai dinh dang'], 400);
         }
-        // Kiểm tra các user_ids có tồn tại
-        if (User::whereIn('id', $user_ids)->count() !== count($user_ids)) {
-            return response()->json(['message' => 'user IDs ko ton tai'], 400);
+        // Kiểm tra từng user_id có tồn tại
+        foreach ($user_ids as $user_id) {
+            if (!User::find($user_id)) {
+                return response()->json(['message' => "User ID {$user_id} ko ton"], 400);
+            }
         }
-            // Kiểm tra các product_ids có tồn tại
-        if (Product::whereIn('id', $product_ids)->count() !== count($product_ids)) {
-            return response()->json(['message' => 'product IDs ko ton tai'], 400);
+        // Kiểm tra từng product_id có tồn tại
+        foreach ($product_ids as $product_id) {
+            if (!Product::find($product_id)) {
+                return response()->json(['message' => "Product ID {$product_id} ko ton"], 400);
+            }
         }
 
 
