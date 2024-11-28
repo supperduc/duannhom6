@@ -60,11 +60,11 @@ function App() {
     }, []);
     return (
         <Routes>
-            <Route path='/' element={<ClientLayout />}>
-                <Route path='' element={<HomePage />} />
-                <Route path='cart' element={<Cart />} />
-                <Route path='product/:id' element={<ProductDetailClient />} />
-                <Route path='allproduct' element={<AllProduct />} />
+            <Route path="/" element={<ClientLayout />}>
+                <Route path="" element={<HomePage />} />
+                <Route path="cart" element={<Cart />} />
+                <Route path="product/:id" element={<ProductDetailClient />} />
+                <Route path="allproduct" element={<AllProduct />} />
                 <Route path="checkout" element={<CheckOut />} />
                 <Route path="order/detail/:id" element={<OrderDetail />} />
                 <Route path="verifysuccess" element={<VerifyEmail isSuccess={true} />} />
