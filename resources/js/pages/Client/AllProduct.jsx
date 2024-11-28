@@ -29,7 +29,6 @@ function AllProduct() {
 
       const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
       const { data } = await axios.get(`/api/products${queryString}`);
-      console.log(data)
       setProducts(data)
     } catch (error) {
       console.log(error)
