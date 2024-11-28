@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use App\Mail\VerifyEmail;
+use Illuminate\Support\Facades\URL;
 
 
 class AuthController extends Controller
@@ -24,16 +26,18 @@ class AuthController extends Controller
         $validate = Validator::make(
             $request->all(),
             [
-                'name' => ['required', 'min:1', 'max:255'],
-                'email' => ['required', 'email'],
+                'name' => ['min:1', 'max:255'],
+                'email' => ['required', 'email',],
+                'phone' => ['min:10'],
                 'password' => ['required', 'min:4', 'max:255'],
             ],
+
             [
-                'name.required' => 'Tên người dùng không được để trống',
                 'name.min' => 'Tên người dùng phải có ít nhất 1 ký tự',
                 'name.max' => 'Tên người dùng không quá 255 ký tự',
                 'email.required' => 'Email không được để trống',
                 'email.email' => 'Email không đúng định dạng "VD: abc@gmail.com"',
+                'phone.min' => 'Số điện thoại ít nhất là 10 số',
                 'password.required' => 'Mật khẩu không được để trống',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
@@ -47,11 +51,21 @@ class AuthController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        // Lấy dữ liệu yêu cầu
-        $data = $request->only(['name', 'email', 'password']);
+        // Lấy dữ liệu yêu cầu và xử lí ảnh
+        $data = $request->except('image');
+        $data['image'] = "";
 
         // Tạo mã user_code ngẫu nhiên và chuyển thành chuỗi in hoa với 'strtoupper'
         $data['user_code'] = 'USER-' . strtoupper(Str::random(3)) . rand(100, 999);
+
+        if ($request->hasFile('image')) {
+            // Lấy tệp ảnh
+            $image = $request->file('image');
+            // Đổi tên ảnh dựa vào name và user_code
+            $avatarUser = $data['user_code'] . '_' .  time() . '.' . $image->getClientOriginalExtension();
+            $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
+            $data['image'] = $path_img;
+        }
 
         // Trường 'status' luôn là 'active'
         $data['status'] = 'active';
@@ -65,8 +79,15 @@ class AuthController extends Controller
         // Tạo bản ghi mới và lưu vào biến
         $user = User::create($data);
 
-        // Gửi email xác nhận đăng kí
-        event(new Registered($user));
+        // Tạo url xác minh
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        // Gửi email
+        Mail::to($user->email)->send(new VerifyEmail($verificationUrl));
 
         // Tạo token
         $token = $user->createToken(Str::random(10))->plainTextToken;

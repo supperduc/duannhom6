@@ -16,18 +16,24 @@ class Order extends Model
         'payment_method',
         'note',
         'address_id',
+        'email',
         'user_id',
         'discount_id',
         'order_price',
 
     ];
     // Định nghĩa quan hệ một-nhiều với OrderItem
-    public function items()
+    public function orderItem()
     {
-        return $this->hasMany(OrderItem::class, 'order_id','id');
+        return $this->hasMany(OrderItem::class, 'order_id', 'id');
     }
     public function orderItems()
-{
-    return $this->hasMany(OrderItem::class, 'order_id', 'id');
-}
+    {
+        return $this->hasMany(OrderItem::class, 'order_id', 'id');
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class);
+    }
 }

@@ -21,8 +21,15 @@ function AllProduct() {
 
   const fetchProducts = async (searchParams, search) => {
     try {
-      let { data } = await axios.get(`/api/products?page=1&${searchParams.get('category') ? `category_id=${searchParams.get('category')}` : ''}&${searchParams.get('brand') ? `brand_id=${searchParams.get('brand')}` : ''}&${search != '' ? `name=${search}` : ''}`);
-      setProducts(data.data)
+      const queryParams = [];
+      if (search) queryParams.push(`key=${search}`);
+      if (searchParams.get('category')) queryParams.push(`category_id=${searchParams.get('category')}`);
+      if (searchParams.get('brand')) queryParams.push(`brand_id=${searchParams.get('brand')}`);
+      if (searchParams.get('status')) queryParams.push(`status=${searchParams.get('status')}`);
+
+      const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+      const { data } = await axios.get(`/api/products${queryString}`);
+      setProducts(data)
     } catch (error) {
       console.log(error)
     }
@@ -248,7 +255,6 @@ function AllProduct() {
         </div>
       </div>
     </>
-
   )
 }
 

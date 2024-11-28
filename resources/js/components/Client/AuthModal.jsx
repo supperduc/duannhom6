@@ -26,17 +26,23 @@ const AuthModal = ({ open, onClose }) => {
                 loginForm.resetFields();
                 register.resetFields();
                 onClose();
-                notification.success({ message: 'Success', description: "Đăng nhập thành công!", placement: 'topRight', duration: 1 });
+                notification.success({
+                    message: 'Success',
+                    description: "Đăng nhập thành công!",
+                    placement: 'topRight',
+                    duration: 2
+                });
             } else {
                 api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng nhập!', placement: 'topRight' });
             }
         } catch (error) {
             api.error({ message: 'Error', description: error.response.data.message, placement: 'topRight' });
             if (error.response.data.message === 'Tài khoản không tồn tại, vui lòng đăng ký') {
-                setActiveTab('register');
-                const email = login.getFieldValue('email');
-                const password = login.getFieldValue('password');
+                const email = loginForm.getFieldValue('email');
+                const password = loginForm.getFieldValue('password');
+                register.resetFields();
                 register.setFieldsValue({ email, password });
+                setActiveTab('register');
             }
         } finally {
             setLoading(false);
@@ -49,9 +55,11 @@ const AuthModal = ({ open, onClose }) => {
             const { data } = await axios.post('/api/account/register', values);
             if (data.status === 'success') {
                 api.success({ message: 'Success', description: data.message, placement: 'topRight' });
+                // Chuyển email và mật khẩu sang form đăng nhập
                 loginForm.resetFields();
+                loginForm.setFieldsValue({ email: values.email, password: values.password });
+                setActiveTab('login');
                 register.resetFields();
-                onClose();
             } else {
                 api.error({ message: 'Error', description: data.message || 'Đã xảy ra lỗi khi đăng ký!', placement: 'topRight' });
             }

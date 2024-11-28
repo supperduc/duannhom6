@@ -23,6 +23,7 @@ import { login } from './redux/user'
 import { setCart } from './redux/cart'
 import axios from 'axios'
 import { toggleMode } from './redux/toggleTheme'
+import NotFound from './components/NotFound'
 
 function App() {
     const dispatch = useDispatch();
@@ -100,6 +101,7 @@ function App() {
                 <Route path="voucher" element={<Voucher />} />
                 {/* /Voucer */}
             </Route>
+            <Route path="*" element={<NotFound />} />
         </Routes>
     );
 }

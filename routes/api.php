@@ -33,8 +33,8 @@ Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
     Route::get('/ids', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
     Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
-    Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
-    Route::delete('/{id}', [ProductController::class, 'delete'])->name('delete');
+    Route::put('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
+    Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
     Route::post('/bulk', [ProductController::class, 'getProductsByIds']);
     Route::get('/trashed', [ProductController::class, 'getTrashedProducts']);
@@ -43,9 +43,9 @@ Route::prefix('products')->group(function () {
 
 Route::prefix('vouchers')->group(function () {
     Route::get('/', [VoucherController::class, 'listVoucher'])->name('listVoucher');
-    Route::post('/', [VoucherController::class, 'createVoucher'])->name('createVoucher');
+    Route::post('/add', [VoucherController::class, 'createVoucher'])->name('createVoucher');
     Route::get('/{id}', [VoucherController::class, 'show'])->name('show');
-    Route::put('/{id}', [VoucherController::class, 'update'])->name('update');
+    Route::post('/update/{id}', [VoucherController::class, 'update'])->name('update');
     Route::delete('/delete/{id}', [VoucherController::class, 'delete'])->name('delete');
     Route::post('/apply-voucher', [VoucherController::class, 'applyVoucher'])->name('applyVoucher');
     Route::post('/trashed', [VoucherController::class, 'getTrashedVoucher'])->name('getTrashedVoucher');
@@ -107,7 +107,7 @@ Route::prefix('reviews')->group(function () {
     Route::get('/', [ReviewsController::class, 'index']);
     Route::get('reviews/{id}', [ReviewsController::class, 'show']);
     Route::middleware(['auth:sanctum'])->group(function () {
-        Route::post('products/{id}/review', [ReviewsController::class, 'storeProduct']);
+        Route::post('/order_item/{order_item_id}', [ReviewsController::class, 'storeOrderItem']);
         Route::post('posts/{id}/review', [ReviewsController::class, 'storePost']);
     });
     Route::apiResource('/', ReviewsController::class);
@@ -129,6 +129,7 @@ Route::prefix('orders')->group(function () {
     Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
     Route::post('/{id}/updatehuytrahang', [OrderController::class, 'updateStatushuytrahang']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders', [OrderController::class, 'store']);
+    Route::post('/{id}/address', [OrderController::class, 'updateAddress']);
 });
 
 Route::prefix('variants')->group(callback: function () {
