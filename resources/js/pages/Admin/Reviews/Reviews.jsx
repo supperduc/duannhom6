@@ -63,7 +63,7 @@ function Reviews() {
         },
         {
             title: 'Product',
-            dataIndex: 'product_id',
+            dataIndex: ["order_item", "product_id"],
             key: 'product_id',
             align: 'center',
             render: (text, record) => {
@@ -73,8 +73,8 @@ function Reviews() {
         },
         {
             title: 'User',
-            dataIndex: 'user_id',
-            key: 'user_id',
+            dataIndex: ["user", "name"],
+            key: "user_name",
             align: 'center', // Add this line
         },
         {
