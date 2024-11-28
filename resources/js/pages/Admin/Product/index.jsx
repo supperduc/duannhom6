@@ -1,7 +1,7 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
 import { UploadOutlined } from "@ant-design/icons";
-import { Upload, InputNumber, Button, Col, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
+import { Button, Col, ColorPicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Table, Upload } from 'antd';
 import axios from 'axios';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -21,10 +21,8 @@ function index() {
     const [editingVariant, setEditingVariant] = useState(null);
     const [validSizes, setValidSizes] = useState([]);
     const [productId, setProductId] = useState();
-    const [isAddingNewColor, setIsAddingNewColor] = useState(false);
     const [selectedColor, setSelectedColor] = useState(null);
 
-    const colorOptions = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'gray', 'black', 'white', 'cyan', 'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver', 'teal', 'indigo'];
     const sizeOptions = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
 
     const ActionColumn = memo(({ record }) => (
@@ -90,7 +88,7 @@ function index() {
     const fetchProducts = async (search) => {
         try {
             const queryParams = [];
-            if (search.key) queryParams.push(`key=${ search.key}`);
+            if (search.key) queryParams.push(`key=${search.key}`);
             if (search.category) queryParams.push(`category_id=${search.category}`);
             if (search.brand) queryParams.push(`brand_id=${search.brand}`);
             if (search.status) queryParams.push(`status=${search.status}`);
@@ -130,18 +128,16 @@ function index() {
     };
 
     const handleSubmitModal = async (values) => {
-        if (isAddingNewColor) {
-            values.color = values.new_color;
-        }
-
         const formData = new FormData();
-        Object.entries(values).forEach(([key, value]) => {
+        const { color, ...restValues } = values;
+        Object.entries(restValues).forEach(([key, value]) => {
             formData.append(key, value);
         });
         if (values.image && values.image[0]) {
             formData.append('image', values.image[0].originFileObj);
         }
         formData.append('product_id', productId ?? editingVariant.product_id);
+        formData.append('color', selectedColor)
         try {
             const { statusText } = editingVariant
                 ? await axios.post(`/api/variants/update/${editingVariant.id}`, formData)
@@ -345,6 +341,12 @@ function index() {
                 .ant-pagination-item-link {
                     color: ${theme === 'dark' ? 'white' : 'black'} !important;
                 }
+                .ant-color-picker-clear{
+                    border-color: ${theme === 'dark' ? 'white' : 'black'} !important;
+                }
+                .ant-color-picker-input-container .ant-select-selection-item{
+                    color: black !important;
+                }
                 `}
             </style>
             <div className="row mb-9 align-items-center justify-content-between">
@@ -498,26 +500,23 @@ function index() {
                             </Col>
                         </Row>
                         <Row gutter={[24, 24]}>
-                            <Col sm={isAddingNewColor ? 8 : 12}>
+                            <Col sm={12}>
                                 <Form.Item
                                     name={`color`}
                                     label='Color'
                                     rules={[{ required: true }]}
                                 >
-                                    <Select
+                                    <ColorPicker
+                                        style={{ width: '100%' }}
+                                        showText
                                         size="large"
-                                        options={[
-                                            { label: 'Add New Color', value: 'new' },
-                                            ...colorOptions.map(item => ({
-                                                value: item,
-                                                label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
-                                            }))
-                                        ]}
-                                        onChange={async (color) => {
-                                            setSelectedColor(color);
-                                            setIsAddingNewColor(color === 'new');
+                                        onChange={(color) => {
+                                            const colorHex = color.toHex(); // Lấy giá trị màu hex
+                                            setSelectedColor(colorHex);
+
+                                            // Kiểm tra các kích thước có sẵn như trước
                                             const existingSizes = products?.find(item => productId ? item.id === productId : editingVariant.product_id).variants
-                                                .filter(variant => variant.color === color)
+                                                .filter(variant => variant.color === colorHex)
                                                 .map(variant => variant.size);
                                             const availableSizes = sizeOptions.filter(size => !existingSizes.includes(size));
                                             setValidSizes(availableSizes);
@@ -531,18 +530,7 @@ function index() {
                                     />
                                 </Form.Item>
                             </Col>
-                            {isAddingNewColor && (
-                                <Col sm={8}>
-                                    <Form.Item
-                                        name={`new_color`}
-                                        label='New Color'
-                                        rules={[{ required: true }]}
-                                    >
-                                        <Input size="large" placeholder="Enter new color" />
-                                    </Form.Item>
-                                </Col>
-                            )}
-                            <Col sm={isAddingNewColor ? 8 : 12}>
+                            <Col sm={12}>
                                 <Form.Item
                                     name={`size`}
                                     label='Sizes'
