@@ -1,5 +1,7 @@
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
+import { Checkbox } from 'antd';
+import { Switch } from 'antd';
 import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -173,7 +175,9 @@ function ListVoucher() {
                     <a role="button" onClick={async () => {
                         form.setFieldsValue({
                             ...record,
-                            date: [dayjs(record.start_date), dayjs(record.end_date)]
+                            date: [dayjs(record.start_date), dayjs(record.end_date)],
+                            user_ids: record.user_ids.split(','),
+                            product_ids: record.product_ids.split(','),
                         })
                         setIsEdit(record.id);
                         setOpen(true);
@@ -206,13 +210,14 @@ function ListVoucher() {
     const onFinish = async (values) => {
         setConfimrLoading(true);
 
-        const { date, ...formData } = values
+        const { date, user_ids, product_ids, ...formData } = values
+        console.log({ ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD'), user_ids: values.user_ids.join(','), product_ids: values.product_ids.join(',') })
         try {
             let { statusText } = isEdit
-                ? await axios.put(`/api/vouchers/${isEdit}`,
-                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') })
-                : await axios.post('/api/vouchers',
-                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') });
+                ? await axios.post(`/api/vouchers/update/${isEdit}`,
+                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD'), user_ids: values.user_ids.join(','), product_ids: values.product_ids.join(',') })
+                : await axios.post('/api/vouchers/add',
+                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD'), user_ids: values.user_ids.join(','), product_ids: values.product_ids.join(',') });
             if (statusText === 'OK') {
                 fetchVoucher(search);
                 setIsEdit(undefined)
@@ -238,34 +243,12 @@ function ListVoucher() {
                 <Modal
                     title={`${isEdit ? 'Edit' : 'Add'} Voucher`}
                     open={open}
-                    footer={[
-                        <div className="d-flex justify-content-end gap-5" key={1}>
-                            <Button
-                                style={{ background: 'white', border: 'none', color: 'black' }}
-                                onClick={() => {
-                                    setIsEdit(undefined)
-                                    setOpen(false);
-                                    form.resetFields();
-                                }}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                loading={confirmLoading}
-                                style={{ background: '#4e7661', border: 'none', color: 'white' }}
-                                onClick={() => {
-                                    form.submit()
-                                }}
-                            >
-                                OK
-                            </Button>
-                        </div>
-                    ]}
                     onCancel={() => {
                         setIsEdit(undefined)
                         setOpen(false)
                         form.resetFields();
                     }}
+                    footer=""
                 >
                     <Form
                         name='form'
@@ -276,28 +259,61 @@ function ListVoucher() {
                         <Row gutter={[24, 24]}>
                             <Col md={12}>
                                 <Form.Item
-                                    name='percent'
-                                    label='Discount Percent'
+                                    name='user_ids'
+                                    label='Users'
                                     rules={[
-                                        { required: true, message: 'Please slide discount percent' }
+                                        { required: true, message: 'Please select users' }
+                                    ]}
+                                >
+                                    <Select
+                                        showSearch
+                                        allowClear
+                                        mode='multiple'
+                                        optionFilterProp='label'
+                                        placeholder="Select users"
+                                        options={users.map(user => ({
+                                            value: user.id,
+                                            label: user.name
+                                        }))}
+                                        size='large'
+                                    />
+                                </Form.Item>
+                            </Col>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='product_ids'
+                                    label='Products'
+                                    rules={[
+                                        { required: true, message: 'Please select products' }
+                                    ]}
+                                >
+                                    <Select
+                                        showSearch
+                                        allowClear
+                                        mode='multiple'
+                                        optionFilterProp='label'
+                                        placeholder="Select products"
+                                        options={products.map(product => ({
+                                            value: product.id,
+                                            label: product.name
+                                        }))}
+                                        size='large'
+                                    />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row gutter={[24, 24]}>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='value'
+                                    label='Value'
+                                    rules={[
+                                        { required: true, message: 'Please input value' }
                                     ]}
                                 >
                                     <Input size='large' className='w-100' />
                                 </Form.Item>
                             </Col>
-                            <Col md={12}>
-                                <Form.Item
-                                    name='limit'
-                                    label='Limit'
-                                    rules={[
-                                        { required: true, message: 'Please input time use' },
-                                    ]}
-                                >
-                                    <Input size='large' min={1} className='w-100' />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        <Row gutter={[24, 24]}>
                             <Col md={12}>
                                 <Form.Item
                                     name='status'
@@ -316,6 +332,8 @@ function ListVoucher() {
                                     />
                                 </Form.Item>
                             </Col>
+                        </Row>
+                        <Row gutter={[24, 24]}>
                             <Col md={12}>
                                 <Form.Item
                                     name='date'
@@ -327,20 +345,77 @@ function ListVoucher() {
                                     <DatePicker.RangePicker size='large' className='w-100' />
                                 </Form.Item>
                             </Col>
-                        </Row>
-                        <Row gutter={[24, 24]}>
-                            <Col md={24}>
+                            <Col md={12}>
                                 <Form.Item
-                                    name='condition'
-                                    label='Condition'
+                                    name='limit'
+                                    label='Limit'
                                     rules={[
-                                        { required: true, message: 'Please input condition' }
+                                        { required: true, message: 'Please input limit' }
                                     ]}
                                 >
-                                    <Input.TextArea rows={2} style={{ resize: 'none' }} />
+                                    <Input size='large' min={1} className='w-100' />
                                 </Form.Item>
                             </Col>
                         </Row>
+                        <Row gutter={[24, 24]}>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='type'
+                                    label='Type'
+                                    rules={[
+                                        { required: true, message: 'Please select type' }
+                                    ]}
+                                >
+                                    <Select
+                                        placeholder="Select a type"
+                                        options={[
+                                            { value: 'percent', label: 'Percent' },
+                                            { value: 'fixed', label: 'Fixed' }
+                                        ]}
+                                        size='large'
+                                    />
+                                </Form.Item>
+                            </Col>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='fixed'
+                                    label='Fixed Value'
+                                    rules={[
+                                        { required: true, message: 'Please input fixed value' }
+                                    ]}
+                                >
+                                    <Input size='large' className='w-100' />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Form.Item
+                            name='condition'
+                            label='Condition'
+                            rules={[
+                                { required: true, message: 'Please input condition' }
+                            ]}
+                        >
+                            <Input.TextArea rows={2} style={{ resize: 'none' }} />
+                        </Form.Item>
+                        <div className="d-flex align-items-center justify-content-between">
+                            <Form.Item
+                                name='is_special'
+                                label='Is Special'
+                                layout='horizontal'
+                                valuePropName="checked"
+                                style={{ marginBottom: 0 }}
+                            >
+                                <Switch />
+                            </Form.Item>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                // loading={confirmLoading}
+                                style={{ marginLeft: '10px' }}
+                            >
+                                Submit
+                            </Button>
+                        </div>
                     </Form>
                 </Modal>
             </ConfigFormAdmin >
