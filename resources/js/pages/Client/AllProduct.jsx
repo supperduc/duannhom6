@@ -21,8 +21,15 @@ function AllProduct() {
 
   const fetchProducts = async (searchParams, search) => {
     try {
-      let { data } = await axios.get(`/api/products?page=1&${searchParams.get('category') ? `category_id=${searchParams.get('category')}` : ''}&${searchParams.get('brand') ? `brand_id=${searchParams.get('brand')}` : ''}&${search != '' ? `name=${search}` : ''}`);
-      setProducts(data.data)
+      const queryParams = [];
+      if (search) queryParams.push(`key=${search}`);
+      if (searchParams.get('category')) queryParams.push(`category_id=${searchParams.get('category')}`);
+      if (searchParams.get('brand')) queryParams.push(`brand_id=${searchParams.get('brand')}`);
+      if (searchParams.get('status')) queryParams.push(`status=${searchParams.get('status')}`);
+
+      const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+      const { data } = await axios.get(`/api/products${queryString}`);
+      setProducts(data)
     } catch (error) {
       console.log(error)
     }
@@ -67,7 +74,7 @@ function AllProduct() {
       </section>
       <section className="container container-xxl">
         <div className="tool-bar mb-11 align-items-center justify-content-between d-lg-flex">
-          <div className="tool-bar-left mb-6 mb-lg-0 fs-18px">We found <span className="text-body-emphasis fw-semibold">95</span>
+          <div className="tool-bar-left mb-6 mb-lg-0 fs-18px">We found <span className="text-body-emphasis fw-semibold">{products?.length}</span>
             {' '}products available for you</div>
           <div className="tool-bar-right align-items-center d-flex ">
             <ul className="list-unstyled d-flex align-items-center list-inline me-lg-7 me-0 mb-0 ">
@@ -248,7 +255,6 @@ function AllProduct() {
         </div>
       </div>
     </>
-
   )
 }
 

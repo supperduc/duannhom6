@@ -70,7 +70,7 @@ class CartController extends Controller
             $cartItem = Cart::create($validatedData);
         }
 
-        $cartItems = Cart::where('user_id', $validatedData['user_id'])->get();
+        $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
 
         return response()->json($cartItems, 200);
     }

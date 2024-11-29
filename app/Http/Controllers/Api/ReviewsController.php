@@ -46,7 +46,7 @@ class ReviewsController extends Controller
         }
 
         // Thực hiện truy vấn và lấy kết quả
-        $filter = $reviews->get();
+        $filter = $reviews->with(['user:id,name', 'orderItem.product:id,name', "orderItem.order:id,order_code"])->get();
 
         // Kiểm tra xem có bình luận nào không
         if ($filter->isEmpty()) {

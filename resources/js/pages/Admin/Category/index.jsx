@@ -15,9 +15,9 @@ function index() {
     const [search, setSearch] = useState('');
     const [confirmLoading, setConfimrLoading] = useState(false);
 
-    const fetchCate = async () => {
+    const fetchCate = async (search) => {
         try {
-            let { data } = await axios.get('/api/category');
+            let { data } = await axios.get(`/api/category?key=${search}`);
             setCates(data);
             setLoading(false)
         } catch (error) {
@@ -26,8 +26,12 @@ function index() {
     };
 
     useEffect(() => {
-        fetchCate();
-    }, []);
+        const timeout = setTimeout(() => {
+            fetchCate(search);
+        }, 300); // Thay đổi thời gian debounce ở đây (300ms)
+
+        return () => clearTimeout(timeout); // Xóa timeout khi component unmount hoặc khi search thay đổi
+    }, [search]);
 
     const columns = [
         {

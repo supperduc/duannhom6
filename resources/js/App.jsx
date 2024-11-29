@@ -23,6 +23,7 @@ import { login } from './redux/user'
 import { setCart } from './redux/cart'
 import axios from 'axios'
 import { toggleMode } from './redux/toggleTheme'
+import NotFound from './components/NotFound'
 
 function App() {
     const dispatch = useDispatch();
@@ -59,11 +60,11 @@ function App() {
     }, []);
     return (
         <Routes>
-            <Route path='/' element={<ClientLayout />}>
-                <Route path='' element={<HomePage />} />
-                <Route path='cart' element={<Cart />} />
-                <Route path='product/:id' element={<ProductDetailClient />} />
-                <Route path='allproduct' element={<AllProduct />} />
+            <Route path="/" element={<ClientLayout />}>
+                <Route path="" element={<HomePage />} />
+                <Route path="cart" element={<Cart />} />
+                <Route path="product/:id" element={<ProductDetailClient />} />
+                <Route path="allproduct" element={<AllProduct />} />
                 <Route path="checkout" element={<CheckOut />} />
                 <Route path="order/detail/:id" element={<OrderDetail />} />
                 <Route path="verifysuccess" element={<VerifyEmail isSuccess={true} />} />
@@ -100,6 +101,7 @@ function App() {
                 <Route path="voucher" element={<Voucher />} />
                 {/* /Voucer */}
             </Route>
+            <Route path="*" element={<NotFound />} />
         </Routes>
     );
 }
