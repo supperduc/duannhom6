@@ -6,6 +6,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AddressModal from './AddressModal';
 import AddressListModal from '@/js/components/Client/AddressListModal';
+import { Spin } from 'antd';
+import { LoadingOutlined } from '@ant-design/icons';
 
 const CheckOut = () => {
   const nav = useNavigate()
@@ -30,6 +32,7 @@ const CheckOut = () => {
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [selectedAddress, setSelectedAddress] = useState(undefined);
   const [loading, setLoading] = useState(true);
+  const [spinning, setSpinning] = useState(false);
 
   useEffect(() => {
     if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod) {
@@ -145,10 +148,13 @@ const CheckOut = () => {
           });
         }
       } else if (paymentMethod === 'cod') {
+        setSpinning(true)
         const { data } = await axios.post('/api/orders/orders', orderData);
         setOrderId(data.order);
+        setSpinning(false);
         setOrderSuccess(true);
-        dispatch(clearCart())
+        dispatch(clearCart());
+        window.scrollTo(0, 0);
       }
 
 
@@ -164,6 +170,7 @@ const CheckOut = () => {
 
   return loading ? (<Skeleton active />) : (
     <div>
+      <Spin indicator={<LoadingOutlined style={{ fontSize: 50 }} />} spinning={spinning} fullscreen />
       {contextHolder}
       {orderSuccess ? (
         <Result
