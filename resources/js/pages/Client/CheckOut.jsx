@@ -1,5 +1,5 @@
 import { clearCart } from '@/js/redux/cart';
-import { Button, notification, Result } from 'antd';
+import { Button, notification, Result, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -29,11 +29,13 @@ const CheckOut = () => {
   const [addresses, setAddresses] = useState([]);
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [selectedAddress, setSelectedAddress] = useState(undefined);
+  const [loading, setLoading] = useState(true);
 
   const fetchAddress = async (isNew) => {
     try {
       const { data } = await axios.get(`/api/address/${userInfo.id}`);
       setAddresses(data);
+      setLoading(false);
       if (data.message === "Không tìm thấy địa chỉ cho người dùng này") {
         setOpenAdd(true);
       } else {
@@ -95,6 +97,12 @@ const CheckOut = () => {
   };
 
   useEffect(() => {
+    if (localStorage.getItem('cartHaveItem') <= 0) {
+      nav('/')
+    }
+  }, [localStorage.getItem('cartHaveItem')])
+
+  useEffect(() => {
     (async () => {
       if (userInfo) {
         if (isSuccess === 'done' && !hasCalledOrderApi) { // Kiểm tra biến trạng thái
@@ -153,7 +161,7 @@ const CheckOut = () => {
     }
   };
 
-  return (
+  return loading ? (<Skeleton active />) : (
     <div>
       {contextHolder}
       {orderSuccess ? (
