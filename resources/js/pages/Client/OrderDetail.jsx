@@ -102,9 +102,6 @@ function OrderDetail() {
                                     </div>
                                     <div className="media-body">
                                         <h6 className="mb-4">Thông tin đơn hàng</h6>
-                                        <div>
-
-                                        </div>
                                         <p className="mb-4">Vận chuyển: Chưa có</p>
                                         <p className="mb-4"> Phương thức thanh toán: {orderDetail.payment_method === 'cod' ? 'Khi giao hàng' : 'VNPAY'}</p>
                                         <div className='d-flex gap-5 align-items'>
