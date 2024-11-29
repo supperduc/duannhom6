@@ -21,20 +21,22 @@ class OrderController extends Controller
     {
         $query = Order::query();
 
-        // Kiểm tra nếu có `key` trong request
-        if ($request->has('key')) {
-            $key = $request->input('key');
+        // Kiểm tra nếu có `order_code` trong request
+        if ($request->has('order_code')) {
+            $orderCode = $request->input('order_code');
+            $query->where('order_code', 'LIKE', '%' . $orderCode . '%');
+        }
 
-            // Tìm kiếm từ khóa trong các trường khác nhau
-            $query->where(function ($q) use ($key) {
-                $q->where('order_code', 'LIKE', '%' . $key . '%')
-                    ->orWhere('status', 'LIKE', '%' . $key . '%')
-                    ->orWhere('payment_method', 'LIKE', '%' . $key . '%')
-                    ->orWhere('name', 'LIKE', '%' . $key . '%')
-                    ->orWhere('phone', 'LIKE', '%' . $key . '%')
-                    ->orWhere('address', 'LIKE', '%' . $key . '%')
-                    ->orWhere('order_price', 'LIKE', '%' . $key . '%');
-            });
+        // Kiểm tra nếu có `payment_method` trong request
+        if ($request->has('payment_method')) {
+            $paymentMethod = $request->input('payment_method');
+            $query->where('payment_method', 'LIKE', '%' . $paymentMethod . '%');
+        }
+
+        // Kiểm tra nếu có `status` trong request
+        if ($request->has('status')) {
+            $status = $request->input('status');
+            $query->where('status', 'LIKE', '%' . $status . '%');
         }
 
         // Lấy danh sách các đơn hàng kèm theo order_items
