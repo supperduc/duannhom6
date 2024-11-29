@@ -23,13 +23,19 @@ const CheckOut = () => {
   const paramAddress = searchParams.get('address_id');
   const paramOrderPrice = searchParams.get('order_price');
   const paramOrderCode = searchParams.get('vnp_TxnRef');
-  const [paymentMethod, setPaymentMethod] = useState('cod');
+  const [paymentMethod, setPaymentMethod] = useState('');
   const [open, setOpen] = useState(false);
   const [openAdd, setOpenAdd] = useState(false);
   const [addresses, setAddresses] = useState([]);
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [selectedAddress, setSelectedAddress] = useState(undefined);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod) {
+      nav('/')
+    }
+  }, [localStorage.getItem('cartHaveItem')])
 
   const fetchAddress = async (isNew) => {
     try {
@@ -52,6 +58,7 @@ const CheckOut = () => {
   useEffect(() => {
     if (userInfo) {
       fetchAddress(false);
+      setPaymentMethod('cod')
     }
   }, [userInfo])
 
@@ -95,12 +102,6 @@ const CheckOut = () => {
     }
     // Bạn có thể cập nhật state hoặc gửi yêu cầu API tại đây
   };
-
-  useEffect(() => {
-    if (localStorage.getItem('cartHaveItem') <= 0) {
-      nav('/')
-    }
-  }, [localStorage.getItem('cartHaveItem')])
 
   useEffect(() => {
     (async () => {
