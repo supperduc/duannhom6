@@ -503,6 +503,7 @@ const ProductDetail = () => {
                                     price: item.price,
                                     variant_id: 1
                                   })
+                                  console.log(data)
                                   addToCartNotifi()
                                   dispatch(setCart([...data]))
                                 } catch (error) {

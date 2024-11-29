@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Address;
+use Carbon\Carbon;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -41,12 +43,9 @@ class AddressController extends Controller
         }
 
         // Tạo địa chỉ mới
-        Address::create($request->all());
+        $address =  Address::create($request->all());
 
-        // Lấy tất cả địa chỉ của user_id
-        $addresses = Address::where('user_id', $request->user_id)->get();
-
-        return response()->json($addresses, 201);
+        return response()->json($address, 201);
     }
     // Lấy chi tiết địa chỉ
 
@@ -101,5 +100,55 @@ class AddressController extends Controller
         }
 
         return response()->json($addresses, 200);
+    }
+    public function updateOrderAddress(Request $request, $orderId)
+    {
+        $order = Order::find($orderId);
+
+        // Kiểm tra xem đơn hàng có tồn tại không
+        if (!$order) {
+            return response()->json(['message' => 'Đơn hàng không tồn tại'], 404);
+        }
+
+        // Kiểm tra trạng thái đơn hàng
+        if ($order->status !== 'donhangdadat') {
+            return response()->json(['message' => 'Không thể thay đổi địa chỉ khi đơn hàng đã xác nhận'], 403);
+        }
+
+        // Kiểm tra thời gian đã quá 20 phút chưa
+        $createdTime = Carbon::parse($order->created_at);
+        $now = Carbon::now();
+        if ($now->diffInMinutes($createdTime) > 20) {
+            return response()->json(['message' => 'Thời gian thay đổi địa chỉ đã hết'], 403);
+        }
+
+        // Validate địa chỉ mới
+        $validator = Validator::make($request->all(), [
+            'recipient_name' => 'required|string|max:255',
+            'phone_number' => 'required|string|max:20',
+            'street_address' => 'required|string|max:255',
+            'ward' => 'required|string|max:255',
+            'district' => 'required|string|max:255',
+            'city' => 'required|string|max:255',
+            'is_default' => 'sometimes|boolean',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 400);
+        }
+
+        // Lưu địa chỉ mới vào bảng `address`
+        $address = Address::create([
+            'user_id' => $order->user_id,
+            'recipient_name' => $request->recipient_name,
+            'phone_number' => $request->phone_number,
+            'street_address' => $request->street_address,
+            'ward' => $request->ward,
+            'district' => $request->district,
+            'city' => $request->city,
+            'is_default' => $request->is_default ?? false,
+        ]);
+
+        return response()->json(['message' => 'Địa chỉ mới đã được cập nhật', 'address' => $address], 200);
     }
 }

@@ -1,6 +1,6 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import { UploadOutlined } from "@ant-design/icons";
-import { Button, Col, Form, Input, InputNumber, Row, Select, Upload } from "antd";
+import { Button, Col, ColorPicker, Form, Input, InputNumber, Row, Select, Upload } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -10,26 +10,17 @@ function AddProduct() {
     const [formVariant] = Form.useForm();
     const nav = useNavigate();
     const [cate, setCate] = useState([]);
-    const [variants, setVariants] = useState([{ id: 0 }]);
+    const [variants, setVariants] = useState([{ id: 0, newColor: false }]);
     const [brand, setBrand] = useState([]);
-    const colorOption = [
-        'red', 'orange', 'yellow', 'green', 'blue', 'purple',
-        'pink', 'brown', 'gray', 'black', 'white', 'cyan',
-        'magenta', 'lime', 'maroon', 'navy', 'olive', 'silver',
-        'teal', 'indigo'
-    ];
     const sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
     const [selectedVariants, setSelectedVariants] = useState([]);
 
     const VariantForm = ({ index, onRemove }) => {
+        const [color, setColor] = useState(null);
         const handleSizeChange = (value) => {
             setSelectedVariants(prev => {
                 const newVariants = [...prev];
-                if (!newVariants[index]) {
-                    newVariants[index] = { color: currentVariant.color, size: value };
-                } else {
-                    newVariants[index].size = value;
-                }
+                newVariants[index] = { size: value };
                 return newVariants;
             });
         };
@@ -51,7 +42,7 @@ function AddProduct() {
         );
 
         return (
-            <div>
+            <>
                 <Row gutter={[24, 24]}>
                     <Col sm={12}>
                         <Form.Item
@@ -79,21 +70,15 @@ function AddProduct() {
                             label='Color'
                             rules={[{ required: true }]}
                         >
-                            <Select size="large" options={colorOption.map(item => ({
-                                value: item,
-                                label: <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
-                            }))} onChange={(value) => {
-                                currentVariant.color = value;
-                                setSelectedVariants(prev => {
-                                    const newVariants = [...prev];
-                                    if (!newVariants[index]) {
-                                        newVariants[index] = { color: value, size: currentVariant.size };
-                                    } else {
-                                        newVariants[index].color = value;
-                                    }
-                                    return newVariants;
-                                });
-                            }} />
+                            <ColorPicker
+                                style={{ width: '100%' }}
+                                showText
+                                size="large"
+                                onChange={(value) => {
+                                    currentVariant.color = value.toHex();
+                                    setColor(value.toHex(0))
+                                }}
+                            />
                         </Form.Item>
                     </Col>
                     <Col sm={12}>
@@ -109,7 +94,7 @@ function AddProduct() {
                                     label: item
                                 }))}
                                 onChange={handleSizeChange}
-                                disabled={!currentVariant.color} // Disable if no color is selected
+                                disabled={!color && !currentVariant.color} // Disable if no color is selected
                             />
                         </Form.Item>
                     </Col>
@@ -131,14 +116,14 @@ function AddProduct() {
                     >
                         <Button icon={<UploadOutlined />} size="large">Click to upload</Button>
                     </Upload>
-                </Form.Item>
+                </Form.Item >
                 <Button type="link" onClick={handleRemove}>Remove Variant</Button>
-            </div>
+            </>
         );
     };
 
     const addVariant = () => {
-        setVariants([...variants, { id: variants.length }]);
+        setVariants([...variants, { id: variants.length, newColor: false }]);
     };
 
     const removeVariant = (index) => {
@@ -192,9 +177,11 @@ function AddProduct() {
                 const variantsData = formVariant.getFieldsValue();
                 const variantArray = [];
 
-                for (let i = 0; i < Object.keys(variantsData).length / 5; i++) {
+                // Lặp qua các variant và lấy dữ liệu chính xác
+                const variantCount = variants.length; // Sử dụng số lượng variant hiện tại
+                for (let i = 0; i < variantCount; i++) {
                     variantArray.push({
-                        color: variantsData[`variant[${i}].color`],
+                        color: variantsData[`variant[${i}].color`].toHex(),
                         image_variant: variantsData[`variant[${i}].image_variant`],
                         sale_price: variantsData[`variant[${i}].sale_price`],
                         size: variantsData[`variant[${i}].sizes`],
@@ -203,6 +190,7 @@ function AddProduct() {
                 }
 
                 for (const variant of variantArray) {
+                    console.log(variant)
                     const variantFormData = new FormData();
                     variantFormData.append('product_id', productId);
                     variantFormData.append('sale_price', variant.sale_price);
@@ -219,7 +207,7 @@ function AddProduct() {
                     });
                 }
 
-                nav('/admin/product')
+                nav('/admin/product');
             }
         } catch (error) {
             console.log(error);
@@ -377,7 +365,7 @@ function AddProduct() {
                         </div>
                     </Col>
                     <Col md={10}>
-                        <div className="card mb-8 rounded-4" style={{ transform: 'none' }}>
+                        <div className="card mb- 8 rounded-4" style={{ transform: 'none' }}>
                             <div className="card-body p-7 d-flex flex-column gap-5">
                                 <h5>Variant Forms</h5>
                                 <ConfigFormAdmin>

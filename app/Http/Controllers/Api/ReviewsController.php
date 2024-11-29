@@ -32,8 +32,10 @@ class ReviewsController extends Controller
             }])
             ->paginate(5, ['id', 'name']); // Phân trang và lấy các trường cần thiết của sản phẩm
 
+
         // Nếu không có sản phẩm nào có bình luận
         if ($products->isEmpty()) {
+
             return response()->json([
                 'status' => false,
                 'message' => 'Không có sản phẩm nào có bình luận',

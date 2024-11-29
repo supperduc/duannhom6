@@ -5,8 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Cart;
+use App\Models\User;
+use Carbon\Carbon;
+use App\Models\Address;
 use App\Models\VariantProduct;
 use App\Models\OrderItem;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\OrderCreatedMail;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -33,8 +38,8 @@ class OrderController extends Controller
         }
 
         // Lấy danh sách các đơn hàng kèm theo order_items
-        $orders = $query->with(['orderItems.product'])->get();
-    
+        $orders = $query->with(['orderItems.product', 'address'])->get();
+
         return response()->json($orders, 200);
     }
 
@@ -43,7 +48,7 @@ class OrderController extends Controller
     // Hiển thị chi tiết đơn hàng
     public function show($id)
     {
-        $order = Order::with('items')->findOrFail($id); // Lấy thông tin đơn hàng kèm theo các mục hàng
+        $order = Order::with('orderItems')->findOrFail($id); // Lấy thông tin đơn hàng kèm theo các mục hàng
         return response()->json($order, 200);
     }
 
@@ -131,14 +136,11 @@ class OrderController extends Controller
         // Tạo đơn hàng mới
         $order = Order::create([
             'payment_method' => $request->payment_method,
-            // 'name' => $request->name,
-            // 'phone' => $request->phone,
             'address_id' => $request->address_id,
-            'email' => $request->email,
+            // 'email' => $request->email,
             'user_id' => $request->user_id,
             'status' => 'donhangdadat',  // Trạng thái mặc định khi tạo mới
             'order_code' => 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
-            'date' => now(), // Thời gian tạo đơn hàng
             'note' => $request->note,
             'discount_id' => null, // Bạn có thể thêm logic cho mã giảm giá nếu cần
             'order_price' => 0, // Tổng giá trị đơn hàng, có thể tính sau
@@ -146,6 +148,12 @@ class OrderController extends Controller
 
         // Lấy tất cả các mục từ giỏ hàng của người dùng
         $cartItems = Cart::where('user_id', $request->user_id)->get();
+
+        // Lấy email từ bảng `users` dựa vào `user_id`
+        $user = User::find($order->user_id);
+        if (!$user || !$user->email) {
+            return response()->json(['error' => 'User email not found'], 404);
+        }
 
         // Tính tổng giá trị đơn hàng
         $orderPrice = $cartItems->sum('total_price');
@@ -190,6 +198,8 @@ class OrderController extends Controller
 
         // Xóa các mục trong bảng cart của người dùng sau khi đã chuyển vào order_items
         Cart::where('user_id', $request->user_id)->delete();
+        // Gửi email sử dụng email từ bảng `users`
+        Mail::to($user->email)->send(new OrderCreatedMail($order));
 
         return response()->json([
             'order' => $order,
@@ -249,6 +259,48 @@ class OrderController extends Controller
 
         return response()->json([
             'message' => 'Order status updated successfully',
+            'order' => $order,
+        ], 200);
+    }
+
+    public function updateAddress(Request $request, $orderId)
+    {
+        // Tìm đơn hàng theo ID
+        $order = Order::find($orderId);
+        if (!$order) {
+            return response()->json(['error' => 'Đơn hàng không tồn tại'], 404);
+        }
+
+        // Kiểm tra trạng thái đơn hàng
+        if ($order->status !== 'donhangdadat') {
+            return response()->json(['error' => 'Không thể thay đổi địa chỉ khi đơn hàng đã xác nhận'], 403);
+        }
+
+        // Kiểm tra thời gian tạo đơn hàng
+        $createdTime = new Carbon($order->created_at);
+        $currentTime = Carbon::now();
+        $timeDifference = $currentTime->diffInMinutes($createdTime);
+
+        if ($timeDifference > 20) {
+            return response()->json(['error' => 'Thời gian thay đổi địa chỉ đã hết.'], 403);
+        }
+
+        // Kiểm tra xem địa chỉ có thuộc về user_id của đơn hàng hay không
+        $address = Address::where('id', $request->address_id)
+            ->where('user_id', $order->user_id)
+            ->first();
+
+        if (!$address) {
+            return response()->json(['error' => 'Địa chỉ không hợp lệ hoặc không thuộc về người dùng này'], 403);
+        }
+
+        // Cập nhật địa chỉ
+        $order->update([
+            'address_id' => $request->address_id,
+        ]);
+
+        return response()->json([
+            'message' => 'Address updated successfully.',
             'order' => $order,
         ], 200);
     }
