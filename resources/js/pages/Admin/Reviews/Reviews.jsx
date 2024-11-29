@@ -1,9 +1,7 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
-import { Popconfirm } from "antd";
-import { Button, Col, Form, Input, Modal, Row, Table } from "antd";
+import { Button, Col, Form, Input, Modal, notification, Popconfirm, Row, Table } from "antd";
 import axios from "axios";
-import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
@@ -77,7 +75,6 @@ function Reviews() {
                 fixed: 'right',
                 align: 'center',
                 render: (_, record) => {
-                    console.log(record)
                     return (
                         <div className="d-flex flex-nowrap justify-content-center">
                             <Popconfirm
