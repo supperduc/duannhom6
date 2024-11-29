@@ -307,19 +307,19 @@ class OrderController extends Controller
     public function getStatistics(Request $request)
     {
         // Tính tổng doanh thu (Revenue) từ bảng orders
-        $totalRevenue = Order::sum('order_price');
+        $totalRevenue = (float) Order::sum('order_price');
 
         // Tính tổng số đơn hàng (Orders) từ bảng orders
-        $totalOrders = Order::count();
+        $totalOrders = (int) Order::count();
 
         // Tính tổng sản phẩm (Products) từ bảng variant_products
-        $totalProducts = VariantProduct::sum('stock');
+        $totalProducts = (int) VariantProduct::sum('stock');
 
         // Tính tổng doanh thu trong tháng hiện tại (Monthly Earning)
         $currentMonth = Carbon::now()->month;
         $currentYear = Carbon::now()->year;
 
-        $monthlyEarning = Order::whereYear('created_at', $currentYear)
+        $monthlyEarning = (float) Order::whereYear('created_at', $currentYear)
             ->whereMonth('created_at', $currentMonth)
             ->sum('order_price');
 
