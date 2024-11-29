@@ -22,6 +22,7 @@ const CheckOut = () => {
   const paramMethod = searchParams.get('payment_method');
   const paramAddress = searchParams.get('address_id');
   const paramOrderPrice = searchParams.get('order_price');
+  const paramOrderCode = searchParams.get('vnp_TxnRef');
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [open, setOpen] = useState(false);
   const [openAdd, setOpenAdd] = useState(false);
@@ -102,7 +103,8 @@ const CheckOut = () => {
             user_id: userInfo.id,
             address_id: paramAddress,
             payment_method: paramMethod,
-            order_price: paramOrderPrice
+            order_price: paramOrderPrice,
+            order_code: paramOrderCode
           });
           setOrderId(data.order);
           dispatch(clearCart())

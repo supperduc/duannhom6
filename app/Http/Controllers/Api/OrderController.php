@@ -140,7 +140,7 @@ class OrderController extends Controller
             // 'email' => $request->email,
             'user_id' => $request->user_id,
             'status' => 'donhangdadat',  // Trạng thái mặc định khi tạo mới
-            'order_code' => 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
+            'order_code' => $request->order_code ?? 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
             'note' => $request->note,
             'discount_id' => null, // Bạn có thể thêm logic cho mã giảm giá nếu cần
             'order_price' => 0, // Tổng giá trị đơn hàng, có thể tính sau
