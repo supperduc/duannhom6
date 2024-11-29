@@ -93,6 +93,8 @@ const ProductDetail = () => {
         if (currentVariant) {
           setStock(currentVariant.stock);
         }
+      } else {
+        nav('/')
       }
       return data;
     } catch (error) {
