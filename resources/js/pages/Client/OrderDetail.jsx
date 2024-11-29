@@ -1,5 +1,6 @@
 import { Input } from 'antd'
 import { Popconfirm } from 'antd'
+import { notification } from 'antd'
 import { Button, Skeleton } from 'antd'
 import axios from 'axios'
 import { useEffect, useState } from 'react'
@@ -52,6 +53,7 @@ function OrderDetail() {
                                         <>
                                             <p>Bạn có chắc chắn muốn hủy đơn hàng?</p>
                                             <Input
+                                                required={true}
                                                 placeholder="Nhập ghi chú"
                                                 value={note}
                                                 onChange={(e) => setNote(e.target.value)}
@@ -59,6 +61,13 @@ function OrderDetail() {
                                         </>
                                     }
                                     onConfirm={async () => {
+                                        if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
+                                            notification.error({
+                                                message: 'Lỗi',
+                                                description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
+                                            }); // Hiển thị thông báo lỗi
+                                            return; // Ngăn không cho thực hiện hành động hủy
+                                        }
                                         try {
                                             const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'dahuy', note });
                                             if (statusText === 'OK') {
@@ -120,6 +129,7 @@ function OrderDetail() {
                                                 )}
                                             </span>
                                         </div>
+                                        {orderDetail?.status === 'dahuy' ? <p className="mb-4">Lý do hủy: {orderDetail?.note}</p> : ''}
                                     </div>
                                 </div>
                             </div>
@@ -206,6 +216,13 @@ function OrderDetail() {
                                                                         </>
                                                                     }
                                                                     onConfirm={async () => {
+                                                                        if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
+                                                                            notification.error({
+                                                                                message: 'Lỗi',
+                                                                                description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
+                                                                            }); // Hiển thị thông báo lỗi
+                                                                            return; // Ngăn không cho thực hiện hành động hủy
+                                                                        }
                                                                         try {
                                                                             const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'dahuy', note });
                                                                             if (statusText === 'OK') {
