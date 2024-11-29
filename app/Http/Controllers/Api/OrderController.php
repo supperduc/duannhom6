@@ -48,7 +48,7 @@ class OrderController extends Controller
     // Hiển thị chi tiết đơn hàng
     public function show($id)
     {
-        $order = Order::with('orderItems')->findOrFail($id); // Lấy thông tin đơn hàng kèm theo các mục hàng
+        $order = Order::with(['orderItems.product', 'address'])->findOrFail($id); // Lấy thông tin đơn hàng kèm theo các mục hàng
         return response()->json($order, 200);
     }
 

@@ -1,10 +1,11 @@
+import { Skeleton } from 'antd'
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 function OrderDetail() {
-    const [orderDetail, setOrderDetail] = useState([])
-    const [products, setProducts] = useState()
+    const [loading, setLoading] = useState(true)
+    const [orderDetail, setOrderDetail] = useState({})
     const { id } = useParams()
 
     const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -12,10 +13,9 @@ function OrderDetail() {
     const fetchOrder = async () => {
         try {
             let { data } = await axios.get(`/api/orders/${id}`)
+            console.log(data)
             setOrderDetail(data)
-            const productIds = data?.items.map(item => item.product_id);
-            let res = await axios.post('/api/products/bulk', { ids: productIds });
-            setProducts(res.data)
+            setLoading(false)
         } catch (error) {
             console.log(error)
         }
@@ -25,7 +25,7 @@ function OrderDetail() {
         fetchOrder()
     }, [id])
 
-    return (
+    return loading ? (<Skeleton active />) : (
         <main id="content" className="bg-body-tertiary-01 d-flex flex-column main-content">
             <div className="dashboard-page-content">
                 <div className="row mb-9 align-items-center justify-content-between">
@@ -58,8 +58,8 @@ function OrderDetail() {
                                     </div>
                                     <div className="media-body">
                                         <h6 className="mb-4">Khách hàng</h6>
-                                        <p className="mb-2">Tên: {orderDetail.name}</p>
-                                        <p className="mb-4">Số điện thoại: {orderDetail.phone}</p>
+                                        <p className="mb-2">Tên: {orderDetail.address.recipient_name}</p>
+                                        <p className="mb-4">Số điện thoại: {orderDetail.address.phone_number}</p>
                                     </div>
                                 </div>
                             </div>
@@ -73,9 +73,18 @@ function OrderDetail() {
                                     <div className="media-body">
                                         <h6 className="mb-4">Thông tin đơn hàng</h6>
                                         <p className="mb-4">
-                                            Vận chuyển: Fargo express <br />
-                                            Phương thức thanh toán: Thẻ <br />
-                                            Trạng thái: Mới
+                                            Vận chuyển: Chưa có <br />
+                                            Phương thức thanh toán: {orderDetail.payment_method === 'cod' ? 'Khi giao hàng' : 'VNPAY'} <br />
+                                            Trạng thái: {orderDetail.status === 'dahuy' ? 'Đã hủy' :
+                                                orderDetail.status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
+                                                    orderDetail.status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
+                                                        orderDetail.status === 'danggiaohang' ? 'Đang giao hàng' :
+                                                            orderDetail.status === 'dagiaohang' ? 'Đã giao hàng' :
+                                                                orderDetail.status === 'danhan' ? 'Đã nhận' :
+                                                                    orderDetail.status === 'danhgia' ? 'Đang đánh giá' :
+                                                                        orderDetail.status === 'dangtrahang' ? 'Đang trả hàng' :
+                                                                            orderDetail.status === 'trahangthanhcong' ? 'Trả hàng thành công' :
+                                                                                'Trạng thái không xác định'}
                                         </p>
                                     </div>
                                 </div>
@@ -89,7 +98,7 @@ function OrderDetail() {
                                     </div>
                                     <div className="media-body">
                                         <h6 className="mb-4">Giao đến</h6>
-                                        <p className="mb-4">Địa chỉ: {orderDetail.address}</p>
+                                        <p className="mb-4">Địa chỉ: {`${orderDetail.address.street_address}, ${orderDetail.address.district}, ${orderDetail.address.city}`}</p>
                                     </div>
                                 </div>
                             </div>
@@ -108,18 +117,17 @@ function OrderDetail() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {orderDetail?.items?.map(item => {
-                                            const product = products?.find(product => product.id === item.product_id)
+                                        {orderDetail?.order_items?.map(item => {
                                             return (
                                                 <tr key={item.id}>
                                                     <td>
                                                         <div className="d-flex align-items-center flex-nowrap">
                                                             <a title="Đầm cotton hoa">
-                                                                <img src={`/storage/${product?.image[0]}`} alt="Đầm cotton hoa" className="lazy-image" width={60} height={80} />
+                                                                <img src={`/storage/${item.product?.image[0]}`} alt="Product Image" className="lazy-image" width={60} height={80} />
                                                             </a>
                                                             <a title="Đầm cotton hoa" className="ms-6">
                                                                 <p className="fw-semibold text-body-emphasis mb-0">
-                                                                    {product?.name}
+                                                                    {item.product?.name}
                                                                 </p>
                                                             </a>
                                                         </div>
@@ -140,11 +148,11 @@ function OrderDetail() {
                                                     <div className="mw-40 w-40">
                                                         <div className="d-flex w-100">
                                                             <span className="d-inline-block w-50">Tạm tính:</span>
-                                                            <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.items?.reduce((total, item) => total + item.total_price, 0).toLocaleString()} đ</span>
+                                                            <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.order_items?.reduce((total, item) => total + item.total_price, 0).toLocaleString()} đ</span>
                                                         </div>
                                                         <div className="d-flex w-100">
                                                             <span className="d-inline-block w-50">Phí vận chuyển:</span>
-                                                            <span className="d-inline-block w-50 text-end fw-normal">{Number('20000').toLocaleString()} đ</span>
+                                                            <span className="d-inline-block w-50 text-end fw-normal">{Number('50000').toLocaleString()} đ</span>
                                                         </div>
                                                         <div className="d-flex w-100 mb-5">
                                                             <span className="d-inline-block w-50">Tổng cộng:</span>
@@ -154,11 +162,17 @@ function OrderDetail() {
                                                             <span className="d-inline-block w-50 text-muted">Trạng thái:</span>
                                                             <span className="d-inline-block w-50 text-end fs-20 fw-semibold">
                                                                 {orderDetail?.status !== 'dh' ? (
-                                                                    <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-3">{orderDetail.status === 'dgh'
-                                                                        ? 'Đang giao hàng'
-                                                                        : orderDetail.status === 'cxn' ? "Chờ xác nhận"
-                                                                            : orderDetail.status === 'clh' ? 'Chờ liên hệ'
-                                                                                : 'Giao hàng thành công'}</span>
+                                                                    <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-3">
+                                                                        {orderDetail.status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
+                                                                            orderDetail.status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
+                                                                                orderDetail.status === 'danggiaohang' ? 'Đang giao hàng' :
+                                                                                    orderDetail.status === 'dagiaohang' ? 'Đã giao hàng' :
+                                                                                        orderDetail.status === 'danhan' ? 'Đã nhận' :
+                                                                                            orderDetail.status === 'danhgia' ? 'Đang đánh giá' :
+                                                                                                orderDetail.status === 'dangtrahang' ? 'Đang trả hàng' :
+                                                                                                    orderDetail.status === 'trahangthanhcong' ? 'Trả hàng thành công' :
+                                                                                                        'Trạng thái không xác định'}
+                                                                    </span>
                                                                 ) : (
                                                                     <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-3">Đã hủy</span>
                                                                 )}
