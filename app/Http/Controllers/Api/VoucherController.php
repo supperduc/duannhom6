@@ -327,11 +327,17 @@ class VoucherController extends Controller
         // Lấy ID của người dùng từ request
         $userId = $request->input('user_id');
 
+        // Giải mã user_ids từ JSON
+        $user_ids = json_decode($voucher->user_ids, true);
+        if (!is_array($user_ids)) {
+            $user_ids = [];
+        }
         // Xóa user_id khỏi danh sách user_ids để user chỉ sử dụng mã đó 1 lần
-        $voucher->user_ids = array_filter(
-            $voucher->user_ids, function($id) use ($userId) {
-                return $id !== $userId;
-            });
+        $user_ids = array_filter($user_ids, function ($id) use ($userId) {
+            return $id != $userId;
+            // So sánh không chặt chẽ để tránh sự khác biệt kiểu dữ liệu
+        });
+        $voucher->user_ids = json_encode(array_values($user_ids));
 
         // Cập nhật trạng thái của voucher sau khi giảm limit
         $voucher->updateStatus();

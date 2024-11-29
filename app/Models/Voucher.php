@@ -56,8 +56,9 @@ class Voucher extends Model
         //voucher lưu trạng thái
         if ($this->isDeactive()) {
             $this->status = 'deactive';
-            $this->product_ids = null; // Chuyển product_ids về null
-            $this->user_ids = null; // Chuyển user_ids về null
+            $this->product_ids = $this->product_ids ? null : $this->product_ids;
+            $this->user_ids = $this->user_ids ? null : $this->user_ids;
+
         } else {
             $this->status = 'active';
         }
