@@ -304,4 +304,31 @@ class OrderController extends Controller
             'order' => $order,
         ], 200);
     }
+    public function getStatistics(Request $request)
+    {
+        // Tính tổng doanh thu (Revenue) từ bảng orders
+        $totalRevenue = Order::sum('order_price');
+
+        // Tính tổng số đơn hàng (Orders) từ bảng orders
+        $totalOrders = Order::count();
+
+        // Tính tổng sản phẩm (Products) từ bảng variant_products
+        $totalProducts = VariantProduct::sum('stock');
+
+        // Tính tổng doanh thu trong tháng hiện tại (Monthly Earning)
+        $currentMonth = Carbon::now()->month;
+        $currentYear = Carbon::now()->year;
+
+        $monthlyEarning = Order::whereYear('created_at', $currentYear)
+            ->whereMonth('created_at', $currentMonth)
+            ->sum('order_price');
+
+        // Trả về kết quả
+        return response()->json([
+            'revenue' => $totalRevenue,
+            'orders' => $totalOrders,
+            'products' => $totalProducts,
+            'monthly_earning' => $monthlyEarning,
+        ], 200);
+    }
 }

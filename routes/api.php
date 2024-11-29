@@ -130,6 +130,7 @@ Route::prefix('orders')->group(function () {
     Route::post('/{id}/updatehuytrahang', [OrderController::class, 'updateStatushuytrahang']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders', [OrderController::class, 'store']);
     Route::post('/{id}/address', [OrderController::class, 'updateAddress']);
+    Route::post('/statistics', [OrderController::class, 'getStatistics']);
 });
 
 Route::prefix('variants')->group(callback: function () {
