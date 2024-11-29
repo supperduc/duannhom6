@@ -153,6 +153,14 @@ class AuthController extends Controller
             ], 403);
         }
 
+        // Kiểm tra nếu tài khoản ở trạng thái deactive thì không cho đăg nhập
+        if ($user->status === 'deactive') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Tài khoản đã bị vô hiệu hóa, vui lòng liên hệu với quản trị viên để biết thêm chi tiết.',
+            ], 403); // 403 Forbidden
+        }
+
         // Trả về token cho người dùng
         $token = $user->createToken(Str::random(10))->plainTextToken;
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,51 +16,62 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $key = $request->input('key');        // Lấy từ khóa tìm kiếm
-        $status = $request->input('status');  // Lấy trạng thái tìm kiếm
-        $role = $request->input('role');      // Lấy vai trò tìm kiếm
+        // Phân quyền chức năng hiển thị danh sách tài khoản cho admin 
+        if (Auth::user()->role == 'admin') {
+            $key = $request->input('key');        // Lấy từ khóa tìm kiếm
+            $status = $request->input('status');  // Lấy trạng thái tìm kiếm
+            $role = $request->input('role');      // Lấy vai trò tìm kiếm
 
-        // Loại bỏ admin khỏi truy vấn
-        $query = User::where('role', '!=', 'admin'); // Chỉ tìm kiếm người dùng không phải admin
+            // Loại bỏ admin khỏi truy vấn
+            $query = User::where('role', '!=', 'admin'); // Chỉ tìm kiếm người dùng không phải admin
 
-        // Tạo thông báo tìm kiếm
-        $message = "Kết quả tìm kiếm ";
+            // Tạo thông báo tìm kiếm
+            $message = "Kết quả tìm kiếm ";
 
-        // Tìm kiếm theo từ khóa
-        if ($key) {
-            $query->where(function ($q) use ($key) {
-                $q->where('name', 'LIKE', "%{$key}%")
-                    ->orWhere('email', 'LIKE', "%{$key}%")
-                    ->orWhere('phone', 'LIKE', "%{$key}%");
-            });
-            $message .= "với từ khóa '{$key}' ";
-        }
+            // Tìm kiếm theo từ khóa
+            if ($key) {
+                $query->where(function ($q) use ($key) {
+                    $q->where('name', 'LIKE', "%{$key}%")
+                        ->orWhere('email', 'LIKE', "%{$key}%")
+                        ->orWhere('phone', 'LIKE', "%{$key}%")
+                        ->orWhere('address', 'LIKE', "%{$key}%");
+                });
+                $message .= "với từ khóa '{$key}' ";
+            }
 
-        // Lọc theo trạng thái
-        if ($status) {
-            $query->where('status', $status);
-            $message .= "với trạng thái '{$status}' ";
-        }
+            // Lọc theo trạng thái
+            if ($status) {
+                $query->where('status', $status);
+                $message .= "với trạng thái '{$status}' ";
+            }
 
-        // Lọc theo vai trò
-        if ($role) {
-            $query->where('role', $role);
-            $message .= "với vai trò '{$role}' ";
-        }
+            // Lọc theo vai trò
+            if ($role) {
+                $query->where('role', $role);
+                $message .= "với vai trò '{$role}' ";
+            }
 
-        // Thực hiện truy vấn và lấy kết quả
-        $search = $query->get();
+            // Thực hiện truy vấn và lấy kết quả
+            $search = $query->get();
 
-        // Kiểm tra nếu không tìm thấy người dùng nào
-        if ($search->isEmpty()) {
+            // Kiểm tra nếu không tìm thấy người dùng nào
+            if ($search->isEmpty()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Không tìm thấy người dùng nào với điều kiện đã thực hiện.'
+                ], Response::HTTP_NOT_FOUND);
+            }
+
+            // Trả về kết quả tìm kiếm
+            return response()->json($search, Response::HTTP_OK);
+
+            // nếu là nhân viên thì không được can thiệp vào chức năng
+        } elseif (Auth::user()->role == 'employee') {
             return response()->json([
                 'status' => false,
-                'message' => 'Không tìm thấy người dùng nào với điều kiện đã thực hiện.'
-            ], Response::HTTP_NOT_FOUND);
+                'message' => 'Bạn không có quyền truy cập vào tính năng này.'
+            ], 403);
         }
-
-        // Trả về kết quả tìm kiếm
-        return response()->json($search, Response::HTTP_OK);
     }
 
     public function store(Request $request)
