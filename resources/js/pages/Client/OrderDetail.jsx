@@ -102,26 +102,27 @@ function OrderDetail() {
                                     </div>
                                     <div className="media-body">
                                         <h6 className="mb-4">Thông tin đơn hàng</h6>
-                                        <p className="mb-4">
-                                            Vận chuyển: Chưa có <br />
-                                            Phương thức thanh toán: {orderDetail.payment_method === 'cod' ? 'Khi giao hàng' : 'VNPAY'} <br />
-                                            <div className='d-flex gap-5 align-items'>
-                                                <span className="d-inline-block text-muted">Trạng thái:</span>
-                                                <span className="d-inline-block text-end fs-20 fw-semibold">
-                                                    {orderDetail?.status === 'dahuy' ? (
-                                                        <span className="badge rounded-pill alert alert-danger text-danger fs-12px px-4 py-2">Đã hủy</span>
-                                                    ) : orderDetail?.status === 'donhangdadat' || orderDetail?.status === 'daxacnhanthongtintt' || orderDetail?.status === 'danhan' || orderDetail?.status === 'dagiaohang' ? (
-                                                        <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-2">
-                                                            {orderDetail.status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
-                                                                orderDetail.status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
-                                                                    orderDetail.status === 'danhan' ? 'Đã nhận' : 'Đã giao hàng'}
-                                                        </span>
-                                                    ) : (
-                                                        <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-2">Trạng thái không xác định</span>
-                                                    )}
-                                                </span>
-                                            </div>
-                                        </p>
+                                        <div>
+
+                                        </div>
+                                        <p className="mb-4">Vận chuyển: Chưa có</p>
+                                        <p className="mb-4"> Phương thức thanh toán: {orderDetail.payment_method === 'cod' ? 'Khi giao hàng' : 'VNPAY'}</p>
+                                        <div className='d-flex gap-5 align-items'>
+                                            <p className="mb-4">Trạng thái:</p>
+                                            <span className="d-inline-block text-end fs-20 fw-semibold">
+                                                {orderDetail?.status === 'dahuy' ? (
+                                                    <span className="badge rounded-pill alert alert-danger text-danger fs-12px px-4 py-2">Đã hủy</span>
+                                                ) : orderDetail?.status === 'donhangdadat' || orderDetail?.status === 'daxacnhanthongtintt' || orderDetail?.status === 'danhan' || orderDetail?.status === 'dagiaohang' ? (
+                                                    <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-2">
+                                                        {orderDetail.status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
+                                                            orderDetail.status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
+                                                                orderDetail.status === 'danhan' ? 'Đã nhận' : 'Đã giao hàng'}
+                                                    </span>
+                                                ) : (
+                                                    <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-2">Trạng thái không xác định</span>
+                                                )}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
