@@ -1,3 +1,4 @@
+import axios from 'axios';
 import React, { useEffect, useState } from 'react'
 
 function index() {
@@ -5,9 +6,11 @@ function index() {
 
   const fetchRevenue = async () => {
     try {
-      // const {data} = await axios.get('https://api.example.com/revenue
+      const { data } = await axios.get('/api/orders/statistics');
+      setRevenue(data);
+      console.log(data)
     } catch (error) {
-      
+      console.log(error)
     }
   }
 
@@ -32,8 +35,8 @@ function index() {
               </div>
               <div className="media-body">
                 <h6 className="mb-4 card-title">Doanh thu</h6>
-                <span className="fs-4 d-block font-weight-500 text-primary lh-12">$13,456.5</span>
-                <span className="fs-14px">Không tính phí vận chuyển.</span>
+                <span className="fs-4 d-block font-weight-500 text-primary lh-12">₫ {Number(revenue?.revenue).toLocaleString()}</span>
+                <span className="fs-14px">Không tính phí vận chuyển</span>
               </div>
             </div>
           </div>
@@ -52,7 +55,8 @@ function index() {
               </div>
               <div className="media-body">
                 <h6 className="mb-4 card-title">Đơn hàng</h6>
-                <span className="fs-4 d-block font-weight-500 text-primary lh-12">53.668</span>
+                <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.orders}</span>
+                <span className="fs-14px">Không tính các đơn hàng đang vận chuyển</span>
               </div>
             </div>
           </div>
@@ -91,7 +95,8 @@ function index() {
               </div>
               <div className="media-body">
                 <h6 className="mb-4 card-title">Thu nhập hàng tháng</h6>
-                <span className="fs-4 d-block font-weight-500 text-primary lh-12">$6,982</span>
+                <span className="fs-4 d-block font-weight-500 text-primary lh-12">₫ {Number(revenue?.monthly_earning).toLocaleString()}</span>
+                <span className="fs-14px">Theo dữ liệu trong 1 tháng</span>
               </div>
             </div>
           </div>

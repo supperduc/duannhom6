@@ -124,13 +124,13 @@ Route::prefix('brands')->group(function () {
 });
 
 Route::prefix('orders')->group(function () {
+    Route::get('/statistics', [OrderController::class, 'getStatistics']);
     Route::get('/', [OrderController::class, 'index']); // Danh sách đơn hàng
     Route::get('/{id}', [OrderController::class, 'show']); // Chi tiết đơn hàng
     Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
     Route::post('/{id}/updatehuytrahang', [OrderController::class, 'updateStatushuytrahang']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders', [OrderController::class, 'store']);
     Route::post('/{id}/address', [OrderController::class, 'updateAddress']);
-    Route::post('/statistics', [OrderController::class, 'getStatistics']);
 });
 
 Route::prefix('variants')->group(callback: function () {
