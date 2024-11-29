@@ -240,26 +240,6 @@ function OrderDetail() {
                                                                 </Popconfirm>
                                                             )}
                                                         </div>
-                                                        {/* <div className="d-flex w-100">
-                                                            <span className="d-inline-block w-50 text-muted">Trạng thái:</span>
-                                                            <span className="d-inline-block w-50 text-end fs-20 fw-semibold">
-                                                                {orderDetail?.status !== 'dh' ? (
-                                                                    <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-3">
-                                                                        {orderDetail.status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
-                                                                            orderDetail.status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
-                                                                                orderDetail.status === 'danggiaohang' ? 'Đang giao hàng' :
-                                                                                    orderDetail.status === 'dagiaohang' ? 'Đã giao hàng' :
-                                                                                        orderDetail.status === 'danhan' ? 'Đã nhận' :
-                                                                                            orderDetail.status === 'danhgia' ? 'Đang đánh giá' :
-                                                                                                orderDetail.status === 'dangtrahang' ? 'Đang trả hàng' :
-                                                                                                    orderDetail.status === 'trahangthanhcong' ? 'Trả hàng thành công' :
-                                                                                                        'Trạng thái không xác định'}
-                                                                    </span>
-                                                                ) : (
-                                                                    <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-3">Đã hủy</span>
-                                                                )}
-                                                            </span>
-                                                        </div> */}
                                                     </div>
                                                 </div>
                                             </td>
