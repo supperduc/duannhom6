@@ -176,7 +176,9 @@ class VoucherController extends Controller
     public function update(Request $request, $id)
 {
     // Tìm voucher theo id
+
     $voucher = Voucher::findOrFail($id);
+
 
     // Tăng giới hạn thời gian thực thi
     // set_time_limit(120); // 120 giây
@@ -188,7 +190,6 @@ class VoucherController extends Controller
         'start_date' => $request->start_date,
         'end_date' => $request->end_date,
         'limit' => $request->limit,
-        'product_ids' => $request->product_ids,
         'user_ids' => $request->user_ids,
         'discount_code' => $request->discount_code ?? $voucher->discount_code, // Giữ mã giảm giá cũ nếu không có mã mới
         'type' => $request->type,

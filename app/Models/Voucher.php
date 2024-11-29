@@ -19,7 +19,6 @@ class Voucher extends Model
         'start_date',
         'end_date',
         'limit',
-        'product_ids',
         'user_ids',
         'created_at',
         'updated_at',
