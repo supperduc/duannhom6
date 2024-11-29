@@ -95,7 +95,7 @@ const CheckOut = () => {
 
   useEffect(() => {
     (async () => {
-      if(userInfo){
+      if (userInfo) {
         if (isSuccess === 'done' && !hasCalledOrderApi) { // Kiểm tra biến trạng thái
           setOrderSuccess(true);
           const { data } = await axios.post('/api/orders/orders', {
@@ -120,7 +120,7 @@ const CheckOut = () => {
         user_id: userInfo.id,
         order_price: userCart?.reduce((total, e) => {
           return total + (Number(e.price) * Number(e.quantity));
-        }, 0),
+        }, 50000),
       };
       if (paymentMethod === 'vnpay') {
         let { data } = await axios.post('/api/vnpay_payment', orderData)
@@ -140,7 +140,6 @@ const CheckOut = () => {
         dispatch(clearCart())
       }
 
-      console.log(orderData)
 
     } catch (error) {
       console.log(error)

@@ -156,9 +156,9 @@ function OrderDetail() {
                                                         </div>
                                                         <div className="d-flex w-100 mb-5">
                                                             <span className="d-inline-block w-50">Tổng cộng:</span>
-                                                            <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{Number(orderDetail.order_price).toLocaleString()} đ</span>
+                                                            <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + 50000).toLocaleString()} đ</span>
                                                         </div>
-                                                        <div className="d-flex w-100">
+                                                        {/* <div className="d-flex w-100">
                                                             <span className="d-inline-block w-50 text-muted">Trạng thái:</span>
                                                             <span className="d-inline-block w-50 text-end fs-20 fw-semibold">
                                                                 {orderDetail?.status !== 'dh' ? (
@@ -177,7 +177,7 @@ function OrderDetail() {
                                                                     <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-3">Đã hủy</span>
                                                                 )}
                                                             </span>
-                                                        </div>
+                                                        </div> */}
                                                     </div>
                                                 </div>
                                             </td>
