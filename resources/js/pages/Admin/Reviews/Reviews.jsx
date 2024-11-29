@@ -1,10 +1,11 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
-import { Button, Col, Form, Input, Modal, Popconfirm, Row, Table } from "antd";
+import { Popconfirm } from "antd";
+import { Button, Col, Form, Input, Modal, Row, Table } from "antd";
 import axios from "axios";
+import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-
 
 function Reviews() {
     const theme = useSelector(state => state.toggleMode.theme)
@@ -15,7 +16,6 @@ function Reviews() {
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
     const [confirmLoading, setConfimrLoading] = useState(false);
-    const [products, setProducts] = useState([]);
 
     const fetchReview = async () => {
         try {
@@ -27,19 +27,8 @@ function Reviews() {
         }
     };
 
-    const fetchProducts = async () => {
-        try {
-            let { data } = await axios.get('/api/products'); // API lấy danh sách sản phẩm
-            setProducts(data);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    // Gọi fetchProducts trong useEffect
     useEffect(() => {
         fetchReview();
-        fetchProducts();
     }, []);
 
     const columns = [
@@ -47,77 +36,99 @@ function Reviews() {
             title: 'ID',
             dataIndex: 'id',
             key: 'id',
-            align: 'center', // Add this line
-        },
-        {
-            title: 'Star',
-            dataIndex: 'star',
-            key: 'star',
-            align: 'center', // Add this line
-        },
-        {
-            title: 'Content',
-            dataIndex: 'content',
-            key: 'content',
-            align: 'center', // Add this line
-        },
-        {
-            title: 'Product',
-            dataIndex: ["order_item", "product_id"],
-            key: 'product_id',
             align: 'center',
-            render: (text, record) => {
-                const product = products.find(p => p.id === text);
-                return product ? product.name : 'N/A';
-            }
         },
         {
-            title: 'User',
-            dataIndex: ["user", "name"],
-            key: "user_name",
-            align: 'center', // Add this line
-        },
-        {
-            title: 'Order',
-            dataIndex: ['order_item', 'order', 'order_code'],
-            key: 'order_id',
-            align: 'center', // Add this line
-        },
-        {
-            title: 'Actions',
-            key: 'actions',
-            align: 'center', // Add this line
-            render: (_, review) => (
-                <div className="d-flex flex-nowrap justify-content-center">
-                    <Popconfirm
-                        title="Delete the task"
-                        description="Are you sure to delete this task?"
-                        onConfirm={async () => {
-                            try {
-                                let { statusText } = await axios.delete(`/api/reviews/${review.id}`);
-                                if (statusText === 'OK') fetchReview()
-                            } catch (error) {
-                                console.log(error);
-                            }
-                        }}
-                        okText="Yes"
-                        cancelText="No"
-                    >
-                        <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                            <i className="fa-solid fa-trash me-2"></i> Delete
-                        </button>
-                    </Popconfirm>
-                </div>
-            ),
+            title: 'Name',
+            dataIndex: 'name',
+            key: 'name',
+            align: 'center',
         },
     ];
+
+    const expandedRowRender = (review) => {
+        const nestedColumns = [
+            {
+                title: 'Use',
+                dataIndex: ['user', 'name'],
+                key: ['user', 'name'],
+                align: 'center',
+            },
+            {
+                title: 'Star',
+                dataIndex: 'star',
+                key: 'star',
+                align: 'center',
+            },
+            {
+                title: 'Content',
+                dataIndex: 'content',
+                key: 'content',
+                align: 'center',
+            },
+            {
+                title: 'Date',
+                dataIndex: 'created_at',
+                key: 'created_at',
+                align: 'center',
+            },
+            {
+                title: 'Action',
+                fixed: 'right',
+                align: 'center',
+                render: (_, record) => {
+                    console.log(record)
+                    return (
+                        <div className="d-flex flex-nowrap justify-content-center">
+                            <Popconfirm
+                                title="Xác nhận xóa"
+                                description="Bạn có chắc chắn muốn xóa đánh giá này không?"
+                                onConfirm={async () => {
+                                    try {
+                                        let { status } = await axios.delete(`/api/reviews/${record.id}`);
+                                        if (status) {
+                                            fetchReview(); // Gọi lại hàm fetchReview để cập nhật danh sách
+                                            notification.success({
+                                                message: 'Xóa thành công',
+                                                description: 'Đánh giá đã được xóa thành công.',
+                                            }); // Hiển thị thông báo thành công
+                                        }
+                                    } catch (error) {
+                                        notification.error({
+                                            message: 'Xóa không thành công',
+                                            description: 'Đã có lỗi xảy ra khi xóa đánh giá.',
+                                        }); // Hiển thị thông báo lỗi nếu có
+                                    }
+                                }}
+                                okText="Có"
+                                cancelText="Không"
+                            >
+                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+                                    <i className="fa-solid fa-trash me-2"></i> Xóa
+                                </button>
+                            </Popconfirm>
+                        </div >
+                    )
+                },
+            },
+        ];
+
+        return (
+            <Table
+                columns={nestedColumns}
+                dataSource={review.reviews}
+                pagination={false}
+                rowKey='id'
+            />
+        );
+    };
 
     return (
         <>
             <style>
                 {`
                     .ant-pagination-item-link {
-                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important; 
                     }
                 `}
             </style>
@@ -174,6 +185,7 @@ function Reviews() {
                             }
                         }}
                     >
+                        ```javascriptreact
                         <Row gutter={[24, 24]}>
                             <Col xs={24} md={12}>
                                 <Form.Item
@@ -223,6 +235,10 @@ function Reviews() {
                             loading={loading}
                             columns={columns}
                             rowKey="id"
+                            expandable={{
+                                expandedRowRender: expandedRowRender,
+                                rowExpandable: (review) => review.name !== '',
+                            }}
                             pagination={false}
                         />
                     </ConfigTableAdmin>

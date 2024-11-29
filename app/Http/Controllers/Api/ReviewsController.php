@@ -28,19 +28,9 @@ class ReviewsController extends Controller
                 if ($star) {
                     $query->where('star', $star);
                 }
-                $query->select('id', 'star', 'content', 'created_at', 'order_item_id');
+                $query->select('id', 'star', 'content', 'created_at', 'order_item_id', 'user_id');
             }])
             ->paginate(5, ['id', 'name']); // Phân trang và lấy các trường cần thiết của sản phẩm
-
-
-        // Nếu không có sản phẩm nào có bình luận
-        if ($products->isEmpty()) {
-
-            return response()->json([
-                'status' => false,
-                'message' => 'Không có sản phẩm nào có bình luận',
-            ], 404);
-        }
 
         // Định dạng dữ liệu trả về
         $data = $products->map(function ($product) {
@@ -49,10 +39,16 @@ class ReviewsController extends Controller
                 'name' => $product->name,
                 'reviews' => $product->orderItems->flatMap(function ($orderItem) {
                     return $orderItem->reviews->map(function ($review) {
+                        $user = $review->user;
                         return [
+                            'id' => $review->id,
                             'star' => $review->star,
                             'content' => $review->content,
                             'created_at' => $review->created_at->format('d/m/Y H:i:s'),
+                            'user' => [
+                                'id' => $user->id,
+                                'name' => $user->name, // Lấy tên người dùng
+                            ],
                         ];
                     });
                 }),
