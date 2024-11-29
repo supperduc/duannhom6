@@ -21,7 +21,7 @@ class ReviewsController extends Controller
         $message = 'Danh sách đánh giá ';    // Thông báo lọc
 
         // Khởi tạo truy vấn
-        $reviews = Reviews::query();
+        $reviews = Reviews::query()->with('user'); // Tải thông tin user liên quan
 
         //* Lọc theo số sao nếu có
         if ($star) {
@@ -63,6 +63,7 @@ class ReviewsController extends Controller
             'data' => $filter
         ], 200);
     }
+
 
     public function show($id)
     {
