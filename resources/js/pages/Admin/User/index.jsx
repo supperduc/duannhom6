@@ -145,7 +145,7 @@ function index() {
                         onConfirm={async () => {
                             try {
                                 let { statusText } = await axios.delete(`/api/users/${record.id}`);
-                                if (statusText === 'OK') fetchUsers('')
+                                if (statusText === 'OK') fetchUsers(search)
                             } catch (error) {
                                 console.log(error);
                             }
@@ -224,7 +224,7 @@ function index() {
                             try {
                                 let { statusText } = isEdit ? await axios.post(`/api/users/update/${isEdit}`, formData) : await axios.post(`/api/users/add`, formData);
                                 if (statusText === 'OK') {
-                                    fetchUsers('');
+                                    fetchUsers(search);
                                     setIsEdit(undefined)
                                     setOpen(false);
                                     setConfimrLoading(false);

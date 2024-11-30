@@ -29,7 +29,7 @@ class PaymentController extends Controller
         $vnp_TmnCode = "CTTSFJPK"; //Mã website tại VNPAY 
         $vnp_HashSecret = "L10CKFWNNLYA00ZO34VE3HOTY9CG8SLL"; //Chuỗi bí mật
 
-        $vnp_TxnRef = $this->generateRandomProductCode(); //Mã đơn hàng. Trong thực tế Merchant cần insert đơn hàng vào DB và gửi mã này sang vnpay
+        $vnp_TxnRef = 'ORD-' . strtoupper(uniqid()); //Mã đơn hàng. Trong thực tế Merchant cần insert đơn hàng vào DB và gửi mã này sang vnpay
         $vnp_OrderInfo = "thanh toan hoa don";
         $vnp_OrderType = "Ban Giay";
         $vnp_Amount = $request->input('order_price') * 100;
