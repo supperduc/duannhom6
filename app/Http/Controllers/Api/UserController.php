@@ -17,61 +17,61 @@ class UserController extends Controller
     public function index(Request $request)
     {
         // Phân quyền chức năng hiển thị danh sách tài khoản cho admin 
-        if (Auth::user()->role == 'admin') {
-            $key = $request->input('key');        // Lấy từ khóa tìm kiếm
-            $status = $request->input('status');  // Lấy trạng thái tìm kiếm
-            $role = $request->input('role');      // Lấy vai trò tìm kiếm
+        // if (Auth::user()->role == 'admin') {
+        $key = $request->input('key');        // Lấy từ khóa tìm kiếm
+        $status = $request->input('status');  // Lấy trạng thái tìm kiếm
+        $role = $request->input('role');      // Lấy vai trò tìm kiếm
 
-            // Loại bỏ admin khỏi truy vấn
-            $query = User::where('role', '!=', 'admin'); // Chỉ tìm kiếm người dùng không phải admin
+        // Loại bỏ admin khỏi truy vấn
+        $query = User::where('role', '!=', 'admin'); // Chỉ tìm kiếm người dùng không phải admin
 
-            // Tạo thông báo tìm kiếm
-            $message = "Kết quả tìm kiếm ";
+        // Tạo thông báo tìm kiếm
+        $message = "Kết quả tìm kiếm ";
 
-            // Tìm kiếm theo từ khóa
-            if ($key) {
-                $query->where(function ($q) use ($key) {
-                    $q->where('name', 'LIKE', "%{$key}%")
-                        ->orWhere('email', 'LIKE', "%{$key}%")
-                        ->orWhere('phone', 'LIKE', "%{$key}%")
-                        ->orWhere('address', 'LIKE', "%{$key}%");
-                });
-                $message .= "với từ khóa '{$key}' ";
-            }
+        // Tìm kiếm theo từ khóa
+        if ($key) {
+            $query->where(function ($q) use ($key) {
+                $q->where('name', 'LIKE', "%{$key}%")
+                    ->orWhere('email', 'LIKE', "%{$key}%")
+                    ->orWhere('phone', 'LIKE', "%{$key}%")
+                    ->orWhere('address', 'LIKE', "%{$key}%");
+            });
+            $message .= "với từ khóa '{$key}' ";
+        }
 
-            // Lọc theo trạng thái
-            if ($status) {
-                $query->where('status', $status);
-                $message .= "với trạng thái '{$status}' ";
-            }
+        // Lọc theo trạng thái
+        if ($status) {
+            $query->where('status', $status);
+            $message .= "với trạng thái '{$status}' ";
+        }
 
-            // Lọc theo vai trò
-            if ($role) {
-                $query->where('role', $role);
-                $message .= "với vai trò '{$role}' ";
-            }
+        // Lọc theo vai trò
+        if ($role) {
+            $query->where('role', $role);
+            $message .= "với vai trò '{$role}' ";
+        }
 
-            // Thực hiện truy vấn và lấy kết quả
-            $search = $query->get();
+        // Thực hiện truy vấn và lấy kết quả
+        $search = $query->get();
 
-            // Kiểm tra nếu không tìm thấy người dùng nào
-            if ($search->isEmpty()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Không tìm thấy người dùng nào với điều kiện đã thực hiện.'
-                ], Response::HTTP_NOT_FOUND);
-            }
-
-            // Trả về kết quả tìm kiếm
-            return response()->json($search, Response::HTTP_OK);
-
-            // nếu là nhân viên thì không được can thiệp vào chức năng
-        } elseif (Auth::user()->role == 'employee') {
+        // Kiểm tra nếu không tìm thấy người dùng nào
+        if ($search->isEmpty()) {
             return response()->json([
                 'status' => false,
-                'message' => 'Bạn không có quyền truy cập vào tính năng này.'
-            ], 403);
+                'message' => 'Không tìm thấy người dùng nào với điều kiện đã thực hiện.'
+            ], Response::HTTP_NOT_FOUND);
         }
+
+        // Trả về kết quả tìm kiếm
+        return response()->json($search, Response::HTTP_OK);
+
+        // nếu là nhân viên thì không được can thiệp vào chức năng
+        // } elseif (Auth::user()->role == 'employee') {
+        //     return response()->json([
+        //         'status' => false,
+        //         'message' => 'Bạn không có quyền truy cập vào tính năng này.'
+        //     ], 403);
+        // }
     }
 
     public function store(Request $request)
@@ -82,7 +82,6 @@ class UserController extends Controller
                 'name' => ['min:1', 'max:255'],
                 'email' => ['required', 'email',],
                 'phone' => ['min:10'],
-                'address' => ['max:255'],
                 'password' => ['required', 'min:4', 'max:255'],
                 'role' => ['in:admin,employee,user']
             ],
@@ -93,7 +92,6 @@ class UserController extends Controller
                 'email.required' => 'Email không được để trống',
                 'email.email' => 'Email không đúng định dạng "VD: abc@gmail.com"',
                 'phone.min' => 'Số điện thoại ít nhất là 10 số',
-                'address.max' => 'Địa chỉ không quá 255 ký tự',
                 'password.required' => 'Mật khẩu không được để trống',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
@@ -168,7 +166,6 @@ class UserController extends Controller
                 'name' => ['min:1', 'max:255'],
                 'email' => ['email'],
                 'phone' => ['min:10'],
-                'address' => ['max:255'],
                 'password' => ['min:4', 'max:255'],
                 'status' => ['in:active,deactive'],
                 'role' => ['in:admin,employee,user']
@@ -178,7 +175,6 @@ class UserController extends Controller
                 'name.max' => 'Tên người dùng không quá 255 ký tự',
                 'email.email' => 'Email không đúng định dạng',
                 'phone.min' => 'Số điện thoại ít nhất là 10 số',
-                'address.max' => 'Địa chỉ không quá 255 ký tự',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
                 'status.in' => 'Trạng thái chỉ có thể là active hoặc deactive',

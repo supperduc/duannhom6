@@ -1,11 +1,13 @@
 import { clearCart } from '@/js/redux/cart';
-import { Button, notification, Result } from 'antd';
+import { Button, notification, Result, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AddressModal from './AddressModal';
 import AddressListModal from '@/js/components/Client/AddressListModal';
+import { Spin } from 'antd';
+import { LoadingOutlined } from '@ant-design/icons';
 
 const CheckOut = () => {
   const nav = useNavigate()
@@ -22,17 +24,27 @@ const CheckOut = () => {
   const paramMethod = searchParams.get('payment_method');
   const paramAddress = searchParams.get('address_id');
   const paramOrderPrice = searchParams.get('order_price');
-  const [paymentMethod, setPaymentMethod] = useState('cod');
+  const paramOrderCode = searchParams.get('vnp_TxnRef');
+  const [paymentMethod, setPaymentMethod] = useState('');
   const [open, setOpen] = useState(false);
   const [openAdd, setOpenAdd] = useState(false);
   const [addresses, setAddresses] = useState([]);
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [selectedAddress, setSelectedAddress] = useState(undefined);
+  const [loading, setLoading] = useState(true);
+  const [spinning, setSpinning] = useState(false);
+
+  useEffect(() => {
+    if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod) {
+      nav('/')
+    }
+  }, [localStorage.getItem('cartHaveItem')])
 
   const fetchAddress = async (isNew) => {
     try {
       const { data } = await axios.get(`/api/address/${userInfo.id}`);
       setAddresses(data);
+      setLoading(false);
       if (data.message === "Không tìm thấy địa chỉ cho người dùng này") {
         setOpenAdd(true);
       } else {
@@ -49,6 +61,7 @@ const CheckOut = () => {
   useEffect(() => {
     if (userInfo) {
       fetchAddress(false);
+      setPaymentMethod('cod')
     }
   }, [userInfo])
 
@@ -95,14 +108,15 @@ const CheckOut = () => {
 
   useEffect(() => {
     (async () => {
-      if(userInfo){
+      if (userInfo) {
         if (isSuccess === 'done' && !hasCalledOrderApi) { // Kiểm tra biến trạng thái
           setOrderSuccess(true);
           const { data } = await axios.post('/api/orders/orders', {
             user_id: userInfo.id,
             address_id: paramAddress,
             payment_method: paramMethod,
-            order_price: paramOrderPrice
+            order_price: paramOrderPrice,
+            order_code: paramOrderCode
           });
           setOrderId(data.order);
           dispatch(clearCart())
@@ -120,7 +134,7 @@ const CheckOut = () => {
         user_id: userInfo.id,
         order_price: userCart?.reduce((total, e) => {
           return total + (Number(e.price) * Number(e.quantity));
-        }, 0),
+        }, 50000),
       };
       if (paymentMethod === 'vnpay') {
         let { data } = await axios.post('/api/vnpay_payment', orderData)
@@ -134,13 +148,15 @@ const CheckOut = () => {
           });
         }
       } else if (paymentMethod === 'cod') {
+        setSpinning(true)
         const { data } = await axios.post('/api/orders/orders', orderData);
         setOrderId(data.order);
+        setSpinning(false);
         setOrderSuccess(true);
-        dispatch(clearCart())
+        dispatch(clearCart());
+        window.scrollTo(0, 0);
       }
 
-      console.log(orderData)
 
     } catch (error) {
       console.log(error)
@@ -152,8 +168,9 @@ const CheckOut = () => {
     }
   };
 
-  return (
+  return loading ? (<Skeleton active />) : (
     <div>
+      <Spin indicator={<LoadingOutlined style={{ fontSize: 50 }} />} spinning={spinning} fullscreen />
       {contextHolder}
       {orderSuccess ? (
         <Result

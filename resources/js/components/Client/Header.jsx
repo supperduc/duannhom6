@@ -16,6 +16,8 @@ const Header = React.memo(() => {
     const accessToken = useSelector(state => state.user.accessToken);
     const dispatch = useDispatch();
     const [products, setProducts] = useState();
+    const [cate, setCate] = useState();
+    const [brand, setBrand] = useState();
     const [open, setOpen] = useState(false);
 
     const items = useMemo(() => [
@@ -75,9 +77,28 @@ const Header = React.memo(() => {
         }
     };
 
+    const fetchCate = async () => {
+        try {
+            const { data } = await axios.get('/api/category');
+            setCate(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    const fetchBrand = async () => {
+        try {
+            const { data } = await axios.get('/api/brands');
+            setBrand(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
 
     useEffect(() => {
         fetchProducts();
+        fetchCate();
+        fetchBrand();
     }, [cart]);
 
     const totalPrice = useMemo(() => {
@@ -100,13 +121,46 @@ const Header = React.memo(() => {
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/')}>Home</a>
                                     </li>
+                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>All Products</a>
+                                    </li>
+                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>Category</a>
+                                        <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
+                                            {cate?.map(item => (
+                                                <li>
+                                                    <a className="dropdown-item pe-6 border-hover cursor-pointer" onClick={() => nav(`/allproduct?category=${item.id}`)}>
+                                                        <span className="border-hover-target">
+                                                            {item.name}
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </li>
+                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>Brand</a>
+                                        <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
+                                            {brand?.map(item => (
+                                                <li>
+                                                    <a className="dropdown-item pe-6 border-hover cursor-pointer" onClick={() => nav(`/allproduct?brand=${item.id}`)}>
+                                                        <span className="border-hover-target">
+                                                            {item.name}
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </li>
                                 </ul>
                             </div>
                             <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
-                                <img className="light-mode-img" src="/images/logo/logo-light.png" width={200} height={50} alt="Glowing - Bootstrap 5 HTML Templates" style={{
+                                <img className="light-mode-img" src="/images/logo/logo-light.png" width={200} height={50} style={{
                                     objectFit: 'cover'
                                 }} />
-                                <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={23} alt="Glowing - Bootstrap 5 HTML Templates" />
+                                <img className="dark-mode-img" src="/images/logo/logo-dark.png" width={77} height={48} style={{
+                                    objectFit: 'cover'
+                                }} />
                             </span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">
