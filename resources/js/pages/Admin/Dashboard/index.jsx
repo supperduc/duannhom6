@@ -40,7 +40,22 @@ function index() {
 
   useEffect(() => {
     fetchChartByYear();
-  }, [year])
+  }, [year]);
+
+  const formatMonth = (month) => {
+    const monthNames = [
+      'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4',
+      'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8',
+      'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12',
+    ];
+    return monthNames[month - 1]; // Convert month number to month name
+  };
+
+  // Format yearChart data for the chart
+  const formattedYearChart = yearChart?.map(item => ({
+    month: formatMonth(item.month),
+    total_revenue: item.total_revenue || 0,
+  }));
 
   return loading ? <Skeleton active /> : (
     <>
@@ -159,7 +174,7 @@ function index() {
             }}
           /> */}
           <Column
-            data={yearChart}
+            data={formattedYearChart}
             xField='month'
             yField='total_revenue'
             label={{
@@ -168,9 +183,40 @@ function index() {
                 opacity: 0.6, // Độ mờ
               },
             }}
-            interactions={[
-              { type: 'element-active' },
-            ]}
+            interaction={{
+              tooltip: {
+                render: (_, { title, items }) => {
+                  const list = items.filter((item) => item.value);
+                  return (
+                    <div key={title}>
+                      <h6>{title}</h6>
+                      {list.map((item) => {
+                        const { _, value, color } = item;
+                        return (
+                          <div key={value}>
+                            <div style={{ margin: 0, display: 'flex', justifyContent: 'space-between' }}>
+                              <div>
+                                <span
+                                  style={{
+                                    display: 'inline-block',
+                                    width: 6,
+                                    height: 6,
+                                    borderRadius: '50%',
+                                    backgroundColor: color,
+                                    marginRight: 6,
+                                  }}
+                                ></span>
+                                <span>Doanh Thu: {`₫ ${Number(value).toLocaleString()}`}</span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                },
+              },
+            }}
           />
         </div>
       </div>
