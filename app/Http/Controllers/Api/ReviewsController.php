@@ -25,6 +25,9 @@ class ReviewsController extends Controller
                 $query->where('star', $star);
             }
         })
+            ->when($product_id, function ($query) use ($product_id) {
+                return $query->where('id', $product_id);
+            })
             ->with(['orderItems.reviews' => function ($query) use ($star) {
                 if ($star) {
                     $query->where('star', $star);
@@ -50,17 +53,14 @@ class ReviewsController extends Controller
                             'user' => [
                                 'id' => $user->id,
                                 'name' => $user->name, // Lấy tên người dùng
+                                'avatar' => $user->image
                             ],
                         ];
                     });
                 }),
             ];
         });
-        if ($product_id) {
-            $data = $data->filter(function ($product) use ($product_id) {
-                return $product['id'] == $product_id;
-            });
-        }
+
         // Trả về JSON response
         return response()->json([
             'status' => true,
