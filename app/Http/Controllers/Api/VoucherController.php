@@ -276,9 +276,6 @@ class VoucherController extends Controller
             return response()->json(['message' => 'Voucher not found'], 404);
         }
 
-        // Cập nhật trạng thái của voucher
-        $voucher->updateStatus();
-
         // Nếu voucher đã hết hạn, trả về phản hồi 400
         if ($voucher->status === 'deactive') {
             return response()->json(['message' => 'Voucher is deactive'], 400);
@@ -299,19 +296,19 @@ class VoucherController extends Controller
         $voucher->limit -= 1;
 
         // Lấy ID của người dùng từ request
-        $userId = $request->input('user_id');
+        // $userId = $request->input('user_id');
 
-        // Xóa user_id khỏi danh sách user_ids để user chỉ sử dụng mã đó 1 lần
-        $voucher->user_ids = array_filter(
-            $voucher->user_ids, function($id) use ($userId) {
-                return $id !== $userId;
-            });
+        // // Xóa user_id khỏi danh sách user_ids để user chỉ sử dụng mã đó 1 lần
+        // $voucher->user_ids = array_filter(
+        //     $voucher->user_ids, function($id) use ($userId) {
+        //         return $id !== $userId;
+        //     });
 
-        // Cập nhật trạng thái của voucher sau khi giảm limit
-        $voucher->updateStatus();
+        // // Cập nhật trạng thái của voucher sau khi giảm limit
+        // $voucher->updateStatus();
 
-        // Lưu lại voucher
-        $voucher->save();
+        // // Lưu lại voucher
+        // $voucher->update();
 
         // Trả về phản hồi thành công với số tiền giảm giá
         return response()->json($discount , 200);
