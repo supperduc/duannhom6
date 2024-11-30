@@ -361,8 +361,7 @@ class VoucherController extends Controller
             return response()->json(['message' => 'Voucher cannot be applied to this order'], 400);
         }
 
-        // Giảm giới hạn sử dụng của voucher đi 1
-        $voucher->limit -= 1;
+
 
         // Lấy ID của người dùng từ request
         $userId = $request->input('user_id');
@@ -385,7 +384,8 @@ class VoucherController extends Controller
 
         //Nếu đã thanh toán thì
         if($request->input('is_order')){
-
+        // Giảm giới hạn sử dụng của voucher đi 1
+        $voucher->limit -= 1;
         // Xóa user_id khỏi danh sách user_ids để user chỉ sử dụng mã đó 1 lần
         $user_ids = array_filter($user_ids, function ($id) use ($userId) {
             return $id != $userId;
