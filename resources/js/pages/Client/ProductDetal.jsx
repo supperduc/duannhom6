@@ -262,68 +262,70 @@ const ProductDetail = () => {
                   <p className="d-flex align-items-center mb-6">
                     <span className="text-body-emphasis fw-bold" style={{ fontSize: '35px' }}>{(Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.sale_price)).toLocaleString()} đ</span>
                   </p>
-                  <div className="d-flex align-items-center fs-15px mb-6">
-                    <p className="mb-0 fw-semibold text-body-emphasis">{calculateAverageStars()}</p>
-                    <div className="d-flex align-items-center fs-12px justify-content-center mb-0 px-6 rating-result">
-                      <div className="rating">
-                        <div className="empty-stars">
-                          <span className="star">
-                            <svg className="icon star-o">
-                              <use href="#star-o" />
-                            </svg>
-                          </span>
-                          <span className="star">
-                            <svg className="icon star-o">
-                              <use href="#star-o" />
-                            </svg>
-                          </span>
-                          <span className="star">
-                            <svg className="icon star-o">
-                              <use href="#star-o" />
-                            </svg>
-                          </span>
-                          <span className="star">
-                            <svg className="icon star-o">
-                              <use href="#star-o" />
-                            </svg>
-                          </span>
-                          <span className="star">
-                            <svg className="icon star-o">
-                              <use href="#star-o" />
-                            </svg>
-                          </span>
-                        </div>
-                        <div className="filled-stars" style={{ width: `${(calculateAverageStars() / 5) * 100}%` }}>
-                          <span className="star">
-                            <svg className="icon star text-primary">
-                              <use href="#star" />
-                            </svg>
-                          </span>
-                          <span className="star">
-                            <svg className="icon star text-primary">
-                              <use href="#star" />
-                            </svg>
-                          </span>
-                          <span className="star">
-                            <svg className="icon star text-primary">
-                              <use href="#star" />
-                            </svg>
-                          </span>
-                          <span className="star">
-                            <svg className="icon star text-primary">
-                              <use href="#star" />
-                            </svg>
-                          </span>
-                          <span className="star">
-                            <svg className="icon star text-primary">
-                              <use href="#star" />
-                            </svg>
-                          </span>
+                  {reviews?.length <= 0 ? '' : (
+                    <div className="d-flex align-items-center fs-15px mb-6">
+                      <p className="mb-0 fw-semibold text-body-emphasis">{calculateAverageStars()}</p>
+                      <div className="d-flex align-items-center fs-12px justify-content-center mb-0 px-6 rating-result">
+                        <div className="rating">
+                          <div className="empty-stars">
+                            <span className="star">
+                              <svg className="icon star-o">
+                                <use href="#star-o" />
+                              </svg>
+                            </span>
+                            <span className="star">
+                              <svg className="icon star-o">
+                                <use href="#star-o" />
+                              </svg>
+                            </span>
+                            <span className="star">
+                              <svg className="icon star-o">
+                                <use href="#star-o" />
+                              </svg>
+                            </span>
+                            <span className="star">
+                              <svg className="icon star-o">
+                                <use href="#star-o" />
+                              </svg>
+                            </span>
+                            <span className="star">
+                              <svg className="icon star-o">
+                                <use href="#star-o" />
+                              </svg>
+                            </span>
+                          </div>
+                          <div className="filled-stars" style={{ width: `${(calculateAverageStars() / 5) * 100}%` }}>
+                            <span className="star">
+                              <svg className="icon star text-primary">
+                                <use href="#star" />
+                              </svg>
+                            </span>
+                            <span className="star">
+                              <svg className="icon star text-primary">
+                                <use href="#star" />
+                              </svg>
+                            </span>
+                            <span className="star">
+                              <svg className="icon star text-primary">
+                                <use href="#star" />
+                              </svg>
+                            </span>
+                            <span className="star">
+                              <svg className="icon star text-primary">
+                                <use href="#star" />
+                              </svg>
+                            </span>
+                            <span className="star">
+                              <svg className="icon star text-primary">
+                                <use href="#star" />
+                              </svg>
+                            </span>
+                          </div>
                         </div>
                       </div>
+                      <a className="border-start ps-6 text-body">{reviews?.length !== 0 ? `Total ${reviews?.length} Review${reviews?.length > 1 ? 's' : ''}` : ''}</a>
                     </div>
-                    <a className="border-start ps-6 text-body">Total {reviews?.length} Review{reviews?.length > 1 ? 's' : ''}</a>
-                  </div>
+                  )}
                   <p className="fs-15px">{product?.short_description}</p>
                   <Form form={form} onFinish={async (value) => {
                     if (!userInfo) {
