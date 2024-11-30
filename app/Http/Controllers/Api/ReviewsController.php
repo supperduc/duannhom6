@@ -31,13 +31,14 @@ class ReviewsController extends Controller
                 }
                 $query->select('id', 'star', 'content', 'created_at', 'order_item_id', 'user_id');
             }])
-            ->paginate(5, ['id', 'name']); // Phân trang và lấy các trường cần thiết của sản phẩm
+            ->paginate(5, ['id', 'name', 'image']); // Phân trang và lấy các trường cần thiết của sản phẩm
 
         // Định dạng dữ liệu trả về
         $data = $products->map(function ($product) {
             return [
                 'id' => $product->id,
                 'name' => $product->name,
+                'image' => $product->image,
                 'reviews' => $product->orderItems->flatMap(function ($orderItem) {
                     return $orderItem->reviews->map(function ($review) {
                         $user = $review->user;
