@@ -7,11 +7,15 @@ use App\Models\Order;
 use App\Models\Cart;
 use App\Models\User;
 use Carbon\Carbon;
+use App\Models\Category;
+use App\Models\Brand;
+
 use App\Models\Address;
 use App\Models\VariantProduct;
 use App\Models\OrderItem;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OrderCreatedMail;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -304,7 +308,7 @@ class OrderController extends Controller
             'order' => $order,
         ], 200);
     }
-    public function getStatistics(Request $request)
+    public function getStatistics()
     {
         // Tính tổng doanh thu (Revenue) từ bảng orders
         $totalRevenue = (float) Order::sum('order_price');
@@ -318,10 +322,12 @@ class OrderController extends Controller
         // Tính tổng doanh thu trong tháng hiện tại (Monthly Earning)
         $currentMonth = Carbon::now()->month;
         $currentYear = Carbon::now()->year;
-
         $monthlyEarning = (float) Order::whereYear('created_at', $currentYear)
             ->whereMonth('created_at', $currentMonth)
             ->sum('order_price');
+
+        // Tính tổng số danh mục (Categories) từ bảng categories
+        $totalCategories = (int) Category::count();
 
         // Trả về kết quả
         return response()->json([
@@ -329,6 +335,114 @@ class OrderController extends Controller
             'orders' => $totalOrders,
             'products' => $totalProducts,
             'monthly_earning' => $monthlyEarning,
+            'categories' => $totalCategories,
+        ], 200);
+    }
+    public function getRevenueByDate(Request $request)
+    {
+        // Lấy dữ liệu ngày bắt đầu và kết thúc từ request
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        // Xác định thời gian mặc định (nếu không có thời gian truyền vào)
+        $startDate = $startDate ? Carbon::parse($startDate)->startOfDay() : Carbon::now()->subMonth()->startOfDay();
+        $endDate = $endDate ? Carbon::parse($endDate)->endOfDay() : Carbon::now()->endOfDay();
+
+        // Lọc và nhóm theo ngày
+        $dailyRevenue = Order::selectRaw('DATE(created_at) as date, SUM(order_price) as total_revenue')
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->groupBy(DB::raw('DATE(created_at)'))
+            ->orderBy('date', 'ASC')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'date' => $item->date,
+                    'total_revenue' => (float) $item->total_revenue, // Ép về kiểu số
+                ];
+            });
+
+        // Lọc và nhóm theo tháng
+        $monthlyRevenueRaw = Order::selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, SUM(order_price) as total_revenue')
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
+            ->orderBy('year', 'ASC')
+            ->orderBy('month', 'ASC')
+            ->get();
+
+        // Tạo danh sách đầy đủ các tháng trong năm hiện tại
+        $currentYear = Carbon::now()->year;
+        $fullMonthlyRevenue = [];
+
+        for ($month = 1; $month <= 12; $month++) {
+            $existingMonth = $monthlyRevenueRaw->firstWhere('month', $month);
+
+            $fullMonthlyRevenue[] = [
+                'year' => $currentYear,
+                'month' => $month,
+                'total_revenue' => $existingMonth ? (float) $existingMonth->total_revenue : 0, // Ép về kiểu số
+            ];
+        }
+
+        // Lọc và nhóm theo năm
+        $yearlyRevenue = Order::selectRaw('YEAR(created_at) as year, SUM(order_price) as total_revenue')
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->groupBy(DB::raw('YEAR(created_at)'))
+            ->orderBy('year', 'ASC')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'year' => $item->year,
+                    'total_revenue' => (float) $item->total_revenue, // Ép về kiểu số
+                ];
+            });
+
+        // Trả về kết quả
+        return response()->json([
+            'daily_revenue' => $dailyRevenue,
+            'monthly_revenue' => $fullMonthlyRevenue,
+            'yearly_revenue' => $yearlyRevenue,
+        ], 200);
+    }
+    public function getProductStatistics()
+    {
+        // Thống kê theo danh mục
+        $categoryStatistics = Category::select('categories.id', 'categories.name')
+            ->leftJoin('products', 'categories.id', '=', 'products.category_id')  // Kiểm tra tên cột đúng
+            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')  // Kiểm tra tên cột đúng cho bảng brands
+            ->leftJoin('variant_products', 'products.id', '=', 'variant_products.product_id')
+            ->selectRaw('SUM(variant_products.stock) as total_stock, COUNT(DISTINCT products.id) as product_count')
+            ->groupBy('categories.id', 'categories.name')
+            ->get()
+            ->map(function ($category) {
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'product_count' => (int) $category->product_count,
+                    'total_stock' => (int) $category->total_stock,
+                ];
+            });
+
+        // Thống kê theo hãng
+        $brandStatistics = Brand::select('brands.id', 'brands.name')
+            ->leftJoin('products', 'products.category_id', '=', 'category_id')  // Kiểm tra tên cột đúng
+            ->leftJoin('brands as b1', 'products.brand_id', '=', 'b1.id')  // Đặt alias cho bảng brands
+            ->leftJoin('variant_products', 'products.id', '=', 'variant_products.product_id')
+            ->selectRaw('SUM(variant_products.stock) as total_stock, COUNT(DISTINCT products.id) as product_count')
+            ->groupBy('brands.id', 'brands.name')
+            ->get()
+            ->map(function ($brand) {
+                return [
+                    'id' => $brand->id,
+                    'name' => $brand->name,
+                    'product_count' => (int) $brand->product_count,
+                    'total_stock' => (int) $brand->total_stock,
+                ];
+            });
+
+        // Trả về kết quả
+        return response()->json([
+            'category_statistics' => $categoryStatistics,
+            'brand_statistics' => $brandStatistics,
         ], 200);
     }
 }
