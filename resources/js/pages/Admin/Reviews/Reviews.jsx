@@ -47,10 +47,26 @@ function Reviews() {
             align: 'center',
         },
         {
+            title: 'Image', // Tiêu đề cột mới
+            dataIndex: 'image', // Thuộc tính chứa URL hình ảnh
+            key: 'image',
+            align: 'center',
+            render: (image) => (
+                <img src={`/storage/${image[0]}`} alt="Review" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />
+            ),
+        },
+        {
             title: 'Name',
             dataIndex: 'name',
             key: 'name',
             align: 'center',
+        },
+        {
+            title: 'Total Comment',
+            dataIndex: 'reviews',
+            key: 'reviews',
+            align: 'center',
+            render: (count) => count.length
         },
     ];
 
@@ -253,7 +269,7 @@ function Reviews() {
                                 }}
                                 style={{ width: '40%' }} defaultValue={''} size='large' options={[
                                     { value: '', label: 'All' },
-                                    [...productOption]
+                                    // [...productOption]
                                 ]} />
                             <Select
                                 onChange={(value) => {
