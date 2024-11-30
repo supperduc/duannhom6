@@ -224,13 +224,13 @@ class VoucherController extends Controller
     ];
 
     //Chuyển đổi mảng thành chuỗi JSON nếu cần
-    if ($request->has('product_ids')) {
-        $data['product_ids'] = json_encode($request->input('product_ids'));
-    }
+    // if ($request->has('product_ids')) {
+    //     $data['product_ids'] = json_encode($request->input('product_ids'));
+    // }
 
-    if ($request->has('user_ids')) {
-        $data['user_ids'] = json_encode($request->input('user_ids'));
-    }
+    // if ($request->has('user_ids')) {
+    //     $data['user_ids'] = json_encode($request->input('user_ids'));
+    // }
     // Kiểm tra dữ liệu trước khi cập nhật
     // dd($data);
 
@@ -291,6 +291,46 @@ class VoucherController extends Controller
         return response()->json($trashedVoucher);
     }
 
+    // Xét voucher có phải đặc biệt không và hạn sử dụng
+    public function isDeactive($voucher)
+    {
+        if ($voucher->is_special) {
+            return $voucher->end_date < now();
+        } else {
+            return $voucher->end_date < now() || $voucher->limit <= 0;
+        }
+    }
+
+    //cập nhật giá trị voucher nếu áp dụng điều kiện
+    public function updateStatus($voucher)
+    {
+        //voucher lưu trạng thái
+        if ($this->isDeactive($voucher)) {
+            $voucher->status = 'deactive';
+            $voucher->product_ids = null;
+            $voucher->user_ids = null;
+        } else {
+            $voucher->status = 'active';
+        }
+    }
+
+    //áp dụng voucher
+    public function applyDiscount($voucher, $orderTotal)
+    {
+         // Kiểm tra điều kiện
+        if ($voucher->status !== 'active' || $orderTotal < $voucher->condition) {
+            return 0;
+        }
+        // Tính toán giảm giá
+        if ($voucher->type == 'percent') {
+            $percentDiscount = ($orderTotal * $voucher->value) / 100;
+            // Sử dụng giá trị fixed làm giới hạn giảm giá tối đa
+            return min($percentDiscount, $voucher->fixed);
+        }
+         // Giảm giá cố định
+        return $voucher->fixed;
+    }
+
     //áp mã voucher
         public function applyVoucher(Request $request)
     {
@@ -303,7 +343,7 @@ class VoucherController extends Controller
         }
 
         // Cập nhật trạng thái của voucher
-        $voucher->updateStatus();
+        $this->updateStatus($voucher);
 
         // Nếu voucher đã hết hạn, trả về phản hồi 400
         if ($voucher->status === 'deactive') {
@@ -314,7 +354,7 @@ class VoucherController extends Controller
         $orderTotal = $request->input('order_price');
 
         // Tính toán số tiền giảm giá bằng phương thức applyDiscount
-        $discount = $voucher->applyDiscount($orderTotal);
+        $discount = $this->applyDiscount($voucher, $orderTotal);
 
         // Nếu không thể áp dụng voucher (giảm giá bằng 0), trả về phản hồi 400
         if ($discount === 0) {
@@ -327,26 +367,40 @@ class VoucherController extends Controller
         // Lấy ID của người dùng từ request
         $userId = $request->input('user_id');
 
-        // Giải mã user_ids từ JSON
-        $user_ids = json_decode($voucher->user_ids, true);
+        // Giải mã user_ids từ JSON nếu cần
+        $user_ids = $voucher->user_ids;
+        if (!is_array($user_ids)) {
+            $user_ids = json_decode($user_ids, true);
+        }
+        // Kiểm tra và đảm bảo user_ids là một mảng
         if (!is_array($user_ids)) {
             $user_ids = [];
         }
+
+        // Kiểm tra nếu user_id tồn tại trong mảng user_ids
+        if (!in_array($userId, $user_ids)){
+            // Nếu user_id không tồn tại trong user_ids, trả về phản hồi lỗi
+            return response()->json(['message' => 'User khong duoc phep su dung voucher nay'], 403);
+        }
+
+        //Nếu đã thanh toán thì
+        if($request->input('is_order')){
+
         // Xóa user_id khỏi danh sách user_ids để user chỉ sử dụng mã đó 1 lần
         $user_ids = array_filter($user_ids, function ($id) use ($userId) {
             return $id != $userId;
-            // So sánh không chặt chẽ để tránh sự khác biệt kiểu dữ liệu
         });
-        $voucher->user_ids = json_encode(array_values($user_ids));
+        $voucher->user_ids = array_values($user_ids); // Cập nhật user_ids
+        }
 
         // Cập nhật trạng thái của voucher sau khi giảm limit
-        $voucher->updateStatus();
+        $this->updateStatus($voucher);
 
         // Lưu lại voucher
         $voucher->save();
 
         // Trả về phản hồi thành công với số tiền giảm giá
-        return response()->json($discount , 200);
+        return response()->json([ 'discount' => $discount, 'remaining_user_ids' => $voucher->user_ids ], 200);
     }
 
 }

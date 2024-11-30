@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Http\Controllers\Api\VoucherController;
 use App\Models\Voucher;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
@@ -14,11 +15,17 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->call(function () {
+            $voucherController = new VoucherController();
             $vouchers = Voucher::all();
             foreach ($vouchers as $voucher) {
-                $voucher->updateStatus();
+                // Cập nhật trạng thái của voucher
+                $voucherController->updateStatus($voucher);
+                // Kiểm tra xem voucher có thay đổi không trước khi lưu
+                if ($voucher->isDirty()) {
+                    $voucher->save();
+                }
             }
-        })->hourly();
+        })->everyMinute();
     }
 
     /**
