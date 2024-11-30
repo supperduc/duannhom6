@@ -57,6 +57,25 @@ function Reviews() {
                 dataIndex: 'star',
                 key: 'star',
                 align: 'center',
+                render: (star) => (
+                    <div className="rating fs-12px">
+                        <div className="empty-stars">
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                        </div>
+                        <div className="filled-stars" style={{ width: `${star * 2}0%` }}>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                        </div>
+                    </div>
+
+                )
             },
             {
                 title: 'Content',
