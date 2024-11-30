@@ -1,5 +1,6 @@
 import { setCart } from '@/js/redux/cart';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
+import { Image } from 'antd';
 import { ConfigProvider, Form, InputNumber, notification, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
@@ -23,6 +24,7 @@ const ProductDetail = () => {
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [uniqueColors, setUniqueColors] = useState()
   const [stock, setStock] = useState();
+  const [imageIndex, setImageIndex] = useState(0);
 
   let dragging = false
 
@@ -166,24 +168,40 @@ const ProductDetail = () => {
                   <div className="position-sticky top-0">
                     <div className="row">
                       <div className="col-xl-2 pe-xl-0 order-1 order-xl-0 mt-5 mt-xl-0">
+                        <Slider
+                          arrows={false}
+                          dots={false}
+                          draggable={false}
+                          responsive={[
+                            {
+                              breakpoint: 1260,
+                              settings: {
+                                vertical: false
+                              }
+                            }
+                          ]}
+                          slidesToShow={product.image.length}
+                          vertical={true}
+                          onClick={(event) => {
+                            event.preventDefault(); // Ngăn chặn hành động click
+                          }}
+                        >
+                          {product.image.map((img, index) => (
+                            <img
+                              onClick={() => setImageIndex(index)}
+                              key={index}
+                              src={`/storage/${img}`}
+                              className="cursor-pointer lazy-image mx-3 mx-xl-0 px-0 mb-xl-7" width={75} height={100} />
+                          ))}
+                        </Slider>
                       </div>
                       <div className="col-xl-10 ps-xl-8 pe-xl-0 order-0 order-xl-1">
-                        <div className="position-relative">
-                          <div className="position-absolute z-index-2 w-100 d-flex justify-content-end">
-                            <div className="p-6">
-                              <a href="#" className="d-flex align-items-center justify-content-center product-gallery-action rounded-circle" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add to wishlist">
-                                <svg className="icon fs-4">
-                                  <use href="#icon-star-light" />
-                                </svg>
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                        <div id="slide-5" className="slick-slider slick-slider-arrow-inside slick-slider-dots-inside slick-slider-dots-light g-0" data-slick-options="{&quot;arrows&quot;:false,&quot;asNavFor&quot;:&quot;#slide-thumb-5&quot;,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1,&quot;vertical&quot;:true}">
-                          <img src={`/storage/${product?.image[0]}`} className="h-auto lazy-image" width={540} height={540} />
+                        <div id="vertical-slider-slides" className="slick-slider slick-slider-arrow-inside slick-slider-dots-inside slick-slider-dots-light g-0" data-slick-options="{&quot;arrows&quot;:false,&quot;asNavFor&quot;:&quot;#vertical-slider-thumb&quot;,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1,&quot;vertical&quot;:true}">
+                          <Image src={`/storage/${product.image[imageIndex]}`} width={540} className="h-auto lazy-image" />
                         </div>
                       </div>
                     </div>
+
                   </div>
                 </div>
                 <div className="col-md-6 pt-md-0 pt-10">
@@ -1540,7 +1558,7 @@ const ProductDetail = () => {
             </section>
           </>
         )}
-      </div>
+      </div >
     </>
   );
 };
