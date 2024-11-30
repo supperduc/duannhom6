@@ -1,5 +1,6 @@
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
+import { Input } from 'antd';
 import { Button, Form, notification, Select, Table } from 'antd';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -9,9 +10,14 @@ function Index() {
     const [form] = Form.useForm();
     const theme = useSelector(state => state.toggleMode.theme);
     const [orders, setOrders] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [editingRow, setEditingRow] = useState(null);
     const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
+    const [search, setSearch] = useState({
+        order_code: '',
+        status: '',
+        payment_method: ''
+    })
 
     const OrderTable = React.memo(({ orders, loading, handleEdit, editingRow, form, handleSave }) => {
         const columns = useMemo(() => [
@@ -19,6 +25,33 @@ function Index() {
                 title: 'Order Code',
                 dataIndex: 'order_code',
                 align: 'center',
+            },
+            {
+                title: 'Name',
+                dataIndex: ['address', 'recipient_name'],
+                align: 'center',
+            },
+            {
+                title: 'Phone',
+                dataIndex: ['address', 'phone_number'],
+                align: 'center',
+            },
+            {
+                title: 'Address',
+                dataIndex: ['address', 'street_address'],
+                align: 'center',
+            },
+            {
+                title: 'Order Price',
+                dataIndex: 'order_price',
+                align: 'center',
+                render: (price) => `${Number(price).toLocaleString()} đ`
+            },
+            {
+                title: 'Payment Method',
+                dataIndex: 'payment_method',
+                align: 'center',
+                render: (value) => value === 'cod' ? 'Khi giao hàng' : 'VNPAY'
             },
             {
                 title: 'Status',
@@ -59,32 +92,6 @@ function Index() {
                         </span>
                     )
                 ),
-            },
-            {
-                title: 'Payment Method',
-                dataIndex: 'payment_method',
-                align: 'center',
-            },
-            {
-                title: 'Name',
-                dataIndex: 'name',
-                align: 'center',
-            },
-            {
-                title: 'Phone',
-                dataIndex: 'phone',
-                align: 'center',
-            },
-            {
-                title: 'Address',
-                dataIndex: 'address',
-                align: 'center',
-            },
-            {
-                title: 'Order Price',
-                dataIndex: 'order_price',
-                align: 'center',
-                render: (price) => `${Number(price).toLocaleString()} đ`
             },
             {
                 title: 'Action',
@@ -187,7 +194,8 @@ function Index() {
 
     const fetchOrders = async () => {
         try {
-            const { data } = await axios.get(`/api/orders`);
+            setLoading(true)
+            const { data } = await axios.get(`/api/orders?order_code=${search.order_code}&payment_method=${search.payment_method}&status=${search.status}`);
             setOrders(data);
             setLoading(false);
         } catch (error) {
@@ -196,8 +204,14 @@ function Index() {
     };
 
     useEffect(() => {
-        fetchOrders();
-    }, []);
+        const handler = setTimeout(() => {
+            fetchOrders(); // Gọi fetchOrders sau 300ms
+        }, 300);
+
+        return () => {
+            clearTimeout(handler); // Dọn dẹp timer khi component unmount hoặc khi search thay đổi
+        };
+    }, [search]);
 
     const handleEdit = (record) => {
         setEditingRow(record);
@@ -240,6 +254,44 @@ function Index() {
                 </div>
             </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
+                <div className="d-flex justify-content-between">
+                    <ConfigFormAdmin>
+                        <Input size="large" className='w-30' onChange={(event) => {
+                            setSearch({ ...search, order_code: event.target.value });
+                        }} placeholder="Search by order code" />
+                        <div className='w-50 d-flex justify-content-end gap-5'>
+                            <Select
+                                onChange={(value) => {
+                                    setSearch({ ...search, payment_method: value });
+                                }}
+                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                    { value: '', label: 'All Method' },
+                                    { value: 'cod', label: 'Khi giao hàng' },
+                                    { value: 'vnpay', label: 'VNPAY' },
+                                ]} />
+                            <Select
+                                onChange={(value) => {
+                                    setSearch({ ...search, status: value });
+                                }}
+                                style={{ width: '40%' }}
+                                defaultValue={''}
+                                size='large'
+                                options={[
+                                    { value: '', label: 'All Status' },
+                                    { value: 'donhangdadat', label: 'Đơn hàng đã đặt' },
+                                    { value: 'daxacnhanthongtintt', label: 'Đã xác nhận thông tin thanh toán' },
+                                    { value: 'danggiaohang', label: 'Đang giao hàng' },
+                                    { value: 'dagiaohang', label: 'Đã giao hàng' },
+                                    { value: 'danhan', label: 'Đã nhận' },
+                                    { value: 'danhgia', label: 'Đang đánh giá' },
+                                    { value: 'dahuy', label: 'Đã hủy' },
+                                    { value: 'dangtrahang', label: 'Đang trả hàng' },
+                                    { value: 'trahangthanhcong', label: 'Trả hàng thành công' },
+                                ]}
+                            />
+                        </div>
+                    </ConfigFormAdmin>
+                </div>
                 <div className="card-body px-0 pt-7 pb-0">
                     <OrderTable
                         orders={orders}

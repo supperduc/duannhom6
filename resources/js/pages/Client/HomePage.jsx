@@ -84,7 +84,23 @@ const HomePage = () => {
     (async () => {
       try {
         let { data } = await axios.get('/api/products');
-        setProducts(data);
+        const filteredProducts = data
+          .map(product => {
+            // Lọc các variant có stock > 0
+            const filteredVariants = product.variants.filter(variant => variant.stock > 0);
+
+            // Nếu còn variant nào thì giữ lại sản phẩm, ngược lại ẩn sản phẩm
+            if (filteredVariants.length > 0) {
+              return {
+                ...product,
+                variants: filteredVariants
+              };
+            }
+            return null; // Trả về null nếu sản phẩm không còn variant nào
+          })
+          .filter(product => product !== null);
+
+        setProducts(filteredProducts);
         setLoading(false);
       } catch (error) {
         console.log(error);

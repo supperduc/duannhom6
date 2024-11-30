@@ -93,6 +93,8 @@ const ProductDetail = () => {
         if (currentVariant) {
           setStock(currentVariant.stock);
         }
+      } else {
+        nav('/')
       }
       return data;
     } catch (error) {
@@ -503,6 +505,7 @@ const ProductDetail = () => {
                                     price: item.price,
                                     variant_id: 1
                                   })
+                                  console.log(data)
                                   addToCartNotifi()
                                   dispatch(setCart([...data]))
                                 } catch (error) {

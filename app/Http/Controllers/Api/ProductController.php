@@ -24,6 +24,7 @@ class ProductController extends Controller
             'brand_id' => 'LIKE',
         ];
 
+        // Kiểm tra nếu có từ khóa tìm kiếm
         if ($request->has('key') && !empty($request->key)) {
             $hasFilters = true;
             $key = $request->key;
@@ -35,16 +36,19 @@ class ProductController extends Controller
             });
         }
 
+        // Lọc theo các thuộc tính khác
         foreach ($filters as $key => $operator) {
-            if ($request->has($key)) {
+            if ($request->has($key) && !empty($request->$key)) {
                 $query->where($key, $operator, '%' . $request->$key . '%');
             }
         }
 
+        // Lọc theo khoảng giá
         if ($request->has('price_min') && $request->has('price_max')) {
             $query->whereBetween('price', [$request->price_min, $request->price_max]);
         }
 
+        // Xử lý phân trang hoặc lấy tất cả sản phẩm
         if (!$hasFilters) {
             $listProduct = $query->get();
         } else {

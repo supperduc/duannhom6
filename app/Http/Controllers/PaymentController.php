@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -20,16 +21,15 @@ class PaymentController extends Controller
 
     public function vnpay_payment(Request $request)
     {
-        $name = $request->input('name');
-        $phone = $request->input('phone');
-        $address = $request->input('address');
+        $address_id = $request->input('address_id');
+        $payment_method = $request->input('payment_method');
         $price = $request->input('order_price');
         $vnp_Url = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-        $vnp_Returnurl = "http://127.0.0.1:8000/checkout?isSuccess=" . urlencode('done') . "&name=" . urlencode($name) . "&phone=" . urlencode($phone) . "&address=" . urlencode($address) . "&order_price=" . urlencode($price);
+        $vnp_Returnurl = "http://127.0.0.1:8000/checkout?isSuccess=" . urlencode('done') . "&address_id=" . urlencode($address_id) . "&payment_method=" . urlencode($payment_method) . "&order_price=" . urlencode($price);
         $vnp_TmnCode = "CTTSFJPK"; //Mã website tại VNPAY 
         $vnp_HashSecret = "L10CKFWNNLYA00ZO34VE3HOTY9CG8SLL"; //Chuỗi bí mật
 
-        $vnp_TxnRef = $this->generateRandomProductCode(); //Mã đơn hàng. Trong thực tế Merchant cần insert đơn hàng vào DB và gửi mã này sang vnpay
+        $vnp_TxnRef = 'ORD-' . strtoupper(uniqid()); //Mã đơn hàng. Trong thực tế Merchant cần insert đơn hàng vào DB và gửi mã này sang vnpay
         $vnp_OrderInfo = "thanh toan hoa don";
         $vnp_OrderType = "Ban Giay";
         $vnp_Amount = $request->input('order_price') * 100;
@@ -50,9 +50,6 @@ class PaymentController extends Controller
             "vnp_OrderType" => $vnp_OrderType,
             "vnp_ReturnUrl" => $vnp_Returnurl,
             "vnp_TxnRef" => $vnp_TxnRef,
-            // 'name' => $request->input('name'),
-            // 'phone' => $request->input('phone'),
-            // 'address' => $request->input('address'),
         );
 
         if (isset($vnp_BankCode) && $vnp_BankCode != "") {
@@ -78,10 +75,12 @@ class PaymentController extends Controller
         }
 
         $vnp_Url = $vnp_Url . "?" . $query;
+
         if (isset($vnp_HashSecret)) {
             $vnpSecureHash =   hash_hmac('sha512', $hashdata, $vnp_HashSecret); //  
             $vnp_Url .= 'vnp_SecureHash=' . $vnpSecureHash;
         }
+
         $returnData = array(
             'code' => '00',
             'message' => 'success',

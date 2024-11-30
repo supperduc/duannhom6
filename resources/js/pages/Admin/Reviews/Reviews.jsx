@@ -1,160 +1,247 @@
-import React, { useEffect, useState } from "react";
-import { Popconfirm } from "antd";
+import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
+import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
+import { Button, Col, Form, Input, Modal, notification, Popconfirm, Row, Table } from "antd";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 
 function Reviews() {
+    const theme = useSelector(state => state.toggleMode.theme)
+    const [form] = Form.useForm();
     const [reviews, setReviews] = useState([]);
+    const [isEdit, setIsEdit] = useState(undefined);
+    const [open, setOpen] = useState(false)
+    const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState('');
+    const [confirmLoading, setConfimrLoading] = useState(false);
+
+    const fetchReview = async () => {
+        try {
+            let { data } = await axios.get('/api/reviews');
+            setReviews(data.data);
+            setLoading(false)
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
     useEffect(() => {
-        fetch("/api/reviews")
-            .then((response) => response.json())
-            .then((data) => setReviews(data))
-            .catch((error) => console.error("Error fetching data:", error));
+        fetchReview();
     }, []);
 
-    const handleDelete = (id) => {
-        fetch(`/api/reviews/${id}`, {
-            method: "DELETE",
-        })
-            .then((response) => {
-                if (response.ok) {
-                    // Update the state to remove the deleted review
-                    setReviews(reviews.filter((review) => review.id !== id));
-                } else {
-                    console.error("Failed to delete review");
-                }
-            })
-            .catch((error) => console.error("Error deleting review:", error));
+    const columns = [
+        {
+            title: 'ID',
+            dataIndex: 'id',
+            key: 'id',
+            align: 'center',
+        },
+        {
+            title: 'Name',
+            dataIndex: 'name',
+            key: 'name',
+            align: 'center',
+        },
+    ];
+
+    const expandedRowRender = (review) => {
+        const nestedColumns = [
+            {
+                title: 'Use',
+                dataIndex: ['user', 'name'],
+                key: ['user', 'name'],
+                align: 'center',
+            },
+            {
+                title: 'Star',
+                dataIndex: 'star',
+                key: 'star',
+                align: 'center',
+            },
+            {
+                title: 'Content',
+                dataIndex: 'content',
+                key: 'content',
+                align: 'center',
+            },
+            {
+                title: 'Date',
+                dataIndex: 'created_at',
+                key: 'created_at',
+                align: 'center',
+            },
+            {
+                title: 'Action',
+                fixed: 'right',
+                align: 'center',
+                render: (_, record) => {
+                    return (
+                        <div className="d-flex flex-nowrap justify-content-center">
+                            <Popconfirm
+                                title="Xác nhận xóa"
+                                description="Bạn có chắc chắn muốn xóa đánh giá này không?"
+                                onConfirm={async () => {
+                                    try {
+                                        let { status } = await axios.delete(`/api/reviews/${record.id}`);
+                                        if (status) {
+                                            fetchReview(); // Gọi lại hàm fetchReview để cập nhật danh sách
+                                            notification.success({
+                                                message: 'Xóa thành công',
+                                                description: 'Đánh giá đã được xóa thành công.',
+                                            }); // Hiển thị thông báo thành công
+                                        }
+                                    } catch (error) {
+                                        notification.error({
+                                            message: 'Xóa không thành công',
+                                            description: 'Đã có lỗi xảy ra khi xóa đánh giá.',
+                                        }); // Hiển thị thông báo lỗi nếu có
+                                    }
+                                }}
+                                okText="Có"
+                                cancelText="Không"
+                            >
+                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+                                    <i className="fa-solid fa-trash me-2"></i> Xóa
+                                </button>
+                            </Popconfirm>
+                        </div >
+                    )
+                },
+            },
+        ];
+
+        return (
+            <Table
+                columns={nestedColumns}
+                dataSource={review.reviews}
+                pagination={false}
+                rowKey='id'
+            />
+        );
     };
 
     return (
-        <div className="dashboard-page-content">
-            <div className="row mb-9 align-items-center justify-content-between">
-                <div className="col-sm-6 mb-8 mb-sm-0">
-                    <h2 className="fs-4 mb-0">Reviews</h2>
-                    <p className="mb-0">Lorem ipsum dolor sit amet.</p>
-                </div>
-            </div>
-            <div className="card mb-4 rounded-4 p-7">
-                <div className="card-header bg-transparent px-0 pt-0 pb-7">
-                    <div className="row align-items-center justify-content-between">
-                        <div className="col-md-4 col-12 mr-auto mb-md-0 mb-6">
-                            <input
-                                type="text"
-                                placeholder="Search..."
-                                className="form-control bg-input border-0"
-                            />
+        <>
+            <style>
+                {`
+                    .ant-pagination-item-link {
+                        color: ${theme === 'dark' ? 'white' : 'black'} !important; 
+                    }
+                `}
+            </style>
+            <ConfigFormAdmin>
+                <Modal
+                    title={`${isEdit ? 'Edit' : 'Add'} Category`}
+                    open={open}
+                    footer={[
+                        <div className="d-flex justify-content-end gap-5" key={1}>
+                            <Button
+                                style={{ background: 'white', border: 'none', color: 'black' }}
+                                onClick={() => {
+                                    setIsEdit(undefined)
+                                    setOpen(false);
+                                    form.resetFields();
+                                }}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                loading={confirmLoading}
+                                style={{ background: '#4e7661', border: 'none', color: 'white' }}
+                                onClick={() => {
+                                    form.submit()
+                                }}
+                            >
+                                OK
+                            </Button>
                         </div>
-                    </div>
+                    ]}
+                    onCancel={() => {
+                        setIsEdit(undefined)
+                        setOpen(false)
+                        form.resetFields();
+                    }}
+                >
+                    <Form
+                        name='form'
+                        form={form}
+                        layout='vertical'
+                        onFinish={async (values) => {
+                            setConfimrLoading(true)
+                            try {
+                                let { statusText } = isEdit ? await axios.post(`/api/category/${isEdit}`, values) : await axios.post(`/api/category`, values);
+                                if (statusText === 'OK') {
+                                    fetchReview();
+                                    setIsEdit(undefined)
+                                    setOpen(false);
+                                    setConfimrLoading(false);
+                                    form.resetFields();
+                                }
+                            } catch (error) {
+                                console.log(error)
+                            }
+                        }}
+                    >
+                        ```javascriptreact
+                        <Row gutter={[24, 24]}>
+                            <Col xs={24} md={12}>
+                                <Form.Item
+                                    name='name'
+                                    label="Name"
+                                    rules={[{ required: true }]}
+                                >
+                                    <Input size='large' />
+                                </Form.Item>
+                            </Col>
+                            <Col xs={24} md={12}>
+                                <Form.Item
+                                    name='slug'
+                                    label="Slug"
+                                    rules={[{ required: true }]}
+                                >
+                                    <Input size='large' />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                </Modal>
+            </ConfigFormAdmin>
+            <div className="row mb-9 align-items-center justify-content-between">
+                <div className="col-md-6 mb-8 mb-md-0">
+                    <h2 className="fs-4 mb-0">List Reviews</h2>
                 </div>
-
-                <div className="card-body px-0 pt-7 pb-0">
-                    <div className="table-responsive">
-                        <table className="table table-hover align-middle table-nowrap mb-0 table-borderless">
-                            <thead className="table-light">
-                                <tr>
-                                    <th className="align-middle" scope="col">
-                                        #ID
-                                    </th>
-                                    <th className="align-middle" scope="col">
-                                        Product
-                                    </th>
-                                    <th className="align-middle" scope="col">
-                                        Name
-                                    </th>
-                                    <th className="align-middle" scope="col">
-                                        Content
-                                    </th>
-                                    <th className="align-middle" scope="col">
-                                        Rating
-                                    </th>
-                                    <th className="align-middle" scope="col">
-                                        Date
-                                    </th>
-                                    <th
-                                        className="align-middle text-center"
-                                        scope="col"
-                                    >
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {reviews.map((review) => (
-                                    <tr key={review.id}>
-                                        <td>
-                                            <a href="#">{`#${review.id}`}</a>
-                                        </td>
-                                        <td className="text-body-emphasis">
-                                            {review.product}
-                                        </td>
-                                        <td className="text-body-emphasis">
-                                            {review.name}
-                                        </td>
-                                        <td>
-                                            {review.content || "No content"}
-                                        </td>
-                                        <td>
-                                            <div className="rating fs-12px">
-                                                <div className="empty-stars">
-                                                    {[...Array(5)].map(
-                                                        (_, i) => (
-                                                            <span
-                                                                key={i}
-                                                                className="star"
-                                                            >
-                                                                <i className="fa-solid fa-star"></i>
-                                                            </span>
-                                                        )
-                                                    )}
-                                                </div>
-                                                <div
-                                                    className="filled-stars"
-                                                    style={{
-                                                        width: `${
-                                                            (review.rating /
-                                                                5) *
-                                                            100
-                                                        }%`,
-                                                    }}
-                                                >
-                                                    {[
-                                                        ...Array(review.rating),
-                                                    ].map((_, i) => (
-                                                        <span
-                                                            key={i}
-                                                            className="star"
-                                                        >
-                                                            <i className="fa-solid fa-star"></i>
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>{review.date}</td>
-                                        <td className="text-center">
-                                            <Popconfirm
-                                                title="Delete the product"
-                                                description="Are you sure to delete this product?"
-                                                onConfirm={() =>
-                                                    handleDelete(review.id)
-                                                }
-                                                okText="Yes"
-                                                cancelText="No"
-                                            >
-                                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                                                    <i className="fa-solid fa-trash me-2"></i>
-                                                    Delete
-                                                </button>
-                                            </Popconfirm>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
+                    <Button size="large" style={{ background: '#4e7661', border: 'none', color: 'white' }} onClick={() => setOpen(true)}>
+                        Create new
+                    </Button>
                 </div>
             </div>
-        </div>
+            <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
+                <div className="d-flex w-30">
+                    <ConfigFormAdmin>
+                        <Input size="large" onChange={(event) => {
+                            setSearch(event.target.value)
+                        }} placeholder="Search by name or slug" />
+                    </ConfigFormAdmin>
+                </div>
+                <div className="card-body px-0 pt-7 pb-0">
+                    <ConfigTableAdmin>
+                        <Table
+                            className={theme === 'dark' ? 'custom-table-dark' : ''}
+                            dataSource={reviews}
+                            loading={loading}
+                            columns={columns}
+                            rowKey="id"
+                            expandable={{
+                                expandedRowRender: expandedRowRender,
+                                rowExpandable: (review) => review.name !== '',
+                            }}
+                            pagination={false}
+                        />
+                    </ConfigTableAdmin>
+                </div>
+            </div>
+        </>
     );
 }
 

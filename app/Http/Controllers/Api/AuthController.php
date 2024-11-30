@@ -86,11 +86,8 @@ class AuthController extends Controller
             ['id' => $user->id, 'hash' => sha1($user->email)]
         );
 
-        // Gửi lại email với flag $resend = true
+        // Gửi email
         Mail::to($user->email)->send(new VerifyEmail($verificationUrl));
-
-        // Tạo token
-        $token = $user->createToken(Str::random(10))->plainTextToken;
 
         // Trả về phản hồi JSON với đối tượng vừa tạo
         return response()->json([
@@ -100,8 +97,7 @@ class AuthController extends Controller
             'data' => [
                 'user' => $user,
                 'email_verify_at' => $user->email_verify_at,
-            ],
-            'token' => $token
+            ]
         ], Response::HTTP_CREATED);
     }
 
@@ -151,6 +147,14 @@ class AuthController extends Controller
                 'status' => 'error',
                 'message' => 'Lỗi. Email chưa xác thực',
             ], 403);
+        }
+
+        // Kiểm tra nếu tài khoản ở trạng thái deactive thì không cho đăg nhập
+        if ($user->status === 'deactive') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Tài khoản đã bị vô hiệu hóa, vui lòng liên hệu với quản trị viên để biết thêm chi tiết.',
+            ], 403); // 403 Forbidden
         }
 
         // Trả về token cho người dùng

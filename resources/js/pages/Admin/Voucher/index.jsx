@@ -56,40 +56,44 @@ function ListVoucher() {
 
     const columns = [
         {
-            title: 'Code Name',
+            title: 'Discount Code',
             dataIndex: 'discount_code',
             key: 'discount_code',
             align: 'center',
             fixed: 'left'
         },
         {
-            title: 'Percent Discount',
-            dataIndex: 'percent',
-            key: 'percent',
+            title: 'Type',
+            dataIndex: 'type',
+            key: 'type',
             align: 'center',
-            render: (text) => `${text}%`,
+        },
+        {
+            title: 'Value',
+            dataIndex: 'value',
+            key: 'value',
+            align: 'center',
+            render: (value, record) => {
+                if (record.type === 'percent') {
+                    return `${value} %`; // Thêm % nếu type là percent
+                } else if (record.type === 'fixed') {
+                    return `${Number(value).toLocaleString()} đ`; // Thêm đ nếu type là fixed
+                }
+                return value; // Trả về giá trị gốc nếu không thuộc hai loại trên
+            },
+        },
+        {
+            title: 'Fixed',
+            dataIndex: 'fixed',
+            key: 'fixed',
+            align: 'center',
         },
         {
             title: 'Condition',
             dataIndex: 'condition',
             key: 'condition',
             align: 'center',
-            render: (text) => <p className="text-truncate-2line">{text}</p>,
-        },
-        {
-            title: 'Limit Use',
-            dataIndex: 'limit',
-            key: 'limit',
-            align: 'center',
-        },
-        {
-            title: 'Users Own',
-            dataIndex: 'user_ids',
-            key: 'user_ids',
-            align: 'center',
-            render: (id) => {
-                return ''
-            }
+            render: (text) => <p className="text-truncate-2line" style={{ margin: 0 }}>{text}</p>,
         },
         {
             title: 'Start Date',
@@ -101,6 +105,24 @@ function ListVoucher() {
             title: 'End Date',
             dataIndex: 'end_date',
             key: 'end_date',
+            align: 'center',
+        },
+        {
+            title: 'Limit',
+            dataIndex: 'limit',
+            key: 'limit',
+            align: 'center',
+        },
+        {
+            title: 'Product ID',
+            dataIndex: 'product_ids',
+            key: 'product_ids',
+            align: 'center',
+        },
+        {
+            title: 'Users Own',
+            dataIndex: 'user_ids',
+            key: 'user_ids',
             align: 'center',
         },
         {

@@ -70,7 +70,7 @@ Route::prefix('/account')->group(function () {
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
 
-Route::prefix('/users')->group(function () {
+Route::group(['prefix' => 'users', 'middleware' => ['auth', 'role:admin']], function () {
     Route::get('/', [UserController::class, 'index']);
     Route::get('/{id}', [UserController::class, 'show']);
     Route::post('/add', [UserController::class, 'store']);
@@ -106,6 +106,7 @@ Route::prefix('posts')->group(function () {
 Route::prefix('reviews')->group(function () {
     Route::get('/', [ReviewsController::class, 'index']);
     Route::get('reviews/{id}', [ReviewsController::class, 'show']);
+    Route::delete('/{id}', [ReviewsController::class, 'destroy']);
     Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/order_item/{order_item_id}', [ReviewsController::class, 'storeOrderItem']);
         Route::post('posts/{id}/review', [ReviewsController::class, 'storePost']);
@@ -129,6 +130,8 @@ Route::prefix('orders')->group(function () {
     Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
     Route::post('/{id}/updatehuytrahang', [OrderController::class, 'updateStatushuytrahang']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders', [OrderController::class, 'store']);
+    Route::post('/{id}/address', [OrderController::class, 'updateAddress']);
+    Route::post('/statistics', [OrderController::class, 'getStatistics']);
 });
 
 Route::prefix('variants')->group(callback: function () {
@@ -154,4 +157,15 @@ Route::prefix('category')->group(function () {
     Route::post('/', [CategoryController::class, 'store']);           // Thêm sản phẩm mới vào giỏ hàng
     Route::post('/{id}', [CategoryController::class, 'update']);      // Sửa sản phẩm trong giỏ hàng theo ID
     Route::delete('/{id}', [CategoryController::class, 'destroy']); // Xóa sản phẩm trong giỏ hàng theo ID
+});
+//cong thanh toan
+Route::post('/vnpay_payment', [PaymentController::class, 'vnpay_payment']);
+
+
+Route::prefix('address')->group(function () {
+    Route::get('/', [AddressController::class, 'index']);
+    Route::post('/', [AddressController::class, 'store']);
+    Route::get('/{id}', [AddressController::class, 'show']);
+    Route::post('/{id}', [AddressController::class, 'update']);
+    Route::delete('/{id}', [AddressController::class, 'destroy']);
 });
