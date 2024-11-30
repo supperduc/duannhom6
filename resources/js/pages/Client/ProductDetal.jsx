@@ -1,7 +1,9 @@
 import { setCart } from '@/js/redux/cart';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
+import { Image } from 'antd';
 import { ConfigProvider, Form, InputNumber, notification, Skeleton } from 'antd';
 import axios from 'axios';
+import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -23,6 +25,8 @@ const ProductDetail = () => {
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [uniqueColors, setUniqueColors] = useState()
   const [stock, setStock] = useState();
+  const [imageIndex, setImageIndex] = useState(0);
+  const [reviews, setReviews] = useState()
 
   let dragging = false
 
@@ -102,6 +106,18 @@ const ProductDetail = () => {
     }
   };
 
+  const fetchReview = async (id) => {
+    try {
+      const { data } = await axios.get(`/api/reviews?product_id=${id}`);
+      if (data.data.length > 0) {
+        setReviews(data.data[0].reviews);
+      } else setReviews(data.data)
+      console.log(data.data[0].reviews)
+
+    } catch (error) {
+      console.error(error);
+    }
+  };
   const fetchCate = async (categoryId) => {
     try {
       const { data } = await axios.get(`/api/products?category_id=${categoryId}`);
@@ -126,6 +142,7 @@ const ProductDetail = () => {
       window.scrollTo(0, 0);
       const productData = await fetchProduct(id);
       if (productData) {
+        fetchReview(id);
         fetchCate(productData.category_id);
         fetchBrand(productData.brand_id);
       }
@@ -140,6 +157,44 @@ const ProductDetail = () => {
       duration: 1,
     });
   };
+
+  const calculateTotalStars = () => {
+    if (!reviews || reviews?.length === 0) return 0;
+    return reviews?.reduce((total, review) => total + Number(review.star), 0);
+  };
+
+  const calculateAverageStars = () => {
+    const totalStars = calculateTotalStars();
+    return reviews?.length > 0 ? (totalStars / reviews?.length).toFixed(2) : 0;
+  };
+
+  const calculateStarCounts = () => {
+    const starCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+    if (reviews?.length > 0) {
+      reviews.forEach(review => {
+        if (Number(review.star) >= 1 && Number(review.star) <= 5) {
+          starCounts[Number(review.star)]++;
+        }
+      });
+    }
+
+    return starCounts;
+  };
+
+  const calculateStarPercentages = () => {
+    const starCounts = calculateStarCounts();
+    const totalReviews = reviews ? reviews.length : 0;
+
+    const starPercentages = {};
+    for (let i = 1; i <= 5; i++) {
+      starPercentages[i] = totalReviews > 0 ? (starCounts[i] / totalReviews) * 100 : 0;
+    }
+
+    return starPercentages;
+  };
+
+  const starPercentages = calculateStarPercentages();
 
   return (
     <>
@@ -166,24 +221,40 @@ const ProductDetail = () => {
                   <div className="position-sticky top-0">
                     <div className="row">
                       <div className="col-xl-2 pe-xl-0 order-1 order-xl-0 mt-5 mt-xl-0">
+                        <Slider
+                          arrows={false}
+                          dots={false}
+                          draggable={false}
+                          responsive={[
+                            {
+                              breakpoint: 1260,
+                              settings: {
+                                vertical: false
+                              }
+                            }
+                          ]}
+                          slidesToShow={product.image.length}
+                          vertical={true}
+                          onClick={(event) => {
+                            event.preventDefault(); // Ngăn chặn hành động click
+                          }}
+                        >
+                          {product.image.map((img, index) => (
+                            <img
+                              onClick={() => setImageIndex(index)}
+                              key={index}
+                              src={`/storage/${img}`}
+                              className="cursor-pointer lazy-image mx-3 mx-xl-0 px-0 mb-xl-7" width={75} height={100} />
+                          ))}
+                        </Slider>
                       </div>
                       <div className="col-xl-10 ps-xl-8 pe-xl-0 order-0 order-xl-1">
-                        <div className="position-relative">
-                          <div className="position-absolute z-index-2 w-100 d-flex justify-content-end">
-                            <div className="p-6">
-                              <a href="#" className="d-flex align-items-center justify-content-center product-gallery-action rounded-circle" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Add to wishlist">
-                                <svg className="icon fs-4">
-                                  <use href="#icon-star-light" />
-                                </svg>
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                        <div id="slide-5" className="slick-slider slick-slider-arrow-inside slick-slider-dots-inside slick-slider-dots-light g-0" data-slick-options="{&quot;arrows&quot;:false,&quot;asNavFor&quot;:&quot;#slide-thumb-5&quot;,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1,&quot;vertical&quot;:true}">
-                          <img src={`/storage/${product?.image[0]}`} className="h-auto lazy-image" width={540} height={540} />
+                        <div id="vertical-slider-slides" className="slick-slider slick-slider-arrow-inside slick-slider-dots-inside slick-slider-dots-light g-0" data-slick-options="{&quot;arrows&quot;:false,&quot;asNavFor&quot;:&quot;#vertical-slider-thumb&quot;,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1,&quot;vertical&quot;:true}">
+                          <Image src={`/storage/${product.image[imageIndex]}`} width={540} className="h-auto lazy-image" />
                         </div>
                       </div>
                     </div>
+
                   </div>
                 </div>
                 <div className="col-md-6 pt-md-0 pt-10">
@@ -192,7 +263,7 @@ const ProductDetail = () => {
                     <span className="text-body-emphasis fw-bold" style={{ fontSize: '35px' }}>{(Number(product?.price) + Number(product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.sale_price)).toLocaleString()} đ</span>
                   </p>
                   <div className="d-flex align-items-center fs-15px mb-6">
-                    <p className="mb-0 fw-semibold text-body-emphasis">4.86</p>
+                    <p className="mb-0 fw-semibold text-body-emphasis">{calculateAverageStars()}</p>
                     <div className="d-flex align-items-center fs-12px justify-content-center mb-0 px-6 rating-result">
                       <div className="rating">
                         <div className="empty-stars">
@@ -222,7 +293,7 @@ const ProductDetail = () => {
                             </svg>
                           </span>
                         </div>
-                        <div className="filled-stars" style={{ width: '100%' }}>
+                        <div className="filled-stars" style={{ width: `${(calculateAverageStars() / 5) * 100}%` }}>
                           <span className="star">
                             <svg className="icon star text-primary">
                               <use href="#star" />
@@ -251,7 +322,7 @@ const ProductDetail = () => {
                         </div>
                       </div>
                     </div>
-                    <a href="#" className="border-start ps-6 text-body">Read 2947 reviews</a>
+                    <a className="border-start ps-6 text-body">Total {reviews?.length} Review{reviews?.length > 1 ? 's' : ''}</a>
                   </div>
                   <p className="fs-15px">{product?.short_description}</p>
                   <Form form={form} onFinish={async (value) => {
@@ -505,7 +576,6 @@ const ProductDetail = () => {
                                     price: item.price,
                                     variant_id: 1
                                   })
-                                  console.log(data)
                                   addToCartNotifi()
                                   dispatch(setCart([...data]))
                                 } catch (error) {
@@ -729,818 +799,361 @@ const ProductDetail = () => {
               </>
             ) : ''}
             <div className="border-top w-100 h-1px" />
-            <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
-              <div className="text-center">
-                <h2 className="mb-16 fs-3">Customer Reviews</h2>
-              </div>
-              <div className="row">
-                <div className=" col-xl-3 col-md-5">
-                  <div className="position-sticky top-0 mb-md-0 mb-12">
-                    <div className="card text-center border border-2 rounded product-review-info">
-                      <div className="card-body px-4 py-10">
-                        <h5 className="card-title fs-1 mb-6">4.86</h5>
-                        <div className="d-flex align-items-center fs-15px ls-0 justify-content-center mb-4">
-                          <div className="rating">
-                            <div className="empty-stars">
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
+            {reviews?.length <= 0 ? '' : (
+              <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
+                <div className="text-center">
+                  <h2 className="mb-16 fs-3">Customer Reviews</h2>
+                </div>
+                <div className="row">
+                  <div className=" col-xl-3 col-md-5">
+                    <div className="position-sticky top-0 mb-md-0 mb-12">
+                      <div className="card text-center border border-2 rounded product-review-info">
+                        <div className="card-body px-4 py-10">
+                          <h5 className="card-title fs-1 mb-6">{calculateAverageStars()}</h5>
+                          <div className="d-flex align-items-center fs-15px ls-0 justify-content-center mb-4">
+                            <div className="rating">
+                              <div className="empty-stars">
+                                <span className="star">
+                                  <svg className="icon star-o">
+                                    <use href="#star-o" />
+                                  </svg>
+                                </span>
+                                <span className="star">
+                                  <svg className="icon star-o">
+                                    <use href="#star-o" />
+                                  </svg>
+                                </span>
+                                <span className="star">
+                                  <svg className="icon star-o">
+                                    <use href="#star-o" />
+                                  </svg>
+                                </span>
+                                <span className="star">
+                                  <svg className="icon star-o">
+                                    <use href="#star-o" />
+                                  </svg>
+                                </span>
+                                <span className="star">
+                                  <svg className="icon star-o">
+                                    <use href="#star-o" />
+                                  </svg>
+                                </span>
+                              </div>
+                              <div className="filled-stars" style={{ width: `${(calculateAverageStars() / 5) * 100}%` }}>
+                                <span className="star">
+                                  <svg className="icon star text-primary">
+                                    <use href="#star" />
+                                  </svg>
+                                </span>
+                                <span className="star">
+                                  <svg className="icon star text-primary">
+                                    <use href="#star" />
+                                  </svg>
+                                </span>
+                                <span className="star">
+                                  <svg className="icon star text-primary">
+                                    <use href="#star" />
+                                  </svg>
+                                </span>
+                                <span className="star">
+                                  <svg className="icon star text-primary">
+                                    <use href="#star" />
+                                  </svg>
+                                </span>
+                                <span className="star">
+                                  <svg className="icon star text-primary">
+                                    <use href="#star" />
+                                  </svg>
+                                </span>
+                              </div>
                             </div>
-                            <div className="filled-stars" style={{ width: '90%' }}>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                            </div>
+                          </div>
+                          <p className="card-text mb-5 mt-4">{reviews?.length} Review{reviews?.length > 1 ? "s" : ''}</p>
+                          <div className="mb-8">
+                            {Object.keys(starPercentages).map(star => (
+                              <div key={star} className="d-flex align-items-center justify-content-center mb-5">
+                                <p className="text-start m-0 review-star">{star} stars</p>
+                                <div className="mx-5 d-block mw-160px mw-lg-120px mw-sm-60 w-100">
+                                  <div className="progress" style={{ height: 6 }}>
+                                    <div className="progress-bar" role="progressbar" style={{ width: `${starPercentages[star]}%` }} aria-valuenow={starPercentages[star]} aria-valuemin={0} aria-valuemax={100} />
+                                  </div>
+                                </div>
+                                <p className="text-end m-0 review-percent">{starPercentages[star].toFixed(0)}%</p>
+                              </div>
+                            ))}
                           </div>
                         </div>
-                        <p className="card-text mb-5 mt-4">2947 Reviews, 18 Q&amp;As</p>
-                        <div className="mb-8">
-                          <div className="d-flex align-items-center justify-content-center mb-5">
-                            <p className="text-start m-0 review-star">5 stars</p>
-                            <div className="mx-5 d-block mw-160px mw-lg-120px mw-sm-60 w-100">
-                              <div className="progress" style={{ height: 6 }}>
-                                <div className="progress-bar" role="progressbar" aria-label="Example 1px high" style={{ width: '78%' }} aria-valuenow={25} aria-valuemin={0} aria-valuemax={100} />
-                              </div>
-                            </div>
-                            <p className="text-end m-0 review-percent">78%</p>
-                          </div>
-                          <div className="d-flex align-items-center justify-content-center mb-5">
-                            <p className="text-start m-0 review-star">4 stars</p>
-                            <div className="mx-5 d-block mw-160px mw-lg-120px mw-sm-60 w-100">
-                              <div className="progress" style={{ height: 6 }}>
-                                <div className="progress-bar" role="progressbar" aria-label="Example 1px high" style={{ width: '17%' }} aria-valuenow={25} aria-valuemin={0} aria-valuemax={100} />
-                              </div>
-                            </div>
-                            <p className="text-end m-0 review-percent">17%</p>
-                          </div>
-                          <div className="d-flex align-items-center justify-content-center mb-5">
-                            <p className="text-start m-0 review-star">3 stars</p>
-                            <div className="mx-5 d-block mw-160px mw-lg-120px mw-sm-60 w-100">
-                              <div className="progress" style={{ height: 6 }}>
-                                <div className="progress-bar" role="progressbar" aria-label="Example 1px high" style={{ width: '3%' }} aria-valuenow={25} aria-valuemin={0} aria-valuemax={100} />
-                              </div>
-                            </div>
-                            <p className="text-end m-0 review-percent">3%</p>
-                          </div>
-                          <div className="d-flex align-items-center justify-content-center mb-5">
-                            <p className="text-start m-0 review-star">2 stars</p>
-                            <div className="mx-5 d-block mw-160px mw-lg-120px mw-sm-60 w-100">
-                              <div className="progress" style={{ height: 6 }}>
-                                <div className="progress-bar" role="progressbar" aria-label="Example 1px high" style={{ width: '2%' }} aria-valuenow={25} aria-valuemin={0} aria-valuemax={100} />
-                              </div>
-                            </div>
-                            <p className="text-end m-0 review-percent">2%</p>
-                          </div>
-                          <div className="d-flex align-items-center justify-content-center mb-5">
-                            <p className="text-start m-0 review-star">1 stars</p>
-                            <div className="mx-5 d-block mw-160px mw-lg-120px mw-sm-60 w-100">
-                              <div className="progress" style={{ height: 6 }}>
-                                <div className="progress-bar" role="progressbar" aria-label="Example 1px high" style={{ width: '0%' }} aria-valuenow={25} aria-valuemin={0} aria-valuemax={100} />
-                              </div>
-                            </div>
-                            <p className="text-end m-0 review-percent">0%</p>
-                          </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="ps-lg-12 ps-auto col-xl-9 col-md-7">
+                    {/* <div className="product-filter-review">
+                  <h3 className="fs-5">Filter Review</h3>
+                  <ul className="list-inline mb-8 mx-n3 filter-review">
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Foundation
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Coverage
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Skin
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Color
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Shade
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Make up
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Face
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Ingredients
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Moisturizer
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Pure
+                      </a>
+                    </li>
+                    <li className="list-inline-item spacing">
+                      <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                        Nature
+                      </a>
+                    </li>
+                    <li className="list-inline-item">
+                      <a className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
+                        ...
+                      </a>
+                    </li>
+                    <li className="collapse m-3 list-inline-item collapse" id="collapseExample">
+                      <ul className="list-inline list-inline-item">
+                        <li className="list-inline-item">
+                          <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                            Good Value
+                          </a>
+                        </li>
+                      </ul>
+                      <ul className="list-inline list-inline-item">
+                        <li className="list-inline-item">
+                          <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                            Lightweight
+                          </a>
+                        </li>
+                      </ul>
+                      <ul className="list-inline list-inline-item">
+                        <li className="list-inline-item">
+                          <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                            Smells Great
+                          </a>
+                        </li>
+                      </ul>
+                      <ul className="list-inline list-inline-item">
+                        <li className="list-inline-item">
+                          <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
+                            Easy To Use
+                          </a>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                  <div className="row gy-15px align-items-center spacing-02">
+                    <div className="col-auto search-review w-100 px-4">
+                      <div className="form-group product-review-form">
+                        <div className="input-group-prepend position-absolute z-index-10">
+                          <button className="btn btn-link text-secondary fs-15px px-7" type="submit"><i className="fa-solid fa-search" />
+                          </button>
                         </div>
-                        <a href="#customer-review" className="btn btn-outline-dark" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="customer-review"><svg className="icon">
-                          <use href="#icon-Pencil" />
+                        <input type="text" id="search_reviews" name="search_reviews" className="form-control fs-15px pe-7 ps-13  rounded" placeholder="Search reviews" />
+                        <label htmlFor="search_reviews" className="visually-hidden">Search reviews</label>
+                      </div>
+                    </div>
+                    <div className="col-auto dropdown skin-goal px-4">
+                      <label htmlFor="skin_goal" className="visually-hidden">Skin goal</label>
+                      <select name="skin_goal" id="skin_goal" className="form-select">
+                        <option>Skin goal</option>
+                        <option>Looking Pores</option>
+                        <option>Clear Skin</option>
+                        <option>Chicagon</option>
+                        <option>Dewy-Looking Skin</option>
+                        <option>Radiant</option>
+                      </select>
+                    </div>
+                    <div className="col-auto dropdown skin-goal px-4">
+                      <label htmlFor="image_video" className="visually-hidden">Image &amp; Video</label>
+                      <select name="image_video" id="image_video" className="form-select">
+                        <option>Image &amp; Video</option>
+                        <option>Newest</option>
+                        <option>Oldest</option>
+                      </select>
+                    </div>
+                    <div className="col-auto dropdown skin-goal px-4">
+                      <label htmlFor="sort_by" className="visually-hidden">Sort by</label>
+                      <select name="sort_by" id="sort_by" className="form-select">
+                        <option>Sort by</option>
+                        <option>Newest</option>
+                        <option>Oldest</option>
+                      </select>
+                    </div>
+                  </div>
+                </div> */}
+                    {reviews?.length <= 0 ? "" : (
+                      <div className=" mt-12">
+                        <h3 className="fs-5">{reviews.length} Review{reviews.length > 1 ? 's' : ''}</h3>
+                        {reviews.map(review => {
+                          const targetDate = dayjs(review.created_at, 'DD/MM/YYYY HH:mm:ss');
+                          const currentDate = dayjs();
+
+                          const diffDays = currentDate.diff(targetDate, 'day');
+                          const diffHours = currentDate.diff(targetDate, 'hour') % 24; // Lấy giờ trong ngày
+                          const diffMinutes = currentDate.diff(targetDate, 'minute') % 60;
+
+                          return (
+                            <div key={review.id} className="border-bottom pb-7 pt-10">
+                              <div className="d-flex align-items-center mb-6">
+                                <div className="d-flex align-items-center fs-15px ls-0">
+                                  <div className="rating">
+                                    <div className="empty-stars">
+                                      <span className="star">
+                                        <svg className="icon star-o">
+                                          <use href="#star-o" />
+                                        </svg>
+                                      </span>
+                                      <span className="star">
+                                        <svg className="icon star-o">
+                                          <use href="#star-o" />
+                                        </svg>
+                                      </span>
+                                      <span className="star">
+                                        <svg className="icon star-o">
+                                          <use href="#star-o" />
+                                        </svg>
+                                      </span>
+                                      <span className="star">
+                                        <svg className="icon star-o">
+                                          <use href="#star-o" />
+                                        </svg>
+                                      </span>
+                                      <span className="star">
+                                        <svg className="icon star-o">
+                                          <use href="#star-o" />
+                                        </svg>
+                                      </span>
+                                    </div>
+                                    <div className="filled-stars" style={{ width: `${review.star * 2}0%` }}>
+                                      <span className="star">
+                                        <svg className="icon star text-primary">
+                                          <use href="#star" />
+                                        </svg>
+                                      </span>
+                                      <span className="star">
+                                        <svg className="icon star text-primary">
+                                          <use href="#star" />
+                                        </svg>
+                                      </span>
+                                      <span className="star">
+                                        <svg className="icon star text-primary">
+                                          <use href="#star" />
+                                        </svg>
+                                      </span>
+                                      <span className="star">
+                                        <svg className="icon star text-primary">
+                                          <use href="#star" />
+                                        </svg>
+                                      </span>
+                                      <span className="star">
+                                        <svg className="icon star text-primary">
+                                          <use href="#star" />
+                                        </svg>
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <span className="fs-3px mx-5"><i className="fas fa-circle" /></span>
+                                <span className="fs-14">{diffDays !== 0 ? `${diffDays} day${diffDays > 1 ? 's' : ''}` : diffHours !== 0 ? `${diffHours} hour${diffHours > 1 ? 's' : ''}` : `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''}`} ago</span>
+                              </div>
+                              <div className="d-flex justify-content-start align-items-center mb-5">
+                                <img src={`/storage/${review.user.avatar ? review.user.avatar : '../images/blank-avatar-photo-place-holder-600nw-1114445501.webp'}`} className="me-6 lazy-image rounded-circle" width={60} height={60} alt="Avatar" />
+                                <div >
+                                  <h5 className="mt-0 mb-4 fs-14px text-uppercase ls-1">{review.user.name}</h5>
+                                </div>
+                              </div>
+                              <p className="mb-10 fs-6">{review.content}</p>
+                              {/* <div className="d-flex justify-content-end align-items-center">
+                          <a href="#" className="fs-14px mb-0 text-secondary">Was This Review Helpful?</a>
+                          <p className="mb-0 ms-7 text-body-emphasis">
+                            <svg className="icon icon-like align-baseline">
+                              <use href="#icon-like" />
+                            </svg>
+                            10
+                          </p>
+                          <p className="mb-0 ms-6 text-body-emphasis">
+                            <svg className="icon icon-unlike align-baseline">
+                              <use href="#icon-unlike" />
+                            </svg>
+                            1
+                          </p>
+                        </div> */}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+
+                    {/* <nav className="d-flex mt-13 pt-3 justify-content-center" aria-label="pagination">
+                  <ul className="pagination m-0">
+                    <li className="page-item">
+                      <a className="page-link rounded-circle d-flex align-items-center justify-content-center" href="#" aria-label="Previous">
+                        <svg className="icon">
+                          <use href="#icon-angle-double-left" />
                         </svg>
-                          Wire A Review</a>
-                      </div>
-                    </div>
+                      </a>
+                    </li>
+                    <li className="page-item"><a className="page-link" href="#">1</a></li>
+                    <li className="page-item active"><a className="page-link" href="#">2</a></li>
+                    <li className="page-item"><a className="page-link" href="#">3</a></li>
+                    <li className="page-item"><a className="page-link" href="#">...</a></li>
+                    <li className="page-item"><a className="page-link" href="#">6</a></li>
+                    <li className="page-item">
+                      <a className="page-link rounded-circle d-flex align-items-center justify-content-center" href="#" aria-label="Next">
+                        <svg className="icon">
+                          <use href="#icon-angle-double-right" />
+                        </svg>
+                      </a>
+                    </li>
+                  </ul>
+                </nav> */}
                   </div>
                 </div>
-                <div className="ps-lg-12 ps-auto col-xl-9 col-md-7">
-                  <div className="collapse mb-14" id="customer-review">
-                    <form className="product-review-form">
-                      <div className="row">
-                        <div className="col-sm-4">
-                          <div className="form-group mb-7">
-                            <label className="mb-4 fs-6 fw-semibold text-body-emphasis" htmlFor="reviewName">Name</label>
-                            <input id="reviewName" className="form-control" type="text" name="name" />
-                          </div>
-                        </div>
-                        <div className="col-sm-4">
-                          <div className="form-group mb-4">
-                            <label className="mb-4 fs-6 fw-semibold text-body-emphasis" htmlFor="reviewEmail">Email</label>
-                            <input id="reviewEmail" type="email" name="email" className="form-control" />
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <p className="mt-4 mb-5 fs-6 fw-semibold text-body-emphasis">Your Rating*</p>
-                        <div className="form-group mb-6 d-flex justify-content-start">
-                          <div className="rate-input">
-                            <input type="radio" id="star5" name="rate" defaultValue={5} style={{}} />
-                            <label htmlFor="star5" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="fa-solid fa-star" />
-                            </label>
-                            <input type="radio" id="star4" name="rate" defaultValue={5} style={{}} />
-                            <label htmlFor="star4" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="fa-solid fa-star" />
-                            </label>
-                            <input type="radio" id="star3" name="rate" defaultValue={5} style={{}} />
-                            <label htmlFor="star3" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="fa-solid fa-star" />
-                            </label>
-                            <input type="radio" id="star2" name="rate" defaultValue={5} style={{}} />
-                            <label htmlFor="star2" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="fa-solid fa-star" />
-                            </label>
-                            <input type="radio" id="star1" name="rate" defaultValue={5} style={{}} />
-                            <label htmlFor="star1" title="text" className="mb-0 mr-1 lh-1">
-                              <i className="fa-solid fa-star" />
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="form-group mb-7">
-                        <label className="mb-4 fs-6 fw-semibold text-body-emphasis" htmlFor="reviewTitle">Title of Review:</label>
-                        <input id="reviewTitle" type="text" name="title" className="form-control" />
-                      </div>
-                      <div className="form-group mb-10">
-                        <label className="mb-4 fs-6 fw-semibold text-body-emphasis" htmlFor="reviewMessage">How was your overall
-                          experience?</label>
-                        <textarea id="reviewMessage" className="form-control" name="message" rows={5} defaultValue={""} />
-                      </div>
-                      <div className="d-flex">
-                        <div className="me-4">
-                          <div className="input-group align-items-center">
-                            <input type="file" name="img" className="form-control border" id="reviewrAddPhoto" />
-                          </div>
-                        </div>
-                      </div>
-                    </form>
-                  </div>
-                  <div className="product-filter-review">
-                    <h3 className="fs-5">Filter Review</h3>
-                    <ul className="list-inline mb-8 mx-n3 filter-review">
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Foundation
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Coverage
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Skin
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Color
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Shade
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Make up
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Face
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Ingredients
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Moisturizer
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Pure
-                        </a>
-                      </li>
-                      <li className="list-inline-item spacing">
-                        <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                          Nature
-                        </a>
-                      </li>
-                      <li className="list-inline-item">
-                        <a className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
-                          ...
-                        </a>
-                      </li>
-                      <li className="collapse m-3 list-inline-item collapse" id="collapseExample">
-                        <ul className="list-inline list-inline-item">
-                          <li className="list-inline-item">
-                            <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                              Good Value
-                            </a>
-                          </li>
-                        </ul>
-                        <ul className="list-inline list-inline-item">
-                          <li className="list-inline-item">
-                            <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                              Lightweight
-                            </a>
-                          </li>
-                        </ul>
-                        <ul className="list-inline list-inline-item">
-                          <li className="list-inline-item">
-                            <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                              Smells Great
-                            </a>
-                          </li>
-                        </ul>
-                        <ul className="list-inline list-inline-item">
-                          <li className="list-inline-item">
-                            <a href="#" className="btn btn-outline btn-hove-border-body-emphasis-color btn-border-1 py-4 px-6 fw-500">
-                              Easy To Use
-                            </a>
-                          </li>
-                        </ul>
-                      </li>
-                    </ul>
-                    <div className="row gy-15px align-items-center spacing-02">
-                      <div className="col-auto search-review w-100 px-4">
-                        <div className="form-group product-review-form">
-                          <div className="input-group-prepend position-absolute z-index-10">
-                            <button className="btn btn-link text-secondary fs-15px px-7" type="submit"><i className="fa-solid fa-search" />
-                            </button>
-                          </div>
-                          <input type="text" id="search_reviews" name="search_reviews" className="form-control fs-15px pe-7 ps-13  rounded" placeholder="Search reviews" />
-                          <label htmlFor="search_reviews" className="visually-hidden">Search reviews</label>
-                        </div>
-                      </div>
-                      <div className="col-auto dropdown skin-goal px-4">
-                        <label htmlFor="skin_goal" className="visually-hidden">Skin goal</label>
-                        <select name="skin_goal" id="skin_goal" className="form-select">
-                          <option>Skin goal</option>
-                          <option>Looking Pores</option>
-                          <option>Clear Skin</option>
-                          <option>Chicagon</option>
-                          <option>Dewy-Looking Skin</option>
-                          <option>Radiant</option>
-                        </select>
-                      </div>
-                      <div className="col-auto dropdown skin-goal px-4">
-                        <label htmlFor="image_video" className="visually-hidden">Image &amp; Video</label>
-                        <select name="image_video" id="image_video" className="form-select">
-                          <option>Image &amp; Video</option>
-                          <option>Newest</option>
-                          <option>Oldest</option>
-                        </select>
-                      </div>
-                      <div className="col-auto dropdown skin-goal px-4">
-                        <label htmlFor="sort_by" className="visually-hidden">Sort by</label>
-                        <select name="sort_by" id="sort_by" className="form-select">
-                          <option>Sort by</option>
-                          <option>Newest</option>
-                          <option>Oldest</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                  <div className=" mt-12">
-                    <h3 className="fs-5">2947 Reviews</h3>
-                    <div className="border-bottom pb-7 pt-10">
-                      <div className="d-flex align-items-center mb-6">
-                        <div className="d-flex align-items-center fs-15px ls-0">
-                          <div className="rating">
-                            <div className="empty-stars">
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                            </div>
-                            <div className="filled-stars" style={{ width: '100%' }}>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <span className="fs-3px mx-5"><i className="fas fa-circle" /></span>
-                        <span className="fs-14">5 day ago</span>
-                      </div>
-                      <div className="d-flex justify-content-start align-items-center mb-5">
-                        <img src="#" data-src="../assets/images/others/single-product-01.png" className="me-6 lazy-image rounded-circle" width={60} height={60} alt="Avatar" />
-                        <div >
-                          <h5 className="mt-0 mb-4 fs-14px text-uppercase ls-1">JENNIFER C.</h5>
-                          <p className="mb-0">/ Orlando, FL</p>
-                        </div>
-                      </div>
-                      <p className="fw-semibold fs-6 text-body-emphasis mb-5">Favorite Foundation</p>
-                      <p className="mb-10 fs-6">I order the samples so as not to make mistakes when choosing my color Is a good
-                        product as a light shade but the sample doesn't contain enough product to cover the skin and decide
-                        clearly, around my eyes I used the “peach bisque”. I used with primer all mu face and finished texture
-                        is good. At the end for my latin tan skin a choose “golden peach” But is out of stock the primer I think
-                        is a good match.</p>
-                      <div className="d-flex justify-content-end align-items-center">
-                        <a href="#" className="fs-14px mb-0 text-secondary">Was This Review Helpful?</a>
-                        <p className="mb-0 ms-7 text-body-emphasis">
-                          <svg className="icon icon-like align-baseline">
-                            <use href="#icon-like" />
-                          </svg>
-                          10
-                        </p>
-                        <p className="mb-0 ms-6 text-body-emphasis">
-                          <svg className="icon icon-unlike align-baseline">
-                            <use href="#icon-unlike" />
-                          </svg>
-                          1
-                        </p>
-                      </div>
-                    </div>
-                    <div className="border-bottom pb-7 pt-10">
-                      <div className="d-flex align-items-center mb-6">
-                        <div className="d-flex align-items-center fs-15px ls-0">
-                          <div className="rating">
-                            <div className="empty-stars">
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                            </div>
-                            <div className="filled-stars" style={{ width: '80%' }}>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <span className="fs-3px mx-5"><i className="fas fa-circle" /></span>
-                        <span className="fs-14">3 day ago</span>
-                      </div>
-                      <div className="d-flex justify-content-start align-items-center mb-5">
-                        <img src="#" data-src="../assets/images/others/product-review-avatar-01.jpg" className="me-6 lazy-image rounded-circle" width={60} height={60} alt="Avatar" />
-                        <div >
-                          <h5 className="mt-0 mb-4 fs-14px text-uppercase ls-1">JENNIFER C.</h5>
-                          <p className="mb-0">/ Georgia</p>
-                        </div>
-                      </div>
-                      <p className="fw-semibold fs-6 text-body-emphasis mb-5">Good as light coverage</p>
-                      <p className="mb-10 fs-6">The foundation feels light on my face, and the color matches great. Also the
-                        customer service is phenomenal. I would purchase again.</p>
-                      <div className="mb-10"><img src="#" data-src="../assets/images/others/single-product-03.jpg" className="mx-3 w-auto lazy-image" />
-                        <img src="#" data-src="../assets/images/others/single-product-02.jpg" className="mx-3 w-auto lazy-image" />
-                      </div>
-                      <div className="d-flex justify-content-end align-items-center">
-                        <a href="#" className="fs-14px mb-0 text-secondary">Was This Review Helpful?</a>
-                        <p className="mb-0 ms-7 text-body-emphasis">
-                          <svg className="icon icon-like align-baseline">
-                            <use href="#icon-like" />
-                          </svg>
-                          12
-                        </p>
-                        <p className="mb-0 ms-6 text-body-emphasis">
-                          <svg className="icon icon-unlike align-baseline">
-                            <use href="#icon-unlike" />
-                          </svg>
-                          4
-                        </p>
-                      </div>
-                    </div>
-                    <div className="border-bottom pb-7 pt-10">
-                      <div className="d-flex align-items-center mb-6">
-                        <div className="d-flex align-items-center fs-15px ls-0">
-                          <div className="rating">
-                            <div className="empty-stars">
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                            </div>
-                            <div className="filled-stars" style={{ width: '100%' }}>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <span className="fs-3px mx-5"><i className="fas fa-circle" /></span>
-                        <span className="fs-14">3 day ago</span>
-                      </div>
-                      <div className="d-flex justify-content-start align-items-center mb-5">
-                        <img src="#" data-src="../assets/images/others/product-review-avatar-03.jpg" className="me-6 lazy-image rounded-circle" width={60} height={60} alt="Avatar" />
-                        <div >
-                          <h5 className="mt-0 mb-4 fs-14px text-uppercase ls-1">JENNIFER C.</h5>
-                          <p className="mb-0">/ Orlando, FL</p>
-                        </div>
-                      </div>
-                      <p className="fw-semibold fs-6 text-body-emphasis mb-5">Favorite Foundation</p>
-                      <p className="mb-10 fs-6">The foundation feels light on my face, and the color matches great. Also the
-                        customer service is phenomenal. I would purchase again.</p>
-                      <div className="mb-10"><img src="#" data-src="../assets/images/others/single-product-03.jpg" className="mx-3 w-auto lazy-image" />
-                        <img src="#" data-src="../assets/images/others/single-product-02.jpg" className="mx-3 w-auto lazy-image" />
-                      </div>
-                      <div className="d-flex justify-content-end align-items-center">
-                        <a href="#" className="fs-14px mb-0 text-secondary">Was This Review Helpful?</a>
-                        <p className="mb-0 ms-7 text-body-emphasis">
-                          <svg className="icon icon-like align-baseline">
-                            <use href="#icon-like" />
-                          </svg>
-                          10
-                        </p>
-                        <p className="mb-0 ms-6 text-body-emphasis">
-                          <svg className="icon icon-unlike align-baseline">
-                            <use href="#icon-unlike" />
-                          </svg>
-                          0
-                        </p>
-                      </div>
-                    </div>
-                    <div className="border-bottom pb-7 pt-10">
-                      <div className="d-flex align-items-center mb-6">
-                        <div className="d-flex align-items-center fs-15px ls-0">
-                          <div className="rating">
-                            <div className="empty-stars">
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                            </div>
-                            <div className="filled-stars" style={{ width: '100%' }}>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <span className="fs-3px mx-5"><i className="fas fa-circle" /></span>
-                        <span className="fs-14">3 day ago</span>
-                      </div>
-                      <div className="d-flex justify-content-start align-items-center mb-5">
-                        <img src="#" data-src="../assets/images/others/product-review-avatar-02.jpg" className="me-6 lazy-image rounded-circle" width={60} height={60} alt="Avatar" />
-                        <div >
-                          <h5 className="mt-0 mb-4 fs-14px text-uppercase ls-1">JENNIFER C.</h5>
-                          <p className="mb-0">/ Orlando, FL</p>
-                        </div>
-                      </div>
-                      <p className="fw-semibold fs-6 text-body-emphasis mb-5">Favorite Foundation</p>
-                      <p className="mb-10 fs-6">I order the samples so as not to make mistakes when choosing my color Is a good
-                        product as a light shade but the sample doesn’t contain enough product to cover the skin and decide
-                        clearly, around my eyes I used the “peach bisque”.I used with primer all mu face and finished texture is
-                        good. At the end for my latin tan skin a choose “golden peach” But is out of stock the primer I think is
-                        a good match.</p>
-                      <div className="d-flex justify-content-end align-items-center">
-                        <a href="#" className="fs-14px mb-0 text-secondary">Was This Review Helpful?</a>
-                        <p className="mb-0 ms-7 text-body-emphasis">
-                          <svg className="icon icon-like align-baseline">
-                            <use href="#icon-like" />
-                          </svg>
-                          10
-                        </p>
-                        <p className="mb-0 ms-6 text-body-emphasis">
-                          <svg className="icon icon-unlike align-baseline">
-                            <use href="#icon-unlike" />
-                          </svg>
-                          0
-                        </p>
-                      </div>
-                    </div>
-                    <div className="border-bottom pb-7 pt-10">
-                      <div className="d-flex align-items-center mb-6">
-                        <div className="d-flex align-items-center fs-15px ls-0">
-                          <div className="rating">
-                            <div className="empty-stars">
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star-o">
-                                  <use href="#star-o" />
-                                </svg>
-                              </span>
-                            </div>
-                            <div className="filled-stars" style={{ width: '100%' }}>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                              <span className="star">
-                                <svg className="icon star text-primary">
-                                  <use href="#star" />
-                                </svg>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <span className="fs-3px mx-5"><i className="fas fa-circle" /></span>
-                        <span className="fs-14">3 day ago</span>
-                      </div>
-                      <div className="d-flex justify-content-start align-items-center mb-5">
-                        <img src="#" data-src="../assets/images/others/product-review-avatar-03.jpg" className="me-6 lazy-image rounded-circle" width={60} height={60} alt="Avatar" />
-                        <div >
-                          <h5 className="mt-0 mb-4 fs-14px text-uppercase ls-1">Lucille D</h5>
-                          <p className="mb-0">/ Georgia</p>
-                        </div>
-                      </div>
-                      <p className="fw-semibold fs-6 text-body-emphasis mb-5">Good as light coverage</p>
-                      <p className="mb-10 fs-6">The foundation feels light on my face, and the color matches great. Also the
-                        customer service is phenomenal. I would purchase again.</p>
-                      <div className="mb-10"><img src="#" data-src="../assets/images/others/single-product-03.jpg" className="mx-3 w-auto lazy-image" />
-                        <img src="#" data-src="../assets/images/others/single-product-02.jpg" className="mx-3 w-auto lazy-image" />
-                      </div>
-                      <div className="d-flex justify-content-end align-items-center">
-                        <a href="#" className="fs-14px mb-0 text-secondary">Was This Review Helpful?</a>
-                        <p className="mb-0 ms-7 text-body-emphasis">
-                          <svg className="icon icon-like align-baseline">
-                            <use href="#icon-like" />
-                          </svg>
-                          10
-                        </p>
-                        <p className="mb-0 ms-6 text-body-emphasis">
-                          <svg className="icon icon-unlike align-baseline">
-                            <use href="#icon-unlike" />
-                          </svg>
-                          0
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <nav className="d-flex mt-13 pt-3 justify-content-center" aria-label="pagination">
-                    <ul className="pagination m-0">
-                      <li className="page-item">
-                        <a className="page-link rounded-circle d-flex align-items-center justify-content-center" href="#" aria-label="Previous">
-                          <svg className="icon">
-                            <use href="#icon-angle-double-left" />
-                          </svg>
-                        </a>
-                      </li>
-                      <li className="page-item"><a className="page-link" href="#">1</a></li>
-                      <li className="page-item active"><a className="page-link" href="#">2</a></li>
-                      <li className="page-item"><a className="page-link" href="#">3</a></li>
-                      <li className="page-item"><a className="page-link" href="#">...</a></li>
-                      <li className="page-item"><a className="page-link" href="#">6</a></li>
-                      <li className="page-item">
-                        <a className="page-link rounded-circle d-flex align-items-center justify-content-center" href="#" aria-label="Next">
-                          <svg className="icon">
-                            <use href="#icon-angle-double-right" />
-                          </svg>
-                        </a>
-                      </li>
-                    </ul>
-                  </nav>
-                </div>
-              </div>
-            </section>
+              </section>
+            )}
           </>
         )}
-      </div>
+      </div >
     </>
   );
 };

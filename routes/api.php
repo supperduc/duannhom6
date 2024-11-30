@@ -70,7 +70,8 @@ Route::prefix('/account')->group(function () {
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
 
-Route::group(['prefix' => 'users', 'middleware' => ['auth', 'role:admin']], function () {
+// Route::group(['prefix' => 'users', 'middleware' => ['auth', 'role:admin']], function () {
+Route::prefix('users')->group(function () {
     Route::get('/', [UserController::class, 'index']);
     Route::get('/{id}', [UserController::class, 'show']);
     Route::post('/add', [UserController::class, 'store']);

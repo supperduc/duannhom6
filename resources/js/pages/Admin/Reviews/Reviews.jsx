@@ -1,6 +1,6 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
-import { Button, Col, Form, Input, Modal, notification, Popconfirm, Row, Table } from "antd";
+import { Button, Col, Form, Input, Modal, notification, Popconfirm, Row, Select, Table } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -12,14 +12,24 @@ function Reviews() {
     const [isEdit, setIsEdit] = useState(undefined);
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(true);
-    const [search, setSearch] = useState('');
+    const [search, setSearch] = useState({
+        star: '',
+        product_id: ''
+    });
     const [confirmLoading, setConfimrLoading] = useState(false);
+    const [productOption, setProductOption] = useState();
 
     const fetchReview = async () => {
         try {
-            let { data } = await axios.get('/api/reviews');
+            let { data } = await axios.get(`/api/reviews?star=${search.star}&product_id=${search.product_id}`);
             setReviews(data.data);
-            setLoading(false)
+            setLoading(false);
+            if (search.product_id === '') {
+                setProductOption([...new Set(data.data.map(review => ({
+                    value: review.id,
+                    label: review.name
+                })))])
+            }
         } catch (error) {
             console.log(error);
         }
@@ -27,7 +37,7 @@ function Reviews() {
 
     useEffect(() => {
         fetchReview();
-    }, []);
+    }, [search]);
 
     const columns = [
         {
@@ -37,10 +47,26 @@ function Reviews() {
             align: 'center',
         },
         {
+            title: 'Image', // Tiêu đề cột mới
+            dataIndex: 'image', // Thuộc tính chứa URL hình ảnh
+            key: 'image',
+            align: 'center',
+            render: (image) => (
+                <img src={`/storage/${image[0]}`} alt="Review" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />
+            ),
+        },
+        {
             title: 'Name',
             dataIndex: 'name',
             key: 'name',
             align: 'center',
+        },
+        {
+            title: 'Total Comment',
+            dataIndex: 'reviews',
+            key: 'reviews',
+            align: 'center',
+            render: (count) => count.length
         },
     ];
 
@@ -57,6 +83,24 @@ function Reviews() {
                 dataIndex: 'star',
                 key: 'star',
                 align: 'center',
+                render: (star) => (
+                    <div className="rating fs-12px">
+                        <div className="empty-stars">
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                        </div>
+                        <div className="filled-stars" style={{ width: `${star * 2}0%` }}>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                            <span className="star"><i className="fa-solid fa-star" /></span>
+                        </div>
+                    </div>
+                )
             },
             {
                 title: 'Content',
@@ -182,7 +226,6 @@ function Reviews() {
                             }
                         }}
                     >
-                        ```javascriptreact
                         <Row gutter={[24, 24]}>
                             <Col xs={24} md={12}>
                                 <Form.Item
@@ -217,11 +260,30 @@ function Reviews() {
                 </div>
             </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
-                <div className="d-flex w-30">
+                <div className="d-flex justify-content-end">
                     <ConfigFormAdmin>
-                        <Input size="large" onChange={(event) => {
-                            setSearch(event.target.value)
-                        }} placeholder="Search by name or slug" />
+                        <div className='w-30 d-flex justify-content-end gap-5'>
+                            <Select
+                                onChange={(value) => {
+                                    setSearch({ ...search, product_id: value }) // Cập nhật product_id khi chọn sản phẩm
+                                }}
+                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                    { value: '', label: 'All' },
+                                    // [...productOption]
+                                ]} />
+                            <Select
+                                onChange={(value) => {
+                                    setSearch({ ...search, star: value })
+                                }}
+                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                    { value: '', label: 'All Stars' },
+                                    { value: '1', label: '1 Star' },
+                                    { value: '2', label: '2 Star' },
+                                    { value: '3', label: '3 Star' },
+                                    { value: '4', label: '4 Star' },
+                                    { value: '5', label: '5 Star' },
+                                ]} />
+                        </div>
                     </ConfigFormAdmin>
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
