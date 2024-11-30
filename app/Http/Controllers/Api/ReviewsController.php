@@ -17,6 +17,7 @@ class ReviewsController extends Controller
     public function index(Request $request)
     {
         $star = $request->input('star'); // Lấy số sao cần lọc từ request
+        $product_id = $request->input('product_id'); // Lấy id sản phẩm cần
 
         // Lấy danh sách sản phẩm có bình luận (với lọc số sao nếu có)
         $products = Product::whereHas('orderItems.reviews', function ($query) use ($star) {
@@ -54,7 +55,11 @@ class ReviewsController extends Controller
                 }),
             ];
         });
-
+        if ($product_id) {
+            $data = $data->filter(function ($product) use ($product_id) {
+                return $product['id'] == $product_id;
+            });
+        }
         // Trả về JSON response
         return response()->json([
             'status' => true,
@@ -113,11 +118,15 @@ class ReviewsController extends Controller
                 $query->where('user_id', $userId)
                     ->where('status', 'danhgia'); // Trạng thái cho bình luận
             })
-            ->where('is_reviews', false)    // Sản phẩm chưa có đánh giá
             ->first();
 
+        // Khi chưa chuyển sang trạng thái dangia thì không được đánh giá 
+        if ($orderItem == null) {
+            return response()->json(['message' => 'Bạn không thể đánh giá cho đơn hàng này'], 403);
+        }
+
         // Nếu đã có đánh giá thì không được đánh giá nữa
-        if (!$orderItem) {
+        if ($orderItem->is_reviews == 1) {
             return response()->json(['message' => 'Bạn đã đạnh giá cho đơn hàng này rồi'], 403);
         }
 
