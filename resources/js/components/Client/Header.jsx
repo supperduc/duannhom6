@@ -103,10 +103,12 @@ const Header = React.memo(() => {
                                 </ul>
                             </div>
                             <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
-                                <img className="light-mode-img" src="/images/logo/logo-light.png" width={200} height={50} alt="Glowing - Bootstrap 5 HTML Templates" style={{
+                                <img className="light-mode-img" src="/images/logo/logo-light.png" width={200} height={50} style={{
                                     objectFit: 'cover'
                                 }} />
-                                <img className="dark-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={23} alt="Glowing - Bootstrap 5 HTML Templates" />
+                                <img className="dark-mode-img" src="/images/logo/logo-dark.png" width={77} height={48} style={{
+                                    objectFit: 'cover'
+                                }} />
                             </span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">

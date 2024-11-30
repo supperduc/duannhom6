@@ -17,6 +17,7 @@ class ReviewsController extends Controller
     public function index(Request $request)
     {
         $star = $request->input('star'); // Lấy số sao cần lọc từ request
+        $product_id = $request->input('product_id'); // Lấy id sản phẩm cần
 
         // Lấy danh sách sản phẩm có bình luận (với lọc số sao nếu có)
         $products = Product::whereHas('orderItems.reviews', function ($query) use ($star) {
@@ -28,19 +29,9 @@ class ReviewsController extends Controller
                 if ($star) {
                     $query->where('star', $star);
                 }
-                $query->select('id', 'star', 'content', 'created_at', 'order_item_id');
+                $query->select('id', 'star', 'content', 'created_at', 'order_item_id', 'user_id');
             }])
             ->paginate(5, ['id', 'name']); // Phân trang và lấy các trường cần thiết của sản phẩm
-
-
-        // Nếu không có sản phẩm nào có bình luận
-        if ($products->isEmpty()) {
-
-            return response()->json([
-                'status' => false,
-                'message' => 'Không có sản phẩm nào có bình luận',
-            ], 404);
-        }
 
         // Định dạng dữ liệu trả về
         $data = $products->map(function ($product) {
@@ -49,16 +40,26 @@ class ReviewsController extends Controller
                 'name' => $product->name,
                 'reviews' => $product->orderItems->flatMap(function ($orderItem) {
                     return $orderItem->reviews->map(function ($review) {
+                        $user = $review->user;
                         return [
+                            'id' => $review->id,
                             'star' => $review->star,
                             'content' => $review->content,
                             'created_at' => $review->created_at->format('d/m/Y H:i:s'),
+                            'user' => [
+                                'id' => $user->id,
+                                'name' => $user->name, // Lấy tên người dùng
+                            ],
                         ];
                     });
                 }),
             ];
         });
-
+        if ($product_id) {
+            $data = $data->filter(function ($product) use ($product_id) {
+                return $product['id'] == $product_id;
+            });
+        }
         // Trả về JSON response
         return response()->json([
             'status' => true,
@@ -117,11 +118,15 @@ class ReviewsController extends Controller
                 $query->where('user_id', $userId)
                     ->where('status', 'danhgia'); // Trạng thái cho bình luận
             })
-            ->where('is_reviews', false)    // Sản phẩm chưa có đánh giá
             ->first();
 
+        // Khi chưa chuyển sang trạng thái dangia thì không được đánh giá 
+        if ($orderItem == null) {
+            return response()->json(['message' => 'Bạn không thể đánh giá cho đơn hàng này'], 403);
+        }
+
         // Nếu đã có đánh giá thì không được đánh giá nữa
-        if (!$orderItem) {
+        if ($orderItem->is_reviews == 1) {
             return response()->json(['message' => 'Bạn đã đạnh giá cho đơn hàng này rồi'], 403);
         }
 

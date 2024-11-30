@@ -89,9 +89,6 @@ class AuthController extends Controller
         // Gửi email
         Mail::to($user->email)->send(new VerifyEmail($verificationUrl));
 
-        // Tạo token
-        $token = $user->createToken(Str::random(10))->plainTextToken;
-
         // Trả về phản hồi JSON với đối tượng vừa tạo
         return response()->json([
             'status' => 'success',
@@ -100,8 +97,7 @@ class AuthController extends Controller
             'data' => [
                 'user' => $user,
                 'email_verify_at' => $user->email_verify_at,
-            ],
-            'token' => $token
+            ]
         ], Response::HTTP_CREATED);
     }
 

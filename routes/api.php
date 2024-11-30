@@ -106,6 +106,7 @@ Route::prefix('posts')->group(function () {
 Route::prefix('reviews')->group(function () {
     Route::get('/', [ReviewsController::class, 'index']);
     Route::get('reviews/{id}', [ReviewsController::class, 'show']);
+    Route::delete('/{id}', [ReviewsController::class, 'destroy']);
     Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/order_item/{order_item_id}', [ReviewsController::class, 'storeOrderItem']);
         Route::post('posts/{id}/review', [ReviewsController::class, 'storePost']);
@@ -130,6 +131,7 @@ Route::prefix('orders')->group(function () {
     Route::post('/{id}/updatehuytrahang', [OrderController::class, 'updateStatushuytrahang']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders', [OrderController::class, 'store']);
     Route::post('/{id}/address', [OrderController::class, 'updateAddress']);
+    Route::post('/statistics', [OrderController::class, 'getStatistics']);
 });
 
 Route::prefix('variants')->group(callback: function () {
