@@ -179,8 +179,10 @@ const CheckOut = () => {
         setOrderId(data.order);
         setSpinning(false);
         setOrderSuccess(true);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+        }, 0);
         dispatch(clearCart());
-        window.scrollTo(0, 0);
       }
 
 
