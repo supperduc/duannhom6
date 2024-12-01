@@ -25,19 +25,23 @@ class ReviewsController extends Controller
                 $query->where('star', $star);
             }
         })
+            ->when($product_id, function ($query) use ($product_id) {
+                return $query->where('id', $product_id);
+            })
             ->with(['orderItems.reviews' => function ($query) use ($star) {
                 if ($star) {
                     $query->where('star', $star);
                 }
                 $query->select('id', 'star', 'content', 'created_at', 'order_item_id', 'user_id');
             }])
-            ->paginate(5, ['id', 'name']); // Phân trang và lấy các trường cần thiết của sản phẩm
+            ->paginate(5, ['id', 'name', 'image']); // Phân trang và lấy các trường cần thiết của sản phẩm
 
         // Định dạng dữ liệu trả về
         $data = $products->map(function ($product) {
             return [
                 'id' => $product->id,
                 'name' => $product->name,
+                'image' => $product->image,
                 'reviews' => $product->orderItems->flatMap(function ($orderItem) {
                     return $orderItem->reviews->map(function ($review) {
                         $user = $review->user;
@@ -49,17 +53,14 @@ class ReviewsController extends Controller
                             'user' => [
                                 'id' => $user->id,
                                 'name' => $user->name, // Lấy tên người dùng
+                                'avatar' => $user->image
                             ],
                         ];
                     });
                 }),
             ];
         });
-        if ($product_id) {
-            $data = $data->filter(function ($product) use ($product_id) {
-                return $product['id'] == $product_id;
-            });
-        }
+
         // Trả về JSON response
         return response()->json([
             'status' => true,

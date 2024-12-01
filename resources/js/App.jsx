@@ -24,6 +24,7 @@ import { setCart } from './redux/cart'
 import axios from 'axios'
 import { toggleMode } from './redux/toggleTheme'
 import NotFound from './components/NotFound'
+import Dashboard from './pages/Admin/Dashboard'
 
 function App() {
     const dispatch = useDispatch();
@@ -71,6 +72,7 @@ function App() {
             </Route>
 
             <Route path="/admin" element={<DefaultLayout />}>
+                <Route path="" element={<Dashboard />} />
                 {/* product */}
                 <Route path="product" element={<ListProduct />} />
                 <Route path="product/add" element={<AddProduct />} />
