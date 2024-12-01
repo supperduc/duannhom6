@@ -38,6 +38,7 @@ const CheckOut = () => {
   const [vouchers, setVouchers] = useState();
   const [totalPrice, setTotalPrice] = useState();
   const [voucherSale, setVoucherSale] = useState(0);
+  const [voucherCode, setVoucherCode] = useState('')
 
   useEffect(() => {
     if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod) {
@@ -151,9 +152,7 @@ const CheckOut = () => {
         payment_method: paymentMethod,
         address_id: selectedAddress.id,
         user_id: userInfo.id,
-        order_price: userCart?.reduce((total, e) => {
-          return total + (Number(e.price) * Number(e.quantity));
-        }, 50000),
+        order_price: totalPrice,
       };
       if (paymentMethod === 'vnpay') {
         let { data } = await axios.post('/api/vnpay_payment', orderData)
@@ -169,6 +168,14 @@ const CheckOut = () => {
       } else if (paymentMethod === 'cod') {
         setSpinning(true)
         const { data } = await axios.post('/api/orders/orders', orderData);
+        if (voucherSale !== 0) {
+          await axios.post('/api/vouchers/apply-voucher', {
+            discount_code: voucherCode,
+            order_price: 0,
+            user_id: userInfo.id,
+            is_order: true
+          })
+        }
         setOrderId(data.order);
         setSpinning(false);
         setOrderSuccess(true);
@@ -564,6 +571,7 @@ const CheckOut = () => {
                               onChange={async (value) => {
                                 const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + 50000;
                                 if (value) {
+                                  setVoucherCode(value)
                                   try {
                                     const { data } = await axios.post(`/api/vouchers/apply-voucher`, {
                                       discount_code: value,
@@ -576,7 +584,10 @@ const CheckOut = () => {
                                   } catch (error) {
                                     console.log(error)
                                   }
-                                } else setVoucherSale(0)
+                                } else {
+                                  setVoucherSale(0)
+                                  setTotalPrice(basePrice)
+                                }
                               }}
                               style={{
                                 width: '50%',
