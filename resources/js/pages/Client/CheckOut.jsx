@@ -8,6 +8,7 @@ import AddressModal from './AddressModal';
 import AddressListModal from '@/js/components/Client/AddressListModal';
 import { Spin } from 'antd';
 import { LoadingOutlined } from '@ant-design/icons';
+import { Select } from 'antd';
 
 const CheckOut = () => {
   const nav = useNavigate()
@@ -16,9 +17,6 @@ const CheckOut = () => {
   const theme = useSelector(state => state.toggleMode.theme);
   const userInfo = useSelector(state => state.user.user);
   const userCart = useSelector(state => state.cart.userCart);
-  const [orderSuccess, setOrderSuccess] = useState(false);
-  const [orderId, setOrderId] = useState(null);
-  const [hasCalledOrderApi, setHasCalledOrderApi] = useState(false);
   const searchParams = new URLSearchParams(location.search);
   const isSuccess = searchParams.get('isSuccess')
   const paramMethod = searchParams.get('payment_method');
@@ -26,6 +24,9 @@ const CheckOut = () => {
   const paramOrderPrice = searchParams.get('order_price');
   const paramOrderCode = searchParams.get('vnp_TxnRef');
   const [paymentMethod, setPaymentMethod] = useState('');
+  const [orderSuccess, setOrderSuccess] = useState(false);
+  const [orderId, setOrderId] = useState(null);
+  const [hasCalledOrderApi, setHasCalledOrderApi] = useState(false);
   const [open, setOpen] = useState(false);
   const [openAdd, setOpenAdd] = useState(false);
   const [addresses, setAddresses] = useState([]);
@@ -33,12 +34,27 @@ const CheckOut = () => {
   const [selectedAddress, setSelectedAddress] = useState(undefined);
   const [loading, setLoading] = useState(true);
   const [spinning, setSpinning] = useState(false);
+  const [vouchers, setVouchers] = useState();
+  const [totalPrice, setTotalPrice] = useState()
 
   useEffect(() => {
     if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod) {
       nav('/')
     }
   }, [localStorage.getItem('cartHaveItem')])
+
+  useEffect(() => {
+    setTotalPrice(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + 50000)
+  }, [userCart])
+
+  const fetchVoucher = async () => {
+    try {
+      const { data } = await axios.get(`/api/vouchers?user_ids=${userInfo.id}`)
+      if (data.length > 0) setVouchers(data)
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   const fetchAddress = async (isNew) => {
     try {
@@ -61,7 +77,8 @@ const CheckOut = () => {
   useEffect(() => {
     if (userInfo) {
       fetchAddress(false);
-      setPaymentMethod('cod')
+      fetchVoucher();
+      setPaymentMethod('cod');
     }
   }, [userInfo])
 
@@ -660,79 +677,102 @@ const CheckOut = () => {
                       gridColumnGap: '10px'
                     }}
                       className="container" aria-live="polite">
-                      <h3 style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 3,
-                        gridColumnStart: 2,
-                        gridRowEnd: 12,
-                        gridRowStart: 11,
-                        fontSize: 13,
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}>Tổng tiền hàng</h3>
-                      <div style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 4,
-                        gridColumnStart: 3,
-                        gridRowEnd: 12,
-                        gridRowStart: 11,
-                        fontSize: 14,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end',
-                        height: 40,
-                        minWidth: 100,
-                        padding: '0 25px 0 10px'
-                      }}>₫{Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)).toLocaleString()}</div>
-                      <h3 style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 3,
-                        gridColumnStart: 2,
-                        gridRowEnd: 13,
-                        gridRowStart: 12,
-                        fontSize: 13,
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}>Tổng tiền phí vận chuyển</h3>
-                      <div style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 4,
-                        gridColumnStart: 3,
-                        gridRowEnd: 13,
-                        gridRowStart: 12,
-                        fontSize: 14,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end',
-                        height: 40,
-                        minWidth: 100,
-                        padding: '0 25px 0 10px'
-                      }}>₫50,000</div>
-                      <h3 style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 3,
-                        gridColumnStart: 2,
-                        gridRowEnd: 14,
-                        gridRowStart: 13,
-                        fontSize: 13,
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}>Tổng thanh toán</h3>
-                      <div style={{
-                        gridRowEnd: 14,
-                        gridRowStart: 13,
-                        color: '#ee4d2d',
-                        fontSize: 28,
-                        fontWeight: 500,
-                        height: 50,
-                        gridColumnEnd: 4,
-                        gridColumnStart: 3,
-                        minWidth: 100,
-                        padding: '0 25px 0 10px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end'
-                      }}>₫{(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + 50000).toLocaleString()}</div>
+                      <div className='d-flex align-items-center gap-5'>
+                        {vouchers ? (
+                          <>
+                            <div style={{ color: 'black' }}>Chọn mã voucher giảm giá:</div>
+                            <Select
+                              showSearch
+                              allowClear
+                              optionFilterProp='label'
+                              options={[...vouchers?.map(item => ({
+                                value: item.discount_code,
+                                label: `${item.is_special ? 'Mã đặc biệt - ' : ''} ${item.discount_code} - Giảm ${item.type === 'percent' ? `${Number(item.value).toFixed(0)}%` : `₫${Number(item.value).toLocaleString()}`} ${item.fixed > 0 ? `- Giảm tối đa ₫${Number(item.fixed).toLocaleString()}` : ''}`,
+                              }))]}
+                              onChange={async (value) => {
+                                const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + 50000;
+                                setTotalPrice(basePrice);
+                                if (value) {
+                                  try {
+                                    const { data } = await axios.post(`/api/vouchers/apply-voucher`, {
+                                      discount_code: value,
+                                      order_price: basePrice,
+                                      user_id: userInfo.id,
+                                      is_order: false
+                                    })
+                                    setTotalPrice(prev => prev - data.discount)
+                                  } catch (error) {
+                                    console.log(error)
+                                  }
+                                }
+                              }}
+                              style={{
+                                width: '50%',
+                              }}
+                            />
+                          </>
+                        ) : ''}
+                      </div>
+                      <div className='d-flex flex-column'>
+                        <div className='d-flex align-items-center justify-content-between'>
+                          <h3 style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 13,
+                            display: 'flex',
+                            alignItems: 'center',
+                            margin: 0
+                          }}>Tổng tiền hàng:</h3>
+                          <div style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 14,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            height: 40,
+                            minWidth: 100,
+                            padding: '0 25px 0 10px'
+                          }}>₫{Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)).toLocaleString()}</div>
+                        </div>
+                        <div className='d-flex align-items-center justify-content-between'>
+                          <h3 style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 13,
+                            display: 'flex',
+                            alignItems: 'center',
+                            margin: 0
+                          }}>Tổng tiền phí vận chuyển:</h3>
+                          <div style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 14,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            height: 40,
+                            minWidth: 100,
+                            padding: '0 25px 0 10px'
+                          }}>₫50,000</div>
+                        </div>
+                        <div className='d-flex align-items-center justify-content-between gap-5'>
+                          <h3 style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 13,
+                            display: 'flex',
+                            alignItems: 'center',
+                            margin: 0
+                          }}>Tổng thanh toán:</h3>
+                          <div style={{
+                            color: 'black',
+                            fontSize: 28,
+                            fontWeight: 500,
+                            height: 50,
+                            minWidth: 100,
+                            padding: '0 25px 0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end'
+                          }}>₫{totalPrice.toLocaleString()}</div>
+                        </div>
+                      </div>
                       <div
                         style={{
                           gridColumnEnd: 4,
