@@ -112,8 +112,6 @@ const ProductDetail = () => {
       if (data.data.length > 0) {
         setReviews(data.data[0].reviews);
       } else setReviews(data.data)
-      console.log(data.data[0].reviews)
-
     } catch (error) {
       console.error(error);
     }

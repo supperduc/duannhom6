@@ -189,7 +189,6 @@ function ListVoucher() {
         setConfimrLoading(true);
 
         const { date, user_ids, ...formData } = values
-        console.log({ ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD'), user_ids: values.user_ids.join(',') })
 
         try {
             let { statusText } = isEdit
@@ -197,7 +196,6 @@ function ListVoucher() {
                     { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD'), user_ids: values.user_ids.join(',') })
                 : await axios.post('/api/vouchers/add',
                     { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD'), user_ids: values.user_ids.join(',') });
-            console.log(statusText)
             if (statusText === 'OK') {
                 fetchVoucher(search);
                 setIsEdit(undefined)

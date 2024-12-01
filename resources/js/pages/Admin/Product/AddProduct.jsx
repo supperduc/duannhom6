@@ -190,7 +190,6 @@ function AddProduct() {
                 }
 
                 for (const variant of variantArray) {
-                    console.log(variant)
                     const variantFormData = new FormData();
                     variantFormData.append('product_id', productId);
                     variantFormData.append('sale_price', variant.sale_price);
