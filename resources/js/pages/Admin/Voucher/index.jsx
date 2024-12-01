@@ -1,9 +1,7 @@
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
 import { DollarOutlined, PercentageOutlined } from '@ant-design/icons';
-import { Checkbox } from 'antd';
-import { Switch } from 'antd';
-import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
+import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, Switch, Table } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
@@ -18,7 +16,7 @@ function ListVoucher() {
     const [open, setOpen] = useState(false);
     const [users, setUsers] = useState([]);
     const [vouchers, setVouchers] = useState([]);
-    const [selectedType, setSelectedType] = useState('')
+    const [selectedType, setSelectedType] = useState('');
     const [search, setSearch] = useState({
         discount_code: '',
         user_ids: '',
@@ -35,15 +33,24 @@ function ListVoucher() {
         }
     }
 
+    const buildQueryString = (params) => {
+        const query = Object.keys(params)
+            .filter(key => params[key]) // Chỉ lấy các tham số có giá trị
+            .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
+            .join('&');
+        return query ? `?${query}` : '';
+    };
+
     const fetchVoucher = async (search) => {
         try {
-            let { data } = await axios.get(`/api/vouchers?discount_code=${search.discount_code}&status=${search.status}&user_ids=${search.user_ids}`);
+            const queryString = buildQueryString(search);
+            let { data } = await axios.get(`/api/vouchers${queryString}`);
             setVouchers(data);
-            setLoading(false)
+            setLoading(false);
         } catch (error) {
             console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         fetchUsers();
@@ -73,8 +80,8 @@ function ListVoucher() {
             key: 'type',
             align: 'center',
             render: (type) => {
-                if (!type) return ''; // Nếu không có dữ liệu
-                return type.charAt(0).toUpperCase() + type.slice(1); // Viết hoa chữ cái đầu tiên
+                if (!type) return '';
+                return type.charAt(0).toUpperCase() + type.slice(1);
             },
         },
         {
@@ -86,7 +93,7 @@ function ListVoucher() {
                 if (record.type === 'percent') {
                     return `${value} %`; // Thêm % nếu type là percent
                 } else if (record.type === 'fixed') {
-                    return `${Number(value).toLocaleString()} đ`; // Thêm đ nếu type là fixed
+                    return `₫ ${Number(value).toLocaleString()}`; // Thêm đ nếu type là fixed
                 }
                 return value; // Trả về giá trị gốc nếu không thuộc hai loại trên
             },
@@ -96,14 +103,14 @@ function ListVoucher() {
             dataIndex: 'fixed',
             key: 'fixed',
             align: 'center',
-            render: (value) => `${Number(value).toLocaleString()} đ`
+            render: (value) => `₫ ${Number(value).toLocaleString()}`
         },
         {
             title: 'Condition',
             dataIndex: 'condition',
             key: 'condition',
             align: 'center',
-            render: (text) => <p className="text-truncate-2line" style={{ margin: 0 }}>{text}</p>,
+            render: (value) => `₫ ${Number(value).toLocaleString()}`
         },
         {
             title: 'Start Date',
@@ -128,12 +135,11 @@ function ListVoucher() {
             dataIndex: 'user_ids',
             key: 'user_ids',
             align: 'center',
-            // render: (ids) => {
-            //     if (!ids) return ''; // Nếu không có dữ liệu
-            //     const userIds = ids.split(',').map(id => Number(id)); // Tách và chuyển đổi thành số
-            //     const userNames = users.filter(user => userIds.includes(user.id)).map(user => user.name); // Tìm tên người dùng
-            //     return userNames.join(', '); // Ghép tên lại thành chuỗi
-            // }
+            render: (ids) => {
+                if (!ids) return ''; // Nếu không có dữ liệu
+                const userNames = users.filter(user => ids.includes(user.id)).map(user => user.name); // Tìm tên người dùng
+                return userNames.join(', '); // Ghép tên lại thành chuỗi
+            }
         },
         {
             title: 'Status',
@@ -155,7 +161,6 @@ function ListVoucher() {
                         form.setFieldsValue({
                             ...record,
                             date: [dayjs(record.start_date), dayjs(record.end_date)],
-                            user_ids: record.user_ids.split(','),
                         })
                         setIsEdit(record.id);
                         setOpen(true);
@@ -188,14 +193,18 @@ function ListVoucher() {
     const onFinish = async (values) => {
         setConfimrLoading(true);
 
-        const { date, user_ids, ...formData } = values
+        const { date, ...formData } = values
+
+        if (selectedType === 'fixed') {
+            formData.fixed = formData.value
+        }
 
         try {
             let { statusText } = isEdit
                 ? await axios.post(`/api/vouchers/update/${isEdit}`,
-                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD'), user_ids: values.user_ids.join(',') })
+                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') })
                 : await axios.post('/api/vouchers/add',
-                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD'), user_ids: values.user_ids.join(',') });
+                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') });
             if (statusText === 'OK') {
                 fetchVoucher(search);
                 setIsEdit(undefined)
@@ -317,7 +326,7 @@ function ListVoucher() {
                             </Col>
                         </Row>
                         <Row gutter={[24, 24]}>
-                            <Col md={12}>
+                            <Col md={selectedType !== 'percent' ? 12 : 8}>
                                 <Form.Item
                                     name='status'
                                     label='Status'
@@ -336,27 +345,32 @@ function ListVoucher() {
                                 </Form.Item>
 
                             </Col>
-                            <Col md={12}>
+                            {selectedType !== 'percent' ? '' : (
+                                <Col md={8}>
+                                    <Form.Item
+                                        name='fixed'
+                                        label='Fixed Value'
+                                        rules={[
+                                            { required: true, message: 'Please input fixed value' }
+                                        ]}
+                                    >
+                                        <Input size='large' className='w-100' />
+                                    </Form.Item>
+                                </Col>
+                            )}
+                            <Col md={selectedType !== 'percent' ? 12 : 8}>
                                 <Form.Item
-                                    name='fixed'
-                                    label='Fixed Value'
+                                    name='condition'
+                                    label='Condition'
                                     rules={[
-                                        { required: true, message: 'Please input fixed value' }
+                                        { required: true, message: 'Please input condition' }
                                     ]}
                                 >
-                                    <Input size='large' className='w-100' />
+                                    <Input size='large' />
                                 </Form.Item>
                             </Col>
                         </Row>
-                        <Form.Item
-                            name='condition'
-                            label='Condition'
-                            rules={[
-                                { required: true, message: 'Please input condition' }
-                            ]}
-                        >
-                            <Input.TextArea rows={2} style={{ resize: 'none' }} />
-                        </Form.Item>
+
                         <div className="d-flex align-items-center justify-content-between">
                             <Form.Item
                                 name='is_special'
@@ -370,7 +384,7 @@ function ListVoucher() {
                             <Button
                                 type="primary"
                                 htmlType="submit"
-                                // loading={confirmLoading}
+                                loading={confirmLoading}
                                 style={{ marginLeft: '10px' }}
                             >
                                 Submit

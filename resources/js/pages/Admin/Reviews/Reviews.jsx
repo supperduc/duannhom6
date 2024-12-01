@@ -1,42 +1,67 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
-import { Button, Col, Form, Input, Modal, notification, Popconfirm, Row, Select, Table } from "antd";
+import { notification, Popconfirm, Select, Skeleton, Table } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
 function Reviews() {
     const theme = useSelector(state => state.toggleMode.theme)
-    const [form] = Form.useForm();
     const [reviews, setReviews] = useState([]);
-    const [isEdit, setIsEdit] = useState(undefined);
-    const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState({
         star: '',
         product_id: ''
     });
-    const [confirmLoading, setConfimrLoading] = useState(false);
     const [productOption, setProductOption] = useState();
 
     const fetchReview = async () => {
         try {
-            let { data } = await axios.get(`/api/reviews?star=${search.star}&product_id=${search.product_id}`);
-            setReviews(data.data);
-            setLoading(false);
-            if (search.product_id === '') {
-                setProductOption([...new Set(data.data.map(review => ({
-                    value: review.id,
-                    label: review.name
-                })))])
+            // Create an array to hold the query parameters
+            const queryParams = [];
+
+            // Check if star exists and is not empty
+            if (search.star) {
+                queryParams.push(`star=${search.star}`);
             }
+
+            // Check if product_id exists and is not empty
+            if (search.product_id) {
+                queryParams.push(`product_id=${search.product_id}`);
+            }
+
+            // Join the parameters with '&' and construct the full URL
+            const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+            let { data } = await axios.get(`/api/reviews${queryString}`);
+
+            setReviews(data.data);
+            setLoading(false)
         } catch (error) {
             console.log(error);
         }
     };
 
+    const fetchProduct = async () => {
+        try {
+            const { data } = await axios.get('/api/products');
+            setProductOption(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
     useEffect(() => {
-        fetchReview();
+        fetchProduct();
+    }, [])
+
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            fetchReview();
+        }, 300);
+
+        return () => {
+            clearTimeout(handler);
+        };
     }, [search]);
 
     const columns = [
@@ -164,7 +189,7 @@ function Reviews() {
         );
     };
 
-    return (
+    return loading ? <Skeleton active /> : (
         <>
             <style>
                 {`
@@ -173,109 +198,35 @@ function Reviews() {
                     }
                 `}
             </style>
-            <ConfigFormAdmin>
-                <Modal
-                    title={`${isEdit ? 'Edit' : 'Add'} Category`}
-                    open={open}
-                    footer={[
-                        <div className="d-flex justify-content-end gap-5" key={1}>
-                            <Button
-                                style={{ background: 'white', border: 'none', color: 'black' }}
-                                onClick={() => {
-                                    setIsEdit(undefined)
-                                    setOpen(false);
-                                    form.resetFields();
-                                }}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                loading={confirmLoading}
-                                style={{ background: '#4e7661', border: 'none', color: 'white' }}
-                                onClick={() => {
-                                    form.submit()
-                                }}
-                            >
-                                OK
-                            </Button>
-                        </div>
-                    ]}
-                    onCancel={() => {
-                        setIsEdit(undefined)
-                        setOpen(false)
-                        form.resetFields();
-                    }}
-                >
-                    <Form
-                        name='form'
-                        form={form}
-                        layout='vertical'
-                        onFinish={async (values) => {
-                            setConfimrLoading(true)
-                            try {
-                                let { statusText } = isEdit ? await axios.post(`/api/category/${isEdit}`, values) : await axios.post(`/api/category`, values);
-                                if (statusText === 'OK') {
-                                    fetchReview();
-                                    setIsEdit(undefined)
-                                    setOpen(false);
-                                    setConfimrLoading(false);
-                                    form.resetFields();
-                                }
-                            } catch (error) {
-                                console.log(error)
-                            }
-                        }}
-                    >
-                        <Row gutter={[24, 24]}>
-                            <Col xs={24} md={12}>
-                                <Form.Item
-                                    name='name'
-                                    label="Name"
-                                    rules={[{ required: true }]}
-                                >
-                                    <Input size='large' />
-                                </Form.Item>
-                            </Col>
-                            <Col xs={24} md={12}>
-                                <Form.Item
-                                    name='slug'
-                                    label="Slug"
-                                    rules={[{ required: true }]}
-                                >
-                                    <Input size='large' />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                    </Form>
-                </Modal>
-            </ConfigFormAdmin>
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
                     <h2 className="fs-4 mb-0">List Reviews</h2>
-                </div>
-                <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
-                    <Button size="large" style={{ background: '#4e7661', border: 'none', color: 'white' }} onClick={() => setOpen(true)}>
-                        Create new
-                    </Button>
                 </div>
             </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
                 <div className="d-flex justify-content-end">
                     <ConfigFormAdmin>
-                        <div className='w-30 d-flex justify-content-end gap-5'>
+                        <div className='w-70 d-flex justify-content-end gap-5'>
                             <Select
+                                allowClear
+                                showSearch
+                                optionFilterProp="label"
                                 onChange={(value) => {
                                     setSearch({ ...search, product_id: value }) // Cập nhật product_id khi chọn sản phẩm
                                 }}
-                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'All' },
-                                    // [...productOption]
-                                ]} />
+                                style={{ width: '50%' }} size='large' options={[
+                                    ...productOption?.map(item => ({
+                                        value: item.id,
+                                        label: item.name
+                                    }))
+                                ]}
+                                placeholder="Tìm kiếm sản phẩm"
+                            />
                             <Select
                                 onChange={(value) => {
                                     setSearch({ ...search, star: value })
                                 }}
-                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                style={{ width: '20%' }} defaultValue={''} size='large' options={[
                                     { value: '', label: 'All Stars' },
                                     { value: '1', label: '1 Star' },
                                     { value: '2', label: '2 Star' },
