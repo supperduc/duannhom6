@@ -163,6 +163,7 @@ function ListVoucher() {
                             ...record,
                             date: [dayjs(record.start_date), dayjs(record.end_date)],
                         })
+                        setSelectedType(record.type)
                         setIsEdit(record.id);
                         setOpen(true);
                     }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
