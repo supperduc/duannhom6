@@ -70,7 +70,8 @@ Route::prefix('/account')->group(function () {
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
 
-Route::group(['prefix' => 'users', 'middleware' => ['auth', 'role:admin']], function () {
+// Route::group(['prefix' => 'users', 'middleware' => ['auth', 'role:admin']], function () {
+Route::prefix('users')->group(function () {
     Route::get('/', [UserController::class, 'index']);
     Route::get('/{id}', [UserController::class, 'show']);
     Route::post('/add', [UserController::class, 'store']);
@@ -125,13 +126,18 @@ Route::prefix('brands')->group(function () {
 });
 
 Route::prefix('orders')->group(function () {
+    Route::get('/statistics', [OrderController::class, 'getStatistics']);
     Route::get('/', [OrderController::class, 'index']); // Danh sách đơn hàng
+    Route::get('/getProductStatistics', [OrderController::class, 'getProductStatistics']);
     Route::get('/{id}', [OrderController::class, 'show']); // Chi tiết đơn hàng
     Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
     Route::post('/{id}/updatehuytrahang', [OrderController::class, 'updateStatushuytrahang']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders', [OrderController::class, 'store']);
     Route::post('/{id}/address', [OrderController::class, 'updateAddress']);
     Route::post('/statistics', [OrderController::class, 'getStatistics']);
+    Route::post('/RevenueByDate', [OrderController::class, 'getRevenueByDate']);
+    // Route::get('/getProductStatistics', [OrderController::class, 'getProductStatistics']);
+
 });
 
 Route::prefix('variants')->group(callback: function () {

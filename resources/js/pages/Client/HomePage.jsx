@@ -323,7 +323,7 @@ const HomePage = () => {
         </div>
       </section> */}
       {loading ? <Skeleton active /> : (
-        <section>
+        <section style={{marginBottom: '200px'}}>
           <div className='container container-xxl pt-14 pt-lg-18'>
             <div className='row align-items-center mb-9 mt-3'>
               <div className='col-sm-8'>
@@ -431,7 +431,7 @@ const HomePage = () => {
           </div>
         </section>
       )}
-      {loading ? <Skeleton active /> : (
+      {/* {loading ? <Skeleton active /> : (
         <section id='under_25'>
           <div className='container container-xxl pt-14 pt-lg-17 pb-16 pb-lg-20 mt-3'>
             <div className='row align-items-center mb-9 mt-3'>
@@ -616,8 +616,8 @@ const HomePage = () => {
             ) : ''}
           </div>
         </section>
-      )}
-      <section>
+      )} */}
+      {/* <section>
         <div className='container container-xxl'>
           <div className='row gx-30px gy-30px'>
             <div className='col-12 col-lg-8 col-md-7' >
@@ -847,8 +847,8 @@ const HomePage = () => {
             </div>
           </div>
         </div>
-      </section>
-      <section id='with_client_logo_2'>
+      </section> */}
+      {/* <section id='with_client_logo_2'>
         <div className='container-xxl'>
           <div className='bg-body-tertiary'>
             <div className='container pt-14 pb-16 py-lg-17'>
@@ -1100,7 +1100,7 @@ const HomePage = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
     </>
   )
 }
