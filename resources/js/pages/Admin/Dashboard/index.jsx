@@ -115,8 +115,8 @@ function index() {
                 </div>
                 <div className="media-body">
                   <h6 className="mb-4 card-title">Sản phẩm</h6>
-                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">9.856</span>
-                  <span className="fs-14px">Trong 19 danh mục</span>
+                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.products}</span>
+                  <span className="fs-14px">Trong {revenue?.categories} danh mục</span>
                 </div>
               </div>
             </div>
