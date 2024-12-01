@@ -125,7 +125,7 @@ const Header = React.memo(() => {
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>All Products</a>
                                     </li>
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>Category</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Category</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {cate?.map(item => (
                                                 <li key={item.id}>
@@ -139,7 +139,7 @@ const Header = React.memo(() => {
                                         </ul>
                                     </li>
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>Brand</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Brand</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {brand?.map(item => (
                                                 <li key={item.id}>
