@@ -1,6 +1,7 @@
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
 import { DollarOutlined, PercentageOutlined } from '@ant-design/icons';
+import { InputNumber } from 'antd';
 import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, Switch, Table } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -292,11 +293,19 @@ function ListVoucher() {
                                         { required: true, message: 'Please input value' }
                                     ]}
                                 >
-                                    <Input
+                                    <InputNumber
                                         size='large'
                                         className='w-100'
+                                        min={selectedType === 'percent' ? 1 : 10000}
+                                        max={selectedType === 'percent' ? 100 : null}
                                         disabled={!selectedType}
                                         suffix={selectedType === 'percent' ? <PercentageOutlined /> : <DollarOutlined />}
+                                        onKeyDown={(event) => {
+                                            // Chặn không cho nhập ký tự không phải số, nhưng cho phép phím Backspace, Ctrl, Shift, Alt, và các phím điều khiển khác
+                                            if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                                event.preventDefault();
+                                            }
+                                        }}
                                     />
                                 </Form.Item>
                             </Col>
@@ -321,7 +330,14 @@ function ListVoucher() {
                                         { required: true, message: 'Please input limit' }
                                     ]}
                                 >
-                                    <Input size='large' min={1} className='w-100' />
+                                    <Input size='large' min={1} className='w-100'
+                                        onKeyDown={(event) => {
+                                            // Chặn không cho nhập ký tự không phải số, nhưng cho phép phím Backspace, Ctrl, Shift, Alt, và các phím điều khiển khác
+                                            if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                                event.preventDefault();
+                                            }
+                                        }}
+                                    />
                                 </Form.Item>
                             </Col>
                         </Row>
@@ -354,7 +370,14 @@ function ListVoucher() {
                                             { required: true, message: 'Please input fixed value' }
                                         ]}
                                     >
-                                        <Input size='large' className='w-100' />
+                                        <Input size='large' className='w-100'
+                                            onKeyDown={(event) => {
+                                                // Chặn không cho nhập ký tự không phải số, nhưng cho phép phím Backspace, Ctrl, Shift, Alt, và các phím điều khiển khác
+                                                if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                                    event.preventDefault();
+                                                }
+                                            }}
+                                        />
                                     </Form.Item>
                                 </Col>
                             )}
@@ -366,7 +389,14 @@ function ListVoucher() {
                                         { required: true, message: 'Please input condition' }
                                     ]}
                                 >
-                                    <Input size='large' />
+                                    <Input size='large'
+                                        onKeyDown={(event) => {
+                                            // Chặn không cho nhập ký tự không phải số, nhưng cho phép phím Backspace, Ctrl, Shift, Alt, và các phím điều khiển khác
+                                            if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                                event.preventDefault();
+                                            }
+                                        }}
+                                    />
                                 </Form.Item>
                             </Col>
                         </Row>
