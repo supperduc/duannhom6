@@ -141,37 +141,37 @@ class VoucherController extends Controller
         }
 
 
-    //     // Lọc theo `user_ids` với dữ liệu dạng JSON hoặc chuỗi JSON
-    // if ($request->has('user_ids')) {
-    //     $userIds = $request->input('user_ids');
+        //     // Lọc theo `user_ids` với dữ liệu dạng JSON hoặc chuỗi JSON
+        // if ($request->has('user_ids')) {
+        //     $userIds = $request->input('user_ids');
 
-    //     if (is_array($userIds)) {
-    //         // Nếu đầu vào là mảng
-    //         $query->where(function ($query) use ($userIds) {
-    //             foreach ($userIds as $userId) {
-    //                 $query->orWhereJsonContains('user_ids', (int)$userId);
-    //             }
-    //         });
-    //     } elseif (is_string($userIds)) {
-    //         // Nếu đầu vào là chuỗi, chuyển thành mảng sau khi kiểm tra
-    //         $userIds = json_decode($userIds, true);
-    //         if (json_last_error() === JSON_ERROR_NONE && is_array($userIds)) {
-    //             $query->where(function ($query) use ($userIds) {
-    //                 foreach ($userIds as $userId) {
-    //                     $query->orWhereJsonContains('user_ids', (int)$userId);
-    //                 }
-    //             });
-    //         } else {
-    //             // Nếu chuỗi không phải JSON hợp lệ, sử dụng explode
-    //             $userIds = explode(',', $userIds);
-    //             $query->where(function ($query) use ($userIds) {
-    //                 foreach ($userIds as $userId) {
-    //                     $query->orWhereJsonContains('user_ids', (int)trim($userId));
-    //                 }
-    //             });
-    //         }
-    //     }
-    // }
+        //     if (is_array($userIds)) {
+        //         // Nếu đầu vào là mảng
+        //         $query->where(function ($query) use ($userIds) {
+        //             foreach ($userIds as $userId) {
+        //                 $query->orWhereJsonContains('user_ids', (int)$userId);
+        //             }
+        //         });
+        //     } elseif (is_string($userIds)) {
+        //         // Nếu đầu vào là chuỗi, chuyển thành mảng sau khi kiểm tra
+        //         $userIds = json_decode($userIds, true);
+        //         if (json_last_error() === JSON_ERROR_NONE && is_array($userIds)) {
+        //             $query->where(function ($query) use ($userIds) {
+        //                 foreach ($userIds as $userId) {
+        //                     $query->orWhereJsonContains('user_ids', (int)$userId);
+        //                 }
+        //             });
+        //         } else {
+        //             // Nếu chuỗi không phải JSON hợp lệ, sử dụng explode
+        //             $userIds = explode(',', $userIds);
+        //             $query->where(function ($query) use ($userIds) {
+        //                 foreach ($userIds as $userId) {
+        //                     $query->orWhereJsonContains('user_ids', (int)trim($userId));
+        //                 }
+        //             });
+        //         }
+        //     }
+        // }
 
         // Xử lý điều kiện lọc is_special
         if ($request->has('is_special')) {
