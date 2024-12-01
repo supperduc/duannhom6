@@ -127,6 +127,7 @@ Route::prefix('brands')->group(function () {
 
 Route::prefix('orders')->group(function () {
     Route::get('/statistics', [OrderController::class, 'getStatistics']);
+    Route::get('/statisticss', [OrderController::class, 'ProductStatisticss']);
     Route::get('/', [OrderController::class, 'index']); // Danh sách đơn hàng
     Route::get('/getProductStatistics', [OrderController::class, 'getProductStatistics']);
     Route::get('/{id}', [OrderController::class, 'show']); // Chi tiết đơn hàng
