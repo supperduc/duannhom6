@@ -24,7 +24,7 @@ class Reviews extends Model
     // Taọ quan hệ với các bảng để lấy dữ liệu
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function post()
@@ -34,6 +34,6 @@ class Reviews extends Model
 
     public function orderItem()
     {
-        return $this->belongsTo(OrderItem::class);
+        return $this->belongsTo(OrderItem::class, 'order_item_id', 'id');
     }
 }

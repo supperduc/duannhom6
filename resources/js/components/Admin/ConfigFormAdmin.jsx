@@ -55,6 +55,12 @@ function ConfigFormAdmin({ children }) {
           Upload: {
             colorText: theme == 'dark' ? 'white' : 'black',
             actionsColor: theme == 'dark' ? 'white' : 'black'
+          },
+          ColorPicker: {
+            colorText: theme == 'dark' ? '#f5f5f5' : 'black',
+            colorBgElevated: theme == 'dark' ? "#343a40" : '#f5f5f5',
+            colorTextPlaceholder: theme == 'dark' ? 'white' : 'black',
+            colorBorder: theme == 'dark' ? "#343a40" : '#f5f5f5'
           }
         },
       }}

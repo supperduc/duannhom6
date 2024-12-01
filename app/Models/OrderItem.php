@@ -27,4 +27,10 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    // Quan hệ với bảng reviews
+    public function reviews()
+    {
+        return $this->hasMany(Reviews::class, 'order_item_id', 'id');
+    }
 }

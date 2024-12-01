@@ -23,7 +23,7 @@ class UpdateVoucherStatus
     {
         //
         $voucher = $event->voucher;
-        if ($voucher->end_date < now() || $voucher->limit <= 0) {
+        if ($voucher->end_date < now() || $voucher->limit < 0) {
             $voucher->status = 'deactive';
             $voucher->save();
         }
