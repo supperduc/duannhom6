@@ -332,7 +332,13 @@ class VoucherController extends Controller
             return min($percentDiscount, $voucher->fixed);
         }
         // Giảm giá cố định
-        return $voucher->fixed;
+        elseif ($voucher->type == 'fixed') {
+            // Giảm giá cố định
+            $percentDiscount = $voucher->value;
+            // Sử dụng giá trị fixed làm giới hạn giảm giá tối đa
+            return min($percentDiscount, $voucher->fixed);
+        }
+            return 0;
     }
 
     //áp mã voucher
