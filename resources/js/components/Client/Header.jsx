@@ -128,7 +128,7 @@ const Header = React.memo(() => {
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>Category</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {cate?.map(item => (
-                                                <li>
+                                                <li key={item.id}>
                                                     <a className="dropdown-item pe-6 border-hover cursor-pointer" onClick={() => nav(`/allproduct?category=${item.id}`)}>
                                                         <span className="border-hover-target">
                                                             {item.name}
@@ -142,7 +142,7 @@ const Header = React.memo(() => {
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>Brand</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {brand?.map(item => (
-                                                <li>
+                                                <li key={item.id}>
                                                     <a className="dropdown-item pe-6 border-hover cursor-pointer" onClick={() => nav(`/allproduct?brand=${item.id}`)}>
                                                         <span className="border-hover-target">
                                                             {item.name}
