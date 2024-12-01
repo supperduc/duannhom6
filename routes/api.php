@@ -38,6 +38,7 @@ Route::prefix('products')->group(function () {
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
     Route::post('/bulk', [ProductController::class, 'getProductsByIds']);
     Route::get('/trashed', [ProductController::class, 'getTrashedProducts']);
+    Route::post('/view/{id}', [ProductController::class, 'incrementViewCount']);
     // Route::get('/all', [ProductController::class, 'getAllProducts']);
 });
 
@@ -80,11 +81,17 @@ Route::prefix('users')->group(function () {
     Route::patch('/restore/{id}', [UserController::class, 'restore']);
 });
 
-Route::prefix('bonuts_points')->group(function () {
-    //TODO: API điểm thưởng
-    Route::apiResource('/', BonutsPointsController::class);
-    // Route khôi phục bản ghi khi xóa mềm
-    Route::patch('/restore/{id}', [BonutsPointsController::class, 'restore']);
+
+Route::prefix('bonuts_points')->middleware('auth:sanctum')->group(function () {
+    // Lấy tất cả điểm thưởng và các chức năng CRUD liên quan
+    Route::get('/', [BonutsPointsController::class, 'index']);
+    Route::get('/{id}', [BonutsPointsController::class, 'show']);
+    Route::put('/{id}', [BonutsPointsController::class, 'update']);
+    Route::delete('/{id}', [BonutsPointsController::class, 'destroy']); // Route khôi phục bản ghi khi xóa mềm
+    Route::patch('/restore/{id}', [BonutsPointsController::class, 'restore']); // Điểm danh
+    Route::post('/check_in', [BonutsPointsController::class, 'checkIn']); // Tiêu điểm
+    Route::post('/spend_points', [BonutsPointsController::class, 'spendPoints']); // Gửi đánh giá
+    Route::post('/submit_review', [BonutsPointsController::class, 'submitReview']);
 });
 
 Route::prefix('favourite_products')->group(function () {

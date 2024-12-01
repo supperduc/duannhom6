@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BonutsPoints;
+use App\Models\CheckIn;
+use App\Models\Reviews;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -114,4 +118,69 @@ class BonutsPointsController extends Controller
     //         'message' => 'Không tìm thấy bản ghi tương ứng'
     //     ],  Response::HTTP_NOT_FOUND);
     // }
+    public function checkIn(Request $request)
+{
+    $user = Auth::user();
+    $today = Carbon::today();
+
+        // Lấy bản ghi bonusPoints của người dùng hoặc tạo mới nếu chưa tồn tại
+        // Kiểm tra xem người dùng đã có bản ghi bonusPoints chưa
+        $bonus = $user->bonusPoints;
+        if (!$bonus) { // Nếu chưa có, tạo mới bản ghi bonusPoints
+            $bonus = new BonutsPoints(['user_id' => $user->id, 'total_points' => 0]);
+            $bonus->save();
+        }
+
+    // Kiểm tra xem người dùng đã điểm danh hôm nay chưa
+    if ($bonus->last_check_in_date) {
+        $lastCheckInDate = Carbon::parse($bonus->last_check_in_date);
+
+        if ($lastCheckInDate->eq($today)) {
+            return response()->json(['message' => 'Ban da diem danh hom nay roi'], 400);
+        }
+
+        // Kiểm tra điểm danh liên tiếp
+        if ($lastCheckInDate->eq(Carbon::yesterday())) {
+            $bonus->increment('consecutive_check_ins');
+        } else {
+            $bonus->consecutive_check_ins = 1;
+        }
+    } else {
+        $bonus->consecutive_check_ins = 1;
+    }
+
+    // Cập nhật ngày điểm danh cuối cùng
+    $bonus->last_check_in_date = $today;
+
+    // Cộng điểm
+    $bonus->increment('total_points', 10); // Nhận 10 xu khi điểm danh
+    $bonus->increment('star_point', 10); // Tăng điểm đánh giá
+    $bonus->save();
+
+    return response()->json(['message' => 'Diem danh thanh cong'], 200);
+}
+
+    public function spendPoints(Request $request)
+    {
+        $user = Auth::user();
+        $points = $request->input('points');
+        $bonus = $user->bonusPoints;
+        if ($bonus->total_points < $points) {
+            return response()->json(['message' => 'Khong du diem de thuc hien giao dich'], 400);
+        }
+        $bonus->decrement('total_points', $points);
+        $bonus->save();
+        return response()->json(['message' => 'Thanh toan thanh cong'], 200);
+    }
+    public function submitReview(Request $request)
+    {
+        $user = Auth::user();
+        $reviewText = $request->input('review');
+        Reviews::create(['user_id' => $user->id, 'content' => $reviewText]);
+        $bonus = $user->bonusPoints ?: new BonutsPoints(['user_id' => $user->id]);
+        $bonus->increment('total_points', 20); // Nhận 20 xu khi viết đánh giá
+        $bonus->increment('star_point', 20); // Tăng điểm đánh giá
+        $bonus->save();
+        return response()->json(['message' => 'Danh gia thanh cong'], 200);
+    }
 }
