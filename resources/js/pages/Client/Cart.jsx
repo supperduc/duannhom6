@@ -168,7 +168,13 @@ function Cart() {
                               value={item.color}
                               options={uniqueColors.map(color => ({
                                 value: color,
-                                label: `#${color}`
+                                label: <span style={{
+                                  border: '1px solid black',
+                                  width: '50px',
+                                  display: 'inline-block',
+                                  height: '15px',
+                                  background: `#${color}`
+                                }}></span>
                               }))}
                             />
                           </td>

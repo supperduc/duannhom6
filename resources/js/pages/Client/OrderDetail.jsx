@@ -176,7 +176,13 @@ function OrderDetail() {
                                                             </a>
                                                         </div>
                                                     </td>
-                                                    <td>{item?.color.charAt(0).toUpperCase() + item?.color.slice(1)}</td>
+                                                    <td><span style={{
+                                                        border: '1px solid black',
+                                                        width: '50px',
+                                                        display: 'inline-block',
+                                                        height: '15px',
+                                                        background: `#${item.color}`
+                                                    }}></span></td>
                                                     <td>{item.size}</td>
                                                     <td>{Number(item.price).toLocaleString()} đ</td>
                                                     <td>{item.quantity}</td>
