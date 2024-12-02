@@ -236,6 +236,7 @@ class OrderController extends Controller
         $validTransitions = [
             'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
             'danhgia' => ['dangtrahang'], // Chuyển từ `danh_gia` sang `tra_hang`
+            'danhan' => ['dangtrahang'], // Chuyển từ `danh_gia` sang `tra_hang`
         ];
 
         // Kiểm tra trạng thái mới hợp lệ
@@ -246,7 +247,7 @@ class OrderController extends Controller
         }
 
         // Kiểm tra lý do nếu trạng thái yêu cầu lý do
-        if (in_array($newStatus, ['dahuy', 'dangtrahang']) && !$note) {
+        if (in_array($newStatus, ['dahuy', 'dangtrahang','danhan']) && !$note) {
             return response()->json(['error' => 'Reason (note) is required for this status'], 400);
         }
 
