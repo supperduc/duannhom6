@@ -278,8 +278,14 @@ const Header = React.memo(() => {
                                                         <div className='text-truncate-2line'>
                                                             <p className="fw-500 fs-12px text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60, margin: 0 }}>{product?.name}</p>
                                                         </div>
-                                                        <div className='fs-12px'>
-                                                            Size: {item?.size} {item.color != null ? (`Color: #${item.color}`) : ''}
+                                                        <div className='fs-12px d-flex gap-3 align-items-center'>
+                                                            Size: {item?.size}, Color: <span style={{
+                                                                border: '1px solid black',
+                                                                width: '50px',
+                                                                display: 'inline-block',
+                                                                height: '15px',
+                                                                background: `#${item?.color}`
+                                                            }}></span>
                                                         </div>
                                                     </div>
                                                 </div>
