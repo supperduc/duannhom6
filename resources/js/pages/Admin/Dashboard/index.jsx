@@ -1,6 +1,6 @@
 import axios from 'axios';
 import React, { useEffect, useState } from 'react'
-import { Line, Column } from '@ant-design/charts';
+import { Pie, Column } from '@ant-design/charts';
 import { Skeleton } from 'antd';
 import { DatePicker } from 'antd';
 import dayjs from 'dayjs';
@@ -9,7 +9,38 @@ function index() {
   const [revenue, setRevenue] = useState();
   const [year, setYear] = useState(new Date().getFullYear());
   const [yearChart, setYearChart] = useState();
+  const [saleInfo, setSaleInfo] = useState();
   const [loading, setLoading] = useState(true);
+
+  const fetchStatic = async () => {
+    try {
+      const { data } = await axios.get('/api/orders/statisticss');
+
+      // Lọc category_statistics
+      const filteredCategoryStatistics = data.category_statistics
+        .filter(item => item.total_quantity > 0)
+        .map(item => ({
+          name: item.name,
+          'Sản phẩm đã bán': item.total_quantity, // Đổi tên ở đây
+        }));
+
+      // Lọc brand_statistics
+      const filteredBrandStatistics = data.brand_statistics
+        .filter(item => item.total_quantity > 0)
+        .map(item => ({
+          name: item.name,
+          'Sản phẩm đã bán': item.total_quantity, // Đổi tên ở đây
+        }));
+
+      // Cập nhật state với dữ liệu đã lọc
+      setSaleInfo({
+        category_statistics: filteredCategoryStatistics,
+        brand_statistics: filteredBrandStatistics
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   const fetchRevenue = async () => {
     try {
@@ -35,6 +66,7 @@ function index() {
   }
 
   useEffect(() => {
+    fetchStatic();
     fetchRevenue();
   }, [])
 
@@ -56,6 +88,25 @@ function index() {
     month: formatMonth(item.month),
     total_revenue: item.total_revenue || 0,
   }));
+
+  const config = (data) => {
+    return ({
+      data,
+      angleField: 'Sản phẩm đã bán',
+      colorField: 'name',
+      label: {
+        text: 'name',
+        position: 'outside',
+      },
+      legend: {
+        color: {
+          title: false,
+          position: 'top',
+          rowPadding: 5,
+        },
+      },
+    })
+  }
 
   return loading ? <Skeleton active /> : (
     <>
@@ -139,6 +190,22 @@ function index() {
                   <span className="fs-14px">Theo dữ liệu trong 1 tháng</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className='row'>
+        <div className="col-6 mb-7">
+          <div className="card rounded-4">
+            <div className="card-body p-7">
+              <Pie {...config(saleInfo?.category_statistics)} />
+            </div>
+          </div>
+        </div>
+        <div className="col-6 mb-7">
+          <div className="card rounded-4">
+            <div className="card-body p-7">
+              <Pie {...config(saleInfo?.brand_statistics)} />
             </div>
           </div>
         </div>
