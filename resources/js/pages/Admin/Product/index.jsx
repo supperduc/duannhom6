@@ -32,6 +32,7 @@ function index() {
                 setEditingVariant(undefined);
                 setIsModalVisible(true);
                 setProductId(record.id);
+                setSelectedColor(null);
             }}>
                 <i className="fa-solid fa-plus me-2"></i> Add Variant
             </button>
@@ -241,7 +242,7 @@ function index() {
                 dataIndex: 'color',
                 key: 'color',
                 align: 'center',
-                render: (text) => <span>{text.charAt(0).toUpperCase() + text.slice(1)}</span>,
+                render: (text) => <span>#{text}</span>,
             },
             {
                 title: 'Cỡ',
@@ -286,6 +287,7 @@ function index() {
                             }
                             setEditingVariant(variantRecord);
                             setIsModalVisible(true);
+                            setSelectedColor(variantRecord.color)
                             const existingSizes = record.variants
                                 .filter(variant => variant.color === variantRecord.color)
                                 .map(variant => variant.size);

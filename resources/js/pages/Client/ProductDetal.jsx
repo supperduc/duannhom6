@@ -119,7 +119,7 @@ const ProductDetail = () => {
   const fetchCate = async (categoryId) => {
     try {
       const { data } = await axios.get(`/api/products?category_id=${categoryId}`);
-      setSameCate(data.filter(item => item.id !== id));
+      setSameCate(data.filter(item => item.id !== Number(id)));
     } catch (error) {
       console.error(error);
     }
@@ -128,7 +128,7 @@ const ProductDetail = () => {
   const fetchBrand = async (brandId) => {
     try {
       const { data } = await axios.get(`/api/products?brand_id=${brandId}`);
-      setSameBrand(data.filter(item => item.id !== id));
+      setSameBrand(data.filter(item => item.id !== Number(id)));
       setLoading(false);
     } catch (error) {
       console.error(error);
@@ -381,7 +381,7 @@ const ProductDetail = () => {
                                           setStock(currentVariant.stock);
                                         }
                                       }
-                                    }} className="d-block color-item" style={{ backgroundColor: color }} />
+                                    }} className="d-block color-item" style={{ backgroundColor: `#${color}` }} />
                                   </li>
                                 )
                               })}
@@ -501,8 +501,12 @@ const ProductDetail = () => {
                       <span className="ps-4">{product?.product_code}</span>
                     </li>
                     <li className="d-flex mb-4 pb-2 align-items-center">
-                      <span className="text-body-emphasis fw-semibold fs-14px">Categories:</span>
+                      <span className="text-body-emphasis fw-semibold fs-14px">Category:</span>
                       <span className="ps-4">{product?.category?.name}</span>
+                    </li>
+                    <li className="d-flex mb-4 pb-2 align-items-center">
+                      <span className="text-body-emphasis fw-semibold fs-14px">Brand:</span>
+                      <span className="ps-4">{product?.brand?.name}</span>
                     </li>
                   </ul>
                   <div className="mt-13">
@@ -546,7 +550,7 @@ const ProductDetail = () => {
                                 nav(`/product/${item.id}`)
                               }
                             }} className="hover-zoom-in d-block" title="Shield Conditioner">
-                              <img src={`/storage/${item.image}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
+                              <img src={`/storage/${item.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
                             </span>
                             <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                               <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
@@ -683,7 +687,7 @@ const ProductDetail = () => {
                                 nav(`/product/${item.id}`)
                               }
                             }} className="hover-zoom-in d-block" title="Shield Conditioner">
-                              <img src={`/storage/${item?.image}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
+                              <img src={`/storage/${item?.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
                             </span>
                             <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                               <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">

@@ -47,7 +47,7 @@ function OrderDetail() {
                                 <br />
                                 <small className="text-muted">Mã đơn hàng: {orderDetail.order_code}</small>
                             </div>
-                            {orderDetail?.status === 'dahuy' ? '' : (
+                            {orderDetail?.status === 'dahuy' || orderDetail?.status === 'danhan' || orderDetail?.status === 'dangtrahang' || orderDetail?.status === 'trahangthanhcong' ? '' : (
                                 <Popconfirm
                                     title={
                                         <>
@@ -82,6 +82,43 @@ function OrderDetail() {
                                     cancelText="Không"
                                 >
                                     <Button size='large' danger >Hủy đơn</Button>
+                                </Popconfirm>
+                            )}
+                            {orderDetail?.status !== 'danhan' ? '' : (
+                                <Popconfirm
+                                    title={
+                                        <>
+                                            <p>Bạn có chắc chắn muốn trả đơn hàng?</p>
+                                            <Input
+                                                required={true}
+                                                placeholder="Nhập ghi chú"
+                                                value={note}
+                                                onChange={(e) => setNote(e.target.value)}
+                                            />
+                                        </>
+                                    }
+                                    onConfirm={async () => {
+                                        if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
+                                            notification.error({
+                                                message: 'Lỗi',
+                                                description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
+                                            }); // Hiển thị thông báo lỗi
+                                            return; // Ngăn không cho thực hiện hành động hủy
+                                        }
+                                        try {
+                                            const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'dangtrahang', note });
+                                            if (statusText === 'OK') {
+                                                fetchOrder();
+                                                setNote(''); // Reset ghi chú sau khi hủy
+                                            }
+                                        } catch (error) {
+                                            console.log(error);
+                                        }
+                                    }}
+                                    okText="Có"
+                                    cancelText="Không"
+                                >
+                                    <Button size='large' danger >Trả hàng</Button>
                                 </Popconfirm>
                             )}
                         </div>
@@ -176,7 +213,13 @@ function OrderDetail() {
                                                             </a>
                                                         </div>
                                                     </td>
-                                                    <td>{item?.color.charAt(0).toUpperCase() + item?.color.slice(1)}</td>
+                                                    <td><span style={{
+                                                        border: '1px solid black',
+                                                        width: '50px',
+                                                        display: 'inline-block',
+                                                        height: '15px',
+                                                        background: `#${item.color}`
+                                                    }}></span></td>
                                                     <td>{item.size}</td>
                                                     <td>{Number(item.price).toLocaleString()} đ</td>
                                                     <td>{item.quantity}</td>
