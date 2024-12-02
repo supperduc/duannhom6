@@ -459,8 +459,17 @@ const CheckOut = () => {
                                     overflow: 'hidden',
                                     paddingLeft: '13px',
                                     textOverflow: 'ellipsis',
-                                    whiteSpace: 'nowrap'
-                                  }}>Màu: {cart.color.charAt(0).toUpperCase() + cart.color.slice(1)}, Cỡ: {cart.size}</span>
+                                    whiteSpace: 'nowrap',
+                                    display: 'flex',
+                                    gap: 5,
+                                    alignItems: 'center'
+                                  }}>Màu: <span style={{
+                                    border: '1px solid black',
+                                    width: '50px',
+                                    display: 'inline-block',
+                                    height: '15px',
+                                    background: `#${cart.color}`
+                                  }}></span>, Cỡ: {cart.size}</span>
                                 </div>
                                 <div style={{
                                   alignItems: 'center',

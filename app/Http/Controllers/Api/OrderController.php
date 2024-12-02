@@ -9,7 +9,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use App\Models\Category;
 use App\Models\Brand;
-
+use App\Models\Product;
 use App\Models\Address;
 use App\Models\VariantProduct;
 use App\Models\OrderItem;
@@ -43,11 +43,18 @@ class OrderController extends Controller
             $query->where('status', 'LIKE', '%' . $status . '%');
         }
 
+        // Kiểm tra nếu có `user_id` trong request
+        if ($request->has('user_id')) {
+            $userId = $request->input('user_id');
+            $query->where('user_id', $userId); // Lọc chính xác theo `user_id`
+        }
+
         // Lấy danh sách các đơn hàng kèm theo order_items
         $orders = $query->with(['orderItems.product', 'address'])->get();
 
         return response()->json($orders, 200);
     }
+
 
 
 
@@ -229,6 +236,7 @@ class OrderController extends Controller
         $validTransitions = [
             'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
             'danhgia' => ['dangtrahang'], // Chuyển từ `danh_gia` sang `tra_hang`
+            'danhan' => ['dangtrahang'], // Chuyển từ `danh_gia` sang `tra_hang`
         ];
 
         // Kiểm tra trạng thái mới hợp lệ
@@ -239,7 +247,7 @@ class OrderController extends Controller
         }
 
         // Kiểm tra lý do nếu trạng thái yêu cầu lý do
-        if (in_array($newStatus, ['dahuy', 'dangtrahang']) && !$note) {
+        if (in_array($newStatus, ['dahuy', 'dangtrahang','danhan']) && !$note) {
             return response()->json(['error' => 'Reason (note) is required for this status'], 400);
         }
 
@@ -318,7 +326,7 @@ class OrderController extends Controller
         // Tính tổng số đơn hàng (Orders) từ bảng orders
         $totalOrders = (int) Order::count();
 
-        // Tính tổng sản phẩm (Products) từ bảng variant_products
+        // Tính tổng biển thể (Products) từ bảng variant_products
         $totalProducts = (int) VariantProduct::sum('stock');
 
         // Tính tổng doanh thu trong tháng hiện tại (Monthly Earning)
@@ -331,13 +339,17 @@ class OrderController extends Controller
         // Tính tổng số danh mục (Categories) từ bảng categories
         $totalCategories = (int) Category::count();
 
+        // Tính tổng số sản phẩm từ bảng products
+        $totalProductCount = (int) Product::count();
+
         // Trả về kết quả
         return response()->json([
             'revenue' => $totalRevenue,
             'orders' => $totalOrders,
-            'products' => $totalProducts,
+            'products' => $totalProducts, // Tổng số biển thể
             'monthly_earning' => $monthlyEarning,
             'categories' => $totalCategories,
+            'product_count' => $totalProductCount, // Tổng số sản phẩm
         ], 200);
     }
     public function getRevenueByDate(Request $request)
@@ -438,6 +450,45 @@ class OrderController extends Controller
                     'name' => $brand->name,
                     'product_count' => (int) $brand->product_count,
                     'total_stock' => (int) $brand->total_stock,
+                ];
+            });
+
+        // Trả về kết quả
+        return response()->json([
+            'category_statistics' => $categoryStatistics,
+            'brand_statistics' => $brandStatistics,
+        ], 200);
+    }
+    public function ProductStatisticss()
+    {
+        // Thống kê theo danh mục
+        $categoryStatistics = Category::select('categories.id', 'categories.name')
+            ->leftJoin('products', 'categories.id', '=', 'products.category_id')  // Kiểm tra tên cột đúng
+            ->leftJoin('order_items', 'products.id', '=', 'order_items.product_id')
+            ->selectRaw(' SUM(order_items.quantity) as total_quantity')
+            ->groupBy('categories.id', 'categories.name')
+            ->get()
+            ->map(function ($category) {
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'total_quantity' => (int) $category->total_quantity,
+                ];
+            });
+
+
+        // Thống kê theo hãng
+        $brandStatistics = Brand::select('brands.id', 'brands.name')
+            ->leftJoin('products', 'brands.id', '=', 'products.brand_id') // Liên kết bảng products và brands
+            ->leftJoin('order_items', 'products.id', '=', 'order_items.product_id') // Liên kết bảng products và order_items
+            ->selectRaw(' SUM(order_items.quantity) as total_quantity')
+            ->groupBy('brands.id', 'brands.name')
+            ->get()
+            ->map(function ($brand) {
+                return [
+                    'id' => $brand->id,
+                    'name' => $brand->name,
+                    'total_quantity' => (int) $brand->total_quantity,
                 ];
             });
 
