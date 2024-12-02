@@ -501,8 +501,12 @@ const ProductDetail = () => {
                       <span className="ps-4">{product?.product_code}</span>
                     </li>
                     <li className="d-flex mb-4 pb-2 align-items-center">
-                      <span className="text-body-emphasis fw-semibold fs-14px">Categories:</span>
+                      <span className="text-body-emphasis fw-semibold fs-14px">Category:</span>
                       <span className="ps-4">{product?.category?.name}</span>
+                    </li>
+                    <li className="d-flex mb-4 pb-2 align-items-center">
+                      <span className="text-body-emphasis fw-semibold fs-14px">Brand:</span>
+                      <span className="ps-4">{product?.brand?.name}</span>
                     </li>
                   </ul>
                   <div className="mt-13">
