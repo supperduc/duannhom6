@@ -279,7 +279,7 @@ const Header = React.memo(() => {
                                                             <p className="fw-500 fs-12px text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60, margin: 0 }}>{product?.name}</p>
                                                         </div>
                                                         <div className='fs-12px'>
-                                                            Size: {item?.size} {item.color != null ? (`Color: ${item.color.charAt(0).toUpperCase() + item.color.slice(1)}`) : ''}
+                                                            Size: {item?.size} {item.color != null ? (`Color: #${item.color}`) : ''}
                                                         </div>
                                                     </div>
                                                 </div>

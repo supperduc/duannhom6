@@ -381,7 +381,7 @@ const ProductDetail = () => {
                                           setStock(currentVariant.stock);
                                         }
                                       }
-                                    }} className="d-block color-item" style={{ backgroundColor: color }} />
+                                    }} className="d-block color-item" style={{ backgroundColor: `#${color}` }} />
                                   </li>
                                 )
                               })}

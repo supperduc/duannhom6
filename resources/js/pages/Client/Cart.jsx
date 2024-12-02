@@ -168,7 +168,7 @@ function Cart() {
                               value={item.color}
                               options={uniqueColors.map(color => ({
                                 value: color,
-                                label: color.charAt(0).toUpperCase() + color.slice(1)
+                                label: `#${color}`
                               }))}
                             />
                           </td>
