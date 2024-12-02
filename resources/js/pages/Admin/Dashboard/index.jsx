@@ -95,7 +95,7 @@ function index() {
                 </div>
                 <div className="media-body">
                   <h6 className="mb-4 card-title">Đơn hàng</h6>
-                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.orders}</span>
+                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.orders} đơn</span>
                   <span className="fs-14px">Không tính các đơn hàng đang vận chuyển</span>
                 </div>
               </div>
@@ -114,8 +114,8 @@ function index() {
                   </span>
                 </div>
                 <div className="media-body">
-                  <h6 className="mb-4 card-title">Sản phẩm</h6>
-                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.products}</span>
+                  <h6 className="mb-4 card-title">Tổng các sản phẩm hiện có:</h6>
+                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.product_count} sản phẩm</span>
                   <span className="fs-14px">Trong {revenue?.categories} danh mục</span>
                 </div>
               </div>
@@ -156,23 +156,6 @@ function index() {
           />
         </h5>
         <div className="card-body p-0">
-          {/* <Line
-            data={yearChart}
-            xField='month'
-            yField='total_revenue'
-            point={{
-              shapeField: 'square',
-              sizeField: 4,
-            }}
-            interaction={{
-              tooltip: {
-                marker: false,
-              },
-            }}
-            style={{
-              lineWidth: 2,
-            }}
-          /> */}
           <Column
             data={formattedYearChart}
             xField='month'
