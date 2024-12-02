@@ -460,7 +460,7 @@ const CheckOut = () => {
                                     paddingLeft: '13px',
                                     textOverflow: 'ellipsis',
                                     whiteSpace: 'nowrap'
-                                  }}>Màu: {cart.color.charAt(0).toUpperCase() + cart.color.slice(1)}, Cỡ: {cart.size}</span>
+                                  }}>Màu: #{cart.color}, Cỡ: {cart.size}</span>
                                 </div>
                                 <div style={{
                                   alignItems: 'center',
