@@ -157,8 +157,14 @@ class AuthController extends Controller
             ], 403); // 403 Forbidden
         }
 
-        // Trả về token cho người dùng
-        $token = $user->createToken(Str::random(10))->plainTextToken;
+        // Phân quyền
+        $role = $user->role;
+        $roleName = $role === 1 ? 'admin' : ($role === 2 ? 'employee' : 'user');
+
+        // Trả về token cho người dùng, gắn phân quyền nếu là admin và nhân viên
+        $token = $user->createToken('authToken', [$roleName])->plainTextToken;
+
+        // Tự động xóa token sau 2 tiếng hoặc sau khi thoát website
 
         return response()->json([
             'status' => 'success',
