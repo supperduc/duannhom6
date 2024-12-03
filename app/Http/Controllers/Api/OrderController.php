@@ -235,8 +235,10 @@ class OrderController extends Controller
         // Định nghĩa các trạng thái chuyển đổi hợp lệ
         $validTransitions = [
             'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
-            'danhgia' => ['dangtrahang'], // Chuyển từ `danh_gia` sang `tra_hang`
-            'danhan' => ['dangtrahang'], // Chuyển từ `danh_gia` sang `tra_hang`
+            'donhangdadat' => ['daxacnhanthongtintt'],
+            'danhgia' => ['dangtrahang'],          // Chuyển từ `danh_gia` sang `tra_hang`
+            'danhan' => ['dangtrahang'],           // Chuyển từ `danh_gia` sang `tra_hang`
+            'danhan' => ['danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
         ];
 
         // Kiểm tra trạng thái mới hợp lệ
@@ -246,8 +248,19 @@ class OrderController extends Controller
             ], 400);
         }
 
+        // Kiểm tra nếu trạng thái là danhgia hoặc danhan và đã hơn 3 ngày
+        if (in_array($order->status, ['danhgia', 'danhan']) && $newStatus === 'dangtrahang') {
+            $threeDaysAgo = now()->subDays(3);
+
+            if ($order->updated_at < $threeDaysAgo) {
+                return response()->json([
+                    'error' => 'Cannot change to dangtrahang after 3 days from danhgia or danhan'
+                ], 400);
+            }
+        }
+
         // Kiểm tra lý do nếu trạng thái yêu cầu lý do
-        if (in_array($newStatus, ['dahuy', 'dangtrahang','danhan']) && !$note) {
+        if (in_array($newStatus, ['dahuy', 'dangtrahang', 'danhan']) && !$note) {
             return response()->json(['error' => 'Reason (note) is required for this status'], 400);
         }
 
@@ -276,6 +289,7 @@ class OrderController extends Controller
             'order' => $order,
         ], 200);
     }
+
 
     public function updateAddress(Request $request, $orderId)
     {
@@ -496,6 +510,33 @@ class OrderController extends Controller
         return response()->json([
             'category_statistics' => $categoryStatistics,
             'brand_statistics' => $brandStatistics,
+        ], 200);
+    }
+    public function getMonthlySpending(Request $request)
+    {
+        // Xác định user_id và tháng muốn thống kê từ request
+        $request->validate([
+            'user_id' => 'required|exists:users,id', // Kiểm tra xem user có tồn tại trong bảng users không
+            'month' => 'required|integer|between:1,12', // Tháng phải nằm trong khoảng 1 đến 12
+            'year' => 'required|integer', // Năm phải là một số hợp lệ
+        ]);
+
+        $userId = $request->user_id;
+        $month = $request->month;
+        $year = $request->year;
+
+        // Tính tổng số tiền tiêu của người dùng trong tháng và năm đã cho
+        $totalSpent = Order::where('user_id', $userId)
+            ->whereYear('created_at', $year)  // Lọc theo năm
+            ->whereMonth('created_at', $month)  // Lọc theo tháng
+            ->sum('order_price');  // Tính tổng số tiền tiêu
+
+        // Trả về kết quả
+        return response()->json([
+            'user_id' => $userId,
+            'month' => $month,
+            'year' => $year,
+            'total_spent' => (float) $totalSpent, // Chuyển về kiểu float cho kết quả chính xác
         ], 200);
     }
 }
