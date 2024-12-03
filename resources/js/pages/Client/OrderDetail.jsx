@@ -32,7 +32,7 @@ function OrderDetail() {
             <div className="dashboard-page-content">
                 <div className="row mb-9 align-items-center justify-content-between">
                     <div className="col-sm-6 mb-8 mb-sm-0">
-                        <h2 className="fs-4 mb-0">Danh sách đơn hàng</h2>
+                        <h2 className="fs-4 mb-0">Chi tiết đơn hàng</h2>
                     </div>
                 </div>
                 <div className="card rounded-4">
