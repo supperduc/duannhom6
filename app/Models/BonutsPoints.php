@@ -19,6 +19,12 @@ class BonutsPoints extends Model
         'user_id',
         'total_points',
         'purchase_point',
-        'star_point'
+        'star_point',
+        'last_check_in_date',
+        'consecutive_check_ins'
     ];
+    // Liên kết với User public
+    function user() {
+        return $this->belongsTo(User::class);
+    }
 }

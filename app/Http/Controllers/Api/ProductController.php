@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Variant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProductController extends Controller
 {
@@ -263,5 +264,14 @@ class ProductController extends Controller
 
         // Nếu không có ID nào được cung cấp, trả về lỗi
         return response()->json(['error' => 'No product IDs provided'], 400);
+    }
+    public function incrementViewCount($id)
+    {
+        $product = Product::find($id);
+        if (!$product) {
+            return response()->json(['message' => 'San pham khong ton tai'], 400);
+        }
+        $product->increment('view');
+        return response()->json(['view' => $product->view], 200);
     }
 }

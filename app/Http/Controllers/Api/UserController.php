@@ -23,7 +23,7 @@ class UserController extends Controller
                 'message' => 'Bạn không có quyền truy cập',
             ], 403); // Forbidden
         }
-
+      
         $key = $request->input('key');        // Lấy từ khóa tìm kiếm
         $status = $request->input('status');  // Lấy trạng thái tìm kiếm
         $role = $request->input('role');      // Lấy vai trò tìm kiếm
@@ -80,7 +80,6 @@ class UserController extends Controller
                 'name' => ['min:1', 'max:255'],
                 'email' => ['required', 'email',],
                 'phone' => ['min:10'],
-                'address' => ['max:255'],
                 'password' => ['required', 'min:4', 'max:255'],
                 'role' => ['in:admin,employee,user']
             ],
@@ -91,7 +90,6 @@ class UserController extends Controller
                 'email.required' => 'Email không được để trống',
                 'email.email' => 'Email không đúng định dạng "VD: abc@gmail.com"',
                 'phone.min' => 'Số điện thoại ít nhất là 10 số',
-                'address.max' => 'Địa chỉ không quá 255 ký tự',
                 'password.required' => 'Mật khẩu không được để trống',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
@@ -166,7 +164,6 @@ class UserController extends Controller
                 'name' => ['min:1', 'max:255'],
                 'email' => ['email'],
                 'phone' => ['min:10'],
-                'address' => ['max:255'],
                 'password' => ['min:4', 'max:255'],
                 'status' => ['in:active,deactive'],
                 'role' => ['in:admin,employee,user']
@@ -176,7 +173,6 @@ class UserController extends Controller
                 'name.max' => 'Tên người dùng không quá 255 ký tự',
                 'email.email' => 'Email không đúng định dạng',
                 'phone.min' => 'Số điện thoại ít nhất là 10 số',
-                'address.max' => 'Địa chỉ không quá 255 ký tự',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
                 'status.in' => 'Trạng thái chỉ có thể là active hoặc deactive',

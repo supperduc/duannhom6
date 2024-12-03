@@ -33,11 +33,12 @@ Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
     Route::get('/ids', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
     Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
-    Route::put('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
-    Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
+    Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
+    Route::delete('/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
     Route::post('/bulk', [ProductController::class, 'getProductsByIds']);
     Route::get('/trashed', [ProductController::class, 'getTrashedProducts']);
+    Route::post('/view/{id}', [ProductController::class, 'incrementViewCount']);
     // Route::get('/all', [ProductController::class, 'getAllProducts']);
 });
 
@@ -79,11 +80,17 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('/users')->group(funct
     Route::patch('/restore/{id}', [UserController::class, 'restore']);
 });
 
-Route::prefix('bonuts_points')->group(function () {
-    //TODO: API điểm thưởng
-    Route::apiResource('/', BonutsPointsController::class);
-    // Route khôi phục bản ghi khi xóa mềm
-    Route::patch('/restore/{id}', [BonutsPointsController::class, 'restore']);
+
+Route::prefix('bonuts_points')->middleware('auth:sanctum')->group(function () {
+    // Lấy tất cả điểm thưởng và các chức năng CRUD liên quan
+    Route::get('/', [BonutsPointsController::class, 'index']);
+    Route::get('/{id}', [BonutsPointsController::class, 'show']);
+    Route::put('/{id}', [BonutsPointsController::class, 'update']);
+    Route::delete('/{id}', [BonutsPointsController::class, 'destroy']); // Route khôi phục bản ghi khi xóa mềm
+    Route::patch('/restore/{id}', [BonutsPointsController::class, 'restore']); // Điểm danh
+    Route::post('/check_in', [BonutsPointsController::class, 'checkIn']); // Tiêu điểm
+    Route::post('/spend_points', [BonutsPointsController::class, 'spendPoints']); // Gửi đánh giá
+    Route::post('/submit_review', [BonutsPointsController::class, 'submitReview']);
 });
 
 Route::prefix('favourite_products')->group(function () {
@@ -125,13 +132,19 @@ Route::prefix('brands')->group(function () {
 });
 
 Route::prefix('orders')->group(function () {
+    Route::get('/statistics', [OrderController::class, 'getStatistics']);
+    Route::get('/statisticss', [OrderController::class, 'ProductStatisticss']);
     Route::get('/', [OrderController::class, 'index']); // Danh sách đơn hàng
+    Route::get('/getProductStatistics', [OrderController::class, 'getProductStatistics']);
     Route::get('/{id}', [OrderController::class, 'show']); // Chi tiết đơn hàng
     Route::post('/{id}/update-status', [OrderController::class, 'updateStatus']); // Cập nhật trạng thái đơn hàng
     Route::post('/{id}/updatehuytrahang', [OrderController::class, 'updateStatushuytrahang']); // Cập nhật trạng thái đơn hàng
     Route::post('/orders', [OrderController::class, 'store']);
     Route::post('/{id}/address', [OrderController::class, 'updateAddress']);
     Route::post('/statistics', [OrderController::class, 'getStatistics']);
+    Route::post('/RevenueByDate', [OrderController::class, 'getRevenueByDate']);
+    // Route::get('/getProductStatistics', [OrderController::class, 'getProductStatistics']);
+
 });
 
 Route::prefix('variants')->group(callback: function () {

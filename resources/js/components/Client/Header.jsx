@@ -16,6 +16,8 @@ const Header = React.memo(() => {
     const accessToken = useSelector(state => state.user.accessToken);
     const dispatch = useDispatch();
     const [products, setProducts] = useState();
+    const [cate, setCate] = useState();
+    const [brand, setBrand] = useState();
     const [open, setOpen] = useState(false);
 
     const items = useMemo(() => [
@@ -75,9 +77,28 @@ const Header = React.memo(() => {
         }
     };
 
+    const fetchCate = async () => {
+        try {
+            const { data } = await axios.get('/api/category');
+            setCate(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    const fetchBrand = async () => {
+        try {
+            const { data } = await axios.get('/api/brands');
+            setBrand(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
 
     useEffect(() => {
         fetchProducts();
+        fetchCate();
+        fetchBrand();
     }, [cart]);
 
     const totalPrice = useMemo(() => {
@@ -99,6 +120,37 @@ const Header = React.memo(() => {
                                 <ul className="navbar-nav">
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/')}>Home</a>
+                                    </li>
+                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>All Products</a>
+                                    </li>
+                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Category</a>
+                                        <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
+                                            {cate?.map(item => (
+                                                <li key={item.id}>
+                                                    <a className="dropdown-item pe-6 border-hover cursor-pointer" onClick={() => nav(`/allproduct?category=${item.id}`)}>
+                                                        <span className="border-hover-target">
+                                                            {item.name}
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </li>
+                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Brand</a>
+                                        <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
+                                            {brand?.map(item => (
+                                                <li key={item.id}>
+                                                    <a className="dropdown-item pe-6 border-hover cursor-pointer" onClick={() => nav(`/allproduct?brand=${item.id}`)}>
+                                                        <span className="border-hover-target">
+                                                            {item.name}
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
                                     </li>
                                 </ul>
                             </div>
@@ -226,8 +278,14 @@ const Header = React.memo(() => {
                                                         <div className='text-truncate-2line'>
                                                             <p className="fw-500 fs-12px text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60, margin: 0 }}>{product?.name}</p>
                                                         </div>
-                                                        <div className='fs-12px'>
-                                                            Size: {item?.size} {item.color != null ? (`Color: ${item.color.charAt(0).toUpperCase() + item.color.slice(1)}`) : ''}
+                                                        <div className='fs-12px d-flex gap-3 align-items-center'>
+                                                            Size: {item?.size}, Color: <span style={{
+                                                                border: '1px solid black',
+                                                                width: '50px',
+                                                                display: 'inline-block',
+                                                                height: '15px',
+                                                                background: `#${item?.color}`
+                                                            }}></span>
                                                         </div>
                                                     </div>
                                                 </div>

@@ -1,11 +1,15 @@
 import { clearCart } from '@/js/redux/cart';
-import { Button, notification, Result } from 'antd';
+import { Button, notification, Result, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AddressModal from './AddressModal';
 import AddressListModal from '@/js/components/Client/AddressListModal';
+import { Spin } from 'antd';
+import { LoadingOutlined } from '@ant-design/icons';
+import { Select } from 'antd';
+import { Radio } from 'antd';
 
 const CheckOut = () => {
   const nav = useNavigate()
@@ -14,25 +18,52 @@ const CheckOut = () => {
   const theme = useSelector(state => state.toggleMode.theme);
   const userInfo = useSelector(state => state.user.user);
   const userCart = useSelector(state => state.cart.userCart);
-  const [orderSuccess, setOrderSuccess] = useState(false);
-  const [orderId, setOrderId] = useState(null);
-  const [hasCalledOrderApi, setHasCalledOrderApi] = useState(false);
   const searchParams = new URLSearchParams(location.search);
   const isSuccess = searchParams.get('isSuccess')
   const paramMethod = searchParams.get('payment_method');
   const paramAddress = searchParams.get('address_id');
   const paramOrderPrice = searchParams.get('order_price');
-  const [paymentMethod, setPaymentMethod] = useState('cod');
+  const paramOrderCode = searchParams.get('vnp_TxnRef');
+  const [paymentMethod, setPaymentMethod] = useState('');
+  const [orderSuccess, setOrderSuccess] = useState(false);
+  const [orderId, setOrderId] = useState(null);
+  const [hasCalledOrderApi, setHasCalledOrderApi] = useState(false);
   const [open, setOpen] = useState(false);
   const [openAdd, setOpenAdd] = useState(false);
   const [addresses, setAddresses] = useState([]);
   const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [selectedAddress, setSelectedAddress] = useState(undefined);
+  const [loading, setLoading] = useState(true);
+  const [spinning, setSpinning] = useState(false);
+  const [vouchers, setVouchers] = useState();
+  const [totalPrice, setTotalPrice] = useState();
+  const [voucherSale, setVoucherSale] = useState(0);
+  const [voucherCode, setVoucherCode] = useState('')
+
+  useEffect(() => {
+    if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod) {
+      nav('/')
+    }
+  }, [localStorage.getItem('cartHaveItem')])
+
+  useEffect(() => {
+    setTotalPrice(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + 50000)
+  }, [userCart])
+
+  const fetchVoucher = async () => {
+    try {
+      const { data } = await axios.get(`/api/vouchers?user_ids=${userInfo.id}`)
+      if (data.length > 0) setVouchers(data)
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   const fetchAddress = async (isNew) => {
     try {
       const { data } = await axios.get(`/api/address/${userInfo.id}`);
       setAddresses(data);
+      setLoading(false);
       if (data.message === "Không tìm thấy địa chỉ cho người dùng này") {
         setOpenAdd(true);
       } else {
@@ -49,6 +80,8 @@ const CheckOut = () => {
   useEffect(() => {
     if (userInfo) {
       fetchAddress(false);
+      fetchVoucher();
+      setPaymentMethod('cod');
     }
   }, [userInfo])
 
@@ -95,14 +128,15 @@ const CheckOut = () => {
 
   useEffect(() => {
     (async () => {
-      if(userInfo){
+      if (userInfo) {
         if (isSuccess === 'done' && !hasCalledOrderApi) { // Kiểm tra biến trạng thái
           setOrderSuccess(true);
           const { data } = await axios.post('/api/orders/orders', {
             user_id: userInfo.id,
             address_id: paramAddress,
             payment_method: paramMethod,
-            order_price: paramOrderPrice
+            order_price: paramOrderPrice,
+            order_code: paramOrderCode
           });
           setOrderId(data.order);
           dispatch(clearCart())
@@ -118,9 +152,7 @@ const CheckOut = () => {
         payment_method: paymentMethod,
         address_id: selectedAddress.id,
         user_id: userInfo.id,
-        order_price: userCart?.reduce((total, e) => {
-          return total + (Number(e.price) * Number(e.quantity));
-        }, 0),
+        order_price: totalPrice,
       };
       if (paymentMethod === 'vnpay') {
         let { data } = await axios.post('/api/vnpay_payment', orderData)
@@ -134,13 +166,25 @@ const CheckOut = () => {
           });
         }
       } else if (paymentMethod === 'cod') {
+        setSpinning(true)
         const { data } = await axios.post('/api/orders/orders', orderData);
+        if (voucherSale !== 0) {
+          await axios.post('/api/vouchers/apply-voucher', {
+            discount_code: voucherCode,
+            order_price: 0,
+            user_id: userInfo.id,
+            is_order: true
+          })
+        }
         setOrderId(data.order);
+        setSpinning(false);
         setOrderSuccess(true);
-        dispatch(clearCart())
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+        }, 0);
+        dispatch(clearCart());
       }
 
-      console.log(orderData)
 
     } catch (error) {
       console.log(error)
@@ -152,8 +196,9 @@ const CheckOut = () => {
     }
   };
 
-  return (
+  return loading ? (<Skeleton active />) : (
     <div>
+      <Spin indicator={<LoadingOutlined style={{ fontSize: 50 }} />} spinning={spinning} fullscreen />
       {contextHolder}
       {orderSuccess ? (
         <Result
@@ -204,7 +249,6 @@ const CheckOut = () => {
                       height: '3px',
                       backgroundSize: '116px 3px',
                       backgroundPositionX: '-30px',
-                      backgroundImage: 'repeating-linear-gradient(45deg,#6fa6d6,#6fa6d6 33px,transparent 0,transparent 41px,#f18d9b 0,#f18d9b 74px,transparent 0,transparent 82px)'
                     }}></div>
                     <div style={{
                       padding: '28px 30px 24px',
@@ -228,7 +272,7 @@ const CheckOut = () => {
                                 width: '12px',
                                 height: '16px',
                                 overflow: 'hidden',
-                                color: '#ee4d2d',
+                                color: 'green',
                                 fill: 'currentcolor',
                                 display: 'inline-block',
                                 position: 'relative'
@@ -239,7 +283,7 @@ const CheckOut = () => {
                               </path>
                             </svg>
                           </div>
-                          <h2 style={{ color: '#ee4d2d', fontSize: '21px', margin: 0 }}>Địa chỉ nhận hàng</h2>
+                          <h2 style={{ color: 'green', fontSize: '21px', margin: 0 }}>Địa chỉ nhận hàng</h2>
                         </div>
                       </div>
                       <div className="d-flex align-items-center">
@@ -269,7 +313,7 @@ const CheckOut = () => {
                               <div style={{
                                 border: '.5px solid',
                                 borderRadius: '1px',
-                                color: '#ee4d2d',
+                                color: '#1677ff',
                                 flexShrink: 0,
                                 fontSize: '10px',
                                 marginLeft: '1.5em',
@@ -385,9 +429,7 @@ const CheckOut = () => {
                                   overflow: 'hidden',
                                   textOverflow: 'ellipsis'
                                 }}>
-                                  <picture className="UkIsx8">
-                                    <img width={70} height={70} loading="lazy" style={{ border: 0 }} src={`/storage/${cart?.product.image}`} alt="product image" />
-                                  </picture>
+                                  <img width={70} height={70} loading="lazy" style={{ border: 0 }} src={`/storage/${cart?.product.image[0]}`} alt="product image" />
                                   <span style={{
                                     display: 'flex',
                                     flexDirection: 'column',
@@ -417,8 +459,17 @@ const CheckOut = () => {
                                     overflow: 'hidden',
                                     paddingLeft: '13px',
                                     textOverflow: 'ellipsis',
-                                    whiteSpace: 'nowrap'
-                                  }}>Màu: {cart.color.charAt(0).toUpperCase() + cart.color.slice(1)}, Cỡ: {cart.size}</span>
+                                    whiteSpace: 'nowrap',
+                                    display: 'flex',
+                                    gap: 5,
+                                    alignItems: 'center'
+                                  }}>Màu: <span style={{
+                                    border: '1px solid black',
+                                    width: '50px',
+                                    display: 'inline-block',
+                                    height: '15px',
+                                    background: `#${cart.color}`
+                                  }}></span>, Cỡ: {cart.size}</span>
                                 </div>
                                 <div style={{
                                   alignItems: 'center',
@@ -467,7 +518,7 @@ const CheckOut = () => {
                           </h3>
                           <div style={{
                             fontWeight: 500,
-                            color: '#ee4d2d',
+                            color: 'black',
                             fontSize: '20px !important',
                             height: 40,
                             minWidth: 100,
@@ -490,7 +541,8 @@ const CheckOut = () => {
                         borderBottom: '.0625rem solid rgba(0,0,0,.05)',
                         paddingTop: '.625rem',
                         paddingBottom: '1.25rem',
-                        position: 'relative'
+                        position: 'relative',
+                        gap: '20px'
                       }}>
                         <div className="d-flex" style={{
                           color: '#222',
@@ -498,138 +550,10 @@ const CheckOut = () => {
                           width: '12.5rem',
                           flex: '0 0 12.5rem'
                         }}>Phương thức thanh toán</div>
-                        <div className="d-flex align-items-center" role="radiogroup">
-                          <span>
-                            <button
-                              onClick={() => setPaymentMethod('vnpay')}
-                              style={{
-                                alignItems: 'center',
-                                background: '#fff',
-                                border: `1px solid ${paymentMethod !== 'vnpay' ? 'rgba(0,0,0,.09)' : '#ee4d2d'}`,
-                                borderRadius: '2px',
-                                boxSizing: 'border-box',
-                                color: `${paymentMethod !== 'vnpay' ? 'rgba(0,0,0,.8)' : '#ee4d2d'}`,
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                justifyContent: 'center',
-                                marginRight: 8,
-                                minHeight: '2.125rem',
-                                minWidth: '5rem',
-                                outline: 0,
-                                overflow: 'visible',
-                                padding: '.25rem .75rem',
-                                position: 'relative',
-                                textAlign: 'left',
-                                wordBreak: 'break-word',
-                                height: `${paymentMethod !== 'vnpay' ? '' : '2.5rem'}`,
-                                fontWeight: `${paymentMethod !== 'vnpay' ? 'normal' : 500}`
-                              }}
-                              tabIndex="0"
-                              role="radio"
-                              aria-label="Ví ShopeePay"
-                              aria-disabled="false"
-                              aria-checked="false"
-                            >
-                              Ví VNPAY
-                              {paymentMethod != 'vnpay' ? '' : (
-                                <div className='shopee-tick' style={{
-                                  bottom: 0,
-                                  height: '.9375rem',
-                                  overflow: 'hidden',
-                                  position: 'absolute',
-                                  right: 0,
-                                  width: '.9375rem'
-                                }}>
-                                  <svg
-                                    enableBackground="new 0 0 12 12"
-                                    viewBox="0 0 12 12" x="0" y="0"
-                                    style={{
-                                      bottom: 0,
-                                      color: '#fff',
-                                      fontSize: 8,
-                                      position: 'absolute',
-                                      right: 0,
-                                      overflow: 'hidden',
-                                      display: 'inline-block',
-                                      height: '1em',
-                                      width: '1em',
-                                      fill: 'currentcolor'
-                                    }}
-                                  >
-                                    <g>
-                                      <path d="m5.2 10.9c-.2 0-.5-.1-.7-.2l-4.2-3.7c-.4-.4-.5-1-.1-1.4s1-.5 1.4-.1l3.4 3 5.1-7c .3-.4 1-.5 1.4-.2s.5 1 .2 1.4l-5.7 7.9c-.2.2-.4.4-.7.4 0-.1 0-.1-.1-.1z"></path>
-                                    </g>
-                                  </svg>
-                                </div>
-                              )}
-                            </button>
-                          </span>
-                          <span>
-                            <button
-                              onClick={() => setPaymentMethod('cod')}
-                              style={{
-                                alignItems: 'center',
-                                background: '#fff',
-                                border: `1px solid ${paymentMethod !== 'cod' ? 'rgba(0,0,0,.09)' : '#ee4d2d'}`,
-                                borderRadius: '2px',
-                                boxSizing: 'border-box',
-                                color: `${paymentMethod !== 'cod' ? 'rgba(0,0,0,.8)' : '#ee4d2d'}`,
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                justifyContent: 'center',
-                                marginRight: 8,
-                                minHeight: '2.125rem',
-                                minWidth: '5rem',
-                                outline: 0,
-                                overflow: 'visible',
-                                padding: '.25rem .75rem',
-                                position: 'relative',
-                                textAlign: 'left',
-                                wordBreak: 'break-word',
-                                height: `${paymentMethod !== 'cod' ? '' : '2.5rem'}`,
-                                fontWeight: `${paymentMethod !== 'cod' ? 'normal' : 500}`
-                              }}
-                              tabIndex="0"
-                              role="radio"
-                              aria-label="Thanh toán khi nhận hàng"
-                              aria-disabled="false"
-                              aria-checked="true"
-                            >
-                              Thanh toán khi nhận hàng
-                              {paymentMethod != 'cod' ? '' : (
-                                <div className='shopee-tick' style={{
-                                  bottom: 0,
-                                  height: '.9375rem',
-                                  overflow: 'hidden',
-                                  position: 'absolute',
-                                  right: 0,
-                                  width: '.9375rem'
-                                }}>
-                                  <svg
-                                    enableBackground="new 0 0 12 12"
-                                    viewBox="0 0 12 12" x="0" y="0"
-                                    style={{
-                                      bottom: 0,
-                                      color: '#fff',
-                                      fontSize: 8,
-                                      position: 'absolute',
-                                      right: 0,
-                                      overflow: 'hidden',
-                                      display: 'inline-block',
-                                      height: '1em',
-                                      width: '1em',
-                                      fill: 'currentcolor'
-                                    }}
-                                  >
-                                    <g>
-                                      <path d="m5.2 10.9c-.2 0-.5-.1-.7-.2l-4.2-3.7c-.4-.4-.5-1-.1-1.4s1-.5 1.4-.1l3.4 3 5.1-7c .3-.4 1-.5 1.4-.2s.5 1 .2 1.4l-5.7 7.9c-.2.2-.4.4-.7.4 0-.1 0-.1-.1-.1z"></path>
-                                    </g>
-                                  </svg>
-                                </div>
-                              )}
-                            </button>
-                          </span>
-                        </div>
+                        <Radio.Group optionType='button' defaultValue={'cod'}>
+                          <Radio.Button value="vnpay" onClick={() => setPaymentMethod('vnpay')}>Ví VNPAY</Radio.Button>
+                          <Radio.Button value="cod" onClick={() => setPaymentMethod('cod')}>Thanh toán khi nhận hàng</Radio.Button>
+                        </Radio.Group>
                       </div>
                     </div>
                     <div style={{
@@ -643,79 +567,127 @@ const CheckOut = () => {
                       gridColumnGap: '10px'
                     }}
                       className="container" aria-live="polite">
-                      <h3 style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 3,
-                        gridColumnStart: 2,
-                        gridRowEnd: 12,
-                        gridRowStart: 11,
-                        fontSize: 13,
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}>Tổng tiền hàng</h3>
-                      <div style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 4,
-                        gridColumnStart: 3,
-                        gridRowEnd: 12,
-                        gridRowStart: 11,
-                        fontSize: 14,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end',
-                        height: 40,
-                        minWidth: 100,
-                        padding: '0 25px 0 10px'
-                      }}>₫{Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)).toLocaleString()}</div>
-                      <h3 style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 3,
-                        gridColumnStart: 2,
-                        gridRowEnd: 13,
-                        gridRowStart: 12,
-                        fontSize: 13,
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}>Tổng tiền phí vận chuyển</h3>
-                      <div style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 4,
-                        gridColumnStart: 3,
-                        gridRowEnd: 13,
-                        gridRowStart: 12,
-                        fontSize: 14,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end',
-                        height: 40,
-                        minWidth: 100,
-                        padding: '0 25px 0 10px'
-                      }}>₫50,000</div>
-                      <h3 style={{
-                        color: 'rgba(0,0,0,.54)',
-                        gridColumnEnd: 3,
-                        gridColumnStart: 2,
-                        gridRowEnd: 14,
-                        gridRowStart: 13,
-                        fontSize: 13,
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}>Tổng thanh toán</h3>
-                      <div style={{
-                        gridRowEnd: 14,
-                        gridRowStart: 13,
-                        color: '#ee4d2d',
-                        fontSize: 28,
-                        fontWeight: 500,
-                        height: 50,
-                        gridColumnEnd: 4,
-                        gridColumnStart: 3,
-                        minWidth: 100,
-                        padding: '0 25px 0 10px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end'
-                      }}>₫{(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + 50000).toLocaleString()}</div>
+                      <div className='d-flex align-items-center gap-5' style={{ paddingLeft: 10 }}>
+                        {vouchers ? (
+                          <>
+                            <div style={{ color: 'black' }}>Chọn mã voucher giảm giá:</div>
+                            <Select
+                              showSearch
+                              allowClear
+                              optionFilterProp='label'
+                              options={[...vouchers?.map(item => ({
+                                value: item.discount_code,
+                                label: `${item.is_special ? 'Mã đặc biệt - ' : ''} ${item.discount_code} - Giảm ${item.type === 'percent' ? `${Number(item.value).toFixed(0)}%` : `₫${Number(item.value).toLocaleString()}`} ${item.fixed > 0 ? `- Giảm tối đa ₫${Number(item.fixed).toLocaleString()}` : ''}`,
+                              }))]}
+                              onChange={async (value) => {
+                                const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + 50000;
+                                if (value) {
+                                  setVoucherCode(value)
+                                  try {
+                                    const { data } = await axios.post(`/api/vouchers/apply-voucher`, {
+                                      discount_code: value,
+                                      order_price: basePrice,
+                                      user_id: userInfo.id,
+                                      is_order: false
+                                    })
+                                    setVoucherSale(Number(data.discount))
+                                    setTotalPrice(basePrice - Number(data.discount))
+                                  } catch (error) {
+                                    console.log(error)
+                                  }
+                                } else {
+                                  setVoucherSale(0)
+                                  setTotalPrice(basePrice)
+                                }
+                              }}
+                              style={{
+                                width: '50%',
+                              }}
+                            />
+                          </>
+                        ) : ''}
+                      </div>
+                      <div className='d-flex flex-column'>
+                        <div className='d-flex align-items-center justify-content-between'>
+                          <h3 style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 13,
+                            display: 'flex',
+                            alignItems: 'center',
+                            margin: 0
+                          }}>Tổng tiền hàng:</h3>
+                          <div style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 14,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            height: 40,
+                            minWidth: 100,
+                            padding: '0 25px 0 10px'
+                          }}>₫{Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)).toLocaleString()}</div>
+                        </div>
+                        <div className='d-flex align-items-center justify-content-between'>
+                          <h3 style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 13,
+                            display: 'flex',
+                            alignItems: 'center',
+                            margin: 0
+                          }}>Tổng tiền phí vận chuyển:</h3>
+                          <div style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 14,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            height: 40,
+                            minWidth: 100,
+                            padding: '0 25px 0 10px'
+                          }}>₫50,000</div>
+                        </div>
+                        {voucherSale !== 0 ? (
+                          <div className='d-flex align-items-center justify-content-between'>
+                            <h3 style={{
+                              color: 'rgba(0,0,0,.54)',
+                              fontSize: 13,
+                              display: 'flex',
+                              alignItems: 'center',
+                              margin: 0
+                            }}>Tổng tiền giảm từ voucher:</h3>
+                            <div style={{
+                              color: 'rgba(0,0,0,.54)',
+                              fontSize: 14,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'flex-end',
+                              height: 40,
+                              minWidth: 100,
+                              padding: '0 25px 0 10px'
+                            }}>- ₫{voucherSale.toLocaleString()}</div>
+                          </div>
+                        ) : ''}
+                        <div className='d-flex align-items-center justify-content-between gap-5'>
+                          <h3 style={{
+                            color: 'rgba(0,0,0,.54)',
+                            fontSize: 13,
+                            display: 'flex',
+                            alignItems: 'center',
+                            margin: 0
+                          }}>Tổng thanh toán:</h3>
+                          <div style={{
+                            color: 'black',
+                            fontSize: 28,
+                            fontWeight: 500,
+                            height: 50,
+                            minWidth: 100,
+                            padding: '0 25px 0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end'
+                          }}>₫{totalPrice.toLocaleString()}</div>
+                        </div>
+                      </div>
                       <div
                         style={{
                           gridColumnEnd: 4,
@@ -744,26 +716,16 @@ const CheckOut = () => {
                             Nhấn "Đặt hàng" đồng nghĩa với việc bạn đồng ý tuân theo <a style={{ color: '#4080ee', cursor: 'pointer', backgroundColor: 'initial' }}>Điều khoản của chúng tôi</a>
                           </div>
                         </div>
-                        <button style={{
-                          background: '#ee4d2d',
-                          color: '#fff',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          border: '1px solid rgba(0,0,0,.09)',
-                          borderRadius: '2px !important',
-                          boxShadow: '0 1px 1px 0 rgba(0,0,0,.03)',
-                          outline: 'none',
-                          fontWeight: 400,
-                          fontSize: 16,
-                          padding: '12px 14px',
-                          alignSelf: 'center !important',
-                          height: 40,
-                          width: 210,
-                          textTransform: 'none !important',
-                          margin: 0
-                        }}
-                          onClick={handlePayment}>Đặt hàng</button>
+                        <Button
+                          size='large'
+                          type='primary'
+                          style={{
+                            width: 210
+                          }}
+                          onClick={handlePayment}
+                        >
+                          Đặt hàng
+                        </Button>
                       </div>
                     </div>
                   </div>

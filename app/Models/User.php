@@ -67,4 +67,10 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Cart::class);
     }
+    // quan hệ với bonusPoints
+    public function bonusPoints()
+    {
+        return $this->hasOne(BonutsPoints::class);
+    }
+
 }

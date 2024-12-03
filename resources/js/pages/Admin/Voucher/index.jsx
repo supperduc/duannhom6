@@ -1,6 +1,8 @@
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
-import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, Table } from 'antd';
+import { DollarOutlined, PercentageOutlined } from '@ant-design/icons';
+import { InputNumber } from 'antd';
+import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, Switch, Table } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
@@ -15,8 +17,11 @@ function ListVoucher() {
     const [open, setOpen] = useState(false);
     const [users, setUsers] = useState([]);
     const [vouchers, setVouchers] = useState([]);
+    const [selectedType, setSelectedType] = useState('');
     const [search, setSearch] = useState({
-        key: '',
+        discount_code: '',
+        user_ids: '',
+        product_ids: '',
         status: ''
     });
 
@@ -29,16 +34,24 @@ function ListVoucher() {
         }
     }
 
+    const buildQueryString = (params) => {
+        const query = Object.keys(params)
+            .filter(key => params[key]) // Chỉ lấy các tham số có giá trị
+            .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
+            .join('&');
+        return query ? `?${query}` : '';
+    };
+
     const fetchVoucher = async (search) => {
         try {
-            let { data } = await axios.get(`/api/vouchers?key=${search.key}&status=${search.status}`);
-            console.log(data)
+            const queryString = buildQueryString(search);
+            let { data } = await axios.get(`/api/vouchers${queryString}`);
             setVouchers(data);
-            setLoading(false)
+            setLoading(false);
         } catch (error) {
             console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         fetchUsers();
@@ -67,6 +80,10 @@ function ListVoucher() {
             dataIndex: 'type',
             key: 'type',
             align: 'center',
+            render: (type) => {
+                if (!type) return '';
+                return type.charAt(0).toUpperCase() + type.slice(1);
+            },
         },
         {
             title: 'Value',
@@ -77,7 +94,7 @@ function ListVoucher() {
                 if (record.type === 'percent') {
                     return `${value} %`; // Thêm % nếu type là percent
                 } else if (record.type === 'fixed') {
-                    return `${Number(value).toLocaleString()} đ`; // Thêm đ nếu type là fixed
+                    return `₫ ${Number(value).toLocaleString()}`; // Thêm đ nếu type là fixed
                 }
                 return value; // Trả về giá trị gốc nếu không thuộc hai loại trên
             },
@@ -87,13 +104,14 @@ function ListVoucher() {
             dataIndex: 'fixed',
             key: 'fixed',
             align: 'center',
+            render: (value) => `₫ ${Number(value).toLocaleString()}`
         },
         {
             title: 'Condition',
             dataIndex: 'condition',
             key: 'condition',
             align: 'center',
-            render: (text) => <p className="text-truncate-2line" style={{ margin: 0 }}>{text}</p>,
+            render: (value) => `₫ ${Number(value).toLocaleString()}`
         },
         {
             title: 'Start Date',
@@ -114,16 +132,15 @@ function ListVoucher() {
             align: 'center',
         },
         {
-            title: 'Product ID',
-            dataIndex: 'product_ids',
-            key: 'product_ids',
-            align: 'center',
-        },
-        {
             title: 'Users Own',
             dataIndex: 'user_ids',
             key: 'user_ids',
             align: 'center',
+            render: (ids) => {
+                if (!ids) return ''; // Nếu không có dữ liệu
+                const userNames = users.filter(user => ids.includes(user.id)).map(user => user.name); // Tìm tên người dùng
+                return userNames.join(', '); // Ghép tên lại thành chuỗi
+            }
         },
         {
             title: 'Status',
@@ -144,8 +161,9 @@ function ListVoucher() {
                     <a role="button" onClick={async () => {
                         form.setFieldsValue({
                             ...record,
-                            date: [dayjs(record.start_date), dayjs(record.end_date)]
+                            date: [dayjs(record.start_date), dayjs(record.end_date)],
                         })
+                        setSelectedType(record.type)
                         setIsEdit(record.id);
                         setOpen(true);
                     }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
@@ -156,7 +174,7 @@ function ListVoucher() {
                         description="Are you sure to delete this voucher?"
                         onConfirm={async () => {
                             try {
-                                let { statusText } = await axios.delete(`/api/vouchers/${record.id}`);
+                                let { statusText } = await axios.delete(`/api/vouchers/delete/${record.id}`);
                                 if (statusText === 'OK') fetchVoucher(search)
                             } catch (error) {
                                 console.log(error);
@@ -178,11 +196,16 @@ function ListVoucher() {
         setConfimrLoading(true);
 
         const { date, ...formData } = values
+
+        if (selectedType === 'fixed') {
+            formData.fixed = formData.value
+        }
+
         try {
             let { statusText } = isEdit
-                ? await axios.put(`/api/vouchers/${isEdit}`,
+                ? await axios.post(`/api/vouchers/update/${isEdit}`,
                     { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') })
-                : await axios.post('/api/vouchers',
+                : await axios.post('/api/vouchers/add',
                     { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') });
             if (statusText === 'OK') {
                 fetchVoucher(search);
@@ -209,34 +232,12 @@ function ListVoucher() {
                 <Modal
                     title={`${isEdit ? 'Edit' : 'Add'} Voucher`}
                     open={open}
-                    footer={[
-                        <div className="d-flex justify-content-end gap-5" key={1}>
-                            <Button
-                                style={{ background: 'white', border: 'none', color: 'black' }}
-                                onClick={() => {
-                                    setIsEdit(undefined)
-                                    setOpen(false);
-                                    form.resetFields();
-                                }}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                loading={confirmLoading}
-                                style={{ background: '#4e7661', border: 'none', color: 'white' }}
-                                onClick={() => {
-                                    form.submit()
-                                }}
-                            >
-                                OK
-                            </Button>
-                        </div>
-                    ]}
                     onCancel={() => {
                         setIsEdit(undefined)
                         setOpen(false)
                         form.resetFields();
                     }}
+                    footer=""
                 >
                     <Form
                         name='form'
@@ -244,16 +245,82 @@ function ListVoucher() {
                         layout='vertical'
                         onFinish={onFinish}
                     >
+
+                        <Form.Item
+                            name='user_ids'
+                            label='Users'
+                            rules={[
+                                { required: true, message: 'Please select users' }
+                            ]}
+                        >
+                            <Select
+                                showSearch
+                                allowClear
+                                mode='multiple'
+                                optionFilterProp='label'
+                                placeholder="Select users"
+                                options={users.map(user => ({
+                                    value: user.id,
+                                    label: user.name
+                                }))}
+                                size='large'
+                            />
+                        </Form.Item>
                         <Row gutter={[24, 24]}>
                             <Col md={12}>
                                 <Form.Item
-                                    name='percent'
-                                    label='Discount Percent'
+                                    name='type'
+                                    label='Type'
                                     rules={[
-                                        { required: true, message: 'Please slide discount percent' }
+                                        { required: true, message: 'Please select type' }
                                     ]}
                                 >
-                                    <Input size='large' className='w-100' />
+                                    <Select
+                                        placeholder="Select a type"
+                                        options={[
+                                            { value: 'percent', label: 'Percent' },
+                                            { value: 'fixed', label: 'Fixed' }
+                                        ]}
+                                        size='large'
+                                        onChange={(value) => setSelectedType(value)}
+                                    />
+                                </Form.Item>
+                            </Col>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='value'
+                                    label='Value'
+                                    rules={[
+                                        { required: true, message: 'Please input value' }
+                                    ]}
+                                >
+                                    <InputNumber
+                                        size='large'
+                                        className='w-100'
+                                        min={selectedType === 'percent' ? 1 : 10000}
+                                        max={selectedType === 'percent' ? 100 : null}
+                                        disabled={!selectedType}
+                                        suffix={selectedType === 'percent' ? <PercentageOutlined /> : <DollarOutlined />}
+                                        onKeyDown={(event) => {
+                                            // Chặn không cho nhập ký tự không phải số, nhưng cho phép phím Backspace, Ctrl, Shift, Alt, và các phím điều khiển khác
+                                            if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                                event.preventDefault();
+                                            }
+                                        }}
+                                    />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row gutter={[24, 24]}>
+                            <Col md={12}>
+                                <Form.Item
+                                    name='date'
+                                    label='Date'
+                                    rules={[
+                                        { required: true, message: 'Please pick date range' }
+                                    ]}
+                                >
+                                    <DatePicker.RangePicker size='large' className='w-100' />
                                 </Form.Item>
                             </Col>
                             <Col md={12}>
@@ -261,15 +328,22 @@ function ListVoucher() {
                                     name='limit'
                                     label='Limit'
                                     rules={[
-                                        { required: true, message: 'Please input time use' },
+                                        { required: true, message: 'Please input limit' }
                                     ]}
                                 >
-                                    <Input size='large' min={1} className='w-100' />
+                                    <Input size='large' min={1} className='w-100'
+                                        onKeyDown={(event) => {
+                                            // Chặn không cho nhập ký tự không phải số, nhưng cho phép phím Backspace, Ctrl, Shift, Alt, và các phím điều khiển khác
+                                            if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                                event.preventDefault();
+                                            }
+                                        }}
+                                    />
                                 </Form.Item>
                             </Col>
                         </Row>
                         <Row gutter={[24, 24]}>
-                            <Col md={12}>
+                            <Col md={selectedType !== 'percent' ? 12 : 8}>
                                 <Form.Item
                                     name='status'
                                     label='Status'
@@ -286,21 +360,29 @@ function ListVoucher() {
                                         size='large'
                                     />
                                 </Form.Item>
+
                             </Col>
-                            <Col md={12}>
-                                <Form.Item
-                                    name='date'
-                                    label='Date'
-                                    rules={[
-                                        { required: true, message: 'Please pick date range' }
-                                    ]}
-                                >
-                                    <DatePicker.RangePicker size='large' className='w-100' />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        <Row gutter={[24, 24]}>
-                            <Col md={24}>
+                            {selectedType !== 'percent' ? '' : (
+                                <Col md={8}>
+                                    <Form.Item
+                                        name='fixed'
+                                        label='Fixed Value'
+                                        rules={[
+                                            { required: true, message: 'Please input fixed value' }
+                                        ]}
+                                    >
+                                        <Input size='large' className='w-100'
+                                            onKeyDown={(event) => {
+                                                // Chặn không cho nhập ký tự không phải số, nhưng cho phép phím Backspace, Ctrl, Shift, Alt, và các phím điều khiển khác
+                                                if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                                    event.preventDefault();
+                                                }
+                                            }}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            )}
+                            <Col md={selectedType !== 'percent' ? 12 : 8}>
                                 <Form.Item
                                     name='condition'
                                     label='Condition'
@@ -308,10 +390,37 @@ function ListVoucher() {
                                         { required: true, message: 'Please input condition' }
                                     ]}
                                 >
-                                    <Input.TextArea rows={2} style={{ resize: 'none' }} />
+                                    <Input size='large'
+                                        onKeyDown={(event) => {
+                                            // Chặn không cho nhập ký tự không phải số, nhưng cho phép phím Backspace, Ctrl, Shift, Alt, và các phím điều khiển khác
+                                            if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                                event.preventDefault();
+                                            }
+                                        }}
+                                    />
                                 </Form.Item>
                             </Col>
                         </Row>
+
+                        <div className="d-flex align-items-center justify-content-between">
+                            <Form.Item
+                                name='is_special'
+                                label='Is Special'
+                                layout='horizontal'
+                                valuePropName="checked"
+                                style={{ marginBottom: 0 }}
+                            >
+                                <Switch />
+                            </Form.Item>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                loading={confirmLoading}
+                                style={{ marginLeft: '10px' }}
+                            >
+                                Submit
+                            </Button>
+                        </div>
                     </Form>
                 </Modal>
             </ConfigFormAdmin >
@@ -329,14 +438,28 @@ function ListVoucher() {
                 <div className="d-flex justify-content-between">
                     <ConfigFormAdmin>
                         <Input size="large" className='w-30' onChange={(event) => {
-                            setSearch({ ...search, key: event.target.value })
+                            setSearch({ ...search, discount_code: event.target.value })
                         }} placeholder="Search by keyword" />
-                        <div className='w-30 d-flex justify-content-end gap-5'>
+                        <div className='w-60 d-flex justify-content-end gap-5'>
+                            <Select
+                                placeholder={'Select a user'}
+                                showSearch
+                                mode='multiple'
+                                optionFilterProp='label'
+                                onChange={(value) => {
+                                    setSearch({ ...search, user_ids: value.join(',') })
+                                }}
+                                allowClear
+                                style={{ width: '40%' }} size='large' options={users.map(user => ({
+                                    value: user.id, // Set the value to user ID
+                                    label: user.name // Set the label to user name
+                                }))
+                                } />
                             <Select
                                 onChange={(value) => {
                                     setSearch({ ...search, status: value })
                                 }}
-                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                style={{ width: '20%' }} defaultValue={''} size='large' options={[
                                     { value: '', label: 'All Status' },
                                     { value: 'active', label: 'Active' },
                                     { value: 'deactive', label: 'Deactive' },
