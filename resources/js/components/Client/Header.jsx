@@ -24,7 +24,7 @@ const Header = React.memo(() => {
         userInfo.role === 'admin' || userInfo.role === 'employee' ? {
             key: '0',
             label: (
-                <span onClick={() => nav('/admin')} style={{ cursor: 'pointer' }}>
+                <span onClick={() => nav('/admin')} style={{ cursor: 'pointer', width: '100%' }}>
                     Vào trang quản lý
                 </span>
             ),
@@ -32,7 +32,7 @@ const Header = React.memo(() => {
         {
             key: '1',
             label: (
-                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer' }}>
+                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer', width: '100%' }}>
                     Tài khoản của tôi
                 </span>
             ),
@@ -40,7 +40,7 @@ const Header = React.memo(() => {
         {
             key: '2',
             label: (
-                <span onClick={() => nav('/my-orders')} style={{ cursor: 'pointer' }}>
+                <span onClick={() => nav('/my-orders')} style={{ cursor: 'pointer' , width: '100%'}}>
                     Đơn mua
                 </span>
             ),
@@ -172,6 +172,10 @@ const Header = React.memo(() => {
                             </span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">
+                                    {userInfo ? (<span style={{
+                                        fontSize: 15,
+                                        marginRight: 10
+                                    }}>Xin chào {userInfo.name}!</span>) : ''}
                                     <Dropdown
                                         menu={{
                                             items,

@@ -15,9 +15,17 @@ function Header() {
 
     const items = useMemo(() => [
         {
+            key: '0',
+            label: (
+                <span onClick={() => nav('/')} style={{ cursor: 'pointer', width: '100%' }}>
+                    Về trang người dùng
+                </span>
+            ),
+        },
+        {
             key: '1',
             label: (
-                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer' }}>
+                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer', width: '100%' }}>
                     Tài khoản của tôi
                 </span>
             ),
