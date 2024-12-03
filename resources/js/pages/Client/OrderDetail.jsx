@@ -7,6 +7,7 @@ import { useParams } from 'react-router-dom'
 function OrderDetail() {
     const [loading, setLoading] = useState(true)
     const [orderDetail, setOrderDetail] = useState({})
+    const [shipping, setShipping] = useState(0)
     const [note, setNote] = useState('');
     const { id } = useParams()
 
@@ -17,6 +18,10 @@ function OrderDetail() {
         try {
             let { data } = await axios.get(`/api/orders/${id}`)
             setOrderDetail(data)
+            let res = await axios.post(`/api/calculate-shipping-fee`, {
+                address_id: data.address_id
+            });
+            setShipping(Math.floor(res.data.shipping_fee));
             setLoading(false)
         } catch (error) {
             console.log(error)
@@ -68,43 +73,6 @@ function OrderDetail() {
                                         <Button size='large' type='primary'>Xác nhận thông tin</Button>
                                     </Popconfirm>
                                 ) : ''}
-                                {orderDetail?.status === 'dahuy' || orderDetail?.status === 'danhan' || orderDetail?.status === 'dangtrahang' || orderDetail?.status === 'trahangthanhcong' ? '' : (
-                                    <Popconfirm
-                                        title={
-                                            <>
-                                                <p>Bạn có chắc chắn muốn hủy đơn hàng?</p>
-                                                <Input
-                                                    required={true}
-                                                    placeholder="Nhập ghi chú"
-                                                    value={note}
-                                                    onChange={(e) => setNote(e.target.value)}
-                                                />
-                                            </>
-                                        }
-                                        onConfirm={async () => {
-                                            if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
-                                                notification.error({
-                                                    message: 'Lỗi',
-                                                    description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
-                                                }); // Hiển thị thông báo lỗi
-                                                return; // Ngăn không cho thực hiện hành động hủy
-                                            }
-                                            try {
-                                                const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'dahuy', note });
-                                                if (statusText === 'OK') {
-                                                    fetchOrder();
-                                                    setNote(''); // Reset ghi chú sau khi hủy
-                                                }
-                                            } catch (error) {
-                                                console.log(error);
-                                            }
-                                        }}
-                                        okText="Có"
-                                        cancelText="Không"
-                                    >
-                                        <Button size='large' danger >Hủy đơn</Button>
-                                    </Popconfirm>
-                                )}
                             </div>
                             {orderDetail?.status !== 'danhan' ? '' : (
                                 <Popconfirm
@@ -263,14 +231,14 @@ function OrderDetail() {
                                                         </div>
                                                         <div className="d-flex w-100">
                                                             <span className="d-inline-block w-50">Phí vận chuyển:</span>
-                                                            <span className="d-inline-block w-50 text-end fw-normal">{Number('50000').toLocaleString()} đ</span>
+                                                            <span className="d-inline-block w-50 text-end fw-normal">{shipping.toLocaleString()} đ</span>
                                                         </div>
                                                         <div className="d-flex w-100 mb-5">
                                                             <span className="d-inline-block w-50">Tổng cộng:</span>
-                                                            <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + 50000).toLocaleString()} đ</span>
+                                                            <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + shipping).toLocaleString()} đ</span>
                                                         </div>
                                                         <div className='d-flex justify-content-end'>
-                                                            {orderDetail?.status === 'dahuy' || orderDetail?.status === 'danhan' || orderDetail?.status === 'dangtrahang' || orderDetail?.status === 'trahangthanhcong' ? '' : (
+                                                            {orderDetail?.status === 'donhangdadat' ? (
                                                                 <Popconfirm
                                                                     title={
                                                                         <>
@@ -306,7 +274,7 @@ function OrderDetail() {
                                                                 >
                                                                     <Button size='large' danger >Hủy đơn</Button>
                                                                 </Popconfirm>
-                                                            )}
+                                                            ) : ''}
                                                             {orderDetail?.status !== 'danhan' ? '' : (
                                                                 <Popconfirm
                                                                     title={
