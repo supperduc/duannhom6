@@ -53,18 +53,10 @@ function OrderDetail() {
                                             <p>Bạn có chắc chắn về thông tin đơn hàng không?</p>
                                         }
                                         onConfirm={async () => {
-                                            if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
-                                                notification.error({
-                                                    message: 'Lỗi',
-                                                    description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
-                                                }); // Hiển thị thông báo lỗi
-                                                return; // Ngăn không cho thực hiện hành động hủy
-                                            }
                                             try {
-                                                const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'dahuy', note });
+                                                const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'daxacnhanthongtintt' });
                                                 if (statusText === 'OK') {
                                                     fetchOrder();
-                                                    setNote(''); // Reset ghi chú sau khi hủy
                                                 }
                                             } catch (error) {
                                                 console.log(error);
