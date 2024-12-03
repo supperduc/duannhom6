@@ -16,9 +16,17 @@ class CheckRole
      */
     public function handle(Request $request, Closure $next, $role)
     {
-        if (Auth::check() && Auth::user()->role == $role) {
-            return $next($request);
+        // Kiểm tra xem người dùng đã đăng nhập hay chưa
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['message' => 'Bạn cần đăng nhập'], 401);
         }
-        return back()->with('error', 'Bạn không có đủ quyền hạn để thực hiện chức năng này!');
+
+        // Kiểm tra xem người dùng có quyền này hay không
+        if ($role !== 'admin' && $user->role !== 1) {
+            return response()->json(['message' => 'Bạn không có quyền truy cập chức năng này'], 403);
+        }
+
+        return $next($request);
     }
 }
