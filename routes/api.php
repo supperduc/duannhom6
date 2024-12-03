@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\ShippingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -146,6 +147,9 @@ Route::prefix('orders')->group(function () {
     // Route::get('/getProductStatistics', [OrderController::class, 'getProductStatistics']);
 
 });
+
+// Route tính phí vận chuyển
+Route::post('/calculate-shipping-fee', [ShippingController::class, 'calculateFeeForOrder']);
 
 Route::prefix('variants')->group(callback: function () {
     Route::get('/', [VariantProductController::class, 'index']); // Lấy danh sách biến thể
