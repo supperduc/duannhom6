@@ -21,7 +21,7 @@ const Header = React.memo(() => {
     const [open, setOpen] = useState(false);
 
     const items = [
-        userInfo.role !== 'user' ? {
+        userInfo.role === 'admin' || userInfo.role === 'employee' ? {
             key: '0',
             label: (
                 <span onClick={() => nav('/admin')} style={{ cursor: 'pointer' }}>
