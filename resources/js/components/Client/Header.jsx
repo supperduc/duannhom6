@@ -20,7 +20,15 @@ const Header = React.memo(() => {
     const [brand, setBrand] = useState();
     const [open, setOpen] = useState(false);
 
-    const items = useMemo(() => [
+    const items = [
+        userInfo.role !== 'user' ? {
+            key: '0',
+            label: (
+                <span onClick={() => nav('/admin')} style={{ cursor: 'pointer' }}>
+                    Vào trang quản lý
+                </span>
+            ),
+        } : null,
         {
             key: '1',
             label: (
@@ -65,7 +73,7 @@ const Header = React.memo(() => {
                 </Popconfirm>
             ),
         },
-    ], [nav]);
+    ];
 
     const fetchProducts = async () => {
         try {

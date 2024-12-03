@@ -25,10 +25,10 @@ import axios from 'axios'
 import { toggleMode } from './redux/toggleTheme'
 import NotFound from './components/NotFound'
 import Dashboard from './pages/Admin/Dashboard'
+import PrivateRouter from './components/PrivateRouter'
 
 function App() {
     const dispatch = useDispatch();
-
 
     const fetchTheme = () => {
         const theme = localStorage.getItem('theme'); // Lấy theme từ localStorage
@@ -71,7 +71,7 @@ function App() {
                 <Route path="verifysuccess" element={<VerifyEmail isSuccess={true} />} />
             </Route>
 
-            <Route path="/admin" element={<DefaultLayout />}>
+            <Route path="/admin" element={<PrivateRouter><DefaultLayout /></PrivateRouter>}>
                 <Route path="" element={<Dashboard />} />
                 {/* product */}
                 <Route path="product" element={<ListProduct />} />

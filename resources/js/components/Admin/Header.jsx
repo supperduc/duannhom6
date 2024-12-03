@@ -1,8 +1,56 @@
+import { clearCart } from "@/js/redux/cart";
 import { toggleMode } from "@/js/redux/toggleTheme";
+import { logout } from "@/js/redux/user";
+import { notification } from "antd";
+import { Dropdown, Popconfirm } from "antd";
+import { useMemo } from "react";
+import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 function Header() {
+    const nav = useNavigate();
     const dispatch = useDispatch();
+    const userInfo = useSelector((state) => state.user.user);
+
+    const items = useMemo(() => [
+        {
+            key: '1',
+            label: (
+                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer' }}>
+                    Tài khoản của tôi
+                </span>
+            ),
+        },
+        {
+            key: '2',
+            danger: true,
+            label: (
+                <Popconfirm
+                    title="Xác nhận đăng xuất"
+                    description="Bạn có chắc chắn muốn đăng xuất?"
+                    onConfirm={(e) => {
+                        e.stopPropagation()
+                        dispatch(logout())
+                        dispatch(clearCart())
+                        localStorage.removeItem('accessToken');
+                        localStorage.removeItem('user');
+                        notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                        nav('/')
+                    }}
+                    onCancel={() => {
+                        // Không làm gì khi người dùng chọn hủy
+                    }}
+                    okText="Đồng ý"
+                    cancelText="Hủy"
+                >
+                    <span style={{ cursor: 'pointer', width: '100%' }}>
+                        Đăng xuất
+                    </span>
+                </Popconfirm>
+            ),
+        },
+    ], [nav]);
 
     return (
         <header className="main-header bg-body position-relative d-none d-xl-block px-10 py-6 border-bottom" style={{ height: '85.6px' }}>
@@ -46,19 +94,30 @@ function Header() {
                             </ul>
                         </div>
                         <div className="pe-4">
-                            Hello User_Name!
+                            Hello {userInfo.name}!
                         </div>
-                        <div className="dropdown pl-2 py-2">
-                            <a href="#"
-                                className="dropdown-toggle text-heading pr-3 pr-sm-6 d-flex align-items-center justify-content-end"
-                                data-bs-toggle="dropdown">
+                        <div className="dropdown pl-2 py-2 cursor-pointer">
+                            <Dropdown
+                                menu={{
+                                    items,
+                                }}
+                                placement='bottom'
+                                arrow={{
+                                    pointAtCenter: true
+                                }}
+                            >
                                 <img src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png' alt="Ronald Hunter"
                                     className="rounded-circle" width="40" />
+                            </Dropdown>
+                            {/* <a href="#"
+                                className="dropdown-toggle text-heading pr-3 pr-sm-6 d-flex align-items-center justify-content-end"
+                                data-bs-toggle="dropdown">
+
                             </a>
                             <div className="dropdown-menu dropdown-menu-end w-100">
                                 <a className="dropdown-item" href="#">My Profile</a>
                                 <a className="dropdown-item" href="#">Logout</a>
-                            </div>
+                            </div> */}
                         </div>
                     </div>
                 </nav>
