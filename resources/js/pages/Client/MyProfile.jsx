@@ -2,9 +2,11 @@ import ProfileSidebar from '@/js/components/Client/ProfileSidebar';
 
 function MyProfile() {
   return (
-    <div className='d-flex gap-5'>
+    <div className='d-flex justify-content-between'>
       <ProfileSidebar />
-      <div>
+      <div style={{
+        width: '70%'
+      }}>
         asdsad
         asdasdads
         asdads
