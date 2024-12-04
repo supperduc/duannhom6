@@ -159,6 +159,7 @@ const AuthModal = ({ open, onClose }) => {
             {contextHolder}
             <ConfigFormAdmin>
                 <Modal
+                    forceRender
                     title="Đăng Nhập / Đăng Ký"
                     open={open}
                     onCancel={onClose}

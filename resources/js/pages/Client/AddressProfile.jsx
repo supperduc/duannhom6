@@ -119,7 +119,7 @@ function AddressProfile() {
                       }}
                         style={{ padding: 0 }}
                       >Cập nhật</Button>
-                      <Button type='link' style={{ padding: 0 }}>Xóa</Button>
+                      {!item.is_default ? <Button type='link' style={{ padding: 0 }}>Xóa</Button> : ''}
                     </div>
                   </div>
                   <div className='d-flex justify-content-between align-items-center'>

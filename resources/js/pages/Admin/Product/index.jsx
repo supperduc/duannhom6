@@ -451,6 +451,7 @@ function index() {
 
             <ConfigFormAdmin>
                 <Modal
+                    forceRender
                     title={`${editingVariant ? 'Edit' : 'Add'} Variant`}
                     open={isModalVisible}
                     onCancel={() => {

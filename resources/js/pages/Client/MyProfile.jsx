@@ -25,6 +25,7 @@ function MyProfile() {
   return (
     <>
       <Modal
+        forceRender
         title="Thông tin người dùng"
         open={open}
         onOk={() => form.submit(0)}

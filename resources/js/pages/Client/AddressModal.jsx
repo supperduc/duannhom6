@@ -49,6 +49,7 @@ const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined 
             onClose();
           }}
           footer={null}
+          forceRender
         >
           <Form form={form} layout="vertical" onFinish={handleFinish}>
             <Row gutter={[24, 24]}>
