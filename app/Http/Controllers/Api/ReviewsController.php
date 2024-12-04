@@ -117,7 +117,7 @@ class ReviewsController extends Controller
         $orderItem = OrderItem::where('id', $orderItemId)
             ->whereHas('order', function ($query) use ($userId) {
                 $query->where('user_id', $userId)
-                    ->where('status', 'danhgia'); // Trạng thái cho bình luận
+                    ->where('status', 'danhan'); // Trạng thái cho bình luận
             })
             ->first();
 

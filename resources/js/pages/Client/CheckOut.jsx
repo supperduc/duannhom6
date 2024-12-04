@@ -38,7 +38,8 @@ const CheckOut = () => {
   const [vouchers, setVouchers] = useState();
   const [totalPrice, setTotalPrice] = useState();
   const [voucherSale, setVoucherSale] = useState(0);
-  const [voucherCode, setVoucherCode] = useState('')
+  const [voucherCode, setVoucherCode] = useState('');
+  const [shipping, setShipping] = useState(0);
 
   useEffect(() => {
     if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod) {
@@ -47,8 +48,8 @@ const CheckOut = () => {
   }, [localStorage.getItem('cartHaveItem')])
 
   useEffect(() => {
-    setTotalPrice(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + 50000)
-  }, [userCart])
+    setTotalPrice(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping)
+  }, [userCart, shipping])
 
   const fetchVoucher = async () => {
     try {
@@ -63,19 +64,44 @@ const CheckOut = () => {
     try {
       const { data } = await axios.get(`/api/address/${userInfo.id}`);
       setAddresses(data);
-      setLoading(false);
       if (data.message === "Không tìm thấy địa chỉ cho người dùng này") {
         setOpenAdd(true);
       } else {
         if (!isNew) {
           const newDefaultAddress = data.find(address => address.is_default === 1);
           setSelectedAddress(newDefaultAddress);
+          const res = await axios.post(`/api/calculate-shipping-fee`, {
+            address_id: newDefaultAddress.id
+          })
+          setShipping(Math.floor(res.data.shipping_fee))
+          setLoading(false);
         }
       }
     } catch (error) {
       console.log(error);
     }
   };
+
+  const fetchShip = async (address_id) => {
+    setOpen(false)
+    setLoading(true);
+    try {
+      const { data } = await axios.post(`/api/calculate-shipping-fee`, {
+        address_id: address_id
+      });
+      setShipping(Math.floor(data.shipping_fee));
+      setLoading(false)
+    } catch (error) {
+      console.log(error)
+    }
+
+  }
+
+  useEffect(() => {
+    if (selectedAddress) {
+      fetchShip(selectedAddress.id)
+    }
+  }, [selectedAddress])
 
   useEffect(() => {
     if (userInfo) {
@@ -580,7 +606,7 @@ const CheckOut = () => {
                                 label: `${item.is_special ? 'Mã đặc biệt - ' : ''} ${item.discount_code} - Giảm ${item.type === 'percent' ? `${Number(item.value).toFixed(0)}%` : `₫${Number(item.value).toLocaleString()}`} ${item.fixed > 0 ? `- Giảm tối đa ₫${Number(item.fixed).toLocaleString()}` : ''}`,
                               }))]}
                               onChange={async (value) => {
-                                const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + 50000;
+                                const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
                                 if (value) {
                                   setVoucherCode(value)
                                   try {
@@ -644,7 +670,7 @@ const CheckOut = () => {
                             height: 40,
                             minWidth: 100,
                             padding: '0 25px 0 10px'
-                          }}>₫50,000</div>
+                          }}>₫{shipping.toLocaleString()}</div>
                         </div>
                         {voucherSale !== 0 ? (
                           <div className='d-flex align-items-center justify-content-between'>

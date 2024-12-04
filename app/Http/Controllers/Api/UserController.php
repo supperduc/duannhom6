@@ -16,8 +16,14 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        // Phân quyền chức năng hiển thị danh sách tài khoản cho admin 
-        // if (Auth::user()->role == 'admin') {
+        // Kiểm tra quyền admin
+        if (auth()->user()->role !== 'admin') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Bạn không có quyền truy cập',
+            ], 403); // Forbidden
+        }
+      
         $key = $request->input('key');        // Lấy từ khóa tìm kiếm
         $status = $request->input('status');  // Lấy trạng thái tìm kiếm
         $role = $request->input('role');      // Lấy vai trò tìm kiếm
@@ -64,14 +70,6 @@ class UserController extends Controller
 
         // Trả về kết quả tìm kiếm
         return response()->json($search, Response::HTTP_OK);
-
-        // nếu là nhân viên thì không được can thiệp vào chức năng
-        // } elseif (Auth::user()->role == 'employee') {
-        //     return response()->json([
-        //         'status' => false,
-        //         'message' => 'Bạn không có quyền truy cập vào tính năng này.'
-        //     ], 403);
-        // }
     }
 
     public function store(Request $request)
