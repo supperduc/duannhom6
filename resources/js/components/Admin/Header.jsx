@@ -40,8 +40,8 @@ function Header() {
                     title="Xác nhận đăng xuất"
                     description="Bạn có chắc chắn muốn đăng xuất?"
                     onConfirm={async (e) => {
-                        e.stopPropagation()
                         try {
+                            e.stopPropagation()
                             await axios.post(`/api/account/logout`, {}, {
                                 headers: {
                                     Authorization: `Bearer ${token.split('|')[1]}`
