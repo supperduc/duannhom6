@@ -1,23 +1,27 @@
-import { Input } from 'antd'
-import { Popconfirm } from 'antd'
-import { notification } from 'antd'
-import { Button, Skeleton } from 'antd'
+import { Button, Input, notification, Popconfirm, Skeleton } from 'antd'
 import axios from 'axios'
+import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 function OrderDetail() {
     const [loading, setLoading] = useState(true)
     const [orderDetail, setOrderDetail] = useState({})
+    const [shipping, setShipping] = useState(0)
     const [note, setNote] = useState('');
     const { id } = useParams()
 
     const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const dayIndex = dayjs(orderDetail?.created_at).day();
 
     const fetchOrder = async () => {
         try {
             let { data } = await axios.get(`/api/orders/${id}`)
             setOrderDetail(data)
+            let res = await axios.post(`/api/calculate-shipping-fee`, {
+                address_id: data.address_id
+            });
+            setShipping(Math.floor(res.data.shipping_fee));
             setLoading(false)
         } catch (error) {
             console.log(error)
@@ -33,7 +37,7 @@ function OrderDetail() {
             <div className="dashboard-page-content">
                 <div className="row mb-9 align-items-center justify-content-between">
                     <div className="col-sm-6 mb-8 mb-sm-0">
-                        <h2 className="fs-4 mb-0">Danh sách đơn hàng</h2>
+                        <h2 className="fs-4 mb-0">Chi tiết đơn hàng</h2>
                     </div>
                 </div>
                 <div className="card rounded-4">
@@ -42,48 +46,34 @@ function OrderDetail() {
                             <div className="mb-lg-0 mb-6">
                                 <span className="d-inline-block">
                                     <i className="far fa-calendar me-3" />
-                                    {days[new Date(orderDetail?.created_at).getDay()]}, {new Date(orderDetail?.created_at).getDate()} Tháng {new Date(orderDetail?.created_at).getMonth()}, {new Date(orderDetail?.created_at).getFullYear()}, {new Date(orderDetail?.created_at).getHours()}:{new Date(orderDetail?.created_at).getMinutes()}
+                                    {`${days[dayIndex]}, ${dayjs(orderDetail?.created_at).format('D')} Tháng ${dayjs(orderDetail?.created_at).format('M, YYYY, HH:mm')}`}
                                 </span>
                                 <br />
                                 <small className="text-muted">Mã đơn hàng: {orderDetail.order_code}</small>
                             </div>
-                            {orderDetail?.status === 'dahuy' || orderDetail?.status === 'danhan' || orderDetail?.status === 'dangtrahang' || orderDetail?.status === 'trahangthanhcong' ? '' : (
-                                <Popconfirm
-                                    title={
-                                        <>
-                                            <p>Bạn có chắc chắn muốn hủy đơn hàng?</p>
-                                            <Input
-                                                required={true}
-                                                placeholder="Nhập ghi chú"
-                                                value={note}
-                                                onChange={(e) => setNote(e.target.value)}
-                                            />
-                                        </>
-                                    }
-                                    onConfirm={async () => {
-                                        if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
-                                            notification.error({
-                                                message: 'Lỗi',
-                                                description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
-                                            }); // Hiển thị thông báo lỗi
-                                            return; // Ngăn không cho thực hiện hành động hủy
+                            <div className='d-flex gap-5'>
+                                {orderDetail?.status === 'donhangdadat' ? (
+                                    <Popconfirm
+                                        title={
+                                            <p>Bạn có chắc chắn về thông tin đơn hàng không?</p>
                                         }
-                                        try {
-                                            const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'dahuy', note });
-                                            if (statusText === 'OK') {
-                                                fetchOrder();
-                                                setNote(''); // Reset ghi chú sau khi hủy
+                                        onConfirm={async () => {
+                                            try {
+                                                const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'daxacnhanthongtintt' });
+                                                if (statusText === 'OK') {
+                                                    fetchOrder();
+                                                }
+                                            } catch (error) {
+                                                console.log(error);
                                             }
-                                        } catch (error) {
-                                            console.log(error);
-                                        }
-                                    }}
-                                    okText="Có"
-                                    cancelText="Không"
-                                >
-                                    <Button size='large' danger >Hủy đơn</Button>
-                                </Popconfirm>
-                            )}
+                                        }}
+                                        okText="Có"
+                                        cancelText="Không"
+                                    >
+                                        <Button size='large' type='primary'>Xác nhận thông tin</Button>
+                                    </Popconfirm>
+                                ) : ''}
+                            </div>
                             {orderDetail?.status !== 'danhan' ? '' : (
                                 <Popconfirm
                                     title={
@@ -155,14 +145,16 @@ function OrderDetail() {
                                             <span className="d-inline-block text-end fs-20 fw-semibold">
                                                 {orderDetail?.status === 'dahuy' ? (
                                                     <span className="badge rounded-pill alert alert-danger text-danger fs-12px px-4 py-2">Đã hủy</span>
-                                                ) : orderDetail?.status === 'donhangdadat' || orderDetail?.status === 'daxacnhanthongtintt' || orderDetail?.status === 'danhan' || orderDetail?.status === 'dagiaohang' ? (
+                                                ) : orderDetail?.status === 'dangtrahang' ? (
+                                                    <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-2">Đang trả hàng</span>
+                                                ) : orderDetail?.status === 'trahangthanhcong' ? (
+                                                    <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-2">Trả hàng thành công</span>
+                                                ) : (
                                                     <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-2">
                                                         {orderDetail.status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
                                                             orderDetail.status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
                                                                 orderDetail.status === 'danhan' ? 'Đã nhận' : 'Đã giao hàng'}
                                                     </span>
-                                                ) : (
-                                                    <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-2">Trạng thái không xác định</span>
                                                 )}
                                             </span>
                                         </div>
@@ -239,19 +231,20 @@ function OrderDetail() {
                                                         </div>
                                                         <div className="d-flex w-100">
                                                             <span className="d-inline-block w-50">Phí vận chuyển:</span>
-                                                            <span className="d-inline-block w-50 text-end fw-normal">{Number('50000').toLocaleString()} đ</span>
+                                                            <span className="d-inline-block w-50 text-end fw-normal">{shipping.toLocaleString()} đ</span>
                                                         </div>
                                                         <div className="d-flex w-100 mb-5">
                                                             <span className="d-inline-block w-50">Tổng cộng:</span>
-                                                            <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + 50000).toLocaleString()} đ</span>
+                                                            <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + shipping).toLocaleString()} đ</span>
                                                         </div>
                                                         <div className='d-flex justify-content-end'>
-                                                            {orderDetail?.status === 'dahuy' ? '' : (
+                                                            {orderDetail?.status === 'donhangdadat' ? (
                                                                 <Popconfirm
                                                                     title={
                                                                         <>
                                                                             <p>Bạn có chắc chắn muốn hủy đơn hàng?</p>
                                                                             <Input
+                                                                                required={true}
                                                                                 placeholder="Nhập ghi chú"
                                                                                 value={note}
                                                                                 onChange={(e) => setNote(e.target.value)}
@@ -280,6 +273,43 @@ function OrderDetail() {
                                                                     cancelText="Không"
                                                                 >
                                                                     <Button size='large' danger >Hủy đơn</Button>
+                                                                </Popconfirm>
+                                                            ) : ''}
+                                                            {orderDetail?.status !== 'danhan' ? '' : (
+                                                                <Popconfirm
+                                                                    title={
+                                                                        <>
+                                                                            <p>Bạn có chắc chắn muốn trả đơn hàng?</p>
+                                                                            <Input
+                                                                                required={true}
+                                                                                placeholder="Nhập ghi chú"
+                                                                                value={note}
+                                                                                onChange={(e) => setNote(e.target.value)}
+                                                                            />
+                                                                        </>
+                                                                    }
+                                                                    onConfirm={async () => {
+                                                                        if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
+                                                                            notification.error({
+                                                                                message: 'Lỗi',
+                                                                                description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
+                                                                            }); // Hiển thị thông báo lỗi
+                                                                            return; // Ngăn không cho thực hiện hành động hủy
+                                                                        }
+                                                                        try {
+                                                                            const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'dangtrahang', note });
+                                                                            if (statusText === 'OK') {
+                                                                                fetchOrder();
+                                                                                setNote(''); // Reset ghi chú sau khi hủy
+                                                                            }
+                                                                        } catch (error) {
+                                                                            console.log(error);
+                                                                        }
+                                                                    }}
+                                                                    okText="Có"
+                                                                    cancelText="Không"
+                                                                >
+                                                                    <Button size='large' danger >Trả hàng</Button>
                                                                 </Popconfirm>
                                                             )}
                                                         </div>

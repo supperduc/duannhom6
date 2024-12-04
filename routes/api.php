@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\PostsController;
 use App\Http\Controllers\Api\ReviewsController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\FavouriteProductController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\VariantProductController;
@@ -16,7 +17,9 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\PaymentController;
+
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\ShippingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -143,9 +146,12 @@ Route::prefix('orders')->group(function () {
     Route::post('/{id}/address', [OrderController::class, 'updateAddress']);
     Route::post('/statistics', [OrderController::class, 'getStatistics']);
     Route::post('/RevenueByDate', [OrderController::class, 'getRevenueByDate']);
-    // Route::get('/getProductStatistics', [OrderController::class, 'getProductStatistics']);
+    Route::post('/getMonthlySpending', [OrderController::class, 'getMonthlySpending']);
 
 });
+
+// Route tính phí vận chuyển
+Route::post('/calculate-shipping-fee', [ShippingController::class, 'calculateFeeForOrder']);
 
 Route::prefix('variants')->group(callback: function () {
     Route::get('/', [VariantProductController::class, 'index']); // Lấy danh sách biến thể
@@ -181,4 +187,10 @@ Route::prefix('address')->group(function () {
     Route::get('/{id}', [AddressController::class, 'show']);
     Route::post('/{id}', [AddressController::class, 'update']);
     Route::delete('/{id}', [AddressController::class, 'destroy']);
+});
+
+Route::prefix('favourites')->group(function () {
+    Route::post('/', [FavouriteProductController::class, 'store']); // Thêm yêu thích
+    Route::get('/', [FavouriteProductController::class, 'index']); // Danh sách yêu thích
+    Route::delete('/', [FavouriteProductController::class, 'destroy']); // Xóa yêu thích
 });
