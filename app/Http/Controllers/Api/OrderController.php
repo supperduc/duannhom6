@@ -236,6 +236,7 @@ class OrderController extends Controller
         $validTransitions = [
             // 'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
             'donhangdadat' => ['daxacnhanthongtintt','dahuy'],
+            'dagiaohang' => ['danhan'],
             'danhgia' => ['dangtrahang'],          // Chuyển từ `danh_gia` sang `tra_hang`
             'danhan' => ['dangtrahang','danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
             // 'danhan' => ['danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
