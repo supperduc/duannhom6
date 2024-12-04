@@ -61,6 +61,7 @@ function App() {
         fetchTheme();
         checkLoginStatus();
     }, []);
+    
     return (
         <Routes>
             <Route path="/" element={<ClientLayout />}>
