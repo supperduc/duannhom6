@@ -13,7 +13,7 @@ function Header() {
     const nav = useNavigate();
     const dispatch = useDispatch();
     const userInfo = useSelector((state) => state.user.user);
-    const token = useSelector((state) => state.user.accessToken);
+    const token = localStorage.getItem('accessToken');
 
     const items = useMemo(() => [
         {
