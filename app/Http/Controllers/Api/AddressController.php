@@ -73,6 +73,12 @@ class AddressController extends Controller
             return response()->json($validator->errors(), 400);
         }
 
+        // Nếu is_default là 1, cập nhật tất cả địa chỉ của user_id để đặt is_default thành 0
+        if ($request->is_default == 1) {
+            Address::where('user_id', $address->user_id)->update(['is_default' => 0]);
+        }
+
+        // Cập nhật địa chỉ hiện tại
         $address->update($request->all());
 
         return response()->json($address, 200);

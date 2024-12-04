@@ -183,6 +183,7 @@ function index() {
             </style>
             <ConfigFormAdmin>
                 <Modal
+                    forceRender
                     title={`${isEdit ? 'Edit' : 'Add'} User`}
                     open={open}
                     footer={[

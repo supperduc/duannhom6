@@ -128,6 +128,7 @@ function Brands() {
       </style>
       <ConfigFormAdmin>
         <Modal
+          forceRender
           title={`${isEdit ? "Edit" : "Add"} Brand`}
           open={open}
           footer={[

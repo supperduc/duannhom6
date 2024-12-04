@@ -230,6 +230,7 @@ function ListVoucher() {
             </style>
             <ConfigFormAdmin>
                 <Modal
+                    forceRender
                     title={`${isEdit ? 'Edit' : 'Add'} Voucher`}
                     open={open}
                     onCancel={() => {

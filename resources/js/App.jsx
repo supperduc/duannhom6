@@ -1,32 +1,34 @@
+import axios from 'axios'
+import { useEffect } from 'react'
+import { useDispatch } from 'react-redux'
 import { Route, Routes } from 'react-router-dom'
+import ProfileLayout from './components/Client/ProfileLayout'
+import VerifyEmail from './components/Client/VerifyEmail'
+import NotFound from './components/NotFound'
+import PrivateRouter from './components/PrivateRouter'
 import DefaultLayout from './layout/AdminLayout'
 import ClientLayout from './layout/ClientLayout'
 import Brands from "./pages/Admin/Brand/Brand"
 import Category from './pages/Admin/Category'
+import Dashboard from './pages/Admin/Dashboard'
 import OrderList from "./pages/Admin/Order"
+import ListProduct from "./pages/Admin/Product"
 import AddProduct from "./pages/Admin/Product/AddProduct"
 import EditProduct from "./pages/Admin/Product/EditProduct"
-import ListProduct from "./pages/Admin/Product"
 import Reviews from "./pages/Admin/Reviews/Reviews"
 import User from './pages/Admin/User'
 import Voucher from './pages/Admin/Voucher'
+import AddressProfile from './pages/Client/AddressProfile'
 import AllProduct from './pages/Client/AllProduct'
 import Cart from './pages/Client/Cart'
 import CheckOut from "./pages/Client/CheckOut"
 import HomePage from './pages/Client/HomePage'
-import ProductDetailClient from './pages/Client/ProductDetal'
-import OrderDetail from './pages/Client/OrderDetail'
-import VerifyEmail from './components/Client/VerifyEmail'
-import { useDispatch } from 'react-redux'
-import { useEffect } from 'react'
-import { login } from './redux/user'
-import { setCart } from './redux/cart'
-import axios from 'axios'
-import { toggleMode } from './redux/toggleTheme'
-import NotFound from './components/NotFound'
-import Dashboard from './pages/Admin/Dashboard'
-import PrivateRouter from './components/PrivateRouter'
 import ClientProfile from './pages/Client/MyProfile'
+import OrderDetail from './pages/Client/OrderDetail'
+import ProductDetailClient from './pages/Client/ProductDetal'
+import { setCart } from './redux/cart'
+import { toggleMode } from './redux/toggleTheme'
+import { login } from './redux/user'
 
 function App() {
     const dispatch = useDispatch();
@@ -60,6 +62,7 @@ function App() {
         fetchTheme();
         checkLoginStatus();
     }, []);
+    
     return (
         <Routes>
             <Route path="/" element={<ClientLayout />}>
@@ -70,7 +73,10 @@ function App() {
                 <Route path="checkout" element={<CheckOut />} />
                 <Route path="order/detail/:id" element={<OrderDetail />} />
                 <Route path="verifysuccess" element={<VerifyEmail isSuccess={true} />} />
-                <Route path="my-account" element={<ClientProfile />} />
+                <Route path='profile' element={<ProfileLayout />}>
+                    <Route path="my-account" element={<ClientProfile />} />
+                    <Route path="address" element={<AddressProfile />} />
+                </Route>
             </Route>
 
             <Route path="/admin" element={<PrivateRouter><DefaultLayout /></PrivateRouter>}>

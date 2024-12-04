@@ -6,6 +6,7 @@ const AddressListModal = ({ open, onClose, addresses, onAdd, selectedAddress, se
   return (
     <ConfigFormAdmin>
       <Modal
+        forceRender
         title={
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>Danh sách địa chỉ</span>
