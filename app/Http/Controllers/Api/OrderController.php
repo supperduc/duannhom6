@@ -212,7 +212,7 @@ class OrderController extends Controller
         // Xóa các mục trong bảng cart của người dùng sau khi đã chuyển vào order_items
         Cart::where('user_id', $request->user_id)->delete();
         // Gửi email sử dụng email từ bảng `users`
-        Mail::to($user->email)->send(new OrderCreatedMail($order));
+        // Mail::to($user->email)->send(new OrderCreatedMail($order));
 
         return response()->json([
             'order' => $order,
