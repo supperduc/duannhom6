@@ -32,6 +32,7 @@ function index() {
     const [form] = Form.useForm();
     const theme = useSelector(state => state.toggleMode.theme)
     const token = useSelector(state => state.user.accessToken)
+    const user = JSON.parse(localStorage.getItem('user'));
     const [users, setUsers] = useState([]);
     const [search, setSearch] = useState({
         key: '',
@@ -44,6 +45,10 @@ function index() {
     const [open, setOpen] = useState(false);
     const [imageFile, setImageFile] = useState();
     const [imageUrl, setImageUrl] = useState();
+
+    useEffect(() => {
+        if (user?.role !== 'admin') window.location.href = '/admin'
+    }, [])
 
     const fetchUsers = async (search) => {
         try {
