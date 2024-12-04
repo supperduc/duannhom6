@@ -3,6 +3,7 @@ import { toggleMode } from "@/js/redux/toggleTheme";
 import { logout } from "@/js/redux/user";
 import { notification } from "antd";
 import { Dropdown, Popconfirm } from "antd";
+import axios from "axios";
 import { useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
@@ -12,6 +13,7 @@ function Header() {
     const nav = useNavigate();
     const dispatch = useDispatch();
     const userInfo = useSelector((state) => state.user.user);
+    const token = useSelector((state) => state.user.accessToken);
 
     const items = useMemo(() => [
         {
@@ -37,14 +39,24 @@ function Header() {
                 <Popconfirm
                     title="Xác nhận đăng xuất"
                     description="Bạn có chắc chắn muốn đăng xuất?"
-                    onConfirm={(e) => {
+                    onConfirm={async (e) => {
                         e.stopPropagation()
-                        dispatch(logout())
-                        dispatch(clearCart())
-                        localStorage.removeItem('accessToken');
-                        localStorage.removeItem('user');
-                        notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
-                        nav('/')
+                        try {
+                            let { data } = await axios.post(`/api/account/logout`, {}, {
+                                headers: {
+                                    Authorization: `Bearer ${token.split('|')[1]}`
+                                }
+                            })
+                            console.log(data)
+                            dispatch(logout())
+                            dispatch(clearCart())
+                            localStorage.removeItem('accessToken');
+                            localStorage.removeItem('user');
+                            notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                            nav('/')
+                        } catch (error) {
+                            console.log(error)
+                        }
                     }}
                     onCancel={() => {
                         // Không làm gì khi người dùng chọn hủy

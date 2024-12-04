@@ -40,7 +40,7 @@ const Header = React.memo(() => {
         {
             key: '2',
             label: (
-                <span onClick={() => nav('/my-orders')} style={{ cursor: 'pointer' , width: '100%'}}>
+                <span onClick={() => nav('/my-orders')} style={{ cursor: 'pointer', width: '100%' }}>
                     Đơn mua
                 </span>
             ),
@@ -52,14 +52,23 @@ const Header = React.memo(() => {
                 <Popconfirm
                     title="Xác nhận đăng xuất"
                     description="Bạn có chắc chắn muốn đăng xuất?"
-                    onConfirm={(e) => {
+                    onConfirm={async (e) => {
                         e.stopPropagation()
-                        dispatch(logout())
-                        dispatch(clearCart())
-                        localStorage.removeItem('accessToken');
-                        localStorage.removeItem('user');
-                        setOpen(false);
-                        notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                        try {
+                            let { data } = await axios.post(`/api/account/logout`, {}, {
+                                headers: {
+                                    Authorization: `Bearer ${accessToken.split('|')[1]}`
+                                }
+                            })
+                            dispatch(logout())
+                            dispatch(clearCart())
+                            localStorage.removeItem('accessToken');
+                            localStorage.removeItem('user');
+                            setOpen(false);
+                            notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                        } catch (error) {
+                            console.log(error)
+                        }
                     }}
                     onCancel={() => {
                         // Không làm gì khi người dùng chọn hủy
