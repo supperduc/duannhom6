@@ -172,6 +172,8 @@ function OrderDetail() {
                                                     <span className="badge rounded-pill alert alert-danger text-danger fs-12px px-4 py-2">Đã hủy</span>
                                                 ) : orderDetail?.status === 'dangtrahang' ? (
                                                     <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-2">Đang trả hàng</span>
+                                                ) : orderDetail?.status === 'danggiaohang' ? ( // Thêm trạng thái danggiaohang
+                                                    <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-2">Đang giao hàng</span>
                                                 ) : orderDetail?.status === 'trahangthanhcong' ? (
                                                     <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-2">Trả hàng thành công</span>
                                                 ) : (
