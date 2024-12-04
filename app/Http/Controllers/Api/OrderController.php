@@ -234,11 +234,11 @@ class OrderController extends Controller
 
         // Định nghĩa các trạng thái chuyển đổi hợp lệ
         $validTransitions = [
-            'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
-            'donhangdadat' => ['daxacnhanthongtintt'],
+            // 'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
+            'donhangdadat' => ['daxacnhanthongtintt','dahuy'],
             'danhgia' => ['dangtrahang'],          // Chuyển từ `danh_gia` sang `tra_hang`
-            'danhan' => ['dangtrahang'],           // Chuyển từ `danh_gia` sang `tra_hang`
-            'danhan' => ['danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
+            'danhan' => ['dangtrahang','danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
+            // 'danhan' => ['danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
         ];
 
         // Kiểm tra trạng thái mới hợp lệ
