@@ -119,7 +119,14 @@ function AddressProfile() {
                       }}
                         style={{ padding: 0 }}
                       >Cập nhật</Button>
-                      {!item.is_default ? <Button type='link' style={{ padding: 0 }}>Xóa</Button> : ''}
+                      {!item.is_default ? <Button type='link' style={{ padding: 0 }} onClick={async () => {
+                        try {
+                          const { statusText } = await axios.delete(`/api/address/${item.id}`);
+                          if (statusText === 'OK') fetchAddress()
+                        } catch (error) {
+                          console.log(error)
+                        }
+                      }}>Xóa</Button> : ''}
                     </div>
                   </div>
                   <div className='d-flex justify-content-between align-items-center'>
