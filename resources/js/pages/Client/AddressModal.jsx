@@ -86,7 +86,7 @@ const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined 
                 label="Chọn địa chỉ"
                 rules={[{ required: true, message: 'Vui lòng chọn địa chỉ!' }]}
               >
-                <Cascader options={options} placeholder="Chọn địa chỉ" size='large' />
+                <Cascader showSearch={(inputValue, path) => path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1)} options={options} placeholder="Chọn địa chỉ" size='large' />
               </Form.Item>
             </ConfigProvider>
 
