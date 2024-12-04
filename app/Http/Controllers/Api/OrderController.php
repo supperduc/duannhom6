@@ -261,7 +261,7 @@ class OrderController extends Controller
         }
 
         // Kiểm tra lý do nếu trạng thái yêu cầu lý do
-        if (in_array($newStatus, ['dahuy', 'dangtrahang', 'danhan']) && !$note) {
+        if (in_array($newStatus, ['dahuy', 'dangtrahang']) && !$note) {
             return response()->json(['error' => 'Reason (note) is required for this status'], 400);
         }
 
