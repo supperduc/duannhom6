@@ -94,14 +94,13 @@ const CheckOut = () => {
     } catch (error) {
       console.log(error)
     }
-
   }
 
-  useEffect(() => {
-    if (selectedAddress) {
-      fetchShip(selectedAddress.id)
-    }
-  }, [selectedAddress])
+  // useEffect(() => {
+  //   if (selectedAddress) {
+  //     fetchShip(selectedAddress.id)
+  //   }
+  // }, [selectedAddress])
 
   useEffect(() => {
     if (userInfo) {
