@@ -54,6 +54,7 @@ const Header = React.memo(() => {
                     description="Bạn có chắc chắn muốn đăng xuất?"
                     onConfirm={async (e) => {
                         try {
+                            setOpen(false);
                             e.stopPropagation()
                             await axios.post(`/api/account/logout`, {}, {
                                 headers: {
@@ -64,7 +65,6 @@ const Header = React.memo(() => {
                             dispatch(clearCart())
                             localStorage.removeItem('accessToken');
                             localStorage.removeItem('user');
-                            setOpen(false);
                             notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
                         } catch (error) {
                             console.log(error)

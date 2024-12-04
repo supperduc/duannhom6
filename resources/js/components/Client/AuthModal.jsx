@@ -247,7 +247,7 @@ const AuthModal = ({ open, onClose }) => {
     return (
         <>
             {contextHolder}
-            <Modal title="Đăng Nhập / Đăng Ký" open={open} onCancel={onClose} footer={null}>
+            <Modal title="Đăng Nhập / Đăng Ký" forceRender open={open} onCancel={onClose} footer={null}>
                 <ConfigProvider
                     theme={{
                         components: {
