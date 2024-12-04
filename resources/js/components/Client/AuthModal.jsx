@@ -81,17 +81,19 @@ const AuthModal = ({ open, onClose }) => {
                         name="email"
                         rules={[{ required: true, message: 'Vui lòng nhập email!' }, { type: 'email', message: 'Email không hợp lệ!' }]}
                     >
-                        <Input placeholder="Email" />
+                        <Input placeholder="Email" size='large' />
                     </Form.Item>
                     <Form.Item
                         label="Mật khẩu"
                         name="password"
                         rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
                     >
-                        <Input.Password placeholder="Mật khẩu" />
+                        <Input.Password placeholder="Mật khẩu" size='large' />
                     </Form.Item>
                     <Form.Item>
-                        <Button type="primary" htmlType="submit" block>
+                        <Button type="primary" htmlType="submit" block style={{
+                            backgroundColor: '#4e7661',
+                        }}>
                             Đăng Nhập
                         </Button>
                     </Form.Item>
@@ -108,20 +110,20 @@ const AuthModal = ({ open, onClose }) => {
                         name="name"
                         rules={[{ required: true, message: 'Vui lòng nhập tên đăng nhập!' }]}
                     >
-                        <Input placeholder="Tên đăng nhập" />
+                        <Input placeholder="Tên đăng nhập" size='large' />
                     </Form.Item>
                     <Form.Item
                         label="Email"
                         name="email"
                         rules={[{ required: true, message: 'Vui lòng nhập email!' }, { type: 'email', message: 'Email không hợp lệ!' }]}
                     >
-                        <Input placeholder="Email" />
+                        <Input placeholder="Email" size='large' />
                     </Form.Item>
                     <Form.Item label="Mật khẩu"
                         name="password"
                         rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
                     >
-                        <Input.Password placeholder="Mật khẩu" />
+                        <Input.Password placeholder="Mật khẩu" size='large' />
                     </Form.Item>
                     <Form.Item
                         label="Nhập lại mật khẩu"
@@ -138,10 +140,12 @@ const AuthModal = ({ open, onClose }) => {
                             }),
                         ]}
                     >
-                        <Input.Password placeholder="Nhập lại mật khẩu" />
+                        <Input.Password placeholder="Nhập lại mật khẩu" size='large' />
                     </Form.Item>
                     <Form.Item>
-                        <Button type="primary" htmlType="submit" block>
+                        <Button type="primary" htmlType="submit" block style={{
+                            backgroundColor: '#4e7661',
+                        }}>
                             Đăng Ký
                         </Button>
                     </Form.Item>
