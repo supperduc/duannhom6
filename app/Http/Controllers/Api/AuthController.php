@@ -164,8 +164,6 @@ class AuthController extends Controller
         // Trả về token cho người dùng, gắn phân quyền nếu là admin và nhân viên
         $token = $user->createToken('authToken', [$roleName])->plainTextToken;
 
-        // Tự động xóa token sau 2 tiếng hoặc sau khi thoát website
-
         return response()->json([
             'status' => 'success',
             'message' => 'Đăng nhập thành công',
