@@ -54,7 +54,7 @@ function MyProfile() {
           </Form.Item>
         </Form>
       </Modal>
-      <div style={{ backgroundColor: 'white', borderRadius: 5, height: '70vh', padding: 20 }}>
+      <div style={{ backgroundColor: 'white', borderRadius: 5, minHeight: '70vh', padding: 20 }}>
         <div>
           <h4 className="m-0">Hồ sơ của tôi</h4>
           <p>Quản lý thông tin hồ sơ để bảo mật tài khoản</p>
