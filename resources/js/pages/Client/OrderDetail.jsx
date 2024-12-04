@@ -9,6 +9,7 @@ function OrderDetail() {
     const [orderDetail, setOrderDetail] = useState({})
     const [shipping, setShipping] = useState(0)
     const [note, setNote] = useState('');
+    const [isOverThreeDays, setIsOverThreeDays] = useState(false);
     const { id } = useParams()
 
     const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -22,6 +23,10 @@ function OrderDetail() {
                 address_id: data.address_id
             });
             setShipping(Math.floor(res.data.shipping_fee));
+            const updatedDate = dayjs(data.updated_at);
+            const today = dayjs();
+            console.log(today.diff(updatedDate, 'day') > 3)
+            setIsOverThreeDays(today.diff(updatedDate, 'day') > 3);
             setLoading(false)
         } catch (error) {
             console.log(error)
@@ -74,7 +79,7 @@ function OrderDetail() {
                                     </Popconfirm>
                                 ) : ''}
                             </div>
-                            {orderDetail?.status !== 'danhan' ? '' : (
+                            {orderDetail?.status !== 'danhan' || isOverThreeDays ? '' : (
                                 <Popconfirm
                                     title={
                                         <>
