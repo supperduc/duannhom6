@@ -1,10 +1,12 @@
 import { AppstoreFilled } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 function Sidebar() {
     const location = useLocation();
     const [active, setActive] = useState(location.pathname.split('/')[2])
+    const userInfo = useSelector(state => state.user.user)
 
     useEffect(() => {
         for (const element of document.getElementsByClassName('list-group-item')) {
@@ -165,17 +167,19 @@ function Sidebar() {
                                     <span className="sidebar-item-text fs-14px fw-semibold">Brands</span>
                                 </Link>
                             </li>
+                            {userInfo?.role === 'admin' ? (
+                                <li id='user' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
+                                    <Link to="/admin/user" onClick={() => setActive('user')} role='button'
+                                        className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
+                                    >
+                                        <span className="sidebar-item-icon d-inline-block w-40px text-muted">
+                                            <i className="fa-solid fa-users"></i>
+                                        </span>
+                                        <span className="sidebar-item-text fs-14px fw-semibold">User</span>
+                                    </Link>
+                                </li>
+                            ) : ''}
 
-                            <li id='user' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
-                                <Link to="/admin/user" onClick={() => setActive('user')} role='button'
-                                    className="text-heading text-decoration-none lh-1 d-flex sidebar-link align-items-center py-5 px-6 position-relative"
-                                >
-                                    <span className="sidebar-item-icon d-inline-block w-40px text-muted">
-                                        <i className="fa-solid fa-users"></i>
-                                    </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">User</span>
-                                </Link>
-                            </li>
                         </ul>
                     </div>
                 </div>

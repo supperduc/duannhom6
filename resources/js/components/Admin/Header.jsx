@@ -20,7 +20,7 @@ function Header() {
             key: '0',
             label: (
                 <span onClick={() => nav('/')} style={{ cursor: 'pointer', width: '100%' }}>
-                    Về trang người dùng
+                    Về trang chính
                 </span>
             ),
         },
