@@ -105,17 +105,22 @@ function AddressProfile() {
                     <span>
                       <h6 style={{ display: 'inline-block', margin: 0 }}>{item.recipient_name}</h6> | {`(+84)`} {item.phone_number}
                     </span>
-                    <Button type='link' onClick={() => {
-                      setEditItem({
-                        id: item.id,
-                        recipient_name: item.recipient_name,
-                        phone_number: item.phone_number,
-                        address: [item.city, item.district],
-                        is_default: item.is_default,
-                        street_address: item.street_address
-                      })
-                      setOpenAdd(true)
-                    }}>Cập nhật</Button>
+                    <div className='d-flex gap-5'>
+                      <Button type='link' onClick={() => {
+                        setEditItem({
+                          id: item.id,
+                          recipient_name: item.recipient_name,
+                          phone_number: item.phone_number,
+                          address: [item.city, item.district],
+                          is_default: item.is_default,
+                          street_address: item.street_address
+                        })
+                        setOpenAdd(true)
+                      }}
+                        style={{ padding: 0 }}
+                      >Cập nhật</Button>
+                      <Button type='link' style={{ padding: 0 }}>Xóa</Button>
+                    </div>
                   </div>
                   <div className='d-flex justify-content-between align-items-center'>
                     <span>{item.street_address}, {item.district}, {item.city}</span>
