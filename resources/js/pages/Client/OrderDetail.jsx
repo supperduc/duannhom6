@@ -78,6 +78,27 @@ function OrderDetail() {
                                     </Popconfirm>
                                 ) : ''}
                             </div>
+                            {orderDetail?.status === 'dagiaohang' ? (
+                                <Popconfirm
+                                    title={
+                                        <p>Bạn có chắc chắn rằng đã nhận đơn hàng chưa?</p>
+                                    }
+                                    onConfirm={async () => {
+                                        try {
+                                            const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'danhan' });
+                                            if (statusText === 'OK') {
+                                                fetchOrder();
+                                            }
+                                        } catch (error) {
+                                            console.log(error);
+                                        }
+                                    }}
+                                    okText="Có"
+                                    cancelText="Không"
+                                >
+                                    <Button size='large' type='primary'>Xác nhận đã lấy đơn hàng</Button>
+                                </Popconfirm>
+                            ) : ''}
                             {orderDetail?.status !== 'danhan' || isOverThreeDays ? '' : (
                                 <Popconfirm
                                     title={
