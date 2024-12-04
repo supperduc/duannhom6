@@ -74,11 +74,12 @@ const CheckOut = () => {
             address_id: newDefaultAddress.id
           })
           setShipping(Math.floor(res.data.shipping_fee))
-          setLoading(false);
         }
       }
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
