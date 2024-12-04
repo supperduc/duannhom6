@@ -2,6 +2,7 @@ import { Button, Divider, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import AddressModal from './AddressModal';
 
 function AddressProfile() {
   const userInfo = useSelector(state => state.user.user);
@@ -12,7 +13,8 @@ function AddressProfile() {
   const fetchAddress = async () => {
     try {
       const { data } = await axios.get(`/api/address/${userInfo.id}`);
-      setAddresses(data);
+      const sortedAddresses = data.sort((a, b) => (a.is_default === b.is_default) ? 0 : a.is_default ? -1 : 1);
+      setAddresses(sortedAddresses);
     } catch (error) {
       console.log(error);
     } finally {
@@ -24,19 +26,48 @@ function AddressProfile() {
     if (userInfo) {
       fetchAddress();
     }
-  }, [userInfo])
+  }, [userInfo]);
+
+  const handleSaveAddress = async (newAddress) => {
+    console.log(newAddress)
+    try {
+      let { statusText } = await axios.post(`/api/address`, {
+        ...newAddress,
+        user_id: userInfo.id,
+        city: newAddress.address[0],
+        district: newAddress.address[1],
+        is_default: newAddress.is_default ? 1 : 0
+      })
+      if (statusText === 'Created') {
+        fetchAddress();
+        setOpenAdd(false)
+      }
+    } catch (error) {
+      api.error({
+        message: 'Có lỗi xảy ra',
+        description: 'Đã xảy ra lỗi khi thêm địa chỉ. Vui lòng thử lại.',
+        placement: 'topRight',
+      });
+    }
+    // Bạn có thể cập nhật state hoặc gửi yêu cầu API tại đây
+  };
 
   return loading ? <Skeleton active /> : (
     <>
+      <AddressModal
+        open={openAdd}
+        onClose={() => setOpenAdd(false)}
+        onSave={handleSaveAddress}
+        forceDefault={addresses.length > 0 ? false : true}
+      />
       <div style={{ backgroundColor: 'white', borderRadius: 5, minHeight: '70vh', padding: 20 }}>
         <div className='d-flex justify-content-between'>
           <h4 className="m-0">Địa chỉ của tôi</h4>
-          <Button size='large'>Thêm địa chỉ</Button>
+          <Button size='large' onClick={() => setOpenAdd(true)}>Thêm địa chỉ</Button>
         </div>
         <Divider />
         <div>
           {addresses.map(item => {
-            console.log(item)
             return (
               <div key={item.id}>
                 <div className='d-flex flex-column gap-2' style={{ marginBottom: 10 }}>
