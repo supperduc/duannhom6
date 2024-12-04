@@ -25,7 +25,6 @@ function OrderDetail() {
             setShipping(Math.floor(res.data.shipping_fee));
             const updatedDate = dayjs(data.updated_at);
             const today = dayjs();
-            console.log(today.diff(updatedDate, 'day') > 3)
             setIsOverThreeDays(today.diff(updatedDate, 'day') > 3);
             setLoading(false)
         } catch (error) {
