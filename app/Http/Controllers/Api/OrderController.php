@@ -212,7 +212,7 @@ class OrderController extends Controller
         // Xóa các mục trong bảng cart của người dùng sau khi đã chuyển vào order_items
         Cart::where('user_id', $request->user_id)->delete();
         // Gửi email sử dụng email từ bảng `users`
-        Mail::to($user->email)->send(new OrderCreatedMail($order));
+        // Mail::to($user->email)->send(new OrderCreatedMail($order));
 
         return response()->json([
             'order' => $order,
@@ -234,11 +234,12 @@ class OrderController extends Controller
 
         // Định nghĩa các trạng thái chuyển đổi hợp lệ
         $validTransitions = [
-            'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
-            'donhangdadat' => ['daxacnhanthongtintt'],
+            // 'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
+            'donhangdadat' => ['daxacnhanthongtintt','dahuy'],
+            'dagiaohang' => ['danhan'],
             'danhgia' => ['dangtrahang'],          // Chuyển từ `danh_gia` sang `tra_hang`
-            'danhan' => ['dangtrahang'],           // Chuyển từ `danh_gia` sang `tra_hang`
-            'danhan' => ['danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
+            'danhan' => ['dangtrahang','danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
+            // 'danhan' => ['danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
         ];
 
         // Kiểm tra trạng thái mới hợp lệ
@@ -260,7 +261,7 @@ class OrderController extends Controller
         }
 
         // Kiểm tra lý do nếu trạng thái yêu cầu lý do
-        if (in_array($newStatus, ['dahuy', 'dangtrahang', 'danhan']) && !$note) {
+        if (in_array($newStatus, ['dahuy', 'dangtrahang']) && !$note) {
             return response()->json(['error' => 'Reason (note) is required for this status'], 400);
         }
 

@@ -39,13 +39,18 @@ const CheckOut = () => {
   const [totalPrice, setTotalPrice] = useState();
   const [voucherSale, setVoucherSale] = useState(0);
   const [voucherCode, setVoucherCode] = useState('');
-  const [shipping, setShipping] = useState(0);
+  const [shipping, setShipping] = useState(20000);
 
   useEffect(() => {
-    if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod) {
-      nav('/')
+    if (
+      !localStorage.getItem('cartHaveItem') ||
+      paymentMethod !== '' ||
+      paramMethod !== null ||
+      (userCart && userCart.length === 0)
+    ) {
+      nav('/');
     }
-  }, [localStorage.getItem('cartHaveItem')])
+  }, [localStorage.getItem('cartHaveItem'), userCart]);
 
   useEffect(() => {
     setTotalPrice(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping)
@@ -74,11 +79,12 @@ const CheckOut = () => {
             address_id: newDefaultAddress.id
           })
           setShipping(Math.floor(res.data.shipping_fee))
-          setLoading(false);
         }
       }
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -94,7 +100,6 @@ const CheckOut = () => {
     } catch (error) {
       console.log(error)
     }
-
   }
 
   useEffect(() => {

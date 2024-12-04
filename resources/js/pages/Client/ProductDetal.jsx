@@ -403,6 +403,9 @@ const ProductDetail = () => {
                             ))}
                           </ul>
                         </div>
+                        <div className="form-group shop-swatch mb-7 d-flex align-items-center">
+                          <span className="fw-semibold text-body-emphasis me-7">Sản phẩm còn trong kho: {product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.stock}</span>
+                        </div>
                       </>
                     ) : ''}
                     <div style={{ display: 'flex', gap: '20px', flexDirection: 'column' }}>

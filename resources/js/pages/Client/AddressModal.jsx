@@ -4,7 +4,7 @@ import provincesData from '@/js/provinces.json';
 import { ConfigProvider } from 'antd';
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 
-const AddressModal = ({ open, onClose, onSave, forceDefault }) => {
+const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const [options, setOptions] = useState([]);
@@ -12,6 +12,12 @@ const AddressModal = ({ open, onClose, onSave, forceDefault }) => {
   useEffect(() => {
     form.setFieldValue('is_default', forceDefault)
   }, [forceDefault])
+
+  useEffect(() => {
+    if (record) {
+      form.setFieldsValue(record)
+    }
+  }, [record])
 
   useEffect(() => {
     const formattedOptions = provincesData.options.map(province => ({
@@ -38,8 +44,12 @@ const AddressModal = ({ open, onClose, onSave, forceDefault }) => {
         <Modal
           title="Thay đổi địa chỉ nhận hàng"
           open={open}
-          onCancel={onClose}
+          onCancel={() => {
+            form.resetFields();
+            onClose();
+          }}
           footer={null}
+          forceRender
         >
           <Form form={form} layout="vertical" onFinish={handleFinish}>
             <Row gutter={[24, 24]}>
@@ -76,7 +86,7 @@ const AddressModal = ({ open, onClose, onSave, forceDefault }) => {
                 label="Chọn địa chỉ"
                 rules={[{ required: true, message: 'Vui lòng chọn địa chỉ!' }]}
               >
-                <Cascader options={options} placeholder="Chọn địa chỉ" size='large' />
+                <Cascader showSearch={(inputValue, path) => path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1)} options={options} placeholder="Chọn địa chỉ" size='large' />
               </Form.Item>
             </ConfigProvider>
 

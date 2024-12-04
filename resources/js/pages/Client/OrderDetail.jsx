@@ -9,6 +9,7 @@ function OrderDetail() {
     const [orderDetail, setOrderDetail] = useState({})
     const [shipping, setShipping] = useState(0)
     const [note, setNote] = useState('');
+    const [isOverThreeDays, setIsOverThreeDays] = useState(false);
     const { id } = useParams()
 
     const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -22,6 +23,9 @@ function OrderDetail() {
                 address_id: data.address_id
             });
             setShipping(Math.floor(res.data.shipping_fee));
+            const updatedDate = dayjs(data.updated_at);
+            const today = dayjs();
+            setIsOverThreeDays(today.diff(updatedDate, 'day') > 3);
             setLoading(false)
         } catch (error) {
             console.log(error)
@@ -74,7 +78,28 @@ function OrderDetail() {
                                     </Popconfirm>
                                 ) : ''}
                             </div>
-                            {orderDetail?.status !== 'danhan' ? '' : (
+                            {orderDetail?.status === 'dagiaohang' ? (
+                                <Popconfirm
+                                    title={
+                                        <p>Bạn có chắc chắn rằng đã nhận đơn hàng chưa?</p>
+                                    }
+                                    onConfirm={async () => {
+                                        try {
+                                            const { statusText } = await axios.post(`/api/orders/${id}/updatehuytrahang`, { status: 'danhan' });
+                                            if (statusText === 'OK') {
+                                                fetchOrder();
+                                            }
+                                        } catch (error) {
+                                            console.log(error);
+                                        }
+                                    }}
+                                    okText="Có"
+                                    cancelText="Không"
+                                >
+                                    <Button size='large' type='primary'>Xác nhận đã lấy đơn hàng</Button>
+                                </Popconfirm>
+                            ) : ''}
+                            {orderDetail?.status !== 'danhan' || isOverThreeDays ? '' : (
                                 <Popconfirm
                                     title={
                                         <>
@@ -147,6 +172,8 @@ function OrderDetail() {
                                                     <span className="badge rounded-pill alert alert-danger text-danger fs-12px px-4 py-2">Đã hủy</span>
                                                 ) : orderDetail?.status === 'dangtrahang' ? (
                                                     <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-2">Đang trả hàng</span>
+                                                ) : orderDetail?.status === 'danggiaohang' ? ( // Thêm trạng thái danggiaohang
+                                                    <span className="badge rounded-pill alert alert-warning text-warning fs-12px px-4 py-2">Đang giao hàng</span>
                                                 ) : orderDetail?.status === 'trahangthanhcong' ? (
                                                     <span className="badge rounded-pill alert alert-success text-success fs-12px px-4 py-2">Trả hàng thành công</span>
                                                 ) : (

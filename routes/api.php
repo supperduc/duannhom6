@@ -74,8 +74,10 @@ Route::prefix('/account')->group(function () {
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
 
-Route::middleware(['auth:sanctum', 'role:admin'])->prefix('/users')->group(function () {
-    Route::get('/', [UserController::class, 'index']);
+Route::prefix('/users')->group(function () {
+    Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+        Route::get('/', [UserController::class, 'index']);
+    });
     Route::get('/{id}', [UserController::class, 'show']);
     Route::post('/add', [UserController::class, 'store']);
     Route::post('/update/{id}', [UserController::class, 'update']);
@@ -147,7 +149,6 @@ Route::prefix('orders')->group(function () {
     Route::post('/statistics', [OrderController::class, 'getStatistics']);
     Route::post('/RevenueByDate', [OrderController::class, 'getRevenueByDate']);
     Route::post('/getMonthlySpending', [OrderController::class, 'getMonthlySpending']);
-
 });
 
 // Route tính phí vận chuyển
