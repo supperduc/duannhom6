@@ -3,12 +3,15 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import AddressModal from './AddressModal';
+import { notification } from 'antd';
 
 function AddressProfile() {
   const userInfo = useSelector(state => state.user.user);
+  const [api, contextHolder] = notification.useNotification();
   const [addresses, setAddresses] = useState([]);
   const [openAdd, setOpenAdd] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [editItem, setEditItem] = useState(undefined);
 
   const fetchAddress = async () => {
     try {
@@ -29,7 +32,6 @@ function AddressProfile() {
   }, [userInfo]);
 
   const handleSaveAddress = async (newAddress) => {
-    console.log(newAddress)
     try {
       let { statusText } = await axios.post(`/api/address`, {
         ...newAddress,
@@ -52,13 +54,41 @@ function AddressProfile() {
     // Bạn có thể cập nhật state hoặc gửi yêu cầu API tại đây
   };
 
+  const handleEditAddress = async (editAddress) => {
+    try {
+      let { statusText } = await axios.post(`/api/address/${editItem.id}`, {
+        ...editAddress,
+        user_id: userInfo.id,
+        city: editAddress.address[0],
+        district: editAddress.address[1],
+        is_default: editAddress.is_default
+      })
+      if (statusText === 'OK') {
+        fetchAddress();
+        setOpenAdd(false)
+      }
+    } catch (error) {
+      api.error({
+        message: 'Có lỗi xảy ra',
+        description: 'Đã xảy ra lỗi khi thêm địa chỉ. Vui lòng thử lại.',
+        placement: 'topRight',
+      });
+    }
+    // Bạn có thể cập nhật state hoặc gửi yêu cầu API tại đây
+  };
+
   return loading ? <Skeleton active /> : (
     <>
+      {contextHolder}
       <AddressModal
         open={openAdd}
-        onClose={() => setOpenAdd(false)}
-        onSave={handleSaveAddress}
+        onClose={() => {
+          setOpenAdd(false);
+          setEditItem(undefined)
+        }}
+        onSave={!editItem ? handleSaveAddress : handleEditAddress}
         forceDefault={addresses.length > 0 ? false : true}
+        record={editItem}
       />
       <div style={{ backgroundColor: 'white', borderRadius: 5, minHeight: '70vh', padding: 20 }}>
         <div className='d-flex justify-content-between'>
@@ -75,7 +105,17 @@ function AddressProfile() {
                     <span>
                       <h6 style={{ display: 'inline-block', margin: 0 }}>{item.recipient_name}</h6> | {`(+84)`} {item.phone_number}
                     </span>
-                    <Button type='link'>Cập nhật</Button>
+                    <Button type='link' onClick={() => {
+                      setEditItem({
+                        id: item.id,
+                        recipient_name: item.recipient_name,
+                        phone_number: item.phone_number,
+                        address: [item.city, item.district],
+                        is_default: item.is_default,
+                        street_address: item.street_address
+                      })
+                      setOpenAdd(true)
+                    }}>Cập nhật</Button>
                   </div>
                   <div className='d-flex justify-content-between align-items-center'>
                     <span>{item.street_address}, {item.district}, {item.city}</span>

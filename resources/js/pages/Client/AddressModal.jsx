@@ -4,7 +4,7 @@ import provincesData from '@/js/provinces.json';
 import { ConfigProvider } from 'antd';
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 
-const AddressModal = ({ open, onClose, onSave, forceDefault }) => {
+const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const [options, setOptions] = useState([]);
@@ -12,6 +12,12 @@ const AddressModal = ({ open, onClose, onSave, forceDefault }) => {
   useEffect(() => {
     form.setFieldValue('is_default', forceDefault)
   }, [forceDefault])
+
+  useEffect(() => {
+    if (record) {
+      form.setFieldsValue(record)
+    }
+  }, [record])
 
   useEffect(() => {
     const formattedOptions = provincesData.options.map(province => ({
@@ -38,7 +44,10 @@ const AddressModal = ({ open, onClose, onSave, forceDefault }) => {
         <Modal
           title="Thay đổi địa chỉ nhận hàng"
           open={open}
-          onCancel={onClose}
+          onCancel={() => {
+            form.resetFields();
+            onClose();
+          }}
           footer={null}
         >
           <Form form={form} layout="vertical" onFinish={handleFinish}>
