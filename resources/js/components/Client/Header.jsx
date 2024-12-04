@@ -20,11 +20,19 @@ const Header = React.memo(() => {
     const [brand, setBrand] = useState();
     const [open, setOpen] = useState(false);
 
-    const items = useMemo(() => [
+    const items = [
+        userInfo.role === 'admin' || userInfo.role === 'employee' ? {
+            key: '0',
+            label: (
+                <span onClick={() => nav('/admin')} style={{ cursor: 'pointer', width: '100%' }}>
+                    Vào trang quản lý
+                </span>
+            ),
+        } : null,
         {
             key: '1',
             label: (
-                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer' }}>
+                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer', width: '100%' }}>
                     Tài khoản của tôi
                 </span>
             ),
@@ -32,7 +40,7 @@ const Header = React.memo(() => {
         {
             key: '2',
             label: (
-                <span onClick={() => nav('/my-orders')} style={{ cursor: 'pointer' }}>
+                <span onClick={() => nav('/my-orders')} style={{ cursor: 'pointer', width: '100%' }}>
                     Đơn mua
                 </span>
             ),
@@ -44,14 +52,23 @@ const Header = React.memo(() => {
                 <Popconfirm
                     title="Xác nhận đăng xuất"
                     description="Bạn có chắc chắn muốn đăng xuất?"
-                    onConfirm={(e) => {
+                    onConfirm={async (e) => {
                         e.stopPropagation()
-                        dispatch(logout())
-                        dispatch(clearCart())
-                        localStorage.removeItem('accessToken');
-                        localStorage.removeItem('user');
-                        setOpen(false);
-                        notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                        try {
+                            await axios.post(`/api/account/logout`, {}, {
+                                headers: {
+                                    Authorization: `Bearer ${accessToken.split('|')[1]}`
+                                }
+                            })
+                            dispatch(logout())
+                            dispatch(clearCart())
+                            localStorage.removeItem('accessToken');
+                            localStorage.removeItem('user');
+                            setOpen(false);
+                            notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                        } catch (error) {
+                            console.log(error)
+                        }
                     }}
                     onCancel={() => {
                         // Không làm gì khi người dùng chọn hủy
@@ -65,7 +82,7 @@ const Header = React.memo(() => {
                 </Popconfirm>
             ),
         },
-    ], [nav]);
+    ];
 
     const fetchProducts = async () => {
         try {
@@ -164,6 +181,10 @@ const Header = React.memo(() => {
                             </span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">
+                                    {userInfo ? (<span style={{
+                                        fontSize: 15,
+                                        marginRight: 10
+                                    }}>Xin chào {userInfo.name}!</span>) : ''}
                                     <Dropdown
                                         menu={{
                                             items,
