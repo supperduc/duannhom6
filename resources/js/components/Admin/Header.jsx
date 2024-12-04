@@ -42,12 +42,11 @@ function Header() {
                     onConfirm={async (e) => {
                         e.stopPropagation()
                         try {
-                            let { data } = await axios.post(`/api/account/logout`, {}, {
+                            await axios.post(`/api/account/logout`, {}, {
                                 headers: {
                                     Authorization: `Bearer ${token.split('|')[1]}`
                                 }
                             })
-                            console.log(data)
                             dispatch(logout())
                             dispatch(clearCart())
                             localStorage.removeItem('accessToken');

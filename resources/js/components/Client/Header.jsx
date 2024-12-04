@@ -55,7 +55,7 @@ const Header = React.memo(() => {
                     onConfirm={async (e) => {
                         e.stopPropagation()
                         try {
-                            let { data } = await axios.post(`/api/account/logout`, {}, {
+                            await axios.post(`/api/account/logout`, {}, {
                                 headers: {
                                     Authorization: `Bearer ${accessToken.split('|')[1]}`
                                 }
