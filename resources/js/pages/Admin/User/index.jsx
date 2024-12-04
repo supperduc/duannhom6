@@ -31,6 +31,7 @@ function dataURLtoFile(dataurl, filename) {
 function index() {
     const [form] = Form.useForm();
     const theme = useSelector(state => state.toggleMode.theme)
+    const token = useSelector(state => state.user.accessToken)
     const [users, setUsers] = useState([]);
     const [search, setSearch] = useState({
         key: '',
@@ -46,7 +47,11 @@ function index() {
 
     const fetchUsers = async (search) => {
         try {
-            let { data } = await axios.get(`/api/users?key=${search.key}&status=${search.status}&role=${search.role}`);
+            let { data } = await axios.get(`/api/users?key=${search.key}&status=${search.status}&role=${search.role}`, {
+                headers: {
+                    Authorization: `Bearer ${token.split('|')[1]}`
+                }
+            });
             setUsers(data);
             setLoading(false)
         } catch (error) {
