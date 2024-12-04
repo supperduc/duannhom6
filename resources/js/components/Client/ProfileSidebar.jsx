@@ -1,6 +1,7 @@
 import { BarcodeOutlined, FileOutlined, UserOutlined } from '@ant-design/icons';
 import { Menu } from 'antd';
 import React from 'react'
+import { useLocation } from 'react-router-dom';
 
 const items = [
   {
@@ -9,7 +10,7 @@ const items = [
     icon: <UserOutlined />,
     children: [
       {
-        key: 'i1',
+        key: 'my-account',
         label: 'Hồ sơ',
       },
       {
@@ -41,13 +42,15 @@ const items = [
 ];
 
 function ProfileSidebar() {
+  const location = useLocation();
+
   return (
     <Menu
       onClick={() => { }}
       style={{
         width: 256,
       }}
-      defaultSelectedKeys={['1']}
+      defaultSelectedKeys={[location.pathname.split('/')[2]]}
       defaultOpenKeys={['sub1']}
       mode="inline"
       items={items}

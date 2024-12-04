@@ -27,6 +27,7 @@ import NotFound from './components/NotFound'
 import Dashboard from './pages/Admin/Dashboard'
 import PrivateRouter from './components/PrivateRouter'
 import ClientProfile from './pages/Client/MyProfile'
+import ProfileLayout from './components/Client/ProfileLayout'
 
 function App() {
     const dispatch = useDispatch();
@@ -70,7 +71,9 @@ function App() {
                 <Route path="checkout" element={<CheckOut />} />
                 <Route path="order/detail/:id" element={<OrderDetail />} />
                 <Route path="verifysuccess" element={<VerifyEmail isSuccess={true} />} />
-                <Route path="my-account" element={<ClientProfile />} />
+                <Route path='profile' element={<ProfileLayout />}>
+                    <Route path="my-account" element={<ClientProfile />} />
+                </Route>
             </Route>
 
             <Route path="/admin" element={<PrivateRouter><DefaultLayout /></PrivateRouter>}>
