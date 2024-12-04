@@ -42,10 +42,10 @@ const CheckOut = () => {
   const [shipping, setShipping] = useState(0);
 
   useEffect(() => {
-    if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod) {
+    if (localStorage.getItem('cartHaveItem') <= 0 && !paymentMethod && !paramMethod || userCart.length <= 0) {
       nav('/')
     }
-  }, [localStorage.getItem('cartHaveItem')])
+  }, [localStorage.getItem('cartHaveItem'), userCart])
 
   useEffect(() => {
     setTotalPrice(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping)
