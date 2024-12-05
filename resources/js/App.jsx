@@ -35,12 +35,12 @@ import UserOrders from './pages/Client/UserOrders'
 function App() {
     const dispatch = useDispatch();
 
-    const fetchTheme = () => {
-        const theme = localStorage.getItem('theme'); // Lấy theme từ localStorage
-        if (theme) {
-            dispatch(toggleMode(theme)); // Dispatch action với theme lấy được
-        }
-    };
+    // const fetchTheme = () => {
+    //     const theme = localStorage.getItem('theme'); // Lấy theme từ localStorage
+    //     if (theme) {
+    //         dispatch(toggleMode(theme)); // Dispatch action với theme lấy được
+    //     } else {}
+    // };
 
     const fetchCart = async (id) => {
         let { data } = await axios.get(`/api/cart/user/${id}`);
@@ -61,7 +61,7 @@ function App() {
     };
 
     useEffect(() => {
-        fetchTheme();
+        localStorage.setItem('theme', 'light'); // Gán theme mặc định
         checkLoginStatus();
     }, []);
 

@@ -146,11 +146,18 @@ class OrderController extends Controller
     }
     public function store(Request $request)
     {
+        // Lấy tất cả các mục từ giỏ hàng của người dùng
+        $cartItems = Cart::where('user_id', $request->user_id)->get();
+
+        // Kiểm tra xem giỏ hàng có ít nhất một sản phẩm không
+        if ($cartItems->isEmpty()) {
+            return response()->json(['error' => 'Giỏ hàng không có sản phẩm. Không thể tạo đơn hàng.'], 400);
+        }
+
         // Tạo đơn hàng mới
         $order = Order::create([
             'payment_method' => $request->payment_method,
             'address_id' => $request->address_id,
-            // 'email' => $request->email,
             'user_id' => $request->user_id,
             'status' => 'donhangdadat',  // Trạng thái mặc định khi tạo mới
             'order_code' => $request->order_code ?? 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
@@ -158,15 +165,6 @@ class OrderController extends Controller
             'discount_id' => null, // Bạn có thể thêm logic cho mã giảm giá nếu cần
             'order_price' => 0, // Tổng giá trị đơn hàng, có thể tính sau
         ]);
-
-        // Lấy tất cả các mục từ giỏ hàng của người dùng
-        $cartItems = Cart::where('user_id', $request->user_id)->get();
-
-        // Lấy email từ bảng `users` dựa vào `user_id`
-        $user = User::find($order->user_id);
-        if (!$user || !$user->email) {
-            return response()->json(['error' => 'User email not found'], 404);
-        }
 
         // Tính tổng giá trị đơn hàng
         $orderPrice = $cartItems->sum('total_price');
@@ -211,8 +209,6 @@ class OrderController extends Controller
 
         // Xóa các mục trong bảng cart của người dùng sau khi đã chuyển vào order_items
         Cart::where('user_id', $request->user_id)->delete();
-        // Gửi email sử dụng email từ bảng `users`
-        // Mail::to($user->email)->send(new OrderCreatedMail($order));
 
         return response()->json([
             'order' => $order,
@@ -235,10 +231,10 @@ class OrderController extends Controller
         // Định nghĩa các trạng thái chuyển đổi hợp lệ
         $validTransitions = [
             // 'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
-            'donhangdadat' => ['daxacnhanthongtintt','dahuy'],
+            'donhangdadat' => ['daxacnhanthongtintt', 'dahuy'],
             'dagiaohang' => ['danhan'],
             'danhgia' => ['dangtrahang'],          // Chuyển từ `danh_gia` sang `tra_hang`
-            'danhan' => ['dangtrahang','danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
+            'danhan' => ['dangtrahang', 'danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
             // 'danhan' => ['danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
         ];
 

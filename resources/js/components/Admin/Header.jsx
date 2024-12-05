@@ -77,7 +77,7 @@ function Header() {
                 <nav className="navbar navbar-light py-0 row no-gutters px-3 px-lg-0 justify-content-end">
                     <div
                         className="col-md-6 d-flex flex-wrap justify-content-md-end align-items-center order-0 order-md-1">
-                        <div className="color-modes position-relative pe-4">
+                        {/* <div className="color-modes position-relative pe-4">
                             <a className="bd-theme btn btn-link nav-link dropdown-toggle d-inline-flex align-items-center justify-content-center text-primary p-0 position-relative rounded-circle"
                                 href="#" aria-expanded="true" data-bs-toggle="dropdown" data-bs-display="static"
                                 aria-label="Toggle theme (light)">
@@ -111,7 +111,7 @@ function Header() {
                                     </button>
                                 </li>
                             </ul>
-                        </div>
+                        </div> */}
                         <div className="pe-4">
                             Hello {userInfo.name}!
                         </div>
