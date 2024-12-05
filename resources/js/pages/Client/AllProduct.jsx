@@ -98,24 +98,24 @@ function AllProduct() {
           <div className="tool-bar-right align-items-center d-flex ">
             <ul className="list-unstyled d-flex align-items-center list-inline me-lg-7 me-0 mb-0 ">
               <li className="list-inline-item me-7">
-                <a className="fs-32px text-body-emphasis-hovertext-body-emphasis" href="#">
+                <a className="fs-32px text-body-emphasis-hovertext-body-emphasis cursor-pointer">
                   <svg className="icon icon-squares-four">
                     <use xlinkHref="#icon-squares-four" />
                   </svg>
                 </a>
               </li>
-              <li className="list-inline-item me-0">
+              {/* <li className="list-inline-item me-0">
                 <a className="fs-32px text-body-emphasis-hover  text-muted" href="shop-layout-v5.html">
                   <svg className="icon icon-list">
                     <use xlinkHref="#icon-list" />
                   </svg>
                 </a>
-              </li>
+              </li> */}
             </ul>
             <ul className="list-unstyled d-flex align-items-center list-inline mb-0 ms-auto">
               <li className="list-inline-item me-0">
-                <ConfigFormAdmin>
-                  <ConfigProvider
+                {/* <ConfigFormAdmin> */}
+                {/* <ConfigProvider
                     theme={{
                       components: {
                         Input: {
@@ -123,10 +123,10 @@ function AllProduct() {
                         }
                       }
                     }}
-                  >
-                    <Input size='large' placeholder='Search product here' onChange={(event) => setSearch(event.target.value)} />
-                  </ConfigProvider>
-                </ConfigFormAdmin>
+                  > */}
+                <Input size='large' placeholder='Search product here' onChange={(event) => setSearch(event.target.value)} />
+                {/* </ConfigProvider> */}
+                {/* </ConfigFormAdmin> */}
               </li>
             </ul>
           </div>
@@ -144,7 +144,7 @@ function AllProduct() {
                         <span role='button' onClick={() => nav(`/product/${product?.id}`)} className="hover-zoom-in d-block" title="Shield Conditioner">
                           <img loading='lazy' src={`/storage/${product?.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330} height={440} />
                         </span>
-                        <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view sm" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
+                        {/* <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view sm" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                           <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
                             <svg className="icon icon-eye-light">
                               <use xlinkHref="#icon-eye-light" />
@@ -161,8 +161,8 @@ function AllProduct() {
                               <use xlinkHref="#icon-arrows-left-right-light" />
                             </svg>
                           </a>
-                        </div>
-                        <span
+                        </div> */}
+                        {/* <span
                           role='button'
                           onClick={() => {
                             nav(``)
@@ -170,7 +170,7 @@ function AllProduct() {
                           className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap btn-sm px-6 py-3 lh-2"
                         >
                           Show Detail
-                        </span>
+                        </span> */}
                       </figure>
                       <div className="card-body text-center p-0">
                         <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
@@ -184,7 +184,7 @@ function AllProduct() {
                             {product?.name}
                           </span>
                         </h4>
-                        <div className="d-flex align-items-center fs-12px justify-content-center">
+                        {/* <div className="d-flex align-items-center fs-12px justify-content-center">
                           <div className="rating">
                             <div className="empty-stars">
                               <span className="star">
@@ -240,8 +240,9 @@ function AllProduct() {
                                 </svg>
                               </span>
                             </div>
-                          </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                        </div>
+                          </div>
+                          <span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
+                        </div> */}
                       </div>
                     </div>
                   </div>

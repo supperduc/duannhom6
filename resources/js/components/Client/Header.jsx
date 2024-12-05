@@ -235,7 +235,7 @@ const Header = React.memo(() => {
                                                 </svg>
                                             </button>
                                         </li>
-                                        <li>
+                                        {/* <li>
                                             <button onClick={() => dispatch(toggleMode('dark'))} type="button" className="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
                                                 <svg className="bi me-4 opacity-50 theme-icon">
                                                     <use href="#moon-stars-fill" />
@@ -245,7 +245,7 @@ const Header = React.memo(() => {
                                                     <use href="#check2" />
                                                 </svg>
                                             </button>
-                                        </li>
+                                        </li> */}
                                     </ul>
                                 </div>
                             </div>

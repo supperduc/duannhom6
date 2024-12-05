@@ -99,7 +99,7 @@ const HomePage = () => {
             return null; // Trả về null nếu sản phẩm không còn variant nào
           })
           .filter(product => product !== null);
-
+        console.log(filteredProducts)
         setProducts(filteredProducts);
         setLoading(false);
       } catch (error) {
@@ -375,7 +375,7 @@ const HomePage = () => {
                                 loading='eager'
                               />
                             </span>
-                            <div className='position-absolute d-flex z-index-2 product-actions horizontal'>
+                            <div className='position-absolute d-flex z-index-2 horizontal'>
                               <a
                                 role='button'
                                 className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm add_to_cart'
@@ -394,13 +394,13 @@ const HomePage = () => {
                                     console.log(error);
                                   }
                                 }}
-                                data-bs-toggle='tooltip'
-                                data-bs-placement='top'
-                                data-bs-title='Add To Cart'
+                                // data-bs-toggle='tooltip'
+                                // data-bs-placement='top'
+                                // data-bs-title='Add To Cart'
                               >
-                                <svg className='icon icon-shopping-bag-open-light'>
+                                {/* <svg className='icon icon-shopping-bag-open-light'>
                                   <use href='#icon-shopping-bag-open-light'></use>
-                                </svg>
+                                </svg> */}
                               </a>
                               {/* Other action buttons */}
                             </div>
@@ -418,7 +418,7 @@ const HomePage = () => {
                               <div className='rating'>
                                 {/* Rating stars */}
                               </div>
-                              <span className='reviews ms-4 pt-3 fs-14px'>2947 reviews</span>
+                              {/* <span className='reviews ms-4 pt-3 fs-14px'>2947 reviews</span> */}
                             </div>
                           </div>
                         </div>

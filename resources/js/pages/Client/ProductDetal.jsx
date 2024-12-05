@@ -478,7 +478,7 @@ const ProductDetail = () => {
                       </div>
                     </div>
                   </Form>
-                  <div className="d-flex align-items-center flex-wrap">
+                  {/* <div className="d-flex align-items-center flex-wrap">
                     <a href="compare.html" className="text-decoration-none fw-semibold fs-6 me-9 pe-2 d-flex align-items-center">
                       <svg className="icon fs-5">
                         <use href="#icon-arrows-left-right-light" />
@@ -497,7 +497,7 @@ const ProductDetail = () => {
                       </svg>
                       <span className="ms-4 ps-2">Share</span>
                     </a>
-                  </div>
+                  </div> */}
                   <ul className="single-product-meta list-unstyled border-top pt-7 mt-7">
                     <li className="d-flex mb-4 pb-2 align-items-center">
                       <span className="text-body-emphasis fw-semibold fs-14px">SKU:</span>
@@ -879,7 +879,12 @@ const ProductDetail = () => {
                           <div className="mb-8">
                             {Object.keys(starPercentages).map(star => (
                               <div key={star} className="d-flex align-items-center justify-content-center mb-5">
-                                <p className="text-start m-0 review-star">{star} stars</p>
+                                <p className="text-start m-0 review-star d-flex gap-2 align-items-center">
+                                  <span>{star}</span>
+                                  <svg className="icon star text-primary">
+                                    <use href="#star" />
+                                  </svg>
+                                </p>
                                 <div className="mx-5 d-block mw-160px mw-lg-120px mw-sm-60 w-100">
                                   <div className="progress" style={{ height: 6 }}>
                                     <div className="progress-bar" role="progressbar" style={{ width: `${starPercentages[star]}%` }} aria-valuenow={starPercentages[star]} aria-valuemin={0} aria-valuemax={100} />
