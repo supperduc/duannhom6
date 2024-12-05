@@ -1,6 +1,7 @@
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
 import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
 import { PlusOutlined } from '@ant-design/icons';
+import { notification } from 'antd';
 import { Button, Col, Form, Image, Input, Modal, Popconfirm, Row, Select, Table, Upload } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
@@ -45,6 +46,7 @@ function index() {
     const [open, setOpen] = useState(false);
     const [imageFile, setImageFile] = useState();
     const [imageUrl, setImageUrl] = useState();
+    const [api, contextHolder] = notification.useNotification();
 
     useEffect(() => {
         if (user?.role !== 'admin') window.location.href = '/admin'
@@ -174,6 +176,7 @@ function index() {
 
     return (
         <>
+            {contextHolder}
             <style>
                 {`
                     .ant-pagination-item-link {
@@ -242,7 +245,9 @@ function index() {
                                     form.resetFields();
                                 }
                             } catch (error) {
-                                console.log(error)
+                                api.error({ message: 'Có lỗi xảy ra khi tạo người dùng!', description: error.response?.data.message || 'Vui lòng thử lại sau.' });
+                            } finally {
+                                setConfimrLoading(false)
                             }
                         }}
                     >
