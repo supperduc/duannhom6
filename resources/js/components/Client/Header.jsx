@@ -133,6 +133,14 @@ const Header = React.memo(() => {
                                     <span className="fs-24 toggle-icon" />
                                 </button>
                             </div>
+                            <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
+                                <img className="light-mode-img" src="/images/logo/logo-white.png" width={150} height={100} style={{
+                                    objectFit: 'cover'
+                                }} />
+                                <img className="dark-mode-img" src="/images/logo/logo-dark.png" width={77} height={48} style={{
+                                    objectFit: 'cover'
+                                }} />
+                            </span>
                             <div className="d-none d-xl-flex w-xl-50">
                                 <ul className="navbar-nav">
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
@@ -171,14 +179,6 @@ const Header = React.memo(() => {
                                     </li>
                                 </ul>
                             </div>
-                            <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
-                                <img className="light-mode-img" src="/images/logo/logo-light.png" width={200} height={50} style={{
-                                    objectFit: 'cover'
-                                }} />
-                                <img className="dark-mode-img" src="/images/logo/logo-dark.png" width={77} height={48} style={{
-                                    objectFit: 'cover'
-                                }} />
-                            </span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">
                                     {userInfo ? (<span style={{
