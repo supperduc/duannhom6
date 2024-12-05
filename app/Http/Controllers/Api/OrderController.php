@@ -22,41 +22,41 @@ class OrderController extends Controller
 {
     // Hiển thị danh sách đơn hàng
     public function index(Request $request)
-{
-    $query = Order::query();
+    {
+        $query = Order::query();
 
-    // Kiểm tra nếu có `order_code` trong request
-    if ($request->has('order_code')) {
-        $orderCode = $request->input('order_code');
-        $query->where('order_code', 'LIKE', '%' . $orderCode . '%');
+        // Kiểm tra nếu có `order_code` trong request
+        if ($request->has('order_code')) {
+            $orderCode = $request->input('order_code');
+            $query->where('order_code', 'LIKE', '%' . $orderCode . '%');
+        }
+
+        // Kiểm tra nếu có `payment_method` trong request
+        if ($request->has('payment_method')) {
+            $paymentMethod = $request->input('payment_method');
+            $query->where('payment_method', 'LIKE', '%' . $paymentMethod . '%');
+        }
+
+        // Kiểm tra nếu có `status` trong request
+        if ($request->has('status')) {
+            $status = $request->input('status');
+            $query->where('status', 'LIKE', '%' . $status . '%');
+        }
+
+        // Kiểm tra nếu có `user_id` trong request
+        if ($request->has('user_id')) {
+            $userId = $request->input('user_id');
+            $query->where('user_id', $userId); // Lọc chính xác theo `user_id`
+        }
+
+        // Sắp xếp theo thời gian tạo mới nhất
+        $query->orderBy('created_at', 'desc');
+
+        // Lấy danh sách các đơn hàng kèm theo order_items và địa chỉ
+        $orders = $query->with(['orderItems.product', 'address'])->get();
+
+        return response()->json($orders, 200);
     }
-
-    // Kiểm tra nếu có `payment_method` trong request
-    if ($request->has('payment_method')) {
-        $paymentMethod = $request->input('payment_method');
-        $query->where('payment_method', 'LIKE', '%' . $paymentMethod . '%');
-    }
-
-    // Kiểm tra nếu có `status` trong request
-    if ($request->has('status')) {
-        $status = $request->input('status');
-        $query->where('status', 'LIKE', '%' . $status . '%');
-    }
-
-    // Kiểm tra nếu có `user_id` trong request
-    if ($request->has('user_id')) {
-        $userId = $request->input('user_id');
-        $query->where('user_id', $userId); // Lọc chính xác theo `user_id`
-    }
-
-    // Sắp xếp theo thời gian tạo mới nhất
-    $query->orderBy('created_at', 'desc');
-
-    // Lấy danh sách các đơn hàng kèm theo order_items và địa chỉ
-    $orders = $query->with(['orderItems.product', 'address'])->get();
-
-    return response()->json($orders, 200);
-}
 
 
 
@@ -150,164 +150,192 @@ class OrderController extends Controller
     }
     public function store(Request $request)
     {
-        // Tạo đơn hàng mới
-        $order = Order::create([
-            'payment_method' => $request->payment_method,
-            'address_id' => $request->address_id,
-            // 'email' => $request->email,
-            'user_id' => $request->user_id,
-            'status' => 'donhangdadat',  // Trạng thái mặc định khi tạo mới
-            'order_code' => $request->order_code ?? 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
-            'note' => $request->note,
-            'discount_id' => null, // Bạn có thể thêm logic cho mã giảm giá nếu cần
-            'order_price' => 0, // Tổng giá trị đơn hàng, có thể tính sau
-        ]);
+        try {
+            // Sử dụng transaction để đảm bảo tính toàn vẹn dữ liệu
+            DB::beginTransaction();
 
-        // Lấy tất cả các mục từ giỏ hàng của người dùng
-        $cartItems = Cart::where('user_id', $request->user_id)->get();
+            // Tạo đơn hàng mới
+            $order = Order::create([
+                'payment_method' => $request->payment_method,
+                'address_id' => $request->address_id,
+                'user_id' => $request->user_id,
+                'status' => 'donhangdadat', // Trạng thái mặc định khi tạo mới
+                'order_code' => $request->order_code ?? 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
+                'note' => $request->note,
+                'discount_id' => null, // Logic mã giảm giá nếu cần
+                'order_price' => 0, // Tổng giá trị đơn hàng sẽ được cập nhật sau
+            ]);
 
-        // Lấy email từ bảng `users` dựa vào `user_id`
-        $user = User::find($order->user_id);
-        if (!$user || !$user->email) {
-            return response()->json(['error' => 'User email not found'], 404);
-        }
+            // Lấy tất cả các mục từ giỏ hàng của người dùng
+            $cartItems = Cart::where('user_id', $request->user_id)->get();
 
-        // Tính tổng giá trị đơn hàng
-        $orderPrice = $cartItems->sum('total_price');
+            if ($cartItems->isEmpty()) {
+                return response()->json(['error' => 'Giỏ hàng trống'], 400);
+            }
 
-        // Thêm từng mục trong cart vào bảng order_items
-        foreach ($cartItems as $cartItem) {
-            // Tìm sản phẩm trong bảng variant_products
-            $variant = VariantProduct::where('product_id', $cartItem->product_id)
-                ->where('color', $cartItem->color)
-                ->where('size', $cartItem->size)
-                ->first();
+            // Tính tổng giá trị đơn hàng
+            $orderPrice = 0;
 
-            if ($variant) {
+            foreach ($cartItems as $cartItem) {
+                // Tìm sản phẩm trong bảng variant_products
+                $variant = VariantProduct::where('product_id', $cartItem->product_id)
+                    ->where('color', $cartItem->color)
+                    ->where('size', $cartItem->size)
+                    ->lockForUpdate() // Khóa bản ghi để tránh race condition
+                    ->first();
+
+                if (!$variant) {
+                    return response()->json([
+                        'error' => 'Không tìm thấy sản phẩm trong tồn kho',
+                        'product_id' => $cartItem->product_id,
+                    ], 404);
+                }
+
                 // Kiểm tra tồn kho
                 if ($variant->stock < $cartItem->quantity) {
                     return response()->json([
                         'error' => 'Sản phẩm không đủ hàng tồn kho',
-                        'variant_id' => $variant->id
+                        'product_id' => $cartItem->product_id,
+                        'available_stock' => $variant->stock,
                     ], 400);
                 }
 
                 // Trừ tồn kho
                 $variant->update([
-                    'stock' => $variant->stock - $cartItem->quantity
+                    'stock' => $variant->stock - $cartItem->quantity,
                 ]);
+
+                // Tạo dòng mới trong bảng order_items
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $cartItem->product_id,
+                    'color' => $cartItem->color,
+                    'size' => $cartItem->size,
+                    'price' => $cartItem->price,
+                    'quantity' => $cartItem->quantity,
+                    'total_price' => $cartItem->total_price,
+                ]);
+
+                // Cộng dồn tổng giá trị đơn hàng
+                $orderPrice += $cartItem->total_price;
             }
 
-            // Tạo dòng mới trong bảng order_items
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $cartItem->product_id,
-                'color' => $cartItem->color,
-                'size' => $cartItem->size,
-                'price' => $cartItem->price,
-                'quantity' => $cartItem->quantity,
-                'total_price' => $cartItem->total_price,
-            ]);
+            // Cập nhật tổng giá trị đơn hàng
+            $order->update(['order_price' => $orderPrice]);
+
+            // Xóa các mục trong bảng cart của người dùng
+            Cart::where('user_id', $request->user_id)->delete();
+
+            // Commit transaction
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Đặt hàng thành công',
+                'order' => $order,
+            ], 200);
+        } catch (\Exception $e) {
+            // Rollback nếu có lỗi
+            DB::rollBack();
+
+            return response()->json([
+                'error' => 'Đã xảy ra lỗi khi đặt hàng',
+                'message' => $e->getMessage(),
+            ], 500);
         }
-
-        // Cập nhật tổng giá trị đơn hàng vào bảng orders
-        $order->update(['order_price' => $orderPrice]);
-
-        // Xóa các mục trong bảng cart của người dùng sau khi đã chuyển vào order_items
-        Cart::where('user_id', $request->user_id)->delete();
-        // Gửi email sử dụng email từ bảng `users`
-        // Mail::to($user->email)->send(new OrderCreatedMail($order));
-
-        return response()->json([
-            'order' => $order,
-            'cart' => $cartItems
-        ], 200);
     }
     public function updateStatushuytrahang(Request $request, $id)
-{
-    // Lấy đơn hàng
-    $order = Order::find($id);
+    {
+        // Lấy đơn hàng
+        $order = Order::with('items')->find($id); // Load quan hệ `items`
 
-    if (!$order) {
-        return response()->json(['error' => 'Order not found'], 404);
-    }
+        if (!$order) {
+            return response()->json(['error' => 'Order not found'], 404);
+        }
 
-    // Xác định trạng thái mới và lý do
-    $newStatus = $request->input('status');
-    $note = $request->input('note');
+        // Xác định trạng thái mới và lý do
+        $newStatus = $request->input('status');
+        $note = $request->input('note');
 
-    // Định nghĩa các trạng thái chuyển đổi hợp lệ
-    $validTransitions = [
-        'donhangdadat' => ['daxacnhanthongtintt', 'dahuy'],
-        'dagiaohang' => ['danhan'],
-        'danhgia' => ['dangtrahang'],
-        'danhan' => ['dangtrahang', 'danhgia'],
-    ];
+        // Định nghĩa các trạng thái chuyển đổi hợp lệ
+        $validTransitions = [
+            'donhangdadat' => ['daxacnhanthongtintt', 'dahuy'],
+            'dagiaohang' => ['danhan'],
+            'danhgia' => ['dangtrahang'],
+            'danhan' => ['dangtrahang', 'danhgia'],
+        ];
 
-    // Kiểm tra trạng thái mới hợp lệ
-    if (!isset($validTransitions[$order->status]) || !in_array($newStatus, $validTransitions[$order->status])) {
-        return response()->json([
-            'error' => "Invalid status transition from '{$order->status}' to '{$newStatus}'"
-        ], 400);
-    }
-
-    // Kiểm tra nếu trạng thái là danhgia hoặc danhan và đã hơn 3 ngày
-    if (in_array($order->status, ['danhgia', 'danhan']) && $newStatus === 'dangtrahang') {
-        $threeDaysAgo = now()->subDays(3);
-
-        if ($order->updated_at < $threeDaysAgo) {
+        // Kiểm tra trạng thái mới hợp lệ
+        if (!isset($validTransitions[$order->status]) || !in_array($newStatus, $validTransitions[$order->status])) {
             return response()->json([
-                'error' => 'Cannot change to dangtrahang after 3 days from danhgia or danhan'
+                'error' => "Invalid status transition from '{$order->status}' to '{$newStatus}'"
             ], 400);
         }
-    }
 
-    // Kiểm tra lý do nếu trạng thái yêu cầu lý do
-    if (in_array($newStatus, ['dahuy', 'dangtrahang']) && !$note) {
-        return response()->json(['error' => 'Reason (note) is required for this status'], 400);
-    }
+        // Kiểm tra nếu trạng thái là danhgia hoặc danhan và đã hơn 3 ngày
+        if (in_array($order->status, ['danhgia', 'danhan']) && $newStatus === 'dangtrahang') {
+            $threeDaysAgo = now()->subDays(3);
 
-    // Nếu trạng thái mới là `dahuy`, hoàn lại số lượng tồn kho
-    if ($newStatus === 'dahuy') {
-        // Lấy danh sách sản phẩm từ bảng `order_items`
-        $orderItems = $order->items; // Giả định `Order` có quan hệ `items` tới bảng `order_items`
-
-        foreach ($orderItems as $item) {
-            // Tìm sản phẩm trong bảng `variant_products`
-            $variantProduct = VariantProduct::find($item->product_id);
-
-            if ($variantProduct) {
-                // Tăng lại số lượng tồn kho
-                $variantProduct->stock += $item->quantity;
-                $variantProduct->save();
+            if ($order->updated_at < $threeDaysAgo) {
+                return response()->json([
+                    'error' => 'Cannot change to dangtrahang after 3 days from danhgia or danhan'
+                ], 400);
             }
         }
 
-        // Kiểm tra số lần hủy của user trong ngày
-        $cancelCount = Order::where('user_id', $order->user_id)
-            ->where('status', 'dahuy')
-            ->whereDate('updated_at', now()->toDateString())
-            ->count();
-
-        if ($cancelCount >= 5) {
-            return response()->json([
-                'error' => 'User has reached the daily limit of 5 cancellations'
-            ], 400);
+        // Kiểm tra lý do nếu trạng thái yêu cầu lý do
+        if (in_array($newStatus, ['dahuy', 'dangtrahang']) && !$note) {
+            return response()->json(['error' => 'Reason (note) is required for this status'], 400);
         }
+
+        // Nếu trạng thái mới là `dahuy`, cộng lại stock cho các sản phẩm
+        $updatedStocks = [];
+        if ($newStatus === 'dahuy') {
+            if (!$order->items || $order->items->isEmpty()) {
+                return response()->json(['error' => 'No items found for this order'], 400);
+            }
+
+            foreach ($order->items as $item) {
+                // Tìm sản phẩm trong bảng `variant_products` theo product_id
+                $variantProduct = VariantProduct::where('product_id', $item->product_id)->first();
+
+                if ($variantProduct) {
+                    // Cộng lại tồn kho: stock hiện tại + quantity trong order_items
+                    $variantProduct->stock += $item->quantity;
+                    $variantProduct->save();
+
+                    // Lưu thông tin cập nhật để trả về
+                    $updatedStocks[] = [
+                        'variant_id' => $variantProduct->id,
+                        'new_stock' => $variantProduct->stock,
+                    ];
+                }
+            }
+
+            // Kiểm tra số lần hủy của user trong ngày
+            $cancelCount = Order::where('user_id', $order->user_id)
+                ->where('status', 'dahuy')
+                ->whereDate('updated_at', now()->toDateString())
+                ->count();
+
+            if ($cancelCount >= 5) {
+                return response()->json([
+                    'error' => 'User has reached the daily limit of 5 cancellations'
+                ], 400);
+            }
+        }
+
+        // Thực hiện cập nhật trạng thái và ghi chú
+        $order->update([
+            'status' => $newStatus,
+            'note' => $note,
+        ]);
+
+        return response()->json([
+            'message' => 'Order status updated successfully',
+            'order' => $order,
+            'updated_stocks' => $updatedStocks,
+        ], 200);
     }
-
-    // Thực hiện cập nhật trạng thái và ghi chú
-    $order->update([
-        'status' => $newStatus,
-        'note' => $note,
-    ]);
-
-    return response()->json([
-        'message' => 'Order status updated successfully',
-        'order' => $order,
-    ], 200);
-}
-
 
     public function updateAddress(Request $request, $orderId)
     {

@@ -33,4 +33,8 @@ class OrderItem extends Model
     {
         return $this->hasMany(Reviews::class, 'order_item_id', 'id');
     }
+    public function items()
+    {
+        return $this->hasMany(OrderItem::class, 'order_id', 'id'); // Điều chỉnh tên bảng và khóa nếu cần
+    }
 }
