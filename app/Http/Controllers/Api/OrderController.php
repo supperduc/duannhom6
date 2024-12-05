@@ -22,38 +22,42 @@ class OrderController extends Controller
 {
     // Hiển thị danh sách đơn hàng
     public function index(Request $request)
-    {
-        $query = Order::query();
+{
+    $query = Order::query();
 
-        // Kiểm tra nếu có `order_code` trong request
-        if ($request->has('order_code')) {
-            $orderCode = $request->input('order_code');
-            $query->where('order_code', 'LIKE', '%' . $orderCode . '%');
-        }
-
-        // Kiểm tra nếu có `payment_method` trong request
-        if ($request->has('payment_method')) {
-            $paymentMethod = $request->input('payment_method');
-            $query->where('payment_method', 'LIKE', '%' . $paymentMethod . '%');
-        }
-
-        // Kiểm tra nếu có `status` trong request
-        if ($request->has('status')) {
-            $status = $request->input('status');
-            $query->where('status', 'LIKE', '%' . $status . '%');
-        }
-
-        // Kiểm tra nếu có `user_id` trong request
-        if ($request->has('user_id')) {
-            $userId = $request->input('user_id');
-            $query->where('user_id', $userId); // Lọc chính xác theo `user_id`
-        }
-
-        // Lấy danh sách các đơn hàng kèm theo order_items
-        $orders = $query->with(['orderItems.product', 'address'])->get();
-
-        return response()->json($orders, 200);
+    // Kiểm tra nếu có `order_code` trong request
+    if ($request->has('order_code')) {
+        $orderCode = $request->input('order_code');
+        $query->where('order_code', 'LIKE', '%' . $orderCode . '%');
     }
+
+    // Kiểm tra nếu có `payment_method` trong request
+    if ($request->has('payment_method')) {
+        $paymentMethod = $request->input('payment_method');
+        $query->where('payment_method', 'LIKE', '%' . $paymentMethod . '%');
+    }
+
+    // Kiểm tra nếu có `status` trong request
+    if ($request->has('status')) {
+        $status = $request->input('status');
+        $query->where('status', 'LIKE', '%' . $status . '%');
+    }
+
+    // Kiểm tra nếu có `user_id` trong request
+    if ($request->has('user_id')) {
+        $userId = $request->input('user_id');
+        $query->where('user_id', $userId); // Lọc chính xác theo `user_id`
+    }
+
+    // Sắp xếp theo thời gian tạo mới nhất
+    $query->orderBy('created_at', 'desc');
+
+    // Lấy danh sách các đơn hàng kèm theo order_items và địa chỉ
+    $orders = $query->with(['orderItems.product', 'address'])->get();
+
+    return response()->json($orders, 200);
+}
+
 
 
 
@@ -220,76 +224,89 @@ class OrderController extends Controller
         ], 200);
     }
     public function updateStatushuytrahang(Request $request, $id)
-    {
-        // Lấy đơn hàng
-        $order = Order::find($id);
+{
+    // Lấy đơn hàng
+    $order = Order::find($id);
 
-        if (!$order) {
-            return response()->json(['error' => 'Order not found'], 404);
-        }
+    if (!$order) {
+        return response()->json(['error' => 'Order not found'], 404);
+    }
 
-        // Xác định trạng thái mới và lý do
-        $newStatus = $request->input('status');
-        $note = $request->input('note');
+    // Xác định trạng thái mới và lý do
+    $newStatus = $request->input('status');
+    $note = $request->input('note');
 
-        // Định nghĩa các trạng thái chuyển đổi hợp lệ
-        $validTransitions = [
-            // 'donhangdadat' => ['dahuy'],           // Chuyển từ `cxn` sang `huy`
-            'donhangdadat' => ['daxacnhanthongtintt','dahuy'],
-            'dagiaohang' => ['danhan'],
-            'danhgia' => ['dangtrahang'],          // Chuyển từ `danh_gia` sang `tra_hang`
-            'danhan' => ['dangtrahang','danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
-            // 'danhan' => ['danhgia'],           // Chuyển từ `danh_gia` sang `tra_hang`
-        ];
+    // Định nghĩa các trạng thái chuyển đổi hợp lệ
+    $validTransitions = [
+        'donhangdadat' => ['daxacnhanthongtintt', 'dahuy'],
+        'dagiaohang' => ['danhan'],
+        'danhgia' => ['dangtrahang'],
+        'danhan' => ['dangtrahang', 'danhgia'],
+    ];
 
-        // Kiểm tra trạng thái mới hợp lệ
-        if (!isset($validTransitions[$order->status]) || !in_array($newStatus, $validTransitions[$order->status])) {
+    // Kiểm tra trạng thái mới hợp lệ
+    if (!isset($validTransitions[$order->status]) || !in_array($newStatus, $validTransitions[$order->status])) {
+        return response()->json([
+            'error' => "Invalid status transition from '{$order->status}' to '{$newStatus}'"
+        ], 400);
+    }
+
+    // Kiểm tra nếu trạng thái là danhgia hoặc danhan và đã hơn 3 ngày
+    if (in_array($order->status, ['danhgia', 'danhan']) && $newStatus === 'dangtrahang') {
+        $threeDaysAgo = now()->subDays(3);
+
+        if ($order->updated_at < $threeDaysAgo) {
             return response()->json([
-                'error' => "Invalid status transition from '{$order->status}' to '{$newStatus}'"
+                'error' => 'Cannot change to dangtrahang after 3 days from danhgia or danhan'
             ], 400);
         }
-
-        // Kiểm tra nếu trạng thái là danhgia hoặc danhan và đã hơn 3 ngày
-        if (in_array($order->status, ['danhgia', 'danhan']) && $newStatus === 'dangtrahang') {
-            $threeDaysAgo = now()->subDays(3);
-
-            if ($order->updated_at < $threeDaysAgo) {
-                return response()->json([
-                    'error' => 'Cannot change to dangtrahang after 3 days from danhgia or danhan'
-                ], 400);
-            }
-        }
-
-        // Kiểm tra lý do nếu trạng thái yêu cầu lý do
-        if (in_array($newStatus, ['dahuy', 'dangtrahang']) && !$note) {
-            return response()->json(['error' => 'Reason (note) is required for this status'], 400);
-        }
-
-        // Nếu trạng thái mới là `huy`, kiểm tra số lần hủy của user trong ngày
-        if ($newStatus === 'dahuy') {
-            $cancelCount = Order::where('user_id', $order->user_id)
-                ->where('status', 'dahuy')
-                ->whereDate('updated_at', now()->toDateString())
-                ->count();
-
-            if ($cancelCount >= 5) {
-                return response()->json([
-                    'error' => 'User has reached the daily limit of 5 cancellations'
-                ], 400);
-            }
-        }
-
-        // Thực hiện cập nhật trạng thái và ghi chú
-        $order->update([
-            'status' => $newStatus,
-            'note' => $note,
-        ]);
-
-        return response()->json([
-            'message' => 'Order status updated successfully',
-            'order' => $order,
-        ], 200);
     }
+
+    // Kiểm tra lý do nếu trạng thái yêu cầu lý do
+    if (in_array($newStatus, ['dahuy', 'dangtrahang']) && !$note) {
+        return response()->json(['error' => 'Reason (note) is required for this status'], 400);
+    }
+
+    // Nếu trạng thái mới là `dahuy`, hoàn lại số lượng tồn kho
+    if ($newStatus === 'dahuy') {
+        // Lấy danh sách sản phẩm từ bảng `order_items`
+        $orderItems = $order->items; // Giả định `Order` có quan hệ `items` tới bảng `order_items`
+
+        foreach ($orderItems as $item) {
+            // Tìm sản phẩm trong bảng `variant_products`
+            $variantProduct = VariantProduct::find($item->product_id);
+
+            if ($variantProduct) {
+                // Tăng lại số lượng tồn kho
+                $variantProduct->stock += $item->quantity;
+                $variantProduct->save();
+            }
+        }
+
+        // Kiểm tra số lần hủy của user trong ngày
+        $cancelCount = Order::where('user_id', $order->user_id)
+            ->where('status', 'dahuy')
+            ->whereDate('updated_at', now()->toDateString())
+            ->count();
+
+        if ($cancelCount >= 5) {
+            return response()->json([
+                'error' => 'User has reached the daily limit of 5 cancellations'
+            ], 400);
+        }
+    }
+
+    // Thực hiện cập nhật trạng thái và ghi chú
+    $order->update([
+        'status' => $newStatus,
+        'note' => $note,
+    ]);
+
+    return response()->json([
+        'message' => 'Order status updated successfully',
+        'order' => $order,
+    ], 200);
+}
 
 
     public function updateAddress(Request $request, $orderId)
