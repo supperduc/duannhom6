@@ -33,17 +33,17 @@ function ProfileSidebar() {
     },
     {
       key: 'sub2',
-      label: 'Đơn mua',
+      label: <span style={{ width: '100%' }} onClick={() => nav('orders')}>Đơn mua</span>,
       icon: <FileOutlined />,
     },
     {
       type: 'divider',
     },
-    {
-      key: 'sub3',
-      label: 'Kho Voucher',
-      icon: <BarcodeOutlined />,
-    },
+    // {
+    //   key: 'sub3',
+    //   label: 'Kho Voucher',
+    //   icon: <BarcodeOutlined />,
+    // },
   ];
 
   return (

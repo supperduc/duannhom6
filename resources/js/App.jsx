@@ -2,6 +2,7 @@ import axios from 'axios'
 import { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import { Route, Routes } from 'react-router-dom'
+import ChangePassword from './pages/Client/ChangePassword'
 import ProfileLayout from './components/Client/ProfileLayout'
 import VerifyEmail from './components/Client/VerifyEmail'
 import NotFound from './components/NotFound'
@@ -29,6 +30,7 @@ import ProductDetailClient from './pages/Client/ProductDetal'
 import { setCart } from './redux/cart'
 import { toggleMode } from './redux/toggleTheme'
 import { login } from './redux/user'
+import UserOrders from './pages/Client/UserOrders'
 
 function App() {
     const dispatch = useDispatch();
@@ -62,7 +64,7 @@ function App() {
         fetchTheme();
         checkLoginStatus();
     }, []);
-    
+
     return (
         <Routes>
             <Route path="/" element={<ClientLayout />}>
@@ -76,6 +78,8 @@ function App() {
                 <Route path='profile' element={<ProfileLayout />}>
                     <Route path="my-account" element={<ClientProfile />} />
                     <Route path="address" element={<AddressProfile />} />
+                    <Route path="change-password" element={<ChangePassword />} />
+                    <Route path="orders" element={<UserOrders />} />
                 </Route>
             </Route>
 
