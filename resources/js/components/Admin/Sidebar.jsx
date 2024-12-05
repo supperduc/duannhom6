@@ -1,7 +1,7 @@
 import { AppstoreFilled } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 function Sidebar() {
     const location = useLocation();
@@ -9,15 +9,16 @@ function Sidebar() {
     const userInfo = useSelector(state => state.user.user)
 
     useEffect(() => {
-        for (const element of document.getElementsByClassName('list-group-item')) {
-            element.classList.remove('active')
-        };
+        if (userInfo) {
+            for (const element of document.getElementsByClassName('list-group-item')) {
+                element.classList.remove('active')
+            };
 
-        if (active == undefined) {
-            document.getElementById('dashboard').classList.add('active');
-        } else document.getElementById(active).classList.add('active');
-
-    }, [active])
+            if (active == undefined) {
+                document.getElementById('dashboard').classList.add('active');
+            } else document.getElementById(active).classList.add('active');
+        }
+    }, [active, userInfo])
 
     return (
         <div className="db-sidebar bg-body">
@@ -179,7 +180,6 @@ function Sidebar() {
                                     </Link>
                                 </li>
                             ) : ''}
-
                         </ul>
                     </div>
                 </div>
