@@ -203,8 +203,8 @@ const ProductDetail = () => {
             <div className="container">
               <nav className="py-4 lh-30px" aria-label="breadcrumb">
                 <ol className="breadcrumb justify-content-center py-1 mb-0">
-                  <li className="breadcrumb-item"><span title="Home" role='button' onClick={() => nav('/')}>Home</span></li>
-                  <li className="breadcrumb-item"><span title="All Product" role='button' onClick={() => nav('/allproduct')}>All Product</span></li>
+                  <li className="breadcrumb-item"><span title="Home" role='button' onClick={() => nav('/')}>Trang chủ</span></li>
+                  <li className="breadcrumb-item"><span title="All Product" role='button' onClick={() => nav('/allproduct')}>Tất cả sản phẩm</span></li>
                   <li className="breadcrumb-item active" aria-current="page">{product?.name}</li>
                 </ol>
               </nav>
@@ -359,7 +359,7 @@ const ProductDetail = () => {
                       <>
                         <div className="form-group product-color mb-7 mt-3">
                           <label className="mb-2 pb-4">
-                            <span className="fw-semibold text-body-emphasis me-2 pe-4">Color:</span>
+                            <span className="fw-semibold text-body-emphasis me-2 pe-4">Màu sắc:</span>
                             <span className='text-white'>{selectedColor?.charAt(0).toUpperCase() + selectedColor?.slice(1)}</span>
                           </label>
                           {uniqueColors?.find(color => color != 'default') ? (
@@ -389,7 +389,7 @@ const ProductDetail = () => {
                           ) : ''}
                         </div>
                         <div className="form-group shop-swatch mb-7 d-flex align-items-center">
-                          <span className="fw-semibold text-body-emphasis me-7">Size: </span>
+                          <span className="fw-semibold text-body-emphasis me-7">Kích cỡ: </span>
                           <ul className="list-inline d-flex justify-content-start mb-0">
                             {product?.variants.filter(item => item.color == selectedColor).sort((a, b) => a.size - b.size).map(item => (
                               <li key={item.size} className="list-inline-item me-4 fw-semibold">
@@ -410,7 +410,7 @@ const ProductDetail = () => {
                     ) : ''}
                     <div style={{ display: 'flex', gap: '20px', flexDirection: 'column' }}>
                       <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'start', height: '100px' }}>
-                        <label className="text-body-emphasis fw-semibold fs-15px pt-5">Quantity: </label>
+                        <label className="text-body-emphasis fw-semibold fs-15px pt-5">Số lượng: </label>
                         <ConfigProvider
                           theme={{
                             components: {
@@ -471,9 +471,9 @@ const ProductDetail = () => {
                           </Form.Item>
                         </ConfigProvider>
                       </div>
-                      <div className="col-sm-8 pt-9 mt-2 mt-sm-0 pt-sm-0">
+                      <div className="col-sm-8">
                         <button type="submit" className="btn-hover-bg-primary btn-hover-border-primary btn btn-lg btn-dark w-100">
-                          Add To Cart
+                          Thêm vào giỏ hàng
                         </button>
                       </div>
                     </div>
@@ -500,15 +500,15 @@ const ProductDetail = () => {
                   </div> */}
                   <ul className="single-product-meta list-unstyled border-top pt-7 mt-7">
                     <li className="d-flex mb-4 pb-2 align-items-center">
-                      <span className="text-body-emphasis fw-semibold fs-14px">SKU:</span>
+                      <span className="text-body-emphasis fw-semibold fs-14px">Mã Sản Phẩm:</span>
                       <span className="ps-4">{product?.product_code}</span>
                     </li>
                     <li className="d-flex mb-4 pb-2 align-items-center">
-                      <span className="text-body-emphasis fw-semibold fs-14px">Category:</span>
+                      <span className="text-body-emphasis fw-semibold fs-14px">Danh Mục:</span>
                       <span className="ps-4">{product?.category?.name}</span>
                     </li>
                     <li className="d-flex mb-4 pb-2 align-items-center">
-                      <span className="text-body-emphasis fw-semibold fs-14px">Brand:</span>
+                      <span className="text-body-emphasis fw-semibold fs-14px">Hãng:</span>
                       <span className="ps-4">{product?.brand?.name}</span>
                     </li>
                   </ul>
@@ -517,7 +517,7 @@ const ProductDetail = () => {
                       <div className="accordion-item pb-4">
                         <h2 className="accordion-header" id="flush-headingOne">
                           <a className=" text-decoration-none" href="#" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
-                            <span className="fs-4">Product Detail</span>
+                            <span className="fs-4">Mô Tả Về Sản Phẩm</span>
                           </a>
                         </h2>
                       </div>
@@ -536,7 +536,7 @@ const ProductDetail = () => {
                 <div className="border-top w-100 h-1px" />
                 <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
                   <div className="text-center">
-                    <h2 className="mb-12">Product with same category</h2>
+                    <h2 className="mb-12">Sản phẩm có cùng danh mục</h2>
                   </div>
                   <Slider
                     centerMode={true}
@@ -555,7 +555,7 @@ const ProductDetail = () => {
                             }} className="hover-zoom-in d-block" title="Shield Conditioner">
                               <img src={`/storage/${item.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
                             </span>
-                            <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
+                            {/* <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                               <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
                                 <svg className="icon icon-eye-light">
                                   <use href="#icon-eye-light" />
@@ -572,8 +572,8 @@ const ProductDetail = () => {
                                   <use href="#icon-arrows-left-right-light" />
                                 </svg>
                               </a>
-                            </div>
-                            <span
+                            </div> */}
+                            {/* <span
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
@@ -591,7 +591,7 @@ const ProductDetail = () => {
                               }}
                               role='button' className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">
                               Add To Cart
-                            </span>
+                            </span> */}
                           </figure>
                           <div className="card-body text-center p-0">
                             <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
@@ -602,7 +602,7 @@ const ProductDetail = () => {
                                 nav(`/product/${item.id}`)
                               }
                             }} className="text-decoration-none text-reset">{item.name}</span></h4>
-                            <div className="d-flex align-items-center fs-12px justify-content-center">
+                            {/* <div className="d-flex align-items-center fs-12px justify-content-center">
                               <div className="rating">
                                 <div className="empty-stars">
                                   <span className="star">
@@ -659,7 +659,7 @@ const ProductDetail = () => {
                                   </span>
                                 </div>
                               </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                            </div>
+                            </div> */}
                           </div>
                         </div>
                       </div>
@@ -673,7 +673,7 @@ const ProductDetail = () => {
                 <div className="border-top w-100 h-1px" />
                 <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
                   <div className="text-center">
-                    <h2 className="mb-12">Product with same brand</h2>
+                    <h2 className="mb-12">Sản phẩm có cùng hãng</h2>
                   </div>
                   <Slider
                     centerMode={true}
@@ -692,7 +692,7 @@ const ProductDetail = () => {
                             }} className="hover-zoom-in d-block" title="Shield Conditioner">
                               <img src={`/storage/${item?.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
                             </span>
-                            <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
+                            {/* <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                               <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
                                 <svg className="icon icon-eye-light">
                                   <use href="#icon-eye-light" />
@@ -709,8 +709,8 @@ const ProductDetail = () => {
                                   <use href="#icon-arrows-left-right-light" />
                                 </svg>
                               </a>
-                            </div>
-                            <span
+                            </div> */}
+                            {/* <span
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
@@ -728,7 +728,7 @@ const ProductDetail = () => {
                               }}
                               role='button' className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">
                               Add To Cart
-                            </span>
+                            </span> */}
                           </figure>
                           <div className="card-body text-center p-0">
                             <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
@@ -739,7 +739,7 @@ const ProductDetail = () => {
                                 nav(`/product/${item.id}`)
                               }
                             }}>{item.name}</span></h4>
-                            <div className="d-flex align-items-center fs-12px justify-content-center">
+                            {/* <div className="d-flex align-items-center fs-12px justify-content-center">
                               <div className="rating">
                                 <div className="empty-stars">
                                   <span className="star">
@@ -796,7 +796,7 @@ const ProductDetail = () => {
                                   </span>
                                 </div>
                               </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                            </div>
+                            </div> */}
                           </div>
                         </div>
                       </div>

@@ -23,9 +23,9 @@ function Sidebar() {
         <div className="db-sidebar bg-body">
             <aside className="navbar navbar-expand-xl navbar-light d-block px-0 dashboard-nav py-0">
                 <div className="sticky-area border-right">
-                    <div className="d-flex px-6 px-xl-10 w-100 border-bottom py-7 justify-content-between">
+                    {/* <div className="d-flex px-6 px-xl-10 w-100 border-bottom py-7 justify-content-between">
                         <span role='button' onClick={() => window.location.href = '/'} className="navbar-brand py-4">
-                            {/* <img
+                            <img
                                 className="light-mode-img"
                                 src='/images/logo/logo-light.png'
                                 width={200}
@@ -33,7 +33,7 @@ function Sidebar() {
                                 style={{
                                     objectFit: 'cover'
                                 }}
-                            /> */}
+                            />
                         </span>
                         <div className="ml-auto d-flex align-items-center ">
                             <div className="d-flex align-items-center d-xl-none">
@@ -92,7 +92,7 @@ function Sidebar() {
                                 <span className="navbar-toggler-icon"></span>
                             </button>
                         </div>
-                    </div>
+                    </div> */}
                     <div className="collapse navbar-collapse bg-body position-relative z-index-5"
                         id="primaryMenuSidebar">
                         <ul className="list-group list-group-flush list-group-no-border w-100 p-6">
@@ -103,7 +103,7 @@ function Sidebar() {
                                     <span className="sidebar-item-icon w-40px d-inline-block text-muted">
                                         <i className="fa-solid fa-home-lg-alt"></i>
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Dashboard</span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Thống kê</span>
                                 </Link>
                             </li>
                             <li id='product' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
@@ -113,7 +113,7 @@ function Sidebar() {
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
                                         <i className="fa-solid fa-shopping-bag"></i>
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Product</span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Quản lý sản phẩm</span>
                                 </Link>
                             </li>
                             <li id='category' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
@@ -123,7 +123,7 @@ function Sidebar() {
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
                                         <AppstoreFilled />
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Category</span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Quản lý danh mục</span>
                                 </Link>
                             </li>
                             <li id='voucher' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
@@ -133,7 +133,7 @@ function Sidebar() {
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
                                         <i className="bi bi-ticket-detailed-fill"></i>
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Voucher</span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Quản lý mã giảm giá</span>
                                 </Link>
                             </li>
                             <li id='reviews' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
@@ -143,7 +143,7 @@ function Sidebar() {
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
                                         <i className="fa-solid fa-comment-alt"></i>
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Reviews</span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Quản lý bình luận</span>
                                 </Link>
                             </li>
                             <li id='order' className="list-group-item px-0 py-0 sidebar-item mb-3 has-children border-0">
@@ -153,7 +153,7 @@ function Sidebar() {
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
                                         <i className="fa-solid fa-print"></i>
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Order</span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Quản lý đơn hàng</span>
                                 </Link>
                             </li>
 
@@ -164,7 +164,7 @@ function Sidebar() {
                                     <span className="sidebar-item-icon d-inline-block w-40px text-muted">
                                         <i className="fa-solid fa-copyright"></i>
                                     </span>
-                                    <span className="sidebar-item-text fs-14px fw-semibold">Brands</span>
+                                    <span className="sidebar-item-text fs-14px fw-semibold">Quản lý hãng</span>
                                 </Link>
                             </li>
                             {userInfo?.role === 'admin' ? (
@@ -175,7 +175,7 @@ function Sidebar() {
                                         <span className="sidebar-item-icon d-inline-block w-40px text-muted">
                                             <i className="fa-solid fa-users"></i>
                                         </span>
-                                        <span className="sidebar-item-text fs-14px fw-semibold">User</span>
+                                        <span className="sidebar-item-text fs-14px fw-semibold">Quản lý người dùng</span>
                                     </Link>
                                 </li>
                             ) : ''}

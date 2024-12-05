@@ -323,11 +323,11 @@ const HomePage = () => {
         </div>
       </section> */}
       {loading ? <Skeleton active /> : (
-        <section style={{marginBottom: '200px'}}>
+        <section style={{ marginBottom: '200px' }}>
           <div className='container container-xxl pt-14 pt-lg-18'>
             <div className='row align-items-center mb-9 mt-3'>
               <div className='col-sm-8'>
-                <h2 className='h3 mb-0'>Our Bestsellers</h2>
+                <h2 className='h3 mb-0'>Sản phẩm bán chạy</h2>
               </div>
               <div className='col-sm-4 text-sm-end'>
                 <span
@@ -335,7 +335,7 @@ const HomePage = () => {
                   onClick={() => nav('/allproduct')}
                   className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
                 >
-                  Shop All Products{' '}
+                  Xem tất cả sản phẩm khác{' '}
                   <svg className='icon'>
                     <use href='#icon-arrow-right'></use>
                   </svg>
@@ -394,9 +394,9 @@ const HomePage = () => {
                                     console.log(error);
                                   }
                                 }}
-                                // data-bs-toggle='tooltip'
-                                // data-bs-placement='top'
-                                // data-bs-title='Add To Cart'
+                              // data-bs-toggle='tooltip'
+                              // data-bs-placement='top'
+                              // data-bs-title='Add To Cart'
                               >
                                 {/* <svg className='icon icon-shopping-bag-open-light'>
                                   <use href='#icon-shopping-bag-open-light'></use>

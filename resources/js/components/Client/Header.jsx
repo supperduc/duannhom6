@@ -136,13 +136,13 @@ const Header = React.memo(() => {
                             <div className="d-none d-xl-flex w-xl-50">
                                 <ul className="navbar-nav">
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/')}>Home</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/')}>Trang chủ</a>
                                     </li>
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>All Products</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>Tất cả sản phẩm</a>
                                     </li>
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Category</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Danh mục</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {cate?.map(item => (
                                                 <li key={item.id}>
@@ -156,7 +156,7 @@ const Header = React.memo(() => {
                                         </ul>
                                     </li>
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Brand</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Hãng</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {brand?.map(item => (
                                                 <li key={item.id}>
@@ -262,7 +262,7 @@ const Header = React.memo(() => {
 
             <div id="shoppingCart" data-bs-scroll="false" className="offcanvas offcanvas-end">
                 <div className="offcanvas-header fs-4">
-                    <h4 className="offcanvas-title fw-semibold">Shopping Bag</h4>
+                    <h4 className="offcanvas-title fw-semibold">Giỏ hàng</h4>
                     <button id='btnCloseCart' type="button" className="btn-close btn-close-bg-none" data-bs-dismiss="offcanvas" aria-label="Close">
                         <i className="fa-solid fa-times"></i>
                     </button>
@@ -300,7 +300,7 @@ const Header = React.memo(() => {
                                                             <p className="fw-500 fs-12px text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60, margin: 0 }}>{product?.name}</p>
                                                         </div>
                                                         <div className='fs-12px d-flex gap-3 align-items-center'>
-                                                            Size: {item?.size}, Color: <span style={{
+                                                            Cỡ: {item?.size}, Màu: <span style={{
                                                                 border: '1px solid black',
                                                                 width: '50px',
                                                                 display: 'inline-block',
@@ -373,7 +373,7 @@ const Header = React.memo(() => {
                 </div>
                 <div className="offcanvas-footer flex-wrap">
                     <div className="d-flex align-items-center justify-content-between w-100 mb-5">
-                        <span className="text-body-emphasis">Total price:</span>
+                        <span className="text-body-emphasis">Tổng tiền:</span>
                         <span className="cart-total fw-bold text-body-emphasis">{totalPrice} đ</span>
                     </div>
                     {cart?.length !== 0 ? (
@@ -382,12 +382,12 @@ const Header = React.memo(() => {
                                 title="Check Out" onClick={() => {
                                     nav('/checkout');
                                     document.getElementById('btnCloseCart').click();
-                                }}>Check Out</span>
+                                }}>Thanh toán</span>
                             <span role='button' onClick={() => {
                                 nav('/cart');
                                 document.getElementById('btnCloseCart').click();
                             }} className="btn btn-outline-dark w-100"
-                                title="View shopping cart">View shopping cart</span>
+                                title="View shopping cart">Xem giỏ hàng</span>
                         </>
                     ) : ''}
                 </div>

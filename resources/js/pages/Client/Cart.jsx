@@ -77,9 +77,8 @@ function Cart() {
           <div className="container">
             <nav className="py-4 lh-30px" aria-label="breadcrumb">
               <ol className="breadcrumb justify-content-center py-1 mb-0">
-                <li className="breadcrumb-item"><span title="Home" role='button' onClick={() => nav('/')}>Home</span></li>
-                <li className="breadcrumb-item"><span title="All Product" role='button' onClick={() => nav('/allproduct')}>All Product</span></li>
-                <li className="breadcrumb-item active" aria-current="page">Cart</li>
+                <li className="breadcrumb-item"><span title="Home" role='button' onClick={() => nav('/')}>Trang chủ</span></li>
+                <li className="breadcrumb-item active" aria-current="page">Giỏ hàng</li>
               </ol>
             </nav>
           </div>
@@ -88,25 +87,25 @@ function Cart() {
       {loading ? <Skeleton active /> : (
         <section className='container'>
           <div className='shopping-cart'>
-            <h2 className='text-center fs-2 mt-12 mb-13'>Shopping Cart</h2>
+            <h2 className='text-center fs-2 mt-12 mb-13'>Giỏ Hàng</h2>
             <form className='table-responsive-md pb-8 pb-lg-10'>
               <table className='table border'>
                 <thead className='bg-body-secondary'>
                   <tr className='fs-15px letter-spacing-01 fw-semibold text-uppercase text-body-emphasis'>
                     <th scope='col' className='fw-semibold border-1 ps-11'>
-                      products
+                      Sản phẩm
                     </th>
                     <th scope='col' className='fw-semibold border-1 text-center'>
-                      Color
+                      Màu sắc
                     </th>
                     <th scope='col' className='fw-semibold border-1 text-center'>
-                      Size
+                      Kích cỡ
                     </th>
                     <th scope='col' className='fw-semibold border-1 text-center'>
-                      quantity
+                      Số lượng
                     </th>
                     <th scope='col' className='fw-semibold border-1 text-center'>
-                      Price
+                      Giá
                     </th>
                     <th scope='col' className='fw-semibold border-1'>
                     </th>
@@ -259,7 +258,7 @@ function Cart() {
                         title='Countinue Shopping'
                         className='btn btn-outline-dark me-8 text-nowrap my-5'
                       >
-                        Countinue Shopping
+                        Quay về trang chủ
                       </span>
                       <button
                         onClick={async () => {
@@ -276,7 +275,7 @@ function Cart() {
                         className='btn btn-link p-0 border-0 border-bottom border-secondary text-decoration-none rounded-0 my-5 fw-semibold '
                       >
                         <i className='fa fa-times me-3'></i>
-                        Clear Shopping Cart
+                        Xóa tất cả giỏ hàng hiện tại
                       </button>
                     </td>
                   </tr>
@@ -298,29 +297,9 @@ function Cart() {
               </div>
               <div className='col-lg-4 pt-lg-0 pt-11'>
                 <div className='card border-0' style={{ boxShadow: '0 0 10px 0 rgba(0,0,0,0.1)' }}>
-                  <div className='card-body px-9 pt-6'>
-                    <div className='d-flex align-items-center justify-content-between mb-5'>
-                      <span>Subtotal:</span>
-                      <span className='d-block ml-auto text-body-emphasis fw-bold'>{cart?.reduce((total, item) => {
-                        return total += Number(item?.total_price)
-                      }, 0).toLocaleString()} đ</span>
-                    </div>
-                    <div className='d-flex align-items-center justify-content-between mb-5'>
-                      <span>Shipping:</span>
-                      <span className='d-block ml-auto text-body-emphasis fw-bold'>0 đ</span>
-                    </div>
-                    {voucherCode ? (
-                      <div className='d-flex align-items-center justify-content-between'>
-                        <span>Discount:</span>
-                        <span className='d-block ml-auto text-body-emphasis fw-bold'>- {(cart?.reduce((total, item) => {
-                          return total += Number(item?.total_price)
-                        }, 0) * Number(voucher[0]?.percent) / 100).toLocaleString()} đ</span>
-                      </div>
-                    ) : ''}
-                  </div>
-                  <div className='card-footer bg-transparent px-0 pt-5 pb-7 mx-9'>
+                  <div className='card-body bg-transparent px-0 pt-5 pb-7 mx-9'>
                     <div className='d-flex align-items-center justify-content-between fw-bold mb-7'>
-                      <span className='text-secondary text-body-emphasis'>Total price:</span>
+                      <span className='text-secondary text-body-emphasis'>Tổng tất cả sản phẩm:</span>
                       <span className='d-block ml-auto text-body-emphasis fs-4 fw-bold'>{total.toLocaleString()} đ</span>
                     </div>
                     <span
@@ -329,7 +308,7 @@ function Cart() {
                       className='btn w-100 btn-dark btn-hover-bg-primary btn-hover-border-primary'
                       title='Check Out'
                     >
-                      Check Out
+                      Thanh toán
                     </span>
                   </div>
                 </div>

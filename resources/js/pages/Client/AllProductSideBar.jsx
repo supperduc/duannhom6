@@ -35,7 +35,7 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
       <div className="position-sticky top-0">
         <aside className="primary-sidebar pe-xl-9 me-xl-2 mt-12 pt-2 mt-lg-0 pt-lg-0">
           <div className="widget widget-product-category">
-            <h4 className="widget-title fs-5 mb-6">Category</h4>
+            <h4 className="widget-title fs-5 mb-6">Theo danh mục</h4>
             <ul className="navbar-nav navbar-nav-cate" id="widget_product_category">
               {categories?.map(cate => (
                 <li key={cate?.id} className="nav-item">
@@ -62,7 +62,7 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
                     title=""
                     className={`text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center text-uppercase fs-14px fw-semibold letter-spacing-5`}>
                     <span className="text-hover-underline">
-                      <i className="fa fa-times me-3"></i>Remove
+                      <i className="fa fa-times me-3"></i>Bỏ chọn
                     </span>
                   </span>
                 </li>
@@ -70,7 +70,7 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
             </ul>
           </div>
           <div className="widget widget-product-category">
-            <h4 className="widget-title fs-5 mb-6">Brand</h4>
+            <h4 className="widget-title fs-5 mb-6">Theo hãng</h4>
             <ul className="navbar-nav navbar-nav-cate" id="widget_product_category">
               {brands?.map(brand => (
                 <li key={brand?.id} className="nav-item">
@@ -97,7 +97,7 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
                     title=""
                     className={`text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center text-uppercase fs-14px fw-semibold letter-spacing-5`}>
                     <span className="text-hover-underline">
-                      <i className="fa fa-times me-3"></i>Remove
+                      <i className="fa fa-times me-3"></i>Bỏ chọn
                     </span>
                   </span>
                 </li>

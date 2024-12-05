@@ -79,22 +79,22 @@ function AllProduct() {
           <div className="container">
             <nav className="py-4 lh-30px" aria-label="breadcrumb">
               <ol className="breadcrumb justify-content-center py-1">
-                <li className="breadcrumb-item"><span role='button' onClick={() => nav('/')}>Home</span></li>
-                <li className="breadcrumb-item active" role='button' aria-current="page">All Product</li>
+                <li className="breadcrumb-item"><span role='button' onClick={() => nav('/')}>Trang chủ</span></li>
+                <li className="breadcrumb-item active" role='button' aria-current="page">Tất cả sản phẩm</li>
               </ol>
             </nav>
           </div>
         </div>
         <div className="text-center py-13">
           <div className="container">
-            <h2 className="mb-0">All Product</h2>
+            <h2 className="mb-0">Tất cả sản phẩm</h2>
           </div>
         </div>
       </section>
       <section className="container container-xxl">
         <div className="tool-bar mb-11 align-items-center justify-content-between d-lg-flex">
-          <div className="tool-bar-left mb-6 mb-lg-0 fs-18px">We found <span className="text-body-emphasis fw-semibold">{products?.length}</span>
-            {' '}products available for you</div>
+          <div className="tool-bar-left mb-6 mb-lg-0 fs-18px">Có tổng cộng <span className="text-body-emphasis fw-semibold">{products?.length}</span>
+            {' '}sản phẩm phù hợp với bạn</div>
           <div className="tool-bar-right align-items-center d-flex ">
             <ul className="list-unstyled d-flex align-items-center list-inline me-lg-7 me-0 mb-0 ">
               <li className="list-inline-item me-7">
@@ -124,7 +124,7 @@ function AllProduct() {
                       }
                     }}
                   > */}
-                <Input size='large' placeholder='Search product here' onChange={(event) => setSearch(event.target.value)} />
+                <Input size='large' placeholder='Tìm kiếm theo tên sản phẩm' onChange={(event) => setSearch(event.target.value)} />
                 {/* </ConfigProvider> */}
                 {/* </ConfigFormAdmin> */}
               </li>
