@@ -155,10 +155,10 @@ const HomePage = () => {
             </div>
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 light-mode-img'
-              src="/images/banner/Banner1.jpg" alt="" />
+              src="/images/banner/Banner1.webp" alt="" />
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 dark-mode-img'
-              src="/images/banner/Banner1.jpg" alt="" />
+              src="/images/banner/Banner1.webp" alt="" />
           </div>
           <div className='vh-100 d-flex align-items-center py-lg-21 px-0'>
             <div className='z-index-2 container container-xxl py-21 pt-xl-10 pb-xl-11 ps-lg-19 ps-6'>
@@ -185,11 +185,11 @@ const HomePage = () => {
             </div>
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
-              src='/images/banner/Banner2.jpg'
+              src='/images/banner/Banner2.webp'
             />
             <img
               className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
-              src='/images/banner/Banner2.jpg'
+              src='/images/banner/Banner2.webp'
             />
           </div>
           <div className='vh-100 d-flex align-items-center py-lg-21 px-0'>
@@ -217,11 +217,11 @@ const HomePage = () => {
             </div>
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
-              src='/images/banner/Banner4.jpg'
+              src='/images/banner/Banner3.webp'
             />
             <img
               className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
-              src='/images/banner/Banner4.jpg'
+              src='/images/banner/Banner3.webp'
             />
           </div>
         </Slider>
