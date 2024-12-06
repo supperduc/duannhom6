@@ -46,7 +46,9 @@ Route::prefix('products')->group(function () {
 });
 
 Route::prefix('vouchers')->group(function () {
-    Route::get('/', [VoucherController::class, 'listVoucher'])->name('listVoucher');
+    Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+        Route::get('/', [VoucherController::class, 'listVoucher'])->name('listVoucher');
+    });
     Route::post('/add', [VoucherController::class, 'createVoucher'])->name('createVoucher');
     Route::get('/{id}', [VoucherController::class, 'show'])->name('show');
     Route::post('/update/{id}', [VoucherController::class, 'update'])->name('update');

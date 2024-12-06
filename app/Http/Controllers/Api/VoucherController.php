@@ -100,6 +100,13 @@ class VoucherController extends Controller
     //list-voucher
     public function listVoucher(Request $request)
     {
+        // Kiểm tra quyền admin
+        if (auth()->user()->role !== 'admin') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Bạn không có quyền truy cập chức năng này',
+            ], 403); // Forbidden
+        }
 
         $query = Voucher::query();
 
@@ -338,7 +345,7 @@ class VoucherController extends Controller
             // Sử dụng giá trị fixed làm giới hạn giảm giá tối đa
             return min($percentDiscount, $voucher->fixed);
         }
-            return 0;
+        return 0;
     }
 
     //áp mã voucher

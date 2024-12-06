@@ -20,7 +20,7 @@ class UserController extends Controller
         if (auth()->user()->role !== 'admin') {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Bạn không có quyền truy cập',
+                'message' => 'Bạn không có quyền truy cập chức năng này',
             ], 403); // Forbidden
         }
 
@@ -194,6 +194,14 @@ class UserController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
+        // Không được sửa tài khoản admin
+        if ($user->role == 'admin') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không thể sửa tài khoản admin'
+            ], 403);
+        }
+
         $data = $request->except('image');
 
         // Chức năng xóa ảnh trong update khi người dùng muốn để ảnh trống
@@ -246,6 +254,15 @@ class UserController extends Controller
     public function destroy($id)
     {
         $user = User::find($id);
+
+        // Không cho phép xóa tài khoản có role là admin
+        if ($user->role == 'admin') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không thể xóa tài khoản admin'
+            ], 403);
+        }
+
         if ($user) {
             try {
                 $user->delete();
