@@ -60,8 +60,8 @@ const CheckOut = () => {
       if (data.message === "Không tìm thấy địa chỉ cho người dùng này") {
         setOpenAdd(true);
       } else {
+        setAddresses(data);
         if (!isNew) {
-          setAddresses(data);
           const newDefaultAddress = data.find(address => address.is_default === 1);
           setSelectedAddress(newDefaultAddress);
           const res = await axios.post(`/api/calculate-shipping-fee`, {
