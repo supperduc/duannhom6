@@ -1,6 +1,6 @@
 import { setCart } from '@/js/redux/cart';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
-import { Image } from 'antd';
+import { Button, Image } from 'antd';
 import { ConfigProvider, Form, InputNumber, notification, Skeleton } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -94,7 +94,7 @@ const ProductDetail = () => {
         // Lọc các màu có ít nhất một cỡ còn hàng
         const availableColors = allColors.filter(color => {
           const sizesForColor = data.variants.filter(item => item.color === color);
-          return sizesForColor.some(size => size.stock > 0);
+          return sizesForColor;
         });
 
         setUniqueColors(availableColors);
@@ -405,11 +405,21 @@ const ProductDetail = () => {
                           <ul className="list-inline d-flex justify-content-start mb-0">
                             {product?.variants.filter(item => item.color == selectedColor).sort((a, b) => a.size - b.size).map(item => (
                               <li key={item.size} className="list-inline-item me-4 fw-semibold">
-                                <input type="radio" id={`${item.size}`} name="radio" className="product-info-size d-none" checked={item.size == selectedSize} onChange={event => {
-                                  form.setFieldValue('quantity', 1)
-                                  form.setFields([{ name: 'quantity', errors: [] }])
-                                  setSelectedSize(event.target.id)
-                                }} />
+                                <input type="radio" id={`${item.size}`} name="radio" className="product-info-size d-none" checked={item.size == selectedSize}
+                                  onChange={event => {
+                                    form.setFieldValue('quantity', 1)
+                                    form.setFields([{ name: 'quantity', errors: [] }])
+                                    const newSize = event.target.id;
+                                    setSelectedSize(newSize);
+
+                                    // Cập nhật stock dựa trên kích thước đã chọn
+                                    const currentVariant = product?.variants.find(item => item.color === selectedColor && item.size === Number(newSize));
+
+                                    if (currentVariant) {
+                                      setStock(currentVariant.stock);
+                                    }
+                                  }}
+                                />
                                 <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-${theme === 'dark' ? 'white' : 'black'}`} data-var="full size">{item.size}</label>
                               </li>
                             ))}
@@ -421,72 +431,59 @@ const ProductDetail = () => {
                       </>
                     ) : ''}
                     <div style={{ display: 'flex', gap: '20px', flexDirection: 'column' }}>
-                      <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'start', height: '100px' }}>
+                      <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'start' }}>
                         <label className="text-body-emphasis fw-semibold fs-15px pt-5">Số lượng: </label>
-                        <ConfigProvider
-                          theme={{
-                            components: {
-                              InputNumber: {
-                                activeBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                colorBgContainer: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                colorText: theme === 'dark' ? "white" : 'black',
-                                handleBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                inputFontSize: 17
-                              },
-                            },
-                          }}
+
+                        <Form.Item
+                          layout='horizontal'
+                          name="quantity"
+                          style={{ margin: 0 }}
                         >
-                          <Form.Item
-                            layout='horizontal'
-                            name="quantity"
-                            style={{ margin: 0 }}
-                          >
-                            <InputNumber
-                              className='w-50 border-0 px-6 py-4'
-                              size='large'
-                              controls={false}
-                              onChange={(value) => {
-                                // Cập nhật giá trị
-                                if (value < 1) {
-                                  form.setFields([{ name: 'quantity', errors: ['Số lượng tối thiểu là 1!'] }]);
-                                } else if (value > stock) {
-                                  // Thiết lập thông báo lỗi khi vượt quá giới hạn
-                                  form.setFields([{ name: 'quantity', errors: [`Số lượng tối đa là ${stock}!`] }]);
-                                  // Reset giá trị về max
-                                  form.setFieldValue('quantity', stock);
-                                } else {
-                                  // Xóa lỗi nếu giá trị hợp lệ
-                                  form.setFields([{ name: 'quantity', errors: [] }]);
-                                  // Cập nhật giá trị nếu hợp lệ
-                                  form.setFieldValue('quantity', value);
-                                }
-                              }}
-                              addonBefore={<MinusOutlined role='button' onClick={() => {
-                                const currentValue = form.getFieldValue('quantity');
-                                if (currentValue > 1) {
-                                  form.setFieldValue('quantity', currentValue - 1);
-                                  form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
-                                } else {
-                                  form.setFields([{ name: 'quantity', errors: [`Số lượng tối thiểu là 1!`] }]);
-                                }
-                              }} />}
-                              addonAfter={<PlusOutlined role='button' onClick={() => {
-                                const currentValue = form.getFieldValue('quantity');
-                                if (currentValue < stock) {
-                                  form.setFieldValue('quantity', currentValue + 1);
-                                  form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
-                                } else {
-                                  form.setFields([{ name: 'quantity', errors: [`Số lượng còn trong kho là ${stock}!`] }]); // Set error 
-                                }
-                              }} />}
-                            />
-                          </Form.Item>
-                        </ConfigProvider>
+                          <InputNumber
+                            className='w-50 border-0 px-6 py-4'
+                            size='large'
+                            controls={false}
+                            onChange={(value) => {
+                              // Cập nhật giá trị
+                              if (value < 1) {
+                                form.setFields([{ name: 'quantity', errors: ['Số lượng tối thiểu là 1!'] }]);
+                              } else if (value > stock) {
+                                // Thiết lập thông báo lỗi khi vượt quá giới hạn
+                                form.setFields([{ name: 'quantity', errors: [`Số lượng tối đa là ${stock}!`] }]);
+                                // Reset giá trị về max
+                                form.setFieldValue('quantity', stock);
+                              } else {
+                                // Xóa lỗi nếu giá trị hợp lệ
+                                form.setFields([{ name: 'quantity', errors: [] }]);
+                                // Cập nhật giá trị nếu hợp lệ
+                                form.setFieldValue('quantity', value);
+                              }
+                            }}
+                            addonBefore={<MinusOutlined role='button' onClick={() => {
+                              const currentValue = form.getFieldValue('quantity');
+                              if (currentValue > 1) {
+                                form.setFieldValue('quantity', currentValue - 1);
+                                form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
+                              } else {
+                                form.setFields([{ name: 'quantity', errors: [`Số lượng tối thiểu là 1!`] }]);
+                              }
+                            }} />}
+                            addonAfter={<PlusOutlined role='button' onClick={() => {
+                              const currentValue = form.getFieldValue('quantity');
+                              if (currentValue < stock) {
+                                form.setFieldValue('quantity', currentValue + 1);
+                                form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
+                              } else {
+                                form.setFields([{ name: 'quantity', errors: [`Số lượng còn trong kho là ${stock}!`] }]); // Set error 
+                              }
+                            }} />}
+                          />
+                        </Form.Item>
                       </div>
                       <div className="col-sm-8">
-                        <button type="submit" className="btn-hover-bg-primary btn-hover-border-primary btn btn-lg btn-dark w-100">
+                        <Button disabled={stock === 0} size='large' htmlType='submit' className="w-100">
                           Thêm vào giỏ hàng
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </Form>
