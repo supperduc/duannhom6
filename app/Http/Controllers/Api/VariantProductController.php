@@ -42,7 +42,7 @@ class VariantProductController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'image' => 'nullable|image|max:2048',
+            
             'sale_price' => 'required|numeric',
             'stock' => 'required|integer',
             'color' => 'required|string',
