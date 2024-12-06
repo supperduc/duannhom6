@@ -191,7 +191,7 @@ const CheckOut = () => {
         if (voucherSale !== 0) {
           await axios.post('/api/vouchers/apply-voucher', {
             discount_code: voucherCode,
-            order_price: 0,
+            order_price: totalPrice,
             user_id: userInfo.id,
             is_order: true
           })
