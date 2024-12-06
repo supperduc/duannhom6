@@ -12,8 +12,6 @@ function Cart() {
   const cart = useSelector(state => state.cart.userCart);
   const userInfo = useSelector(state => state.user.user);
   const [products, setProducts] = useState(undefined);
-  const [voucher, setVoucher] = useState()
-  const [voucherCode, setVoucherCode] = useState();
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false)
 
@@ -27,22 +25,6 @@ function Cart() {
       console.log(error)
     }
   };
-
-  const fetchVoucher = async () => {
-    try {
-      let { data } = await axios.get(`/api/vouchers/?discount_code=${voucherCode}`);
-      setVoucher(data)
-      if (data.length === 1) {
-        setTotal(cart?.reduce((total, item) => {
-          return total += Number(item?.total_price)
-        }, 0) - (cart?.reduce((total, item) => {
-          return total += Number(item?.total_price)
-        }, 0) * Number(data.data[0].percent)) / 100)
-      }
-    } catch (error) {
-      console.log(error)
-    }
-  }
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -60,15 +42,6 @@ function Cart() {
       return total += Number(item?.total_price)
     }, 0));
   }, [cart])
-
-  useEffect(() => {
-    fetchVoucher();
-  }, [voucherCode])
-
-  const submitVoucher = (event) => {
-    event.preventDefault();
-    setVoucherCode(event.target[0].value)
-  }
 
   return (
     <>
@@ -284,14 +257,6 @@ function Cart() {
             </form>
             <div className='row pt-8 pt-lg-11 pb-16 pb-lg-18'>
               <div className='col-lg-4 pt-2'>
-                {/* <h4 className='fs-24 mb-6'>Coupon Discount</h4>
-                <p className='mb-7'>Enter you coupon code if you have one.</p>
-                <form onSubmit={submitVoucher}>
-                  <input name='voucherCode' type='text' className='form-control mb-7' placeholder='Enter coupon code here' />
-                  <button type='submit' className='btn btn-dark btn-hover-bg-primary btn-hover-border-primary'>
-                    Apply coupon
-                  </button>
-                </form> */}
               </div>
               <div className='col-lg-4 pt-lg-2 pt-10'>
               </div>

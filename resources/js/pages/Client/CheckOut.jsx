@@ -42,17 +42,6 @@ const CheckOut = () => {
   const [shipping, setShipping] = useState(20000);
 
   useEffect(() => {
-    if (
-      !localStorage.getItem('cartHaveItem') ||
-      paymentMethod !== '' ||
-      paramMethod !== null ||
-      (userCart && userCart.length === 0)
-    ) {
-      nav('/');
-    }
-  }, [localStorage.getItem('cartHaveItem'), userCart]);
-
-  useEffect(() => {
     setTotalPrice(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping)
   }, [userCart, shipping])
 
@@ -68,10 +57,10 @@ const CheckOut = () => {
   const fetchAddress = async (isNew) => {
     try {
       const { data } = await axios.get(`/api/address/${userInfo.id}`);
-      setAddresses(data);
       if (data.message === "Không tìm thấy địa chỉ cho người dùng này") {
         setOpenAdd(true);
       } else {
+        setAddresses(data);
         if (!isNew) {
           const newDefaultAddress = data.find(address => address.is_default === 1);
           setSelectedAddress(newDefaultAddress);
@@ -202,13 +191,12 @@ const CheckOut = () => {
         if (voucherSale !== 0) {
           await axios.post('/api/vouchers/apply-voucher', {
             discount_code: voucherCode,
-            order_price: 0,
+            order_price: totalPrice,
             user_id: userInfo.id,
             is_order: true
           })
         }
         setOrderId(data.order);
-        setSpinning(false);
         setOrderSuccess(true);
         setTimeout(() => {
           window.scrollTo(0, 0);
@@ -221,9 +209,11 @@ const CheckOut = () => {
       console.log(error)
       notification.error({
         message: 'Có lỗi xảy ra',
-        description: 'Đã xảy ra lỗi khi gửi yêu cầu đặt hàng. Vui lòng thử lại sau.',
+        description: error.response.data.error,
         placement: 'topRight',
       });
+    } finally {
+      setSpinning(false);
     }
   };
 
@@ -767,6 +757,7 @@ const CheckOut = () => {
                               width: 210
                             }}
                             onClick={handlePayment}
+                            disabled={userCart.length <= 0} // Thêm điều kiện này
                           >
                             Đặt hàng
                           </Button>

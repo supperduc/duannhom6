@@ -17,20 +17,20 @@ function Reviews() {
 
     const fetchReview = async () => {
         try {
-            // Create an array to hold the query parameters
+            // Tạo một mảng để chứa các tham số truy vấn
             const queryParams = [];
 
-            // Check if star exists and is not empty
+            // Kiểm tra xem star có tồn tại và không rỗng
             if (search.star) {
                 queryParams.push(`star=${search.star}`);
             }
 
-            // Check if product_id exists and is not empty
+            // Kiểm tra xem product_id có tồn tại và không rỗng
             if (search.product_id) {
                 queryParams.push(`product_id=${search.product_id}`);
             }
 
-            // Join the parameters with '&' and construct the full URL
+            // Nối các tham số với '&' và xây dựng URL đầy đủ
             const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
             let { data } = await axios.get(`/api/reviews${queryString}`);
 
@@ -72,22 +72,22 @@ function Reviews() {
             align: 'center',
         },
         {
-            title: 'Image', // Tiêu đề cột mới
+            title: 'Hình ảnh', // Tiêu đề cột mới
             dataIndex: 'image', // Thuộc tính chứa URL hình ảnh
             key: 'image',
             align: 'center',
             render: (image) => (
-                <img src={`/storage/${image[0]}`} alt="Review" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />
+                <img src={`/storage/${image[0]}`} alt="Đánh giá" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />
             ),
         },
         {
-            title: 'Name',
+            title: 'Tên',
             dataIndex: 'name',
             key: 'name',
             align: 'center',
         },
         {
-            title: 'Total Comment',
+            title: 'Tổng số bình luận',
             dataIndex: 'reviews',
             key: 'reviews',
             align: 'center',
@@ -98,13 +98,13 @@ function Reviews() {
     const expandedRowRender = (review) => {
         const nestedColumns = [
             {
-                title: 'Use',
+                title: 'Người dùng',
                 dataIndex: ['user', 'name'],
                 key: ['user', 'name'],
                 align: 'center',
             },
             {
-                title: 'Star',
+                title: 'Sao',
                 dataIndex: 'star',
                 key: 'star',
                 align: 'center',
@@ -128,19 +128,19 @@ function Reviews() {
                 )
             },
             {
-                title: 'Content',
+                title: 'Nội dung',
                 dataIndex: 'content',
                 key: 'content',
                 align: 'center',
             },
             {
-                title: 'Date',
+                title: 'Ngày',
                 dataIndex: 'created_at',
                 key: 'created_at',
                 align: 'center',
             },
             {
-                title: 'Action',
+                title: 'Hành động',
                 fixed: 'right',
                 align: 'center',
                 render: (_, record) => {
@@ -193,14 +193,14 @@ function Reviews() {
         <>
             <style>
                 {`
-                    .ant-pagination-item-link {
-                        color: ${theme === 'dark' ? 'white' : 'black'} !important; 
-                    }
-                `}
+                        .ant-pagination-item-link {
+                            color: ${theme === 'dark' ? 'white' : 'black'} !important; 
+                        }
+                    `}
             </style>
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
-                    <h2 className="fs-4 mb-0">List Reviews</h2>
+                    <h2 className="fs-4 mb-0">Danh sách đánh giá</h2>
                 </div>
             </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
@@ -227,12 +227,12 @@ function Reviews() {
                                     setSearch({ ...search, star: value })
                                 }}
                                 style={{ width: '20%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'All Stars' },
-                                    { value: '1', label: '1 Star' },
-                                    { value: '2', label: '2 Star' },
-                                    { value: '3', label: '3 Star' },
-                                    { value: '4', label: '4 Star' },
-                                    { value: '5', label: '5 Star' },
+                                    { value: '', label: 'Tất cả sao' },
+                                    { value: '1', label: '1 sao' },
+                                    { value: '2', label: '2 sao' },
+                                    { value: '3', label: '3 sao' },
+                                    { value: '4', label: '4 sao' },
+                                    { value: '5', label: '5 sao' },
                                 ]} />
                         </div>
                     </ConfigFormAdmin>

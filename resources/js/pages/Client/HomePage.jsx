@@ -99,7 +99,6 @@ const HomePage = () => {
             return null; // Trả về null nếu sản phẩm không còn variant nào
           })
           .filter(product => product !== null);
-        console.log(filteredProducts)
         setProducts(filteredProducts);
         setLoading(false);
       } catch (error) {

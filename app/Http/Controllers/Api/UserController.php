@@ -23,7 +23,7 @@ class UserController extends Controller
                 'message' => 'Bạn không có quyền truy cập',
             ], 403); // Forbidden
         }
-      
+
         $key = $request->input('key');        // Lấy từ khóa tìm kiếm
         $status = $request->input('status');  // Lấy trạng thái tìm kiếm
         $role = $request->input('role');      // Lấy vai trò tìm kiếm
@@ -60,14 +60,6 @@ class UserController extends Controller
         // Thực hiện truy vấn và lấy kết quả
         $search = $query->get();
 
-        // Kiểm tra nếu không tìm thấy người dùng nào
-        if ($search->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy người dùng nào với điều kiện đã thực hiện.'
-            ], Response::HTTP_NOT_FOUND);
-        }
-
         // Trả về kết quả tìm kiếm
         return response()->json($search, Response::HTTP_OK);
     }
@@ -78,12 +70,11 @@ class UserController extends Controller
             $request->all(),
             [
                 'name' => ['min:1', 'max:255'],
-                'email' => ['required', 'email',],
+                'email' => ['required', 'email'],
                 'phone' => ['min:10'],
                 'password' => ['required', 'min:4', 'max:255'],
                 'role' => ['in:admin,employee,user']
             ],
-
             [
                 'name.min' => 'Tên người dùng phải có ít nhất 1 ký tự',
                 'name.max' => 'Tên người dùng không quá 255 ký tự',
@@ -104,6 +95,14 @@ class UserController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        // Kiểm tra xem email đã tồn tại chưa
+        if (User::where('email', $request->email)->exists()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Email đã tồn tại'
+            ], Response::HTTP_CONFLICT); // 409 Conflict
+        }
+
         // Lấy dữ liệu yêu cầu và xử lí ảnh
         $data = $request->except('image');
         $data['image'] = "";
@@ -115,7 +114,7 @@ class UserController extends Controller
             // Lấy tệp ảnh
             $image = $request->file('image');
             // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $avatarUser  = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
         }
@@ -130,7 +129,7 @@ class UserController extends Controller
         $data['password'] = bcrypt($data['password']);
 
         // Tạo bản ghi mới và lưu vào biến
-        $id = User::create($data);
+        User::create($data);
 
         // Trả về phản hồi JSON với đối tượng vừa tạo
         return response()->json('', 200);

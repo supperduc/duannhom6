@@ -1,6 +1,7 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
 import { UploadOutlined } from "@ant-design/icons";
+import { notification } from "antd";
 import { Button, Col, ColorPicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Table, Upload } from 'antd';
 import axios from 'axios';
 import { memo, useEffect, useMemo, useState } from 'react';
@@ -22,6 +23,7 @@ function index() {
     const [validSizes, setValidSizes] = useState([]);
     const [productId, setProductId] = useState();
     const [selectedColor, setSelectedColor] = useState(null);
+    const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
 
     const sizeOptions = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
 
@@ -34,10 +36,10 @@ function index() {
                 setProductId(record.id);
                 setSelectedColor(null);
             }}>
-                <i className="fa-solid fa-plus me-2"></i> Add Variant
+                <i className="fa-solid fa-plus me-2"></i> Thêm biến thể
             </button>
             <a role="button" onClick={() => nav(`edit/${record.id}`)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                <i className="fa-solid fa-pen me-2"></i> Edit
+                <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
             </a>
             <Popconfirm
                 title="Bạn có chắc chắn muốn xóa sản phẩm này?"
@@ -50,11 +52,11 @@ function index() {
                         console.log(error);
                     }
                 }}
-                okText=" Có"
+                okText="Có"
                 cancelText="Không"
             >
                 <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
-                    <i className="fa-solid fa-trash me-2"></i> Delete
+                    <i className="fa-solid fa-trash me-2"></i> Xóa
                 </button>
             </Popconfirm>
         </div>
@@ -143,21 +145,31 @@ function index() {
             const { statusText } = editingVariant
                 ? await axios.post(`/api/variants/update/${editingVariant.id}`, formData)
                 : await axios.post('/api/variants', formData);
-            if (statusText === 'OK') {
+            if (statusText === 'Created') {
                 fetchProducts(search);
                 setIsModalVisible(false);
                 setEditingVariant(undefined);
                 setProductId(undefined);
                 setSelectedColor(null);
+                api.success({
+                    message: 'Thành công',
+                    description: 'Biến thể đã được thêm thành công!',
+                });
             }
         } catch (error) {
-            console.error("Failed to update variant:", error);
+            const errorMessage = error.response?.data?.message || 'Có lỗi xảy ra khi thêm biến thể. Vui lòng thử lại.';
+
+            // Thông báo lỗi
+            api.error({
+                message: 'Lỗi',
+                description: errorMessage,
+            });
         }
     };
 
     const columns = useMemo(() => [
         {
-            title: 'Image',
+            title: 'Hình ảnh',
             dataIndex: 'image',
             key: 'image',
             align: 'center',
@@ -165,7 +177,7 @@ function index() {
             fixed: 'left'
         },
         {
-            title: 'Code',
+            title: 'Mã',
             dataIndex: 'product_code',
             key: 'product_code',
             fixed: 'left',
@@ -211,12 +223,12 @@ function index() {
             key: 'status',
             render: (text) => (
                 <span style={{ color: text === 'active' ? 'green' : 'red' }}>
-                    {text === 'active' ? 'Active' : 'Deactive'}
+                    {text === 'active' ? 'Kích hoạt' : 'Vô hiệu hóa'}
                 </span>
             ),
         },
         {
-            title: 'Action',
+            title: 'Hành động',
             align: 'center',
             fixed: 'right',
             render: (_, record) => (
@@ -231,7 +243,7 @@ function index() {
         }
         const variantColumns = [
             {
-                title: 'Image',
+                title: 'Hình ảnh',
                 dataIndex: 'image',
                 key: 'image',
                 align: 'center',
@@ -245,7 +257,7 @@ function index() {
                 render: (text) => <span>#{text}</span>,
             },
             {
-                title: 'Cỡ',
+                title: 'Kích thước',
                 dataIndex: 'size',
                 key: 'size',
                 align: 'center',
@@ -266,7 +278,7 @@ function index() {
                 render: (text) => <span>{text}</span>,
             },
             {
-                title: 'Action',
+                title: 'Hành động',
                 fixed: 'right',
                 align: 'center',
                 render: (_, variantRecord) => (
@@ -293,7 +305,7 @@ function index() {
                                 .map(variant => variant.size);
                             setValidSizes(sizeOptions.filter(size => !existingSizes.includes(size)));
                         }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                            <i className="fa-solid fa-pen me-2"></i> Edit
+                            <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
                         </a>
                         <Popconfirm
                             title="Bạn có chắc chắn muốn xóa biến thể này?"
@@ -310,7 +322,7 @@ function index() {
                             cancelText="Không"
                         >
                             <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
-                                <i className="fa-solid fa-trash me-2"></i> Delete
+                                <i className="fa-solid fa-trash me-2"></i> Xóa
                             </button>
                         </Popconfirm>
                     </div>
@@ -338,6 +350,7 @@ function index() {
 
     return (
         <>
+            {contextHolder}
             <style>
                 {`
                 .ant-pagination-item-link {
@@ -353,7 +366,7 @@ function index() {
             </style>
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
-                    <h2 className="fs-4 mb-0">List Product</h2>
+                    <h2 className="fs-4 mb-0">Danh sách sản phẩm</h2>
                 </div>
                 <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
                     <Button
@@ -365,18 +378,18 @@ function index() {
                         }}
                         onClick={() => nav('add')}
                     >
-                        Create new
+                        Tạo mới
                     </Button>
                     {selectedRowKeys.length === 0 ? '' : (
                         <Popconfirm
-                            title="Are you sure to delete all selected products?"
+                            title="Bạn có chắc chắn muốn xóa tất cả sản phẩm đã chọn không?"
                             onConfirm={deleteSelectedProducts}
-                            okText="Yes"
-                            cancelText="No"
+                            okText="Có"
+                            cancelText="Không"
                         >
                             <Button
                                 size="large"
-                                type=" danger"
+                                type="danger"
                                 style={{
                                     marginLeft: '8px',
                                     border: `1px solid ${theme === 'dark' ? 'black' : '#91caff'}`,
@@ -385,7 +398,7 @@ function index() {
                                 }}
                                 disabled={selectedRowKeys.length === 0}
                             >
-                                Delete Selected
+                                Xóa đã chọn
                             </Button>
                         </Popconfirm>
                     )}
@@ -396,14 +409,14 @@ function index() {
                     <ConfigFormAdmin>
                         <Input size="large" className='w-30' onChange={(event) => {
                             setSearch({ ...search, key: event.target.value });
-                        }} placeholder="Search by keyword" />
+                        }} placeholder="Tìm kiếm theo từ khóa" />
                         <div className='w-50 d-flex justify-content-end gap-5'>
                             <Select
                                 onChange={(value) => {
                                     setSearch({ ...search, category: value });
                                 }}
                                 style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'All Category' },
+                                    { value: '', label: 'Tất cả danh mục' },
                                     ...categories
                                 ]} />
                             <Select
@@ -411,7 +424,7 @@ function index() {
                                     setSearch({ ...search, brand: value });
                                 }}
                                 style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'All Brand' },
+                                    { value: '', label: 'Tất cả thương hiệu' },
                                     ...brands
                                 ]} />
                             <Select
@@ -419,9 +432,9 @@ function index() {
                                     setSearch({ ...search, status: value });
                                 }}
                                 style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'All Status' },
-                                    { value: 'active', label: 'Active' },
-                                    { value: 'deactive', label: 'Deactive' },
+                                    { value: '', label: 'Tất cả trạng thái' },
+                                    { value: 'active', label: 'Kích hoạt' },
+                                    { value: 'deactive', label: 'Vô hiệu hóa' },
                                 ]} />
                         </div>
                     </ConfigFormAdmin>
@@ -452,7 +465,7 @@ function index() {
             <ConfigFormAdmin>
                 <Modal
                     forceRender
-                    title={`${editingVariant ? 'Edit' : 'Add'} Variant`}
+                    title={`${editingVariant ? 'Chỉnh sửa' : 'Thêm'} biến thể`}
                     open={isModalVisible}
                     onCancel={() => {
                         setIsModalVisible(false);
@@ -472,7 +485,7 @@ function index() {
                             <Col sm={12}>
                                 <Form.Item
                                     name={`sale_price`}
-                                    label='Sale Price'
+                                    label='Giá bán'
                                     rules={[{ required: true }]}
                                 >
                                     <Input
@@ -495,7 +508,7 @@ function index() {
                             <Col sm={12}>
                                 <Form.Item
                                     name={`stock`}
-                                    label='Stock'
+                                    label='Tồn kho'
                                     rules={[{ required: true }]}
                                 >
                                     <InputNumber size="large" min={1} className='w-100' />
@@ -506,7 +519,7 @@ function index() {
                             <Col sm={12}>
                                 <Form.Item
                                     name={`color`}
-                                    label='Color'
+                                    label='Màu'
                                     rules={[{ required: true }]}
                                 >
                                     <ColorPicker
@@ -536,7 +549,7 @@ function index() {
                             <Col sm={12}>
                                 <Form.Item
                                     name={`size`}
-                                    label='Sizes'
+                                    label='Kích thước'
                                     rules={[{ required: true }]}
                                 >
                                     <Select
@@ -553,7 +566,7 @@ function index() {
                         <Form.Item
                             rules={[{ required: true }]}
                             name='image'
-                            label="Upload Image"
+                            label="Tải lên hình ảnh"
                             valuePropName="fileList"
                             getValueFromEvent={e => Array.isArray(e) ? e : e && e.fileList}
                             size="large"
@@ -566,7 +579,7 @@ function index() {
                                     onSuccess(file);
                                 }}
                             >
-                                <Button icon={<UploadOutlined />} size="large">Click to upload</Button>
+                                <Button icon={<UploadOutlined />} size="large">Nhấp để tải lên</Button>
                             </Upload>
                         </Form.Item>
                     </Form>
