@@ -1,6 +1,7 @@
 import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
 import { UploadOutlined } from "@ant-design/icons";
+import { notification } from "antd";
 import { Button, Col, ColorPicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Table, Upload } from 'antd';
 import axios from 'axios';
 import { memo, useEffect, useMemo, useState } from 'react';
@@ -22,6 +23,7 @@ function index() {
     const [validSizes, setValidSizes] = useState([]);
     const [productId, setProductId] = useState();
     const [selectedColor, setSelectedColor] = useState(null);
+    const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
 
     const sizeOptions = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
 
@@ -149,9 +151,19 @@ function index() {
                 setEditingVariant(undefined);
                 setProductId(undefined);
                 setSelectedColor(null);
+                api.success({
+                    message: 'Thành công',
+                    description: 'Biến thể đã được thêm thành công!',
+                });
             }
         } catch (error) {
-            console.error("Failed to update variant:", error);
+            const errorMessage = error.response?.data?.message || 'Có lỗi xảy ra khi thêm biến thể. Vui lòng thử lại.';
+
+            // Thông báo lỗi
+            api.error({
+                message: 'Lỗi',
+                description: errorMessage,
+            });
         }
     };
 
@@ -338,6 +350,7 @@ function index() {
 
     return (
         <>
+            {contextHolder}
             <style>
                 {`
                 .ant-pagination-item-link {
