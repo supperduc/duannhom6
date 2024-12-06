@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Variant;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -47,6 +49,24 @@ class ProductController extends Controller
         // Lọc theo khoảng giá
         if ($request->has('price_min') && $request->has('price_max')) {
             $query->whereBetween('price', [$request->price_min, $request->price_max]);
+        }
+
+        // Lọc theo màu sắc
+        if ($request->has('color') && !empty($request->color)) {
+            $hasFilters = true;
+            $color = $request->color;
+            $query->whereHas('variants', function ($q) use ($color) {
+                $q->where('color', $color);
+            });
+        }
+
+        //lọc theo size
+        if ($request->has('size') && !empty($request->size)) {
+            $hasFilters = true;
+            $size = $request->size;
+            $query->whereHas('variants', function ($q) use ($size) {
+                $q->where('size', $size);
+            });
         }
 
         // Xử lý phân trang hoặc lấy tất cả sản phẩm
@@ -222,12 +242,16 @@ class ProductController extends Controller
         $trashedProducts = Product::onlyTrashed()->get();
         return response()->json($trashedProducts);
     }
-    //details-product
+
+
+    //details-product chi tiết chỉ 1 sản phẩm
     public function getProductDetails($id)
     {
         $product = Product::with('variants', 'category', 'brand')->find($id);
 
         if ($product) {
+            //tăng lượt view
+            $product->increment('view');
             // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
             if ($product->image && is_string($product->image)) {
                 // Trường hợp image là chuỗi JSON hợp lệ
@@ -247,6 +271,7 @@ class ProductController extends Controller
         return response()->json($product, 200);
     }
 
+    //lấy danh sách nhiều sản phẩm theo id
     public function getProductsByIds(Request $request)
     {
         // Kiểm tra xem có tham số 'ids' trong yêu cầu không
@@ -265,13 +290,40 @@ class ProductController extends Controller
         // Nếu không có ID nào được cung cấp, trả về lỗi
         return response()->json(['error' => 'No product IDs provided'], 400);
     }
-    public function incrementViewCount($id)
+
+
+    //top 10 lượt view
+    public function topViewedProducts()
     {
-        $product = Product::find($id);
-        if (!$product) {
-            return response()->json(['message' => 'San pham khong ton tai'], 400);
-        }
-        $product->increment('view');
-        return response()->json(['view' => $product->view], 200);
+        //lấy giá trị view và xếp từ cao xuống thấp
+        $topProducts = Product::orderBy('view', 'desc')
+        //lấy giới hạn
+            ->take(10)
+            ->get();
+
+        return response()->json($topProducts, 200);
+    }
+
+    //top 10 sản phẩm bán chay không dùng is_hot
+    public function topSellingProducts()
+    {
+        // Truy vấn để lấy top 10 sản phẩm bán chạy
+        $topProducts = OrderItem::select('product_id', DB::raw('SUM(quantity) as total_quantity'))
+        // Nối với bảng 'orders' dựa trên 'order_id' của bảng 'order_items'
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            // Điều kiện chỉ lấy các đơn hàng có trạng thái 'danhan' (đã nhận hàng)
+            ->where('orders.status', 'danhan')
+            // Nhóm kết quả theo 'product_id' để tính tổng số lượng bán cho từng sản phẩm riêng biệt
+            ->groupBy('product_id')
+            // Sắp xếp kết quả theo tổng số lượng bán, từ cao xuống thấp
+            ->orderBy('total_quantity', 'desc')
+            // Giới hạn kết quả trả về là 10 sản phẩm
+            ->take(10)
+            // Tải thông tin sản phẩm liên quan thông qua quan hệ 'product
+            ->with('product')
+            // Tải thông tin sản phẩm liên quan
+            ->get();
+
+        return response()->json($topProducts, 200);
     }
 }

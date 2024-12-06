@@ -39,9 +39,11 @@ Route::prefix('products')->group(function () {
     Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
     Route::delete('/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
-    Route::post('/bulk', [ProductController::class, 'getProductsByIds']);
-    Route::get('/trashed', [ProductController::class, 'getTrashedProducts']);
-    Route::post('/view/{id}', [ProductController::class, 'incrementViewCount']);
+    Route::post('/bulk', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
+    Route::get('/trashed', [ProductController::class, 'getTrashedProducts'])->name('getTrashedProducts');
+    Route::get('/top-view', [ProductController::class, 'topViewedProducts'])->name('topViewedProducts');
+    Route::get('/top-selling', [ProductController::class, 'topSellingProducts'])->name('topSellingProducts');
+
     // Route::get('/all', [ProductController::class, 'getAllProducts']);
 });
 
