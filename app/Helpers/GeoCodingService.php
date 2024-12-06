@@ -18,26 +18,17 @@ class GeoCodingService
         // Gửi yêu cầu HTTP GET tới API với context
         $context = stream_context_create($options);
         // Lấy dữ liệu trả về từ API Geocoding
-        try {
-            $response = file_get_contents($url, false, $context);
-            if ($response === false) {
-                return null; // Lôi khi gọi API
-            }
-            // Đọc dữ liệu trả về từ API
-            $data = json_decode($response, true);
-            // Lọc kết quả cho địa 
-        } catch (\Exception $e) {
-            return null; // Xử lí lỗi khác
-        }
+        $response = file_get_contents($url, false, $context);
+        // Đọc dữ liệu trả về từ API
+        $data = json_decode($response, true);
+
+        // Lấy thông tin địa lý từ dữ liệu trả về
+        return $data[0] ?? null;
     }
 
     // Hàm tính khoảng cách giữa hai điểm tọa độ dùng Haversine's formula
     public static function haversine($lat1, $lon1, $lat2, $lon2)
     {
-        if ($lat1 === null || $lon1 === null || $lat2 === null || $lon2 === null) {
-            return null; // Trả về null nếu tọa độ nhập vào không hợp lệ
-        }
-
         $earth_radius = 6378; // Bán kính trái đất tính theo km
         // Chuyển đổi tọa độ từ độ sang radians
         $lat1 = deg2rad($lat1);

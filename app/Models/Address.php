@@ -28,4 +28,9 @@ class Address extends Model
     {
         return  $this->street_address . ', ' . $this->district . ', ' . $this->city;
     }
+
+    public function order()
+    {
+        return $this->hasMany(Order::class);
+    }
 }
