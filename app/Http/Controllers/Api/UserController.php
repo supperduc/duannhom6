@@ -60,14 +60,6 @@ class UserController extends Controller
         // Thực hiện truy vấn và lấy kết quả
         $search = $query->get();
 
-        // Kiểm tra nếu không tìm thấy người dùng nào
-        if ($search->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Không tìm thấy người dùng nào với điều kiện đã thực hiện.'
-            ], Response::HTTP_NOT_FOUND);
-        }
-
         // Trả về kết quả tìm kiếm
         return response()->json($search, Response::HTTP_OK);
     }
