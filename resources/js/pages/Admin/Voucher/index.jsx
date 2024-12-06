@@ -10,6 +10,7 @@ import { useSelector } from 'react-redux';
 
 function ListVoucher() {
     const theme = useSelector(state => state.toggleMode.theme)
+    const token = useSelector(state => state.user.accessToken)
     const [form] = Form.useForm();
     const [isEdit, setIsEdit] = useState(undefined);
     const [confirmLoading, setConfimrLoading] = useState(false);
@@ -27,7 +28,11 @@ function ListVoucher() {
 
     const fetchUsers = async () => {
         try {
-            let { data } = await axios.get(`/api/users`);
+            let { data } = await axios.get(`/api/users`, {
+                headers: {
+                    Authorization: `Bearer ${token.split('|')[1]}`
+                }
+            });
             setUsers(data);
         } catch (error) {
             console.log(error);
