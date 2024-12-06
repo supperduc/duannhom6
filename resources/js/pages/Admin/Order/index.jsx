@@ -17,44 +17,44 @@ function Index() {
         order_code: '',
         status: '',
         payment_method: ''
-    })
+    });
 
     const OrderTable = React.memo(({ orders, loading, handleEdit, editingRow, form, handleSave }) => {
         const columns = useMemo(() => [
             {
-                title: 'Order Code',
+                title: 'Mã đơn hàng',
                 dataIndex: 'order_code',
                 align: 'center',
             },
             {
-                title: 'Name',
+                title: 'Tên',
                 dataIndex: ['address', 'recipient_name'],
                 align: 'center',
             },
             {
-                title: 'Phone',
+                title: 'Điện thoại',
                 dataIndex: ['address', 'phone_number'],
                 align: 'center',
             },
             {
-                title: 'Address',
+                title: 'Địa chỉ',
                 dataIndex: ['address', 'street_address'],
                 align: 'center',
             },
             {
-                title: 'Order Price',
+                title: 'Giá đơn hàng',
                 dataIndex: 'order_price',
                 align: 'center',
                 render: (price) => `${Number(price).toLocaleString()} đ`
             },
             {
-                title: 'Payment Method',
+                title: 'Phương thức thanh toán',
                 dataIndex: 'payment_method',
                 align: 'center',
                 render: (value) => value === 'cod' ? 'Khi giao hàng' : 'VNPAY'
             },
             {
-                title: 'Status',
+                title: 'Trạng thái',
                 dataIndex: 'status',
                 align: 'center',
                 width: 150,
@@ -94,23 +94,23 @@ function Index() {
                 ),
             },
             {
-                title: 'Action',
+                title: 'Hành động',
                 fixed: 'right',
                 align: 'center',
                 render: (_, record) => (
                     <div className="d-flex flex-nowrap justify-content-center">
                         {editingRow && editingRow.id === record.id ? (
                             <>
-                                <Button onClick={handleSave} className="btn btn-success py-4 px-5 btn-xs fs - 13px me-2">
-                                    <i className="fa-solid fa-check me-2"></i> Save
+                                <Button onClick={handleSave} className="btn btn-success py-4 px-5 btn-xs fs-13px me-2">
+                                    <i className="fa-solid fa-check me-2"></i> Lưu
                                 </Button>
                                 <Button onClick={() => handleEdit(undefined)} className="btn btn-danger py-4 px-5 btn-xs fs-13px">
-                                    <i className="fa-solid fa-times me-2"></i> Cancel
+                                    <i className="fa-solid fa-times me-2"></i> Hủy
                                 </Button>
                             </>
                         ) : (
                             <Button onClick={() => handleEdit(record)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                                <i className="fa-solid fa-pen me-2"></i> Edit
+                                <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
                             </Button>
                         )}
                     </div>
@@ -121,42 +121,42 @@ function Index() {
         const expandedRowRender = (record) => {
             const orderItemsColumns = [
                 {
-                    title: 'Name',
+                    title: 'Tên',
                     dataIndex: ['product', 'name'],
                     align: 'center',
                 },
                 {
-                    title: 'Image',
+                    title: 'Hình ảnh',
                     dataIndex: ['product', 'image'],
                     align: 'center',
                     render: (image) => (
-                        <img src={`/storage/${image}`} alt="Product" style={{ width: 50, height: 50 }} />
+                        <img src={`/storage/${image}`} alt="Sản phẩm" style={{ width: 50, height: 50 }} />
                     ),
                 },
                 {
-                    title: 'Color',
+                    title: 'Màu',
                     dataIndex: 'color',
                     align: 'center',
                     render: (color) => color.charAt(0).toUpperCase() + color.slice(1)
                 },
                 {
-                    title: 'Size',
+                    title: 'Kích thước',
                     dataIndex: 'size',
                     align: 'center',
                 },
                 {
-                    title: 'Quantity',
+                    title: 'Số lượng',
                     dataIndex: 'quantity',
                     align: 'center',
                 },
                 {
-                    title: 'Price',
+                    title: 'Giá',
                     dataIndex: 'price',
                     align: 'center',
                     render: (price) => `${Number(price).toLocaleString()} đ`
                 },
                 {
-                    title: 'Total Price',
+                    title: 'Tổng giá',
                     dataIndex: 'total_price',
                     align: 'center',
                     render: (totalPrice) => `${Number(totalPrice).toLocaleString()} đ`
@@ -194,7 +194,7 @@ function Index() {
 
     const fetchOrders = async () => {
         try {
-            setLoading(true)
+            setLoading(true);
             const { data } = await axios.get(`/api/orders?order_code=${search.order_code}&payment_method=${search.payment_method}&status=${search.status}`);
             setOrders(data);
             setLoading(false);
@@ -250,7 +250,7 @@ function Index() {
             </style>
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
-                    <h2 className="fs-4 mb-0">List Order</h2>
+                    <h2 className="fs-4 mb-0">Danh sách đơn hàng</h2>
                 </div>
             </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
@@ -258,14 +258,14 @@ function Index() {
                     <ConfigFormAdmin>
                         <Input size="large" className='w-30' onChange={(event) => {
                             setSearch({ ...search, order_code: event.target.value });
-                        }} placeholder="Search by order code" />
+                        }} placeholder="Tìm kiếm theo mã đơn hàng" />
                         <div className='w-50 d-flex justify-content-end gap-5'>
                             <Select
                                 onChange={(value) => {
                                     setSearch({ ...search, payment_method: value });
                                 }}
                                 style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'All Method' },
+                                    { value: '', label: 'Tất cả phương thức' },
                                     { value: 'cod', label: 'Khi giao hàng' },
                                     { value: 'vnpay', label: 'VNPAY' },
                                 ]} />
@@ -277,7 +277,7 @@ function Index() {
                                 defaultValue={''}
                                 size='large'
                                 options={[
-                                    { value: '', label: 'All Status' },
+                                    { value: '', label: 'Tất cả trạng thái' },
                                     { value: 'donhangdadat', label: 'Đơn hàng đã đặt' },
                                     { value: 'daxacnhanthongtintt', label: 'Đã xác nhận thông tin thanh toán' },
                                     { value: 'danggiaohang', label: 'Đang giao hàng' },

@@ -24,7 +24,7 @@ function Brands() {
       const { data } = await axios.get(`/api/brands?key=${search}`);
       setBrands(data);
     } catch (error) {
-      console.error("Error fetching brands:", error);
+      console.error("Lỗi khi lấy danh sách thương hiệu:", error);
     } finally {
       setLoading(false);
     }
@@ -52,26 +52,26 @@ function Brands() {
       align: "center",
     },
     {
-      title: "Name",
+      title: "Tên",
       dataIndex: "name",
       key: "name",
       align: "center",
     },
     {
-      title: "Image",
+      title: "Hình ảnh",
       dataIndex: "image",
       key: "image",
       align: "center",
       render: (img) => (
         <Image
           src={`/storage/${img}`}
-          alt="brand"
+          alt="thương hiệu"
           style={{ width: 120, height: 100, objectFit: "cover" }}
         />
       ),
     },
     {
-      title: "Actions",
+      title: "Hành động",
       key: "actions",
       align: "center",
       render: (_, record) => (
@@ -92,24 +92,24 @@ function Brands() {
             }}
             className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4"
           >
-            <i className="fa-solid fa-pen me-2"></i> Edit
+            <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
           </a>
           <Popconfirm
-            title="Delete the task"
-            description="Are you sure to delete this task?"
+            title="Xóa thương hiệu"
+            description="Bạn có chắc chắn muốn xóa thương hiệu này không?"
             onConfirm={async () => {
               try {
                 await axios.delete(`/api/brands/${record.id}`);
                 fetchBrands();
               } catch (error) {
-                console.error("Error deleting brand:", error);
+                console.error("Lỗi khi xóa thương hiệu:", error);
               }
             }}
-            okText="Yes"
-            cancelText="No"
+            okText="Có"
+            cancelText="Không"
           >
             <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-              <i className="fa-solid fa-trash me-2"></i> Delete
+              <i className="fa-solid fa-trash me-2"></i> Xóa
             </button>
           </Popconfirm>
         </div>
@@ -129,7 +129,7 @@ function Brands() {
       <ConfigFormAdmin>
         <Modal
           forceRender
-          title={`${isEdit ? "Edit" : "Add"} Brand`}
+          title={`${isEdit ? "Chỉnh sửa" : "Thêm"} thương hiệu`}
           open={open}
           footer={[
             <Button
@@ -141,7 +141,7 @@ function Brands() {
                 setFileList([]);
               }}
             >
-              Cancel
+              Hủy
             </Button>,
             <Button
               key="submit"
@@ -149,7 +149,7 @@ function Brands() {
               loading={confirmLoading}
               onClick={() => form.submit()}
             >
-              Save
+              Lưu
             </Button>,
           ]}
           onCancel={() => {
@@ -170,7 +170,7 @@ function Brands() {
                 formData.append("name", values.name);
 
                 if (!isEdit && fileList.length === 0) {
-                  message.error("Image is required");
+                  message.error("Hình ảnh là bắt buộc");
                   return;
                 }
 
@@ -181,7 +181,7 @@ function Brands() {
                   if (existingImage) {
                     formData.append("image", existingImage);
                   } else {
-                    message.error("Image is required");
+                    message.error("Hình ảnh là bắt buộc");
                     return;
                   }
                 }
@@ -202,7 +202,7 @@ function Brands() {
                 setFileList([]);
                 setImageChanged(false);
               } catch (error) {
-                console.error("Error saving brand:", error.response?.data || error.message);
+                console.error("Lỗi khi lưu thương hiệu:", error.response?.data || error.message);
               } finally {
                 setConfirmLoading(false);
               }
@@ -212,15 +212,15 @@ function Brands() {
               <Col xs={24} md={12}>
                 <Form.Item
                   name="name"
-                  label="Name"
-                  rules={[{ required: true, message: "Please enter brand name!" }]}>
-                  <Input size="large" placeholder="Enter brand name" />
+                  label="Tên"
+                  rules={[{ required: true, message: "Vui lòng nhập tên thương hiệu!" }]}>
+                  <Input size="large" placeholder="Nhập tên thương hiệu" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item
                   name="image"
-                  label="Upload Logo"
+                  label="Tải lên Logo"
                   valuePropName="file"
                   getValueFromEvent={(e) => e.file}
                 >
@@ -235,7 +235,7 @@ function Brands() {
                     {fileList.length === 0 && (
                       <div>
                         <PlusOutlined />
-                        <div style={{ marginTop: 8 }}>Upload</div>
+                        <div style={{ marginTop: 8 }}>Tải lên</div>
                       </div>
                     )}
                   </Upload>
@@ -247,7 +247,7 @@ function Brands() {
       </ConfigFormAdmin>
       <div className="row mb-9 align-items-center justify-content-between">
         <div className="col-md-6 mb-8 mb-md-0">
-          <h2 className="fs-4 mb-0">List Category</h2>
+          <h2 className="fs-4 mb-0">Danh sách thương hiệu</h2>
         </div>
         <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
           <Button
@@ -260,7 +260,7 @@ function Brands() {
               setImageChanged(false);
             }}
           >
-            Create new
+            Tạo mới
           </Button>
         </div>
       </div>
@@ -270,7 +270,7 @@ function Brands() {
             <Input
               size="large"
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name"
+              placeholder="Tìm kiếm theo tên"
             />
           </ConfigFormAdmin>
         </div>
