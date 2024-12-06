@@ -41,34 +41,50 @@ class VariantProductController extends Controller
     // Thêm biến thể mới
     public function store(Request $request)
     {
-        $imagePath = null;
+        $request->validate([
+            'image' => 'nullable|image|max:2048',
+            'sale_price' => 'required|numeric',
+            'stock' => 'required|integer',
+            'color' => 'required|string',
+            'size' => 'required|string',
+            'product_id' => 'required|exists:products,id',
+        ]);
 
+        // Kiểm tra nếu đã tồn tại biến thể với cùng color và size trong product_id
+        $existingVariant = VariantProduct::where('product_id', $request->product_id)
+            ->where('color', $request->color)
+            ->where('size', $request->size)
+            ->first();
+
+        if ($existingVariant) {
+            return response()->json([
+                'message' => 'Biến thể với màu sắc và kích thước này đã tồn tại cho sản phẩm!',
+            ], 400);
+        }
+
+        $imagePath = null;
 
         // Kiểm tra nếu có file ảnh
         if ($request->hasFile('image')) {
             // Đổi tên ảnh dựa vào name và user_code
-            $newvariant = "VAR" . '_' . time() . '.' . $request['image']->getClientOriginalExtension();
+            $newVariant = "VAR" . '_' . time() . '.' . $request->file('image')->getClientOriginalExtension();
             // Lưu ảnh vào thư mục 'variants' trên disk 'public'
-
-            $imagePath = $request->file('image')->storeAs('variants', $newvariant, 'public');
-            //     $request['image'] = $imagePath; // Lưu đường dẫn vào trường `image`
+            $imagePath = $request->file('image')->storeAs('variants', $newVariant, 'public');
         }
 
-        $variant = VariantProduct::create(
-            [
-                'image' => $imagePath,
-                'sale_price' => $request->sale_price,
-                'stock' => $request->stock,
-                'color' => $request->color,
-                'size' => $request->size,
-                'product_id' => $request->product_id,
+        // Tạo biến thể mới
+        $variant = VariantProduct::create([
+            'image' => $imagePath,
+            'sale_price' => $request->sale_price,
+            'stock' => $request->stock,
+            'color' => $request->color,
+            'size' => $request->size,
+            'product_id' => $request->product_id,
+        ]);
 
-            ]
-
-        ); // Tạo biến thể mới với các dữ liệu đã xử lý
-
-        return response()->json($variant, 200); // Trả về dữ liệu biến thể mới cùng thông báo thành công
+        return response()->json($variant, 201); // Trả về dữ liệu biến thể mới cùng thông báo thành công
     }
+
 
 
     public function findByProductId($id)
