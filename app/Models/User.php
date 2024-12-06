@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable;
 
 
     protected $dates = ['deleted_at'];
@@ -72,5 +72,4 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasOne(BonutsPoints::class);
     }
-
 }
