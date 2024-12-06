@@ -45,7 +45,6 @@ const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined 
           title="Thay đổi địa chỉ nhận hàng"
           open={open}
           onCancel={() => {
-            form.resetFields();
             onClose();
           }}
           footer={null}
