@@ -197,7 +197,6 @@ const CheckOut = () => {
           })
         }
         setOrderId(data.order);
-        setSpinning(false);
         setOrderSuccess(true);
         setTimeout(() => {
           window.scrollTo(0, 0);
@@ -213,6 +212,8 @@ const CheckOut = () => {
         description: 'Đã xảy ra lỗi khi gửi yêu cầu đặt hàng. Vui lòng thử lại sau.',
         placement: 'topRight',
       });
+    } finally {
+      setSpinning(false);
     }
   };
 
