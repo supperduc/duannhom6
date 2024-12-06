@@ -15,6 +15,7 @@ const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined 
 
   useEffect(() => {
     if (record) {
+      form.resetFields();
       form.setFieldsValue(record)
     }
   }, [record])
