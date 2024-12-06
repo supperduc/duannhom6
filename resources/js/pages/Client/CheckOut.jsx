@@ -42,17 +42,6 @@ const CheckOut = () => {
   const [shipping, setShipping] = useState(20000);
 
   useEffect(() => {
-    if (
-      !localStorage.getItem('cartHaveItem') ||
-      paymentMethod !== '' ||
-      paramMethod !== null ||
-      (userCart && userCart.length === 0)
-    ) {
-      nav('/');
-    }
-  }, [localStorage.getItem('cartHaveItem'), userCart]);
-
-  useEffect(() => {
     setTotalPrice(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping)
   }, [userCart, shipping])
 
@@ -767,6 +756,7 @@ const CheckOut = () => {
                               width: 210
                             }}
                             onClick={handlePayment}
+                            disabled={userCart.length <= 0} // Thêm điều kiện này
                           >
                             Đặt hàng
                           </Button>
