@@ -99,7 +99,7 @@ function UserOrders() {
             style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}
           />
         </div>
-        <div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {orders.length === 0 ? (
             <Result
               style={{
@@ -111,7 +111,6 @@ function UserOrders() {
             />
           ) : (
             orders.map(order => {
-              console.log(order)
               return (
                 <Card
                   key={order.id}
