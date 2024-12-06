@@ -143,7 +143,7 @@ function index() {
             const { statusText } = editingVariant
                 ? await axios.post(`/api/variants/update/${editingVariant.id}`, formData)
                 : await axios.post('/api/variants', formData);
-            if (statusText === 'OK') {
+            if (statusText === 'Created') {
                 fetchProducts(search);
                 setIsModalVisible(false);
                 setEditingVariant(undefined);

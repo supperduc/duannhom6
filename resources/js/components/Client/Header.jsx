@@ -63,8 +63,7 @@ const Header = React.memo(() => {
                             })
                             dispatch(logout())
                             dispatch(clearCart())
-                            localStorage.removeItem('accessToken');
-                            localStorage.removeItem('user');
+                            nav('/')
                             notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
                         } catch (error) {
                             console.log(error)
