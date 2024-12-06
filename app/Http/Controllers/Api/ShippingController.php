@@ -40,8 +40,10 @@ class ShippingController extends Controller
         // Logic tính phí vận chuyển
         if ($distance <= 5) {
             $shipping_fee = $base_fee;  // Trong bán kính 5km sẽ chỉ lấy giá mặc định
+        } elseif ($distance <= 10) {
+            // Từ 10km trở lên sẽ mặc định là 20000
+            $shipping_fee = $base_fee + 10000;
         } else {
-            $shipping_fee  = $base_fee + ($rate_per_km * ($distance - 5));
         }
 
         // Phí vận chuyển tối đa 200000
