@@ -57,11 +57,11 @@ const CheckOut = () => {
   const fetchAddress = async (isNew) => {
     try {
       const { data } = await axios.get(`/api/address/${userInfo.id}`);
-      setAddresses(data);
       if (data.message === "Không tìm thấy địa chỉ cho người dùng này") {
         setOpenAdd(true);
       } else {
         if (!isNew) {
+          setAddresses(data);
           const newDefaultAddress = data.find(address => address.is_default === 1);
           setSelectedAddress(newDefaultAddress);
           const res = await axios.post(`/api/calculate-shipping-fee`, {
@@ -209,7 +209,7 @@ const CheckOut = () => {
       console.log(error)
       notification.error({
         message: 'Có lỗi xảy ra',
-        description: 'Đã xảy ra lỗi khi gửi yêu cầu đặt hàng. Vui lòng thử lại sau.',
+        description: error.response.data.error,
         placement: 'topRight',
       });
     } finally {

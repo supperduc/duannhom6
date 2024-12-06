@@ -86,11 +86,22 @@ const ProductDetail = () => {
     try {
       const { data } = await axios.get(`/api/products/details/${id}`);
       setProduct(data);
+
       if (data.variants.length > 0) {
-        const uniqueColors = [...new Set(data.variants.map(variant => variant.color))];
-        setUniqueColors(uniqueColors);
-        setSelectedColor(uniqueColors[0]);
-        const sizesForColor = data.variants.filter(item => item.color === uniqueColors[0]);
+        // Lấy các màu độc nhất
+        const allColors = [...new Set(data.variants.map(variant => variant.color))];
+
+        // Lọc các màu có ít nhất một cỡ còn hàng
+        const availableColors = allColors.filter(color => {
+          const sizesForColor = data.variants.filter(item => item.color === color);
+          return sizesForColor.some(size => size.stock > 0);
+        });
+
+        setUniqueColors(availableColors);
+        setSelectedColor(availableColors[0]);
+
+        // Lấy cỡ cho màu đã chọn
+        const sizesForColor = data.variants.filter(item => item.color === availableColors[0]);
         const minSize = Math.min(...sizesForColor.map(item => item.size));
         setSelectedSize(minSize);
         const currentVariant = sizesForColor.find(item => item.size === minSize);
@@ -98,8 +109,9 @@ const ProductDetail = () => {
           setStock(currentVariant.stock);
         }
       } else {
-        nav('/')
+        nav('/');
       }
+
       return data;
     } catch (error) {
       console.error(error);
