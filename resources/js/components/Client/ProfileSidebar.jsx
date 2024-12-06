@@ -32,7 +32,7 @@ function ProfileSidebar() {
       type: 'divider',
     },
     {
-      key: 'sub2',
+      key: 'orders',
       label: <span style={{ width: '100%' }} onClick={() => nav('orders')}>Đơn mua</span>,
       icon: <FileOutlined />,
     },
@@ -52,7 +52,7 @@ function ProfileSidebar() {
       style={{
         width: 256,
       }}
-      defaultSelectedKeys={[location.pathname.split('/')[2]]}
+      selectedKeys={[location.pathname.split('/')[2]]}
       defaultOpenKeys={['sub1']}
       mode="inline"
       items={items}

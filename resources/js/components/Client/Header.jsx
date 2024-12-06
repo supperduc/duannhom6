@@ -40,7 +40,7 @@ const Header = React.memo(() => {
         {
             key: '2',
             label: (
-                <span onClick={() => nav('/profile/my-orders')} style={{ cursor: 'pointer', width: '100%' }}>
+                <span onClick={() => nav('/profile/orders')} style={{ cursor: 'pointer', width: '100%' }}>
                     Đơn mua
                 </span>
             ),
