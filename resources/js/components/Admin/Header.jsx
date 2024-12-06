@@ -20,7 +20,7 @@ function Header() {
             key: '0',
             label: (
                 <span onClick={() => nav('/')} style={{ cursor: 'pointer', width: '100%' }}>
-                    Về trang chính
+                    Trang chính
                 </span>
             ),
         },
@@ -28,7 +28,7 @@ function Header() {
             key: '1',
             label: (
                 <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer', width: '100%' }}>
-                    Tài khoản của tôi
+                    Tài khoản
                 </span>
             ),
         },
