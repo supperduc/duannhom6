@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { Modal, Form, Input, Button, notification, Row, Col, Switch, Cascader } from 'antd';
-import provincesData from '@/js/provinces.json';
-import { ConfigProvider } from 'antd';
 import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
+import provincesData from '@/js/provinces.json';
+import { Button, Cascader, Col, ConfigProvider, Form, Input, Modal, Row, Switch } from 'antd';
+import { useEffect, useState } from 'react';
 
 const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined }) => {
   const [form] = Form.useForm();
-  const [api, contextHolder] = notification.useNotification();
   const [options, setOptions] = useState([]);
 
   useEffect(() => {
@@ -32,21 +30,18 @@ const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined 
 
   const handleFinish = (values) => {
     onSave(values);
-    api.success({
-      message: 'Thêm địa chỉ thành công!',
-    });
     form.resetFields();
   };
 
   return (
     <>
-      {contextHolder}
       <ConfigFormAdmin>
         <Modal
           title="Thay đổi địa chỉ nhận hàng"
           open={open}
           onCancel={() => {
             onClose();
+            form.resetFields();
           }}
           footer={null}
           forceRender
@@ -101,7 +96,7 @@ const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined 
 
             <div className='d-flex justify-content-between align-items-center'>
               <Form.Item name='is_default' layout='horizontal' label="Đặt làm địa chỉ mặc định" valuePropName="checked">
-                <Switch disabled={forceDefault} />
+                <Switch disabled={forceDefault || (record && record.is_default === 1)} />
               </Form.Item>
               <Form.Item>
                 <Button type="primary" htmlType="submit" >

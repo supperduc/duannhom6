@@ -66,7 +66,7 @@ class AddressController extends Controller
             // 'ward' => 'sometimes|required|string|max:255',
             'district' => 'sometimes|required|string|max:255',
             'city' => 'sometimes|required|string|max:255',
-            'is_default' => 'sometimes|boolean',
+            'is_default' => 'sometimes|integer',
         ]);
 
         if ($validator->fails()) {
@@ -78,7 +78,7 @@ class AddressController extends Controller
         }
 
         // Nếu is_default là 1, cập nhật tất cả địa chỉ của user_id để đặt is_default thành 0
-        if ($request->is_default == 1) {
+        if ($request->is_default === 1 && $address->is_default === 0) {
             Address::where('user_id', $address->user_id)->update(['is_default' => 0]);
         }
 

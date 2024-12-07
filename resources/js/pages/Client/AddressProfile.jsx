@@ -16,8 +16,10 @@ function AddressProfile() {
   const fetchAddress = async () => {
     try {
       const { data } = await axios.get(`/api/address/${userInfo.id}`);
-      const sortedAddresses = data.sort((a, b) => (a.is_default === b.is_default) ? 0 : a.is_default ? -1 : 1);
-      setAddresses(sortedAddresses);
+      if (data.length > 0) {
+        const sortedAddresses = data.sort((a, b) => (a.is_default === b.is_default) ? 0 : a.is_default ? -1 : 1);
+        setAddresses(sortedAddresses);
+      } else setAddresses([])
     } catch (error) {
       console.log(error);
     } finally {
@@ -38,11 +40,15 @@ function AddressProfile() {
         user_id: userInfo.id,
         city: newAddress.address[0],
         district: newAddress.address[1],
-        is_default: newAddress.is_default ? 1 : 0
+        is_default: newAddress.is_default
       })
       if (statusText === 'Created') {
         fetchAddress();
         setOpenAdd(false)
+        api.success({
+          message: 'Địa chỉ đã được thêm thành công!',
+          placement: 'topRight'
+        });
       }
     } catch (error) {
       api.error({
@@ -61,11 +67,16 @@ function AddressProfile() {
         user_id: userInfo.id,
         city: editAddress.address[0],
         district: editAddress.address[1],
-        is_default: editAddress.is_default
+        is_default: Number(editAddress.is_default)
       })
       if (statusText === 'OK') {
         fetchAddress();
-        setOpenAdd(false)
+        setOpenAdd(false);
+        setEditItem(undefined)
+        api.success({
+          message: 'Địa chỉ đã được cập nhật thành công!',
+          placement: 'topRight',
+        });
       }
     } catch (error) {
       api.error({
