@@ -72,6 +72,10 @@ class AddressController extends Controller
         if ($validator->fails()) {
             return response()->json($validator->errors(), 400);
         }
+        // Nếu đang là mặc định và người dùng muốn đổi `is_default` về 0
+        if ($address->is_default === 1 && $request->is_default === 0) {
+            return response()->json(['message' => 'Cần ít nhất một địa chỉ mặc định'], 400);
+        }
 
         // Nếu is_default là 1, cập nhật tất cả địa chỉ của user_id để đặt is_default thành 0
         if ($request->is_default == 1) {

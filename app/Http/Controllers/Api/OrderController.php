@@ -172,6 +172,11 @@ class OrderController extends Controller
             if ($cartItems->isEmpty()) {
                 return response()->json(['error' => 'Giỏ hàng trống'], 400);
             }
+            // Lấy email từ bảng users dựa vào user_id
+            $user = User::find($order->user_id);
+            if (!$user || !$user->email) {
+                return response()->json(['error' => 'User email not found'], 404);
+            }
 
             // Tính tổng giá trị đơn hàng
             $orderPrice = 0;
@@ -225,6 +230,8 @@ class OrderController extends Controller
 
             // Xóa các mục trong bảng cart của người dùng
             Cart::where('user_id', $request->user_id)->delete();
+            // Gửi email sử dụng email từ bảng users
+            // Mail::to($user->email)->send(new OrderCreatedMail($order));
 
             // Commit transaction
             DB::commit();
