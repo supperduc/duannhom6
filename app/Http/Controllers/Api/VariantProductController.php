@@ -42,7 +42,7 @@ class VariantProductController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            
+
             'sale_price' => 'required|numeric',
             'stock' => 'required|integer',
             'color' => 'required|string',
@@ -149,5 +149,18 @@ class VariantProductController extends Controller
         $variant = VariantProduct::findOrFail($id);
         $variant->delete(); // Xóa biến thể
         return response()->json("xóa thành công", 200); // Trả về mã trạng thái 204 No Content cùng thông báo thành công
+    }
+    public function getUniqueColorsAndSizes()
+    {
+        // Lấy danh sách các `color` không trùng lặp
+        $colors = VariantProduct::select('color')->distinct()->pluck('color');
+
+        // Lấy danh sách các `size` không trùng lặp
+        $sizes = VariantProduct::select('size')->distinct()->pluck('size');
+
+        return response()->json([
+            'colors' => $colors,
+            'sizes' => $sizes,
+        ], 200);
     }
 }

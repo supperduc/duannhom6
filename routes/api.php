@@ -158,11 +158,13 @@ Route::post('/calculate-shipping-fee', [ShippingController::class, 'calculateFee
 
 Route::prefix('variants')->group(callback: function () {
     Route::get('/', [VariantProductController::class, 'index']); // Lấy danh sách biến thể
+    Route::get('/unique-values', [VariantProductController::class, 'getUniqueColorsAndSizes']);
     Route::post('/', [VariantProductController::class, 'store']); // Thêm biến thể
     Route::get('/{id}', [VariantProductController::class, 'show']); // Lấy thông tin biến thể
     Route::get('/product/{id}', [VariantProductController::class, 'findByProductId']);
     Route::post('/update/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
     Route::delete('/{id}', [VariantProductController::class, 'destroy']); // Xóa biến thể
+
 });
 
 Route::prefix('cart')->group(function () {
