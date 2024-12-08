@@ -240,7 +240,7 @@ class UserController extends Controller
         $user->update($data);
         $user->refresh();
 
-        return response()->json('', 200);
+        return response()->json($user, 200);
     }
 
     public function destroy($id)

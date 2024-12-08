@@ -9,6 +9,12 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
+const getBase64 = (img, callback) => {
+  const reader = new FileReader();
+  reader.addEventListener('load', () => callback(reader.result));
+  reader.readAsDataURL(img);
+};
+
 function MyProfile() {
   const nav = useNavigate();
   const dispatch = useDispatch();
@@ -17,6 +23,8 @@ function MyProfile() {
   const [form] = Form.useForm();
   const [open, setOpen] = useState(false);
   const [spinning, setSpinning] = useState(false);
+  const [imageUrl, setImageUrl] = useState(undefined);
+  const [originFile, setOriginFile] = useState(undefined);
 
   // Set locale to Vietnamese
   dayjs.locale('vi');
@@ -150,14 +158,17 @@ function MyProfile() {
               color: 'black',
             }}>
               <Upload
+                id="avatar"
                 name="avatar"
                 listType="picture-circle"
                 className="avatar-uploader"
                 showUploadList={false}
                 // beforeUpload={beforeUpload}
-                onChange={(file) => {
-                  console.log(file)
-
+                onChange={(info) => {
+                  setOriginFile(info.file.originFileObj);
+                  getBase64(info.file.originFileObj, (url) => {
+                    setImageUrl(url);
+                  });
                 }}
                 customRequest={(options) => {
                   // Gọi onSuccess ngay lập tức
@@ -165,15 +176,48 @@ function MyProfile() {
                 }}
               >
                 <img
-                  src={userInfo?.image === null ? '/images/blank-avatar-photo-place-holder-600nw-1114445501.webp' : ''}
-                  alt="avatar"
-                  style={{
-                    width: '100%',
-                    borderRadius: 9999
-                  }}
+                  src={imageUrl ? imageUrl : (userInfo?.image ? `/storage/${userInfo.image}` : '/images/blank-avatar-photo-place-holder-600nw-1114445501.webp')}
+                  style={{ width: '100%', borderRadius: 9999, height: '100%' }}
                 />
               </Upload>
-              <Button size="large">Chọn ảnh</Button>
+              {imageUrl ? (
+                <div className="d-flex gap-5">
+                  <Button size="large" type="primary"
+                    onClick={async () => {
+                      try {
+                        const formData = new FormData;
+                        formData.append('image', originFile);
+                        const { data, statusText } = await axios.post(`/api/users/update/${userInfo.id}`, formData, {
+                          headers: {
+                            Authorization: `Bearer ${token.split('|')[1]}`,
+                          }
+                        })
+                        if (statusText === 'OK') {
+                          setImageUrl(undefined);
+                          setOriginFile(undefined);
+                          dispatch(setNotification({
+                            type: 'success',
+                            message: 'Thành công',
+                            description: 'Cập nhật ảnh đại diện thành công'
+                          }));
+                          dispatch(login({ accessToken: token, user: data }))
+                        }
+                      } catch (error) {
+                        // Hiển thị thông báo lỗi
+                        dispatch(setNotification({
+                          type: 'error',
+                          message: 'Có lỗi xảy ra',
+                          description: error.response?.data?.message || 'Vui lòng thử lại sau.'
+                        })); // Dispatch thông báo lỗi
+                      }
+                    }}
+                  >Xác nhận</Button>
+                  <Button size="large" danger onClick={() => {
+                    setOriginFile(undefined)
+                    setImageUrl(undefined)
+                  }}>Hủy</Button>
+                </div>
+              ) : <Button size="large" onClick={() => document.getElementById('avatar').click()}>Chọn ảnh</Button>}
             </div>
           </Splitter.Panel>
         </Splitter>
