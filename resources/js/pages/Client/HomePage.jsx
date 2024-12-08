@@ -70,7 +70,11 @@ const HomePage = () => {
   }), []);
 
   const addToCartNotifi = () => {
-    dispatch(setNotification('success', 'Thêm thành công!', 'Sản phẩm đã được thêm vào giỏ hàng!'));
+    dispatch(setNotification({
+      type: 'success',
+      message: 'Thêm thành công!',
+      description: 'Sản phẩm đã được thêm vào giỏ hàng!'
+    }));
   };
 
   useEffect(() => {

@@ -134,7 +134,11 @@ function UserOrders() {
                 }
               });
               if (statusText === 'Created') {
-                dispatch(setNotification('success', 'Thành công', 'Phản hồi của bạn đã được gửi thành công!'));
+                dispatch(setNotification({
+                  type: 'success',
+                  message: 'Thành công',
+                  description: 'Phản hồi của bạn đã được gửi thành công!'
+                }));
                 setSpinning(true);
                 fetchOrders()
                 setOpen(false); // Đóng modal sau khi gửi thành công
@@ -143,7 +147,11 @@ function UserOrders() {
               }
             } catch (error) {
               // Hiển thị thông báo lỗi
-              dispatch(setNotification('error', 'Lỗi', 'Đã xảy ra lỗi khi gửi phản hồi. Vui lòng thử lại sau.'));
+              dispatch(setNotification({
+                type: 'error',
+                message: 'Lỗi',
+                description: 'Đã xảy ra lỗi khi gửi phản hồi. Vui lòng thử lại sau.'
+              }));
             }
           }}>
             <Row gutter={[24, 24]}>

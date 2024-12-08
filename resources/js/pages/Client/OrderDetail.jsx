@@ -87,7 +87,11 @@ function OrderDetail() {
                             }
                         });
                         if (statusText === 'Created') {
-                            dispatch(setNotification('success', 'Thành công', 'Phản hồi của bạn đã được gửi thành công!'));
+                            dispatch(setNotification({
+                                type: 'success',
+                                message: 'Thành công',
+                                description: 'Phản hồi của bạn đã được gửi thành công!'
+                            }));
                             setSpinning(true);
                             fetchOrder()
                             setOpen(false); // Đóng modal sau khi gửi thành công
@@ -96,7 +100,11 @@ function OrderDetail() {
                         }
                     } catch (error) {
                         // Hiển thị thông báo lỗi
-                        dispatch(setNotification('error', 'Lỗi', 'Đã xảy ra lỗi khi gửi phản hồi. Vui lòng thử lại sau.'));
+                        dispatch(setNotification({
+                            type: 'error',
+                            message: 'Lỗi',
+                            description: 'Đã xảy ra lỗi khi gửi phản hồi. Vui lòng thử lại sau.'
+                        }));
                     }
                 }}>
                     <Row gutter={[24, 24]}>
@@ -226,7 +234,11 @@ function OrderDetail() {
                                             }
                                             onConfirm={async () => {
                                                 if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
-                                                    dispatch(setNotification('error', 'Lỗi', 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'));// Hiển thị thông báo lỗi
+                                                    dispatch(setNotification({
+                                                        type: 'error',
+                                                        message: 'Lỗi',
+                                                        description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'
+                                                    })); // Hiển thị thông báo lỗi
                                                     return; // Ngăn không cho thực hiện hành động hủy
                                                 }
                                                 try {
@@ -390,7 +402,11 @@ function OrderDetail() {
                                                                         }
                                                                         onConfirm={async () => {
                                                                             if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
-                                                                                dispatch(setNotification('error', 'Lỗi', 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'));// Hiển thị thông báo lỗi
+                                                                                dispatch(setNotification({
+                                                                                    type: 'error',
+                                                                                    message: 'Lỗi',
+                                                                                    description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'
+                                                                                })); // Hiển thị thông báo lỗi
                                                                                 return; // Ngăn không cho thực hiện hành động hủy
                                                                             }
                                                                             try {
@@ -424,7 +440,11 @@ function OrderDetail() {
                                                                         }
                                                                         onConfirm={async () => {
                                                                             if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
-                                                                                dispatch(setNotification('error', 'Lỗi', 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'));
+                                                                                dispatch(setNotification({
+                                                                                    type: 'error',
+                                                                                    message: 'Lỗi',
+                                                                                    description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'
+                                                                                })); // Hiển thị thông báo lỗi
                                                                                 return; // Ngăn không cho thực hiện hành động hủy
                                                                             }
                                                                             try {

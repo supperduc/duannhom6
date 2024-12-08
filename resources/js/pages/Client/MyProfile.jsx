@@ -65,17 +65,29 @@ function MyProfile() {
                 // Điều hướng về trang chính
                 nav('/');
                 // Hiển thị thông báo và logout
-                dispatch(setNotification('success', 'Thay đổi thông tin thành công, vui lòng đăng nhập lại', '')); // Dispatch thông báo
+                dispatch(setNotification({
+                  type: 'success',
+                  message: 'Thành công',
+                  description: 'Thay đổi thông tin thành công, vui lòng đăng nhập lại'
+                }));
               } else {
                 const updatedUserInfo = { ...userInfo, ...values };
                 dispatch(login({ accessToken: token, user: updatedUserInfo }));
                 // Hiển thị thông báo thay đổi thành công
-                dispatch(setNotification('success', 'Thay đổi thành công', '')); // Dispatch thông báo
+                dispatch(setNotification({
+                  type: 'success',
+                  message: 'Thành công',
+                  description: 'Thay đổi thành công'
+                })); // Dispatch thông báo
               }
             }
           } catch (error) {
             // Hiển thị thông báo lỗi
-            dispatch(setNotification('error', 'Có lỗi xảy ra', error.response?.data?.message || 'Vui lòng thử lại sau.')); // Dispatch thông báo lỗi
+            dispatch(setNotification({
+              type: 'error',
+              message: 'Có lỗi xảy ra',
+              description: error.response?.data?.message || 'Vui lòng thử lại sau.'
+            })); // Dispatch thông báo lỗi
           } finally {
             // Đảm bảo modal luôn đóng lại
             setOpen(false);
