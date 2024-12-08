@@ -4,6 +4,7 @@ import { Button, Col, Form, Input, Modal, Popconfirm, Rate, Row, Select, Skeleto
 import axios from 'axios'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
 import { useParams } from 'react-router-dom'
 
@@ -16,6 +17,7 @@ const customIcons = {
 };
 
 function OrderDetail() {
+    const dispatch = useDispatch();
     const { id } = useParams();
     const token = useSelector(state => state.user.accessToken);
     const [form] = Form.useForm();
