@@ -186,13 +186,6 @@ function UserManagement() {
     return (
         <>
             {contextHolder}
-            <style>
-                {`
-                    .ant-pagination-item-link {
-                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
-                    }
-                `}
-            </style>
             <Modal
                 forceRender
                 title={`${isEdit ? 'Chỉnh sửa' : 'Thêm'} Người dùng`}

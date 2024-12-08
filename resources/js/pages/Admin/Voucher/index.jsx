@@ -1,10 +1,10 @@
-import {DollarOutlined, PercentageOutlined} from '@ant-design/icons';
-import {InputNumber} from 'antd';
-import {Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, Switch, Table} from 'antd';
+import { DollarOutlined, PercentageOutlined } from '@ant-design/icons';
+import { InputNumber } from 'antd';
+import { Button, Col, DatePicker, Form, Input, Modal, Popconfirm, Row, Select, Switch, Table } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
-import {useEffect, useState} from 'react';
-import {useSelector} from 'react-redux';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 function ListVoucher() {
     const theme = useSelector(state => state.toggleMode.theme)
@@ -26,7 +26,7 @@ function ListVoucher() {
 
     const fetchUsers = async () => {
         try {
-            let {data} = await axios.get(`/api/users`, {
+            let { data } = await axios.get(`/api/users`, {
                 headers: {
                     Authorization: `Bearer ${token.split('|')[1]}`
                 }
@@ -48,7 +48,7 @@ function ListVoucher() {
     const fetchVoucher = async (search) => {
         try {
             const queryString = buildQueryString(search);
-            let {data} = await axios.get(`/api/vouchers${queryString}`);
+            let { data } = await axios.get(`/api/vouchers${queryString}`);
             setVouchers(data);
             setLoading(false);
         } catch (error) {
@@ -178,7 +178,7 @@ function ListVoucher() {
                         description="Bạn có chắc chắn muốn xóa mã giảm giá này không?"
                         onConfirm={async () => {
                             try {
-                                let {statusText} = await axios.delete(`/api/vouchers/delete/${record.id}`);
+                                let { statusText } = await axios.delete(`/api/vouchers/delete/${record.id}`);
                                 if (statusText === 'OK') fetchVoucher(search)
                             } catch (error) {
                                 console.log(error);
@@ -200,18 +200,18 @@ function ListVoucher() {
     const onFinish = async (values) => {
         setConfimrLoading(true);
 
-        const {date, ...formData} = values
+        const { date, ...formData } = values
 
         if (selectedType === 'fixed') {
             formData.fixed = formData.value
         }
 
         try {
-            let {statusText} = isEdit
+            let { statusText } = isEdit
                 ? await axios.post(`/api/vouchers/update/${isEdit}`,
-                    {...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD')})
+                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') })
                 : await axios.post('/api/vouchers/add',
-                    {...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD')});
+                    { ...formData, start_date: date[0].format('YYYY-MM-DD'), end_date: date[1].format('YYYY-MM-DD') });
             if (statusText === 'OK') {
                 fetchVoucher(search);
                 setIsEdit(undefined)
@@ -226,13 +226,6 @@ function ListVoucher() {
 
     return (
         <>
-            <style>
-                {`
-                    .ant-pagination-item-link {
-                        color: ${theme === 'dark' ? 'white' : 'black'} !important; /* Thay đổi màu sắc của mũi tên */
-                    }
-                `}
-            </style>
             <Modal
                 forceRender
                 title={`${isEdit ? 'Chỉnh Sửa' : 'Thêm'} Mã Giảm Giá`}
@@ -255,7 +248,7 @@ function ListVoucher() {
                         name='user_ids'
                         label='Người Dùng'
                         rules={[
-                            {required: true, message: 'Vui lòng chọn người dùng'}
+                            { required: true, message: 'Vui lòng chọn người dùng' }
                         ]}
                     >
                         <Select
@@ -277,14 +270,14 @@ function ListVoucher() {
                                 name='type'
                                 label='Loại'
                                 rules={[
-                                    {required: true, message: 'Vui lòng chọn loại'}
+                                    { required: true, message: 'Vui lòng chọn loại' }
                                 ]}
                             >
                                 <Select
                                     placeholder="Chọn một loại"
                                     options={[
-                                        {value: 'percent', label: 'Phần Trăm'},
-                                        {value: 'fixed', label: 'Cố Định'}
+                                        { value: 'percent', label: 'Phần Trăm' },
+                                        { value: 'fixed', label: 'Cố Định' }
                                     ]}
                                     size='large'
                                     onChange={(value) => setSelectedType(value)}
@@ -296,7 +289,7 @@ function ListVoucher() {
                                 name='value'
                                 label='Giá Trị'
                                 rules={[
-                                    {required: true, message: 'Vui lòng nhập giá trị'}
+                                    { required: true, message: 'Vui lòng nhập giá trị' }
                                 ]}
                             >
                                 <InputNumber
@@ -305,7 +298,7 @@ function ListVoucher() {
                                     min={selectedType === 'percent' ? 1 : 10000}
                                     max={selectedType === 'percent' ? 100 : null}
                                     disabled={!selectedType}
-                                    suffix={selectedType === 'percent' ? <PercentageOutlined/> : <DollarOutlined/>}
+                                    suffix={selectedType === 'percent' ? <PercentageOutlined /> : <DollarOutlined />}
                                     onKeyDown={(event) => {
                                         if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
                                             event.preventDefault();
@@ -321,10 +314,10 @@ function ListVoucher() {
                                 name='date'
                                 label='Ngày'
                                 rules={[
-                                    {required: true, message: 'Vui lòng chọn khoảng thời gian'}
+                                    { required: true, message: 'Vui lòng chọn khoảng thời gian' }
                                 ]}
                             >
-                                <DatePicker.RangePicker size='large' className='w-100'/>
+                                <DatePicker.RangePicker size='large' className='w-100' />
                             </Form.Item>
                         </Col>
                         <Col md={12}>
@@ -332,15 +325,15 @@ function ListVoucher() {
                                 name='limit'
                                 label='Giới Hạn'
                                 rules={[
-                                    {required: true, message: 'Vui lòng nhập giới hạn'}
+                                    { required: true, message: 'Vui lòng nhập giới hạn' }
                                 ]}
                             >
                                 <Input size='large' min={1} className='w-100'
-                                       onKeyDown={(event) => {
-                                           if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
-                                               event.preventDefault();
-                                           }
-                                       }}
+                                    onKeyDown={(event) => {
+                                        if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                            event.preventDefault();
+                                        }
+                                    }}
                                 />
                             </Form.Item>
                         </Col>
@@ -351,14 +344,14 @@ function ListVoucher() {
                                 name='status'
                                 label='Trạng Thái'
                                 rules={[
-                                    {required: true, message: 'Vui lòng chọn trạng thái'}
+                                    { required: true, message: 'Vui lòng chọn trạng thái' }
                                 ]}
                             >
                                 <Select
                                     placeholder="Chọn trạng thái"
                                     options={[
-                                        {value: 'active', label: <span>Hoạt Động</span>},
-                                        {value: 'deactive', label: <span>Ngừng Hoạt Động</span>}
+                                        { value: 'active', label: <span>Hoạt Động</span> },
+                                        { value: 'deactive', label: <span>Ngừng Hoạt Động</span> }
                                     ]}
                                     size='large'
                                 />
@@ -371,15 +364,15 @@ function ListVoucher() {
                                     name='fixed'
                                     label='Giá Trị Cố Định'
                                     rules={[
-                                        {required: true, message: 'Vui lòng nhập giá trị cố định'}
+                                        { required: true, message: 'Vui lòng nhập giá trị cố định' }
                                     ]}
                                 >
                                     <Input size='large' className='w-100'
-                                           onKeyDown={(event) => {
-                                               if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
-                                                   event.preventDefault();
-                                               }
-                                           }}
+                                        onKeyDown={(event) => {
+                                            if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                                event.preventDefault();
+                                            }
+                                        }}
                                     />
                                 </Form.Item>
                             </Col>
@@ -389,15 +382,15 @@ function ListVoucher() {
                                 name='condition'
                                 label='Điều Kiện'
                                 rules={[
-                                    {required: true, message: 'Vui lòng nhập điều kiện'}
+                                    { required: true, message: 'Vui lòng nhập điều kiện' }
                                 ]}
                             >
                                 <Input size='large'
-                                       onKeyDown={(event) => {
-                                           if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
-                                               event.preventDefault();
-                                           }
-                                       }}
+                                    onKeyDown={(event) => {
+                                        if (!/[0-9]/.test(event.key) && !event.ctrlKey && !event.shiftKey && !event.altKey && event.key !== 'Backspace') {
+                                            event.preventDefault();
+                                        }
+                                    }}
                                 />
                             </Form.Item>
                         </Col>
@@ -409,15 +402,15 @@ function ListVoucher() {
                             label='Có Đặc Biệt'
                             layout='horizontal'
                             valuePropName="checked"
-                            style={{marginBottom: 0}}
+                            style={{ marginBottom: 0 }}
                         >
-                            <Switch/>
+                            <Switch />
                         </Form.Item>
                         <Button
                             type="primary"
                             htmlType="submit"
                             loading={confirmLoading}
-                            style={{marginLeft: '10px'}}
+                            style={{ marginLeft: '10px' }}
                         >
                             Gửi
                         </Button>
@@ -429,17 +422,17 @@ function ListVoucher() {
                     <h2 className="fs-4 mb-0">Danh Sách Mã Giảm Giá</h2>
                 </div>
                 <div className="col-md-6 d-flex flex-wrap justify-content-md-end">
-                    <Button size="large" style={{background: '#4e7661', border: 'none', color: 'white'}}
-                            onClick={() => setOpen(true)}>
+                    <Button size="large" style={{ background: '#4e7661', border: 'none', color: 'white' }}
+                        onClick={() => setOpen(true)}>
                         Tạo mới
                     </Button>
                 </div>
             </div>
-            <div className="card mb-4 rounded-4 p-7" style={{transform: "none"}}>
+            <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
                 <div className="d-flex justify-content-between">
                     <Input size="large" className='w-30' onChange={(event) => {
-                        setSearch({...search, discount_code: event.target.value})
-                    }} placeholder="Tìm kiếm theo từ khóa"/>
+                        setSearch({ ...search, discount_code: event.target.value })
+                    }} placeholder="Tìm kiếm theo từ khóa" />
                     <div className='w-60 d-flex justify-content-end gap-5'>
                         <Select
                             placeholder={'Chọn một người dùng'}
@@ -447,23 +440,23 @@ function ListVoucher() {
                             mode='multiple'
                             optionFilterProp='label'
                             onChange={(value) => {
-                                setSearch({...search, user_ids: value.join(',')})
+                                setSearch({ ...search, user_ids: value.join(',') })
                             }}
                             allowClear
-                            style={{width: '40%'}} size='large' options={users.map(user => ({
-                            value: user.id, // Đặt giá trị là ID người dùng
-                            label: user.name // Đặt nhãn là tên người dùng
-                        }))
-                        }/>
+                            style={{ width: '40%' }} size='large' options={users.map(user => ({
+                                value: user.id, // Đặt giá trị là ID người dùng
+                                label: user.name // Đặt nhãn là tên người dùng
+                            }))
+                            } />
                         <Select
                             onChange={(value) => {
-                                setSearch({...search, status: value})
+                                setSearch({ ...search, status: value })
                             }}
-                            style={{width: '20%'}} defaultValue={''} size='large' options={[
-                            {value: '', label: 'Tất Cả Trạng Thái'},
-                            {value: 'active', label: 'Hoạt Động'},
-                            {value: 'deactive', label: 'Ngừng Hoạt Động'},
-                        ]}/>
+                            style={{ width: '20%' }} defaultValue={''} size='large' options={[
+                                { value: '', label: 'Tất Cả Trạng Thái' },
+                                { value: 'active', label: 'Hoạt Động' },
+                                { value: 'deactive', label: 'Ngừng Hoạt Động' },
+                            ]} />
                     </div>
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">

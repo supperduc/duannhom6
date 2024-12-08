@@ -239,13 +239,6 @@ function Index() {
     return (
         <>
             {contextHolder}
-            <style>
-                {`
-                    .ant-pagination-item-link {
-                        color: ${theme === 'dark' ? 'white' : 'black'} !important;
-                    }
-                `}
-            </style>
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
                     <h2 className="fs-4 mb-0">Danh sách đơn hàng</h2>
