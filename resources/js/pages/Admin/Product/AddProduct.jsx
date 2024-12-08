@@ -1,4 +1,3 @@
-import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
 import { UploadOutlined } from "@ant-design/icons";
 import { Button, Col, ColorPicker, Form, Input, InputNumber, Row, Select, Upload } from "antd";
 import axios from "axios";
@@ -243,7 +242,6 @@ function AddProduct() {
                     <Col md={14}>
                         <div className="card mb-8 rounded-4" style={{ transform: 'none' }}>
                             <div className="card-body p-7">
-                                <ConfigFormAdmin>
                                     <Form name="product" form={form} onFinish={handleProductSubmit} layout="vertical">
                                         <Row gutter={[24, 24]}>
                                             <Col md={8}>
@@ -359,7 +357,6 @@ function AddProduct() {
                                             </Upload>
                                         </Form.Item>
                                     </Form>
-                                </ConfigFormAdmin>
                             </div>
                         </div>
                     </Col>
@@ -367,7 +364,6 @@ function AddProduct() {
                         <div className="card mb-8 rounded-4" style={{ transform: 'none' }}>
                             <div className="card-body p-7 d-flex flex-column gap-5">
                                 <h5>Các Biến Thể</h5>
-                                <ConfigFormAdmin>
                                     <Form name="variant" form={formVariant} layout="vertical">
                                         {variants.map((_, index) => (
                                             <VariantForm key={index} index={index} onRemove={removeVariant} />
@@ -376,7 +372,6 @@ function AddProduct() {
                                             Thêm Biến Thể
                                         </Button>
                                     </Form>
-                                </ConfigFormAdmin>
                             </div>
                         </div>
                     </Col>

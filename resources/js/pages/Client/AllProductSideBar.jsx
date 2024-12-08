@@ -6,6 +6,10 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
   const nav = useNavigate()
   const [categories, setCategories] = useState();
   const [brands, setBrands] = useState();
+  const [filterVariant, setFilterVariant] = useState({
+    colors: [],
+    sizes: []
+  })
 
   const fetchCate = async () => {
     try {
@@ -25,10 +29,25 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
     }
   };
 
+  const fetchFilterVariant = async () => {
+    try {
+      const { data } = await axios.get('/api/variants/unique-values');
+      setFilterVariant({
+        colors: data.colors,
+        sizes: data.sizes
+      })
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
   useEffect(() => {
     fetchCate();
     fetchBrand();
+    fetchFilterVariant();
   }, [])
+
+  console.log(filterVariant)
 
   return (
     <div className="col-lg-3 d-lg-block d-none">
@@ -103,6 +122,29 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
                 </li>
               ) : ''}
             </ul>
+          </div>
+          <div className="widget widget-product-category">
+            <h4 className="widget-title fs-5 mb-6">Theo màu sắc</h4>
+            <div className='d-flex' style={{
+              flexWrap: 'wrap',
+              gap: 10
+            }}>
+              {filterVariant?.colors.map(color => {
+                return (
+                  <span style={{
+                    backgroundColor: `#${color}`,
+                    width: 50,
+                    height: 50,
+                    display: 'inline-block',
+                    borderRadius: 9999,
+                    padding: 5,
+                    border: '1px solid gray',
+                    cursor: 'pointer'
+                  }}
+                  ></span>
+                )
+              })}
+            </div>
           </div>
         </aside>
       </div>

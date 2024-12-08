@@ -1,5 +1,3 @@
-import ConfigFormAdmin from '@/js/components/Admin/ConfigFormAdmin';
-import ConfigTableAdmin from '@/js/components/Admin/ConfigTableAdmin';
 import { Input } from 'antd';
 import { Button, Form, notification, Select, Table } from 'antd';
 import axios from 'axios';
@@ -60,25 +58,25 @@ function Index() {
                 width: 150,
                 render: (status, record) => (
                     editingRow && editingRow.id === record.id ? (
-                        <ConfigFormAdmin>
-                            <Form form={form} name='form'>
-                                <Form.Item name="status" style={{ margin: 0 }}>
-                                    <Select>
-                                        <Select.Option value="donhangdadat">Đơn hàng đã đặt</Select.Option>
-                                        <Select.Option value="daxacnhanthongtintt">Đã xác nhận thông tin thanh toán</Select.Option>
-                                        <Select.Option value="danggiaohang">Đang giao hàng</Select.Option>
-                                        <Select.Option value="dagiaohang">Đã giao hàng</Select.Option>
-                                        <Select.Option value="danhan">Đã nhận</Select.Option>
-                                        <Select.Option value="danhgia">Đang đánh giá</Select.Option>
-                                        <Select.Option value="dahuy">Đã hủy</Select.Option>
-                                        <Select.Option value="dangtrahang">Đang trả hàng</Select.Option>
-                                        <Select.Option value="trahangthanhcong">Trả hàng thành công</Select.Option>
-                                    </Select>
-                                </Form.Item>
-                            </Form>
-                        </ConfigFormAdmin>
+                        <Form form={form} name='form'>
+                            <Form.Item name="status" style={{ margin: 0 }}>
+                                <Select>
+                                    <Select.Option value="donhangdadat">Đơn hàng đã đặt</Select.Option>
+                                    <Select.Option value="daxacnhanthongtintt">Đã xác nhận thông tin thanh
+                                        toán</Select.Option>
+                                    <Select.Option value="danggiaohang">Đang giao hàng</Select.Option>
+                                    <Select.Option value="dagiaohang">Đã giao hàng</Select.Option>
+                                    <Select.Option value="danhan">Đã nhận</Select.Option>
+                                    <Select.Option value="danhgia">Đang đánh giá</Select.Option>
+                                    <Select.Option value="dahuy">Đã hủy</Select.Option>
+                                    <Select.Option value="dangtrahang">Đang trả hàng</Select.Option>
+                                    <Select.Option value="trahangthanhcong">Trả hàng thành công</Select.Option>
+                                </Select>
+                            </Form.Item>
+                        </Form>
                     ) : (
-                        <span className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${status === 'dahuy' ? 'alert-danger' : status === 'danggiaohang' ? 'alert-warning' : 'alert-success'} border-0 text-capitalize fs-12`}>
+                        <span
+                            className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${status === 'dahuy' ? 'alert-danger' : status === 'danggiaohang' ? 'alert-warning' : 'alert-success'} border-0 text-capitalize fs-12`}>
                             {status === 'dahuy' ? 'Đã hủy' :
                                 status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
                                     status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
@@ -104,12 +102,14 @@ function Index() {
                                 <Button onClick={handleSave} className="btn btn-success py-4 px-5 btn-xs fs-13px me-2">
                                     <i className="fa-solid fa-check me-2"></i> Lưu
                                 </Button>
-                                <Button onClick={() => handleEdit(undefined)} className="btn btn-danger py-4 px-5 btn-xs fs-13px">
+                                <Button onClick={() => handleEdit(undefined)}
+                                    className="btn btn-danger py-4 px-5 btn-xs fs-13px">
                                     <i className="fa-solid fa-times me-2"></i> Hủy
                                 </Button>
                             </>
                         ) : (
-                            <Button onClick={() => handleEdit(record)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+                            <Button onClick={() => handleEdit(record)}
+                                className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
                                 <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
                             </Button>
                         )}
@@ -174,21 +174,19 @@ function Index() {
         };
 
         return (
-            <ConfigTableAdmin>
-                <Table
-                    className={theme === 'dark' ? 'custom-table-dark' : ''}
-                    dataSource={orders}
-                    loading={loading}
-                    columns={columns}
-                    rowKey="id"
-                    pagination={{ pageSize: 5 }}
-                    scroll={{ x: 'max-content' }}
-                    expandable={{
-                        expandedRowRender,
-                        rowExpandable: (record) => record.order_items && record.order_items.length > 0,
-                    }}
-                />
-            </ConfigTableAdmin>
+            <Table
+                className={theme === 'dark' ? 'custom-table-dark' : ''}
+                dataSource={orders}
+                loading={loading}
+                columns={columns}
+                rowKey="id"
+                pagination={{ pageSize: 5 }}
+                scroll={{ x: 'max-content' }}
+                expandable={{
+                    expandedRowRender,
+                    rowExpandable: (record) => record.order_items && record.order_items.length > 0,
+                }}
+            />
         );
     });
 
@@ -255,42 +253,40 @@ function Index() {
             </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
                 <div className="d-flex justify-content-between">
-                    <ConfigFormAdmin>
-                        <Input size="large" className='w-30' onChange={(event) => {
-                            setSearch({ ...search, order_code: event.target.value });
-                        }} placeholder="Tìm kiếm theo mã đơn hàng" />
-                        <div className='w-50 d-flex justify-content-end gap-5'>
-                            <Select
-                                onChange={(value) => {
-                                    setSearch({ ...search, payment_method: value });
-                                }}
-                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'Tất cả phương thức' },
-                                    { value: 'cod', label: 'Khi giao hàng' },
-                                    { value: 'vnpay', label: 'VNPAY' },
-                                ]} />
-                            <Select
-                                onChange={(value) => {
-                                    setSearch({ ...search, status: value });
-                                }}
-                                style={{ width: '40%' }}
-                                defaultValue={''}
-                                size='large'
-                                options={[
-                                    { value: '', label: 'Tất cả trạng thái' },
-                                    { value: 'donhangdadat', label: 'Đơn hàng đã đặt' },
-                                    { value: 'daxacnhanthongtintt', label: 'Đã xác nhận thông tin thanh toán' },
-                                    { value: 'danggiaohang', label: 'Đang giao hàng' },
-                                    { value: 'dagiaohang', label: 'Đã giao hàng' },
-                                    { value: 'danhan', label: 'Đã nhận' },
-                                    { value: 'danhgia', label: 'Đang đánh giá' },
-                                    { value: 'dahuy', label: 'Đã hủy' },
-                                    { value: 'dangtrahang', label: 'Đang trả hàng' },
-                                    { value: 'trahangthanhcong', label: 'Trả hàng thành công' },
-                                ]}
-                            />
-                        </div>
-                    </ConfigFormAdmin>
+                    <Input size="large" className='w-30' onChange={(event) => {
+                        setSearch({ ...search, order_code: event.target.value });
+                    }} placeholder="Tìm kiếm theo mã đơn hàng" />
+                    <div className='w-50 d-flex justify-content-end gap-5'>
+                        <Select
+                            onChange={(value) => {
+                                setSearch({ ...search, payment_method: value });
+                            }}
+                            style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                { value: '', label: 'Tất cả phương thức' },
+                                { value: 'cod', label: 'Khi giao hàng' },
+                                { value: 'vnpay', label: 'VNPAY' },
+                            ]} />
+                        <Select
+                            onChange={(value) => {
+                                setSearch({ ...search, status: value });
+                            }}
+                            style={{ width: '40%' }}
+                            defaultValue={''}
+                            size='large'
+                            options={[
+                                { value: '', label: 'Tất cả trạng thái' },
+                                { value: 'donhangdadat', label: 'Đơn hàng đã đặt' },
+                                { value: 'daxacnhanthongtintt', label: 'Đã xác nhận thông tin thanh toán' },
+                                { value: 'danggiaohang', label: 'Đang giao hàng' },
+                                { value: 'dagiaohang', label: 'Đã giao hàng' },
+                                { value: 'danhan', label: 'Đã nhận' },
+                                { value: 'danhgia', label: 'Đang đánh giá' },
+                                { value: 'dahuy', label: 'Đã hủy' },
+                                { value: 'dangtrahang', label: 'Đang trả hàng' },
+                                { value: 'trahangthanhcong', label: 'Trả hàng thành công' },
+                            ]}
+                        />
+                    </div>
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
                     <OrderTable

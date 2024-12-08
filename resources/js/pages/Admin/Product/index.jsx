@@ -1,12 +1,10 @@
-import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
-import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
-import { UploadOutlined } from "@ant-design/icons";
-import { notification } from "antd";
-import { Button, Col, ColorPicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Table, Upload } from 'antd';
+import {UploadOutlined} from "@ant-design/icons";
+import {notification} from "antd";
+import {Button, Col, ColorPicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Table, Upload} from 'antd';
 import axios from 'axios';
-import { memo, useEffect, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import {memo, useEffect, useMemo, useState} from 'react';
+import {useSelector} from 'react-redux';
+import {useNavigate} from 'react-router-dom';
 
 function index() {
     const nav = useNavigate();
@@ -17,17 +15,17 @@ function index() {
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const [categories, setCategories] = useState([]);
     const [brands, setBrands] = useState([]);
-    const [search, setSearch] = useState({ category: 0, brand: 0, key: '', status: '' });
+    const [search, setSearch] = useState({category: 0, brand: 0, key: '', status: ''});
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [editingVariant, setEditingVariant] = useState(null);
     const [validSizes, setValidSizes] = useState([]);
     const [productId, setProductId] = useState();
     const [selectedColor, setSelectedColor] = useState(null);
-    const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
+    const [api, contextHolder] = notification.useNotification({maxCount: 1})
 
     const sizeOptions = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
 
-    const ActionColumn = memo(({ record }) => (
+    const ActionColumn = memo(({record}) => (
         <div className="d-flex flex-nowrap justify-content-center">
             <button className="btn btn-success py-4 px-5 btn-xs fs-13px me-4" onClick={() => {
                 form.resetFields();
@@ -38,7 +36,8 @@ function index() {
             }}>
                 <i className="fa-solid fa-plus me-2"></i> Thêm biến thể
             </button>
-            <a role="button" onClick={() => nav(`edit/${record.id}`)} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+            <a role="button" onClick={() => nav(`edit/${record.id}`)}
+               className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
                 <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
             </a>
             <Popconfirm
@@ -46,7 +45,7 @@ function index() {
                 description="Hành động này không thể hoàn tác."
                 onConfirm={async () => {
                     try {
-                        const { statusText } = await axios.delete(`/api/products/${record.id}`);
+                        const {statusText} = await axios.delete(`/api/products/${record.id}`);
                         if (statusText === 'OK') fetchProducts(search);
                     } catch (error) {
                         console.log(error);
@@ -55,7 +54,8 @@ function index() {
                 okText="Có"
                 cancelText="Không"
             >
-                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
+                <button
+                    className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
                     <i className="fa-solid fa-trash me-2"></i> Xóa
                 </button>
             </Popconfirm>
@@ -64,7 +64,7 @@ function index() {
 
     const fetchCategories = async () => {
         try {
-            const { data } = await axios.get('/api/category');
+            const {data} = await axios.get('/api/category');
             const categoryOptions = data.map(category => ({
                 value: category.id,
                 label: category.name
@@ -77,7 +77,7 @@ function index() {
 
     const fetchBrands = async () => {
         try {
-            const { data } = await axios.get('/api/brands');
+            const {data} = await axios.get('/api/brands');
             const brandOptions = data.map(brand => ({
                 value: brand.id,
                 label: brand.name
@@ -97,7 +97,7 @@ function index() {
             if (search.status) queryParams.push(`status=${search.status}`);
 
             const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
-            const { data } = await axios.get(`/api/products${queryString}`);
+            const {data} = await axios.get(`/api/products${queryString}`);
             setProducts(data);
             setLoading(false);
         } catch (error) {
@@ -132,7 +132,7 @@ function index() {
 
     const handleSubmitModal = async (values) => {
         const formData = new FormData();
-        const { color, ...restValues } = values;
+        const {color, ...restValues} = values;
         Object.entries(restValues).forEach(([key, value]) => {
             formData.append(key, value);
         });
@@ -142,7 +142,7 @@ function index() {
         formData.append('product_id', productId ?? editingVariant.product_id);
         formData.append('color', selectedColor)
         try {
-            const { statusText } = editingVariant
+            const {statusText} = editingVariant
                 ? await axios.post(`/api/variants/update/${editingVariant.id}`, formData)
                 : await axios.post('/api/variants', formData);
             if (statusText === 'Created') {
@@ -173,7 +173,8 @@ function index() {
             dataIndex: 'image',
             key: 'image',
             align: 'center',
-            render: (text) => <img src={`/storage/${text[0]}`} alt="Product" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />,
+            render: (text) => <img src={`/storage/${text[0]}`} alt="Product"
+                                   style={{width: '50px', height: '50px', objectFit: 'cover'}}/>,
             fixed: 'left'
         },
         {
@@ -222,7 +223,7 @@ function index() {
             dataIndex: 'status',
             key: 'status',
             render: (text) => (
-                <span style={{ color: text === 'active' ? 'green' : 'red' }}>
+                <span style={{color: text === 'active' ? 'green' : 'red'}}>
                     {text === 'active' ? 'Kích hoạt' : 'Vô hiệu hóa'}
                 </span>
             ),
@@ -232,7 +233,7 @@ function index() {
             align: 'center',
             fixed: 'right',
             render: (_, record) => (
-                <ActionColumn record={record} />
+                <ActionColumn record={record}/>
             ),
         },
     ], [nav, search]);
@@ -247,7 +248,8 @@ function index() {
                 dataIndex: 'image',
                 key: 'image',
                 align: 'center',
-                render: (text) => <img src={`/storage/${text}`} alt="Variant" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />,
+                render: (text) => <img src={`/storage/${text}`} alt="Variant"
+                                       style={{width: '50px', height: '50px', objectFit: 'cover'}}/>,
             },
             {
                 title: 'Màu',
@@ -312,7 +314,7 @@ function index() {
                             description="Hành động này không thể hoàn tác."
                             onConfirm={async () => {
                                 try {
-                                    const { statusText } = await axios.delete(`/api/variants/${variantRecord.id}`);
+                                    const {statusText} = await axios.delete(`/api/variants/${variantRecord.id}`);
                                     if (statusText === 'OK') fetchProducts(search);
                                 } catch (error) {
                                     console.log(error);
@@ -321,7 +323,8 @@ function index() {
                             okText="Có"
                             cancelText="Không"
                         >
-                            <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
+                            <button
+                                className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 btn-xs me-4">
                                 <i className="fa-solid fa-trash me-2"></i> Xóa
                             </button>
                         </Popconfirm>
@@ -336,7 +339,7 @@ function index() {
                 dataSource={record.variants}
                 pagination={false}
                 rowKey="id"
-                style={{ textAlign: 'center' }}
+                style={{textAlign: 'center'}}
             />
         );
     }, []);
@@ -404,187 +407,181 @@ function index() {
                     )}
                 </div>
             </div>
-            <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
+            <div className="card mb-4 rounded-4 p-7" style={{transform: "none"}}>
                 <div className="d-flex justify-content-between">
-                    <ConfigFormAdmin>
-                        <Input size="large" className='w-30' onChange={(event) => {
-                            setSearch({ ...search, key: event.target.value });
-                        }} placeholder="Tìm kiếm theo từ khóa" />
-                        <div className='w-50 d-flex justify-content-end gap-5'>
-                            <Select
-                                onChange={(value) => {
-                                    setSearch({ ...search, category: value });
-                                }}
-                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'Tất cả danh mục' },
-                                    ...categories
-                                ]} />
-                            <Select
-                                onChange={(value) => {
-                                    setSearch({ ...search, brand: value });
-                                }}
-                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'Tất cả thương hiệu' },
-                                    ...brands
-                                ]} />
-                            <Select
-                                onChange={(value) => {
-                                    setSearch({ ...search, status: value });
-                                }}
-                                style={{ width: '40%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'Tất cả trạng thái' },
-                                    { value: 'active', label: 'Kích hoạt' },
-                                    { value: 'deactive', label: 'Vô hiệu hóa' },
-                                ]} />
-                        </div>
-                    </ConfigFormAdmin>
+                    <Input size="large" className='w-30' onChange={(event) => {
+                        setSearch({...search, key: event.target.value});
+                    }} placeholder="Tìm kiếm theo từ khóa"/>
+                    <div className='w-50 d-flex justify-content-end gap-5'>
+                        <Select
+                            onChange={(value) => {
+                                setSearch({...search, category: value});
+                            }}
+                            style={{width: '40%'}} defaultValue={''} size='large' options={[
+                            {value: '', label: 'Tất cả danh mục'},
+                            ...categories
+                        ]}/>
+                        <Select
+                            onChange={(value) => {
+                                setSearch({...search, brand: value});
+                            }}
+                            style={{width: '40%'}} defaultValue={''} size='large' options={[
+                            {value: '', label: 'Tất cả thương hiệu'},
+                            ...brands
+                        ]}/>
+                        <Select
+                            onChange={(value) => {
+                                setSearch({...search, status: value});
+                            }}
+                            style={{width: '40%'}} defaultValue={''} size='large' options={[
+                            {value: '', label: 'Tất cả trạng thái'},
+                            {value: 'active', label: 'Kích hoạt'},
+                            {value: 'deactive', label: 'Vô hiệu hóa'},
+                        ]}/>
+                    </div>
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
-                    <ConfigTableAdmin>
-                        <Table
-                            rowSelection={rowSelection}
-                            className={theme === 'dark' ? 'custom-table-dark' : ''}
-                            dataSource={products}
-                            loading={loading}
-                            columns={columns}
-                            rowKey="id"
-                            pagination={{
-                                pageSize: 5,
-                            }}
-                            scroll={{
-                                x: 'max-content',
-                            }}
-                            expandable={{
-                                expandedRowRender,
-                            }}
-                        />
-                    </ConfigTableAdmin>
+                    <Table
+                        rowSelection={rowSelection}
+                        className={theme === 'dark' ? 'custom-table-dark' : ''}
+                        dataSource={products}
+                        loading={loading}
+                        columns={columns}
+                        rowKey="id"
+                        pagination={{
+                            pageSize: 5,
+                        }}
+                        scroll={{
+                            x: 'max-content',
+                        }}
+                        expandable={{
+                            expandedRowRender,
+                        }}
+                    />
                 </div>
             </div>
 
-            <ConfigFormAdmin>
-                <Modal
-                    forceRender
-                    title={`${editingVariant ? 'Chỉnh sửa' : 'Thêm'} biến thể`}
-                    open={isModalVisible}
-                    onCancel={() => {
-                        setIsModalVisible(false);
-                        form.resetFields();
-                        setValidSizes([]);
-                        setProductId(undefined);
-                        setSelectedColor(null);
-                    }}
-                    onOk={() => form.submit()}
+            <Modal
+                forceRender
+                title={`${editingVariant ? 'Chỉnh sửa' : 'Thêm'} biến thể`}
+                open={isModalVisible}
+                onCancel={() => {
+                    setIsModalVisible(false);
+                    form.resetFields();
+                    setValidSizes([]);
+                    setProductId(undefined);
+                    setSelectedColor(null);
+                }}
+                onOk={() => form.submit()}
+            >
+                <Form
+                    form={form}
+                    layout="vertical"
+                    onFinish={handleSubmitModal}
                 >
-                    <Form
-                        form={form}
-                        layout="vertical"
-                        onFinish={handleSubmitModal}
-                    >
-                        <Row gutter={[24, 24]}>
-                            <Col sm={12}>
-                                <Form.Item
-                                    name={`sale_price`}
-                                    label='Giá bán'
-                                    rules={[{ required: true }]}
-                                >
-                                    <Input
-                                        size="large"
-                                        onKeyDown={(e) => {
-                                            const currentValue = e.target.value;
-                                            if (!/[0-9-]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab' && e.key !== '.') {
-                                                e.preventDefault();
-                                            }
-                                            if (e.key === '-' && currentValue.length > 0) {
-                                                e.preventDefault();
-                                            }
-                                            if (currentValue.includes('-') && e.key === '-') {
-                                                e.preventDefault();
-                                            }
-                                        }}
-                                    />
-                                </Form.Item>
-                            </Col>
-                            <Col sm={12}>
-                                <Form.Item
-                                    name={`stock`}
-                                    label='Tồn kho'
-                                    rules={[{ required: true }]}
-                                >
-                                    <InputNumber size="large" min={1} className='w-100' />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        <Row gutter={[24, 24]}>
-                            <Col sm={12}>
-                                <Form.Item
-                                    name={`color`}
-                                    label='Màu'
-                                    rules={[{ required: true }]}
-                                >
-                                    <ColorPicker
-                                        style={{ width: '100%' }}
-                                        showText
-                                        size="large"
-                                        onChange={(color) => {
-                                            const colorHex = color.toHex(); // Lấy giá trị màu hex
-                                            setSelectedColor(colorHex);
-
-                                            // Kiểm tra các kích thước có sẵn như trước
-                                            const existingSizes = products?.find(item => productId ? item.id === productId : editingVariant.product_id).variants
-                                                .filter(variant => variant.color === colorHex)
-                                                .map(variant => variant.size);
-                                            const availableSizes = sizeOptions.filter(size => !existingSizes.includes(size));
-                                            setValidSizes(availableSizes);
-
-                                            if (availableSizes.length > 0) {
-                                                form.setFieldsValue({ size: Math.min(...availableSizes) });
-                                            } else {
-                                                form.setFieldsValue({ size: undefined });
-                                            }
-                                        }}
-                                    />
-                                </Form.Item>
-                            </Col>
-                            <Col sm={12}>
-                                <Form.Item
-                                    name={`size`}
-                                    label='Kích thước'
-                                    rules={[{ required: true }]}
-                                >
-                                    <Select
-                                        size="large"
-                                        options={validSizes.map(item => ({
-                                            value: item,
-                                            label: item
-                                        }))}
-                                        disabled={!selectedColor && !editingVariant}
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        <Form.Item
-                            rules={[{ required: true }]}
-                            name='image'
-                            label="Tải lên hình ảnh"
-                            valuePropName="fileList"
-                            getValueFromEvent={e => Array.isArray(e) ? e : e && e.fileList}
-                            size="large"
-                        >
-                            <Upload
-                                name='image'
-                                maxCount={1}
-                                listType="picture"
-                                customRequest={async ({ file, onSuccess }) => {
-                                    onSuccess(file);
-                                }}
+                    <Row gutter={[24, 24]}>
+                        <Col sm={12}>
+                            <Form.Item
+                                name={`sale_price`}
+                                label='Giá bán'
+                                rules={[{required: true}]}
                             >
-                                <Button icon={<UploadOutlined />} size="large">Nhấp để tải lên</Button>
-                            </Upload>
-                        </Form.Item>
-                    </Form>
-                </Modal>
-            </ConfigFormAdmin>
+                                <Input
+                                    size="large"
+                                    onKeyDown={(e) => {
+                                        const currentValue = e.target.value;
+                                        if (!/[0-9-]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab' && e.key !== '.') {
+                                            e.preventDefault();
+                                        }
+                                        if (e.key === '-' && currentValue.length > 0) {
+                                            e.preventDefault();
+                                        }
+                                        if (currentValue.includes('-') && e.key === '-') {
+                                            e.preventDefault();
+                                        }
+                                    }}
+                                />
+                            </Form.Item>
+                        </Col>
+                        <Col sm={12}>
+                            <Form.Item
+                                name={`stock`}
+                                label='Tồn kho'
+                                rules={[{required: true}]}
+                            >
+                                <InputNumber size="large" min={1} className='w-100'/>
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                    <Row gutter={[24, 24]}>
+                        <Col sm={12}>
+                            <Form.Item
+                                name={`color`}
+                                label='Màu'
+                                rules={[{required: true}]}
+                            >
+                                <ColorPicker
+                                    style={{width: '100%'}}
+                                    showText
+                                    size="large"
+                                    onChange={(color) => {
+                                        const colorHex = color.toHex(); // Lấy giá trị màu hex
+                                        setSelectedColor(colorHex);
+
+                                        // Kiểm tra các kích thước có sẵn như trước
+                                        const existingSizes = products?.find(item => productId ? item.id === productId : editingVariant.product_id).variants
+                                            .filter(variant => variant.color === colorHex)
+                                            .map(variant => variant.size);
+                                        const availableSizes = sizeOptions.filter(size => !existingSizes.includes(size));
+                                        setValidSizes(availableSizes);
+
+                                        if (availableSizes.length > 0) {
+                                            form.setFieldsValue({size: Math.min(...availableSizes)});
+                                        } else {
+                                            form.setFieldsValue({size: undefined});
+                                        }
+                                    }}
+                                />
+                            </Form.Item>
+                        </Col>
+                        <Col sm={12}>
+                            <Form.Item
+                                name={`size`}
+                                label='Kích thước'
+                                rules={[{required: true}]}
+                            >
+                                <Select
+                                    size="large"
+                                    options={validSizes.map(item => ({
+                                        value: item,
+                                        label: item
+                                    }))}
+                                    disabled={!selectedColor && !editingVariant}
+                                />
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                    <Form.Item
+                        rules={[{required: true}]}
+                        name='image'
+                        label="Tải lên hình ảnh"
+                        valuePropName="fileList"
+                        getValueFromEvent={e => Array.isArray(e) ? e : e && e.fileList}
+                        size="large"
+                    >
+                        <Upload
+                            name='image'
+                            maxCount={1}
+                            listType="picture"
+                            customRequest={async ({file, onSuccess}) => {
+                                onSuccess(file);
+                            }}
+                        >
+                            <Button icon={<UploadOutlined/>} size="large">Nhấp để tải lên</Button>
+                        </Upload>
+                    </Form.Item>
+                </Form>
+            </Modal>
         </>
     );
 }
