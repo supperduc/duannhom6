@@ -1,4 +1,5 @@
-import { Button, Form, Input, notification, Select, Table } from 'antd';
+import { setNotification } from '@/js/redux/notification';
+import { Button, Form, Input, Select, Table } from 'antd';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
 
@@ -7,7 +8,6 @@ function Index() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);
     const [editingRow, setEditingRow] = useState(null);
-    const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
     const [search, setSearch] = useState({
         order_code: '',
         status: '',
@@ -218,23 +218,24 @@ function Index() {
             const { statusText } = await axios.post(`/api/orders/${editingRow.id}/update-status`, values);
             if (statusText === 'OK') {
                 fetchOrders();
-                api.success({
+                dispatch(setNotification({
+                    type: 'success',
                     message: 'Cập nhật thành công!',
                     description: 'Trạng thái đơn hàng đã được cập nhật.',
-                });
+                }));
             }
             setEditingRow(null);
         } catch (error) {
-            api.error({
-                message: 'Cập nhật thất bại!',
-                description: 'Đã xảy ra lỗi khi cập nhật trạng thái đơn hàng.',
-            });
+            dispatch(setNotification({
+                type: 'error',
+                message: 'Lỗi',
+                description: 'Đã xảy ra lỗi trong quá trình xử lý. Vui lòng thử lại.',
+            }));
         }
     };
 
     return (
         <>
-            {contextHolder}
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
                     <h2 className="fs-4 mb-0">Danh sách đơn hàng</h2>

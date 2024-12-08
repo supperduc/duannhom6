@@ -1,6 +1,7 @@
 import { clearCart, setCart } from '@/js/redux/cart';
+import { setNotification } from '@/js/redux/notification';
 import { logout } from '@/js/redux/user';
-import { Dropdown, InputNumber, notification, Popconfirm } from 'antd';
+import { Dropdown, InputNumber, Popconfirm } from 'antd';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -62,9 +63,17 @@ const Header = React.memo(() => {
                             dispatch(logout())
                             dispatch(clearCart())
                             nav('/')
-                            notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                            dispatch(setNotification({
+                                type: 'success', // Type of notification
+                                message: 'Đăng xuất thành công', // Notification message
+                                description: 'Bạn đã đăng xuất khỏi tài khoản của mình.', // Additional description
+                            }));
                         } catch (error) {
-                            console.log(error)
+                            dispatch(setNotification({
+                                type: 'error',
+                                message: 'Đăng xuất thất bại',
+                                description: 'Đã xảy ra lỗi khi cố gắng đăng xuất. Vui lòng thử lại.',
+                            }));
                         }
                     }}
                     onCancel={() => {
@@ -298,19 +307,25 @@ const Header = React.memo(() => {
                                                                         });
                                                                         dispatch(setCart([...data]));
                                                                     } else {
-                                                                        notification.error({
+                                                                        dispatch(setNotification({
+                                                                            type: 'error',
                                                                             message: 'Thông báo',
                                                                             description: `Bạn đã đạt tối đa số lượng của sản phẩm: ${variant.stock}`,
-                                                                        });
+                                                                        }));
                                                                     }
                                                                 } else {
-                                                                    notification.error({
+                                                                    dispatch(setNotification({
+                                                                        type: 'error',
                                                                         message: 'Thông báo',
                                                                         description: 'Không tìm thấy variant với màu và kích thước này.',
-                                                                    });
+                                                                    }));
                                                                 }
                                                             } catch (error) {
-                                                                console.log(error);
+                                                                dispatch(setNotification({
+                                                                    type: 'error',
+                                                                    message: 'Lỗi',
+                                                                    description: 'Đã xảy ra lỗi trong quá trình xử lý. Vui lòng thử lại.',
+                                                                }));
                                                             }
                                                         }}
                                                     />

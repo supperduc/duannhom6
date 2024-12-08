@@ -1,8 +1,11 @@
-import { notification, Popconfirm, Select, Skeleton, Table } from "antd";
+import { setNotification } from "@/js/redux/notification";
+import { Popconfirm, Select, Skeleton, Table } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { useDispatch } from 'react-redux'; // Nhập khẩu useDispatch
 
 function Reviews() {
+    const dispatch = useDispatch(); // Khởi tạo dispatch
     const [reviews, setReviews] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState({
@@ -13,25 +16,17 @@ function Reviews() {
 
     const fetchReview = async () => {
         try {
-            // Tạo một mảng để chứa các tham số truy vấn
             const queryParams = [];
-
-            // Kiểm tra xem star có tồn tại và không rỗng
             if (search.star) {
                 queryParams.push(`star=${search.star}`);
             }
-
-            // Kiểm tra xem product_id có tồn tại và không rỗng
             if (search.product_id) {
                 queryParams.push(`product_id=${search.product_id}`);
             }
-
-            // Nối các tham số với '&' và xây dựng URL đầy đủ
             const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
             let { data } = await axios.get(`/api/reviews${queryString}`);
-
             setReviews(data.data);
-            setLoading(false)
+            setLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -40,21 +35,20 @@ function Reviews() {
     const fetchProduct = async () => {
         try {
             const { data } = await axios.get('/api/products');
-            setProductOption(data)
+            setProductOption(data);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         fetchProduct();
-    }, [])
+    }, []);
 
     useEffect(() => {
         const handler = setTimeout(() => {
             fetchReview();
         }, 300);
-
         return () => {
             clearTimeout(handler);
         };
@@ -68,8 +62,8 @@ function Reviews() {
             align: 'center',
         },
         {
-            title: 'Hình ảnh', // Tiêu đề cột mới
-            dataIndex: 'image', // Thuộc tính chứa URL hình ảnh
+            title: 'Hình ảnh',
+            dataIndex: 'image',
             key: 'image',
             align: 'center',
             render: (image) => (
@@ -151,16 +145,10 @@ function Reviews() {
                                         let { status } = await axios.delete(`/api/reviews/${record.id}`);
                                         if (status) {
                                             fetchReview(); // Gọi lại hàm fetchReview để cập nhật danh sách
-                                            notification.success({
-                                                message: 'Xóa thành công',
-                                                description: 'Đánh giá đã được xóa thành công.',
-                                            }); // Hiển thị thông báo thành công
+                                            dispatch(setNotification({ type: 'success', message: 'Xóa thành công', description: 'Đánh giá đã được xóa thành công.' })); // Hiển thị thông báo thành công
                                         }
                                     } catch (error) {
-                                        notification.error({
-                                            message: 'Xóa không thành công',
-                                            description: 'Đã có lỗi xảy ra khi xóa đánh giá.',
-                                        }); // Hiển thị thông báo lỗi nếu có
+                                        dispatch(setNotification({ type: 'error', message: 'Xóa không thành công', description: 'Đã có lỗi xảy ra khi xóa đánh giá.' })); // Hiển thị thông báo lỗi nếu có
                                     }
                                 }}
                                 okText="Có"

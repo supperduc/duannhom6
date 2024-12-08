@@ -1,8 +1,9 @@
+import { setNotification } from '@/js/redux/notification';
 import { PlusOutlined } from '@ant-design/icons';
-import { Button, Col, Form, Image, Input, Modal, notification, Popconfirm, Row, Select, Table, Upload } from 'antd';
+import { Button, Col, Form, Image, Input, Modal, Popconfirm, Row, Select, Table, Upload } from 'antd';
 import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 const getBase64 = async (img, callback) => {
     const reader = new FileReader();
@@ -30,6 +31,7 @@ const dataURLtoFile = (dataurl, filename) => {
 };
 
 function UserManagement() {
+    const dispatch = useDispatch(); // Khởi tạo dispatch
     const [form] = Form.useForm();
     const token = useSelector(state => state.user.accessToken);
     const user = JSON.parse(localStorage.getItem('user'));
@@ -41,7 +43,6 @@ function UserManagement() {
     const [open, setOpen] = useState(false);
     const [imageFile, setImageFile] = useState();
     const [imageUrl, setImageUrl] = useState();
-    const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
 
     useEffect(() => {
         if (user?.role !== 'admin') window.location.href = '/admin';
@@ -163,10 +164,10 @@ function UserManagement() {
                                 const { statusText } = await axios.delete(`/api/users/${record.id}`);
                                 if (statusText === 'OK') {
                                     fetchUsers(search);
-                                    api.success({ message: 'Thành công!', description: 'Người dùng đã được xóa thành công.' });
+                                    dispatch(setNotification({ type: 'success', message: 'Thành công!', description: 'Người dùng đã được xóa thành công.' }));
                                 }
                             } catch (error) {
-                                api.error({ message: 'Có lỗi xảy ra khi xóa người dùng!', description: error.response?.data.message || 'Vui lòng thử lại sau.' });
+                                dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra khi xóa người dùng!', description: error.response?.data.message || 'Vui lòng thử lại sau.' }));
                             }
                         }}
                         okText="Có"
@@ -242,10 +243,10 @@ function UserManagement() {
                                 setOpen(false);
                                 setConfirmLoading(false);
                                 form.resetFields();
-                                api.success({ message: 'Thành công!', description: isEdit ? 'Người dùng đã được sửa thành công.' : 'Người dùng đã được tạo thành công.' });
+                                dispatch(setNotification({ type: 'success', message: 'Thành công!', description: isEdit ? 'Người dùng đã được sửa thành công.' : 'Người dùng đã được tạo thành công.' }));
                             }
                         } catch (error) {
-                            api.error({ message: 'Có lỗi xảy ra khi tạo hoặc sửa người dùng!', description: error.response?.data.message || 'Vui lòng thử lại sau.' });
+                            dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra khi tạo hoặc sửa người dùng!', description: error.response?.data.message || 'Vui lòng thử lại sau.' }));
                         } finally {
                             setConfirmLoading(false);
                         }
@@ -290,11 +291,8 @@ function UserManagement() {
                                     size="large"
                                     maxLength={10}
                                     onKeyDown={(event) => {
-                                        // Chỉ cho phép nhập số và các phím điều khiển
                                         const isNumber = /[0-9]/.test(event.key);
                                         const isControlKey = event.ctrlKey || event.key === 'Backspace' || event.key === 'Delete';
-
-                                        // Nếu phím nhấn không phải là số và không phải là phím điều khiển, ngăn chặn
                                         if (!isNumber && !isControlKey) {
                                             event.preventDefault();
                                         }
