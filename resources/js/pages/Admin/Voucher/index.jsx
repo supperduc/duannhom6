@@ -46,7 +46,11 @@ function ListVoucher() {
     const fetchVoucher = async (search) => {
         try {
             const queryString = buildQueryString(search);
-            let { data } = await axios.get(`/api/vouchers${queryString}`);
+            let { data } = await axios.get(`/api/vouchers${queryString}`, {
+                headers: {
+                    Authorization: `Bearer ${token.split('|')[1]}`
+                }
+            });
             setVouchers(data);
             setLoading(false);
         } catch (error) {

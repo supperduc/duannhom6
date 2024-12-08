@@ -186,6 +186,7 @@ class UserController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        // Tìm người dùng theo ID
         $user = User::find($id);
         if (!$user) {
             return response()->json([
@@ -194,8 +195,8 @@ class UserController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
-        // Không được sửa tài khoản admin
-        if ($user->role == 'admin') {
+        // Kiểm tra quyền sửa đổi
+        if (auth()->user()->id !== $user->id && $user->role == 'admin') {
             return response()->json([
                 'status' => false,
                 'message' => 'Không thể sửa tài khoản admin'
@@ -204,48 +205,39 @@ class UserController extends Controller
 
         $data = $request->except('image');
 
-        // Chức năng xóa ảnh trong update khi người dùng muốn để ảnh trống
+        // Xử lý ảnh
         if (!$request->has('image')) {
             if ($user->image) {
-                // Xóa ảnh cũ
                 Storage::disk('public')->delete($user->image);
-                $data['image'] = null;  // Đặt ảnh về null
+                $data['image'] = null;
             }
         }
 
-        // Gọi tới trường user_code và name trong bảng users
         $user_code = $user->user_code;
         $data['user_code'] = $user_code;
 
         if (!isset($data['name'])) {
-            $data['name'] = $user->name;  // Nếu name không được truyền vào, lấy tên của người dùng hiện tại
+            $data['name'] = $user->name;
         }
 
         if ($request->hasFile('image')) {
-            // Lấy tệp ảnh
             $image = $request->file('image');
-            // Đổi tên ảnh dựa vào name và user_code
-            $avatarUser = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
+            $avatarUser     = $data['user_code'] . '_' .  $data['name'] . '_' . time() . '.' . $image->getClientOriginalExtension();
             $path_img = $image->storeAs('images/avatar_users', $avatarUser, 'public');
             $data['image'] = $path_img;
 
-            // Xóa ảnh cũ khi có ảnh mới
             if ($user->image) {
                 Storage::disk('public')->delete($user->image);
             }
         }
 
-        // Mã hóa mật khẩu trước khi lưu vào database
         if (isset($data['password'])) {
             $data['password'] = bcrypt($data['password']);
         } else {
             unset($data['password']);
         }
 
-        // Cập nhật dữ liệu
         $user->update($data);
-
-        // Tải lại dữ liệu người dùng
         $user->refresh();
 
         return response()->json('', 200);

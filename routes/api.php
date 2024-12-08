@@ -80,9 +80,11 @@ Route::prefix('/users')->group(function () {
     Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
         Route::get('/', [UserController::class, 'index']);
     });
+    Route::middleware(['auth:sanctum'])->group(function () {
+        Route::post('/update/{id}', [UserController::class, 'update']);
+    });
     Route::get('/{id}', [UserController::class, 'show']);
     Route::post('/add', [UserController::class, 'store']);
-    Route::post('/update/{id}', [UserController::class, 'update']);
     Route::delete('/{id}', [UserController::class, 'destroy']);
     Route::patch('/restore/{id}', [UserController::class, 'restore']);
 });

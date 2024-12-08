@@ -1,14 +1,22 @@
-import { Input } from "antd";
-import { Button, Divider, Form, Modal, Splitter, Upload } from "antd";
+import { login, logout } from "@/js/redux/user";
+import { LoadingOutlined } from "@ant-design/icons";
+import { Button, Divider, Form, Input, Modal, notification, Spin, Splitter, Upload } from "antd";
+import axios from "axios";
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi'; // Import locale for Vietnamese
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 function MyProfile() {
-  const [form] = Form.useForm();
+  const nav = useNavigate();
+  const dispatch = useDispatch();
   const userInfo = useSelector(state => state.user.user);
-  const [open, setOpen] = useState(false)
+  const token = useSelector(state => state.user.accessToken);
+  const [form] = Form.useForm();
+  const [api, contextHolder] = notification.useNotification();
+  const [open, setOpen] = useState(false);
+  const [spinning, setSpinning] = useState(false);
 
   // Set locale to Vietnamese
   dayjs.locale('vi');
@@ -24,14 +32,64 @@ function MyProfile() {
 
   return (
     <>
+      <Spin
+        spinning={spinning}
+        fullscreen
+        indicator={
+          <LoadingOutlined
+            style={{
+              fontSize: 48,
+            }}
+            spin
+          />
+        }
+      />
+      {contextHolder}
       <Modal
         forceRender
         title="Thông tin người dùng"
         open={open}
-        onOk={() => form.submit(0)}
+        onOk={() => form.submit()}
         onCancel={() => setOpen(false)}
       >
-        <Form form={form} layout="vertical" onFinish={(values) => console.log(values)}>
+        <Form form={form} layout="vertical" onFinish={async (values) => {
+          setSpinning(true)
+          try {
+            const { statusText } = await axios.post(`/api/users/update/${userInfo.id}`, values, {
+              headers: {
+                Authorization: `Bearer ${token.split('|')[1]}`,
+              }
+            });
+            if (statusText === 'OK') {
+              if (values.email !== userInfo.email) {
+                dispatch(logout()); // Gọi action logout
+                // Điều hướng về trang chính
+                nav('/');
+                // Hiển thị thông báo và logout
+                api.success({
+                  message: 'Thay đổi thông tin thành công, vui lòng đăng nhập lại',
+                });
+              } else {
+                const updatedUserInfo = { ...userInfo, ...values };
+                dispatch(login({ accessToken: token, user: updatedUserInfo }))
+                // Hiển thị thông báo thay đổi thành công
+                api.success({
+                  message: 'Thay đổi thành công',
+                });
+              }
+            }
+          } catch (error) {
+            // Hiển thị thông báo lỗi
+            api.error({
+              message: 'Có lỗi xảy ra',
+              description: error.response?.data?.message || 'Vui lòng thử lại sau.',
+            });
+          } finally {
+            // Đảm bảo modal luôn đóng lại
+            setOpen(false);
+            setSpinning(false);
+          }
+        }}>
           <Form.Item
             name="name"
             label="Tên"
@@ -114,7 +172,6 @@ function MyProfile() {
               <Button size="large">Chọn ảnh</Button>
             </div>
           </Splitter.Panel>
-
         </Splitter>
       </div>
     </>

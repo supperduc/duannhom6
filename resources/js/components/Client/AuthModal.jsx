@@ -6,16 +6,15 @@ import { useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 
 const AuthModal = ({ open, onClose }) => {
+    const dispatch = useDispatch();
     const [loginForm] = Form.useForm();
     const [registerForm] = Form.useForm();
-    const dispatch = useDispatch();
     const [activeTab, setActiveTab] = useState('login');
     const [loading, setLoading] = useState(false);
     const [api, contextHolder] = notification.useNotification();
     const [isResetPassword, setIsResetPassword] = useState(false);
 
     const handleLogin = async (values) => {
-        setLoading(true);
         try {
             const { data } = await axios.post('/api/account/login', values);
             if (data.status === 'success') {

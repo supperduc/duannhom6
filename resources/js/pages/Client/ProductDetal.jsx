@@ -24,7 +24,7 @@ const ProductDetail = () => {
   const [uniqueColors, setUniqueColors] = useState()
   const [stock, setStock] = useState();
   const [imageIndex, setImageIndex] = useState(0);
-  const [reviews, setReviews] = useState()
+  const [reviews, setReviews] = useState(undefined)
 
   let dragging = false
 
@@ -1040,7 +1040,7 @@ const ProductDetail = () => {
                     </div>
                   </div>
                 </div> */}
-                    {reviews?.length <= 0 ? "" : (
+                    {!reviews && reviews?.length <= 0 ? "" : (
                       <div className=" mt-12">
                         <h3 className="fs-5">{reviews.length} Review{reviews.length > 1 ? 's' : ''}</h3>
                         {reviews.map(review => {
