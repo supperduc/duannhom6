@@ -1,10 +1,8 @@
 import { Button, Col, Form, Input, Modal, Popconfirm, Row, Table } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 function index() {
-    const theme = useSelector(state => state.toggleMode.theme)
     const [form] = Form.useForm();
     const [cates, setCates] = useState([]);
     const [isEdit, setIsEdit] = useState(undefined);

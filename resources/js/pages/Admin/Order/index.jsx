@@ -1,12 +1,9 @@
-import { Input } from 'antd';
-import { Button, Form, notification, Select, Table } from 'antd';
+import { Button, Form, Input, notification, Select, Table } from 'antd';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 function Index() {
     const [form] = Form.useForm();
-    const theme = useSelector(state => state.toggleMode.theme);
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);
     const [editingRow, setEditingRow] = useState(null);

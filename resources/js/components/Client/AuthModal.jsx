@@ -3,12 +3,11 @@ import { LoadingOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Modal, Spin, Tabs, notification } from 'antd';
 import axios from 'axios';
 import { useMemo, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 
 const AuthModal = ({ open, onClose }) => {
     const [loginForm] = Form.useForm();
     const [registerForm] = Form.useForm();
-    const theme = useSelector((state) => state.toggleMode.theme);
     const dispatch = useDispatch();
     const [activeTab, setActiveTab] = useState('login');
     const [loading, setLoading] = useState(false);

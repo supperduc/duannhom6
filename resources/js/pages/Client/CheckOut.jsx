@@ -1,21 +1,17 @@
+import AddressListModal from '@/js/components/Client/AddressListModal';
 import { clearCart } from '@/js/redux/cart';
-import { Button, notification, Result, Skeleton } from 'antd';
+import { LoadingOutlined } from '@ant-design/icons';
+import { Button, notification, Radio, Result, Select, Skeleton, Spin } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AddressModal from './AddressModal';
-import AddressListModal from '@/js/components/Client/AddressListModal';
-import { Spin } from 'antd';
-import { LoadingOutlined } from '@ant-design/icons';
-import { Select } from 'antd';
-import { Radio } from 'antd';
 
 const CheckOut = () => {
   const nav = useNavigate()
   const dispatch = useDispatch()
   const location = useLocation();
-  const theme = useSelector(state => state.toggleMode.theme);
   const userInfo = useSelector(state => state.user.user);
   const userCart = useSelector(state => state.cart.userCart);
   const searchParams = new URLSearchParams(location.search);
@@ -244,7 +240,7 @@ const CheckOut = () => {
         />
       ) : (
         <>
-          <div style={{ backgroundColor: theme === 'dark' ? '' : '#f5f5f5' }}>
+          <div style={{ backgroundColor: '#f5f5f5' }}>
             <AddressListModal
               open={open} // Prop open để kiểm soát trạng thái hiển thị modal
               onClose={() => setOpen(false)}

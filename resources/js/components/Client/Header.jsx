@@ -9,7 +9,6 @@ import AuthModal from './AuthModal';
 
 const Header = React.memo(() => {
     const nav = useNavigate();
-    const theme = useSelector(state => state.toggleMode.theme);
     const userInfo = useSelector(state => state.user.user);
     const cart = useSelector(state => state.cart.userCart);
     const accessToken = useSelector(state => state.user.accessToken);
@@ -215,37 +214,6 @@ const Header = React.memo(() => {
                                         <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: 18, height: 18 }}>{cart?.length}</span>
                                     </a>
                                 </div>
-                                {/* <div className="color-modes position-relative ps-5">
-                                    <a className="bd-theme btn btn-link nav-link dropdown-toggle d-inline-flex align-items-center justify-content-center text-primary p-0 position-relative rounded-circle" href="#" aria-expanded="true" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme (light)">
-                                        <svg className="bi my-1 theme-icon-active">
-                                            <use href="#sun-fill" />
-                                        </svg>
-                                    </a>
-                                    <ul className="dropdown-menu dropdown-menu-end fs-14px" data-bs-popper="static">
-                                        <li>
-                                            <button onClick={() => dispatch(toggleMode('light'))} type="button" className="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="true">
-                                                <svg className="bi me-4 opacity-50 theme-icon">
-                                                    <use href="#sun-fill" />
-                                                </svg>
-                                                Light
-                                                <svg className="bi ms-auto d-none">
-                                                    <use href="#check2" />
-                                                </svg>
-                                            </button>
-                                        </li>
-                                        <li>
-                                            <button onClick={() => dispatch(toggleMode('dark'))} type="button" className="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
-                                                <svg className="bi me-4 opacity-50 theme-icon">
-                                                    <use href="#moon-stars-fill" />
-                                                </svg>
-                                                Dark
-                                                <svg className="bi ms-auto d-none">
-                                                    <use href="#check2" />
-                                                </svg>
-                                            </button>
-                                        </li>
-                                    </ul>
-                                </div> */}
                             </div>
                         </div>
                     </div>

@@ -1,8 +1,7 @@
 import { PlusOutlined } from '@ant-design/icons';
-import { notification } from 'antd';
-import { Button, Col, Form, Image, Input, Modal, Popconfirm, Row, Select, Table, Upload } from 'antd';
+import { Button, Col, Form, Image, Input, Modal, notification, Popconfirm, Row, Select, Table, Upload } from 'antd';
 import axios from 'axios';
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 const getBase64 = async (img, callback) => {
@@ -32,7 +31,6 @@ const dataURLtoFile = (dataurl, filename) => {
 
 function UserManagement() {
     const [form] = Form.useForm();
-    const theme = useSelector(state => state.toggleMode.theme);
     const token = useSelector(state => state.user.accessToken);
     const user = JSON.parse(localStorage.getItem('user'));
     const [users, setUsers] = useState([]);

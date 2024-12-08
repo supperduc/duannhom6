@@ -12,7 +12,6 @@ const ProductDetail = () => {
   const { id } = useParams();
   const nav = useNavigate();
   const dispatch = useDispatch();
-  const theme = useSelector(state => state.toggleMode.theme);
   const userInfo = useSelector(state => state.user.user);
   const [form] = Form.useForm()
   const [product, setProduct] = useState(null);
@@ -419,7 +418,7 @@ const ProductDetail = () => {
                                     }
                                   }}
                                 />
-                                <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-${theme === 'dark' ? 'white' : 'black'}`} data-var="full size">{item.size}</label>
+                                <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-black`} data-var="full size">{item.size}</label>
                               </li>
                             ))}
                           </ul>

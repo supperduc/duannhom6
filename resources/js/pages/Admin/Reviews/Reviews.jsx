@@ -1,10 +1,8 @@
 import { notification, Popconfirm, Select, Skeleton, Table } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 function Reviews() {
-    const theme = useSelector(state => state.toggleMode.theme)
     const [reviews, setReviews] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState({

@@ -1,31 +1,28 @@
-import {UploadOutlined} from "@ant-design/icons";
-import {notification} from "antd";
-import {Button, Col, ColorPicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Table, Upload} from 'antd';
+import { UploadOutlined } from "@ant-design/icons";
+import { Button, Col, ColorPicker, Form, Input, InputNumber, Modal, notification, Popconfirm, Row, Select, Table, Upload } from "antd";
 import axios from 'axios';
-import {memo, useEffect, useMemo, useState} from 'react';
-import {useSelector} from 'react-redux';
-import {useNavigate} from 'react-router-dom';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function index() {
     const nav = useNavigate();
-    const theme = useSelector(state => state.toggleMode.theme);
     const [form] = Form.useForm();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const [categories, setCategories] = useState([]);
     const [brands, setBrands] = useState([]);
-    const [search, setSearch] = useState({category: 0, brand: 0, key: '', status: ''});
+    const [search, setSearch] = useState({ category: 0, brand: 0, key: '', status: '' });
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [editingVariant, setEditingVariant] = useState(null);
     const [validSizes, setValidSizes] = useState([]);
     const [productId, setProductId] = useState();
     const [selectedColor, setSelectedColor] = useState(null);
-    const [api, contextHolder] = notification.useNotification({maxCount: 1})
+    const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
 
     const sizeOptions = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
 
-    const ActionColumn = memo(({record}) => (
+    const ActionColumn = memo(({ record }) => (
         <div className="d-flex flex-nowrap justify-content-center">
             <button className="btn btn-success py-4 px-5 btn-xs fs-13px me-4" onClick={() => {
                 form.resetFields();
@@ -37,7 +34,7 @@ function index() {
                 <i className="fa-solid fa-plus me-2"></i> Thêm biến thể
             </button>
             <a role="button" onClick={() => nav(`edit/${record.id}`)}
-               className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+                className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
                 <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
             </a>
             <Popconfirm
@@ -45,7 +42,7 @@ function index() {
                 description="Hành động này không thể hoàn tác."
                 onConfirm={async () => {
                     try {
-                        const {statusText} = await axios.delete(`/api/products/${record.id}`);
+                        const { statusText } = await axios.delete(`/api/products/${record.id}`);
                         if (statusText === 'OK') fetchProducts(search);
                     } catch (error) {
                         console.log(error);
@@ -64,7 +61,7 @@ function index() {
 
     const fetchCategories = async () => {
         try {
-            const {data} = await axios.get('/api/category');
+            const { data } = await axios.get('/api/category');
             const categoryOptions = data.map(category => ({
                 value: category.id,
                 label: category.name
@@ -77,7 +74,7 @@ function index() {
 
     const fetchBrands = async () => {
         try {
-            const {data} = await axios.get('/api/brands');
+            const { data } = await axios.get('/api/brands');
             const brandOptions = data.map(brand => ({
                 value: brand.id,
                 label: brand.name
@@ -97,7 +94,7 @@ function index() {
             if (search.status) queryParams.push(`status=${search.status}`);
 
             const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
-            const {data} = await axios.get(`/api/products${queryString}`);
+            const { data } = await axios.get(`/api/products${queryString}`);
             setProducts(data);
             setLoading(false);
         } catch (error) {
@@ -132,7 +129,7 @@ function index() {
 
     const handleSubmitModal = async (values) => {
         const formData = new FormData();
-        const {color, ...restValues} = values;
+        const { color, ...restValues } = values;
         Object.entries(restValues).forEach(([key, value]) => {
             formData.append(key, value);
         });
@@ -142,7 +139,7 @@ function index() {
         formData.append('product_id', productId ?? editingVariant.product_id);
         formData.append('color', selectedColor)
         try {
-            const {statusText} = editingVariant
+            const { statusText } = editingVariant
                 ? await axios.post(`/api/variants/update/${editingVariant.id}`, formData)
                 : await axios.post('/api/variants', formData);
             if (statusText === 'Created') {
@@ -174,7 +171,7 @@ function index() {
             key: 'image',
             align: 'center',
             render: (text) => <img src={`/storage/${text[0]}`} alt="Product"
-                                   style={{width: '50px', height: '50px', objectFit: 'cover'}}/>,
+                style={{ width: '50px', height: '50px', objectFit: 'cover' }} />,
             fixed: 'left'
         },
         {
@@ -223,7 +220,7 @@ function index() {
             dataIndex: 'status',
             key: 'status',
             render: (text) => (
-                <span style={{color: text === 'active' ? 'green' : 'red'}}>
+                <span style={{ color: text === 'active' ? 'green' : 'red' }}>
                     {text === 'active' ? 'Kích hoạt' : 'Vô hiệu hóa'}
                 </span>
             ),
@@ -233,7 +230,7 @@ function index() {
             align: 'center',
             fixed: 'right',
             render: (_, record) => (
-                <ActionColumn record={record}/>
+                <ActionColumn record={record} />
             ),
         },
     ], [nav, search]);
@@ -249,7 +246,7 @@ function index() {
                 key: 'image',
                 align: 'center',
                 render: (text) => <img src={`/storage/${text}`} alt="Variant"
-                                       style={{width: '50px', height: '50px', objectFit: 'cover'}}/>,
+                    style={{ width: '50px', height: '50px', objectFit: 'cover' }} />,
             },
             {
                 title: 'Màu',
@@ -314,7 +311,7 @@ function index() {
                             description="Hành động này không thể hoàn tác."
                             onConfirm={async () => {
                                 try {
-                                    const {statusText} = await axios.delete(`/api/variants/${variantRecord.id}`);
+                                    const { statusText } = await axios.delete(`/api/variants/${variantRecord.id}`);
                                     if (statusText === 'OK') fetchProducts(search);
                                 } catch (error) {
                                     console.log(error);
@@ -339,7 +336,7 @@ function index() {
                 dataSource={record.variants}
                 pagination={false}
                 rowKey="id"
-                style={{textAlign: 'center'}}
+                style={{ textAlign: 'center' }}
             />
         );
     }, []);
@@ -382,9 +379,6 @@ function index() {
                                 type="danger"
                                 style={{
                                     marginLeft: '8px',
-                                    border: `1px solid ${theme === 'dark' ? 'black' : '#91caff'}`,
-                                    background: theme === 'dark' ? 'gray' : '#1677ff',
-                                    color: theme === 'dark' ? 'black' : 'white'
                                 }}
                                 disabled={selectedRowKeys.length === 0}
                             >
@@ -394,37 +388,37 @@ function index() {
                     )}
                 </div>
             </div>
-            <div className="card mb-4 rounded-4 p-7" style={{transform: "none"}}>
+            <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
                 <div className="d-flex justify-content-between">
                     <Input size="large" className='w-30' onChange={(event) => {
-                        setSearch({...search, key: event.target.value});
-                    }} placeholder="Tìm kiếm theo từ khóa"/>
+                        setSearch({ ...search, key: event.target.value });
+                    }} placeholder="Tìm kiếm theo từ khóa" />
                     <div className='w-50 d-flex justify-content-end gap-5'>
                         <Select
                             onChange={(value) => {
-                                setSearch({...search, category: value});
+                                setSearch({ ...search, category: value });
                             }}
-                            style={{width: '40%'}} defaultValue={''} size='large' options={[
-                            {value: '', label: 'Tất cả danh mục'},
-                            ...categories
-                        ]}/>
+                            style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                { value: '', label: 'Tất cả danh mục' },
+                                ...categories
+                            ]} />
                         <Select
                             onChange={(value) => {
-                                setSearch({...search, brand: value});
+                                setSearch({ ...search, brand: value });
                             }}
-                            style={{width: '40%'}} defaultValue={''} size='large' options={[
-                            {value: '', label: 'Tất cả thương hiệu'},
-                            ...brands
-                        ]}/>
+                            style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                { value: '', label: 'Tất cả thương hiệu' },
+                                ...brands
+                            ]} />
                         <Select
                             onChange={(value) => {
-                                setSearch({...search, status: value});
+                                setSearch({ ...search, status: value });
                             }}
-                            style={{width: '40%'}} defaultValue={''} size='large' options={[
-                            {value: '', label: 'Tất cả trạng thái'},
-                            {value: 'active', label: 'Kích hoạt'},
-                            {value: 'deactive', label: 'Vô hiệu hóa'},
-                        ]}/>
+                            style={{ width: '40%' }} defaultValue={''} size='large' options={[
+                                { value: '', label: 'Tất cả trạng thái' },
+                                { value: 'active', label: 'Kích hoạt' },
+                                { value: 'deactive', label: 'Vô hiệu hóa' },
+                            ]} />
                     </div>
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
@@ -470,7 +464,7 @@ function index() {
                             <Form.Item
                                 name={`sale_price`}
                                 label='Giá bán'
-                                rules={[{required: true}]}
+                                rules={[{ required: true }]}
                             >
                                 <Input
                                     size="large"
@@ -493,9 +487,9 @@ function index() {
                             <Form.Item
                                 name={`stock`}
                                 label='Tồn kho'
-                                rules={[{required: true}]}
+                                rules={[{ required: true }]}
                             >
-                                <InputNumber size="large" min={1} className='w-100'/>
+                                <InputNumber size="large" min={1} className='w-100' />
                             </Form.Item>
                         </Col>
                     </Row>
@@ -504,10 +498,10 @@ function index() {
                             <Form.Item
                                 name={`color`}
                                 label='Màu'
-                                rules={[{required: true}]}
+                                rules={[{ required: true }]}
                             >
                                 <ColorPicker
-                                    style={{width: '100%'}}
+                                    style={{ width: '100%' }}
                                     showText
                                     size="large"
                                     onChange={(color) => {
@@ -522,9 +516,9 @@ function index() {
                                         setValidSizes(availableSizes);
 
                                         if (availableSizes.length > 0) {
-                                            form.setFieldsValue({size: Math.min(...availableSizes)});
+                                            form.setFieldsValue({ size: Math.min(...availableSizes) });
                                         } else {
-                                            form.setFieldsValue({size: undefined});
+                                            form.setFieldsValue({ size: undefined });
                                         }
                                     }}
                                 />
@@ -534,7 +528,7 @@ function index() {
                             <Form.Item
                                 name={`size`}
                                 label='Kích thước'
-                                rules={[{required: true}]}
+                                rules={[{ required: true }]}
                             >
                                 <Select
                                     size="large"
@@ -548,7 +542,7 @@ function index() {
                         </Col>
                     </Row>
                     <Form.Item
-                        rules={[{required: true}]}
+                        rules={[{ required: true }]}
                         name='image'
                         label="Tải lên hình ảnh"
                         valuePropName="fileList"
@@ -559,11 +553,11 @@ function index() {
                             name='image'
                             maxCount={1}
                             listType="picture"
-                            customRequest={async ({file, onSuccess}) => {
+                            customRequest={async ({ file, onSuccess }) => {
                                 onSuccess(file);
                             }}
                         >
-                            <Button icon={<UploadOutlined/>} size="large">Nhấp để tải lên</Button>
+                            <Button icon={<UploadOutlined />} size="large">Nhấp để tải lên</Button>
                         </Upload>
                     </Form.Item>
                 </Form>

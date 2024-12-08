@@ -1,11 +1,9 @@
-import { Image, Button, Col, Form, Input, Modal, Popconfirm, Row, Table, Upload, message } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
+import { Button, Col, Form, Image, Input, Modal, Popconfirm, Row, Table, Upload, message } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 function Brands() {
-    const theme = useSelector((state) => state.toggleMode.theme);
     const [form] = Form.useForm();
     const [brands, setBrands] = useState([]);
     const [isEdit, setIsEdit] = useState(undefined);
