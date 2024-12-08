@@ -3,7 +3,7 @@ import { FrownOutlined, LoadingOutlined, MehOutlined, SmileOutlined } from '@ant
 import { Button, Card, Col, Form, Image, Input, Menu, Modal, Rate, Result, Row, Select, Skeleton, Spin } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 const items = [
@@ -46,6 +46,7 @@ const customIcons = {
 };
 
 function UserOrders() {
+  const dispatch = useDispatch();
   const nav = useNavigate();
   const userInfo = useSelector(state => state.user.user);
   const token = useSelector(state => state.user.accessToken);
