@@ -167,6 +167,7 @@ const CheckOut = () => {
         address_id: selectedAddress.id,
         user_id: userInfo.id,
         order_price: totalPrice,
+        shipping: shipping
       };
       if (paymentMethod === 'vnpay') {
         let { data } = await axios.post('/api/vnpay_payment', orderData);
@@ -181,7 +182,7 @@ const CheckOut = () => {
         }
       } else if (paymentMethod === 'cod') {
         setSpinning(true);
-        const { data } = await axios.post('/api/orders/orders', orderData);
+        const { data } = await axios.post('/api/orders/orders', { ...orderData, discount: voucherSale });
         if (voucherSale !== 0) {
           await axios.post('/api/vouchers/apply-voucher', {
             discount_code: voucherCode,
