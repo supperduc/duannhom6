@@ -1,6 +1,5 @@
-import { Button, Image } from 'antd';
-import { Card } from 'antd';
-import { Menu, Result, Skeleton } from 'antd';
+import { FrownOutlined, LoadingOutlined, MehOutlined, SmileOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Form, Image, Input, Menu, Modal, notification, Rate, Result, Row, Select, Skeleton, Spin } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -37,12 +36,27 @@ const items = [
   },
 ];
 
+const customIcons = {
+  1: <FrownOutlined />,
+  2: <FrownOutlined />,
+  3: <MehOutlined />,
+  4: <SmileOutlined />,
+  5: <SmileOutlined />,
+};
+
 function UserOrders() {
-  const userInfo = useSelector(state => state.user.user);
   const nav = useNavigate();
+  const userInfo = useSelector(state => state.user.user);
+  const token = useSelector(state => state.user.accessToken);
+  const [form] = Form.useForm();
+  const [api, contextHolder] = notification.useNotification();
+  const [isProductSelected, setIsProductSelected] = useState(false);
   const [selectedKey, setSelectedKey] = useState('');
+  const [selectedOrder, setSelectedOrder] = useState(undefined)
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [spinning, setSpinning] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const fetchOrders = async () => {
     try {
@@ -51,7 +65,8 @@ function UserOrders() {
     } catch (error) {
       console.log(error)
     } finally {
-      setLoading(false)
+      setLoading(false);
+      setSpinning(false)
     }
   }
 
@@ -86,6 +101,107 @@ function UserOrders() {
 
   return loading ? <Skeleton active /> : (
     <>
+      <Spin
+        spinning={spinning}
+        fullscreen
+        indicator={
+          <LoadingOutlined
+            style={{
+              fontSize: 48,
+            }}
+            spin
+          />
+        }
+      />
+      {contextHolder}
+      <Modal
+        forceRender
+        title="Gửi phản hồi"
+        open={open}
+        onCancel={() => {
+          setOpen(false);
+          setIsProductSelected(false);
+          form.resetFields();
+        }}
+        onOk={() => form.submit()}
+      >
+        {selectedOrder ? (
+          <Form form={form} layout='vertical' onFinish={async (values) => {
+            const { order_id, ...rest } = values;
+            try {
+              const { statusText } = await axios.post(`/api/reviews/order_item/${order_id}`, rest, {
+                headers: {
+                  Authorization: `Bearer ${token.split('|')[1]}`
+                }
+              });
+              if (statusText === 'Created') {
+                api.success({
+                  message: 'Thành công',
+                  description: 'Phản hồi của bạn đã được gửi thành công!',
+                });
+                setSpinning(true);
+                fetchOrders()
+                setOpen(false); // Đóng modal sau khi gửi thành công
+                form.resetFields(); // Reset form
+                setIsProductSelected(false); // Reset trạng thái sản phẩm được chọn
+              }
+            } catch (error) {
+              // Hiển thị thông báo lỗi
+              api.error({
+                message: 'Lỗi',
+                description: 'Đã xảy ra lỗi khi gửi phản hồi. Vui lòng thử lại sau.',
+              });
+            }
+          }}>
+            <Row gutter={[24, 24]}>
+              <Col md={12} sm={24}>
+                <Form.Item
+                  label="Sản phẩm"
+                  name='order_id'
+                  rules={[{ required: true, message: 'Vui lòng chọn sản phẩm!' }]} // Thêm rule required
+                >
+                  <Select
+                    placeholder="Chọn một sản phẩm"
+                    style={{ width: '100%', marginBottom: '16px' }}
+                    options={[...selectedOrder?.order_items.filter(item => item.is_reviews === 0).map(item => ({
+                      value: item.id,
+                      label: item.product.name
+                    }))]}
+                    onChange={(value) => {
+                      setIsProductSelected(!!value); // Cập nhật trạng thái khi có sản phẩm được chọn
+                    }}
+                  >
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col md={12} sm={24}>
+                <Form.Item
+                  label="Đánh giá"
+                  name="star"
+                  rules={[{ required: true, message: 'Vui lòng đánh giá sản phẩm!' }]} // Thêm rule required
+                >
+                  <Rate
+                    character={({ index = 0 }) => customIcons[index + 1]}
+                    disabled={!isProductSelected} // Disable nếu không có sản phẩm được chọn
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Form.Item
+              label="Nội dung"
+              name="content"
+              rules={[{ required: true, message: 'Vui lòng nhập phản hồi của bạn!' }]} // Thêm rule required
+            >
+              <Input.TextArea
+                rows={4}
+                placeholder="Nhập phản hồi của bạn"
+                style={{ marginBottom: '16px', resize: 'none' }}
+                disabled={!isProductSelected} // Disable nếu không có sản phẩm được chọn
+              />
+            </Form.Item>
+          </Form>
+        ) : ''}
+      </Modal>
       <div style={{ backgroundColor: 'white', borderRadius: 5, minHeight: '70vh', padding: 20 }}>
         <div>
           <Menu
@@ -136,7 +252,6 @@ function UserOrders() {
                             <span>Số lượng: {item.quantity}</span>
                           </div>
                         </div>
-
                         <span style={{ color: 'red', fontSize: 18 }}>Giá: ₫{item.price.toLocaleString()}</span>
                       </div>
                     ))}
@@ -146,7 +261,15 @@ function UserOrders() {
                       <p>Phương thức thanh toán: {order.payment_method === 'cod' ? 'Thanh toán khi nhận hàng' : 'Ví VNPAY'}</p>
                       <p>Tổng giá: ₫{order.order_price.toLocaleString()}</p>
                     </div>
-                    <Button size='large' onClick={() => nav(`/order/detail/${order.id}`)}>Xem chi tiết</Button>
+                    <div className='d-flex gap-5'>
+                      {order?.status === 'danhan' && order?.order_items?.filter(item => item.is_reviews === 0).length > 0 ? (
+                        <Button size='large' onClick={() => {
+                          setSelectedOrder(order);
+                          setOpen(true)
+                        }}>Đánh giá</Button>
+                      ) : ''}
+                      <Button size='large' onClick={() => nav(`/order/detail/${order.id}`)}>Xem chi tiết</Button>
+                    </div>
                   </div>
                 </Card>
               )
