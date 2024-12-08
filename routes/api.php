@@ -73,7 +73,7 @@ Route::prefix('/account')->group(function () {
     // Route quên mật khẩu
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     // Route đặt lại mật khẩu
-    Route::post('/reset-password/{token}', [AuthController::class, 'resetPassword']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     // Route đăng xuất
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
@@ -90,7 +90,6 @@ Route::prefix('/users')->group(function () {
     Route::delete('/{id}', [UserController::class, 'destroy']);
     Route::patch('/restore/{id}', [UserController::class, 'restore']);
 });
-
 
 Route::prefix('bonuts_points')->middleware('auth:sanctum')->group(function () {
     // Lấy tất cả điểm thưởng và các chức năng CRUD liên quan
