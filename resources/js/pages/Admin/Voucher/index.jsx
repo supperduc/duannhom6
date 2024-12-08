@@ -461,7 +461,6 @@ function ListVoucher() {
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
                     <Table
-                        className={theme === 'dark' ? 'custom-table-dark' : ''}
                         dataSource={vouchers}
                         loading={loading}
                         columns={columns}

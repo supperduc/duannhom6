@@ -1,7 +1,6 @@
 import { clearCart, setCart } from '@/js/redux/cart';
-import { toggleMode } from '@/js/redux/toggleTheme';
 import { logout } from '@/js/redux/user';
-import { ConfigProvider, Dropdown, InputNumber, notification, Popconfirm } from 'antd';
+import { Dropdown, InputNumber, notification, Popconfirm } from 'antd';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -312,55 +311,41 @@ const Header = React.memo(() => {
                                             </td>
                                             <td className="align-middle p-0">
                                                 <div className="input-group position-relative shop-quantity">
-                                                    <ConfigProvider
-                                                        theme={{
-                                                            components: {
-                                                                InputNumber: {
-                                                                    activeBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                    colorBgContainer: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                    colorText: theme === 'dark' ? "white" : 'black',
-                                                                    handleBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                },
-                                                            },
-                                                        }}
-                                                    >
-                                                        <InputNumber
-                                                            className='border-0'
-                                                            size='large'
-                                                            max={product?.variants.find(variant => variant.color === item.color && variant.size === item.size)?.stock || 0}
-                                                            min={1}
-                                                            value={item.quantity}
-                                                            onChange={async (value) => {
-                                                                try {
-                                                                    const variant = product?.variants.find(variant => variant.color === item.color && variant.size === item.size);
-                                                                    if (variant) {
-                                                                        if (value <= variant.stock) {
-                                                                            let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
-                                                                                user_id: userInfo.id,
-                                                                                product_id: product.id,
-                                                                                quantity: value,
-                                                                                price: Number(product.price) + Number(variant.sale_price),
-                                                                                variant_id: variant.id
-                                                                            });
-                                                                            dispatch(setCart([...data]));
-                                                                        } else {
-                                                                            notification.error({
-                                                                                message: 'Thông báo',
-                                                                                description: `Bạn đã đạt tối đa số lượng của sản phẩm: ${variant.stock}`,
-                                                                            });
-                                                                        }
+                                                    <InputNumber
+                                                        size='large'
+                                                        max={product?.variants.find(variant => variant.color === item.color && variant.size === item.size)?.stock || 0}
+                                                        min={1}
+                                                        value={item.quantity}
+                                                        onChange={async (value) => {
+                                                            try {
+                                                                const variant = product?.variants.find(variant => variant.color === item.color && variant.size === item.size);
+                                                                if (variant) {
+                                                                    if (value <= variant.stock) {
+                                                                        let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
+                                                                            user_id: userInfo.id,
+                                                                            product_id: product.id,
+                                                                            quantity: value,
+                                                                            price: Number(product.price) + Number(variant.sale_price),
+                                                                            variant_id: variant.id
+                                                                        });
+                                                                        dispatch(setCart([...data]));
                                                                     } else {
                                                                         notification.error({
                                                                             message: 'Thông báo',
-                                                                            description: 'Không tìm thấy variant với màu và kích thước này.',
+                                                                            description: `Bạn đã đạt tối đa số lượng của sản phẩm: ${variant.stock}`,
                                                                         });
                                                                     }
-                                                                } catch (error) {
-                                                                    console.log(error);
+                                                                } else {
+                                                                    notification.error({
+                                                                        message: 'Thông báo',
+                                                                        description: 'Không tìm thấy variant với màu và kích thước này.',
+                                                                    });
                                                                 }
-                                                            }}
-                                                        />
-                                                    </ConfigProvider>
+                                                            } catch (error) {
+                                                                console.log(error);
+                                                            }
+                                                        }}
+                                                    />
                                                 </div>
                                             </td>
                                         </tr>

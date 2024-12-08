@@ -1,6 +1,6 @@
 import { login } from '@/js/redux/user';
 import { LoadingOutlined } from '@ant-design/icons';
-import { Button, ConfigProvider, Form, Input, Modal, Spin, Tabs, notification } from 'antd';
+import { Button, Form, Input, Modal, Spin, Tabs, notification } from 'antd';
 import axios from 'axios';
 import { useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -248,19 +248,9 @@ const AuthModal = ({ open, onClose }) => {
         <>
             {contextHolder}
             <Modal title="Đăng Nhập / Đăng Ký" forceRender open={open} onCancel={onClose} footer={null}>
-                <ConfigProvider
-                    theme={{
-                        components: {
-                            Tabs: {
-                                itemColor: theme === 'dark' ? 'white' : 'black',
-                            },
-                        },
-                    }}
-                >
-                    <Spin spinning={loading} size="large" tip="Loading..." indicator={<LoadingOutlined />}>
-                        <Tabs defaultActiveKey="login" activeKey={activeTab} onChange={setActiveTab} items={items} />
-                    </Spin>
-                </ConfigProvider>
+                <Spin spinning={loading} size="large" tip="Loading..." indicator={<LoadingOutlined />}>
+                    <Tabs defaultActiveKey="login" activeKey={activeTab} onChange={setActiveTab} items={items} />
+                </Spin>
             </Modal>
         </>
     );

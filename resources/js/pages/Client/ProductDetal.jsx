@@ -1,7 +1,6 @@
 import { setCart } from '@/js/redux/cart';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Image } from 'antd';
-import { ConfigProvider, Form, InputNumber, notification, Skeleton } from 'antd';
+import { Button, Form, Image, InputNumber, notification, Skeleton } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';

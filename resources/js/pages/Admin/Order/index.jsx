@@ -175,7 +175,6 @@ function Index() {
 
         return (
             <Table
-                className={theme === 'dark' ? 'custom-table-dark' : ''}
                 dataSource={orders}
                 loading={loading}
                 columns={columns}

@@ -430,7 +430,6 @@ function index() {
                 <div className="card-body px-0 pt-7 pb-0">
                     <Table
                         rowSelection={rowSelection}
-                        className={theme === 'dark' ? 'custom-table-dark' : ''}
                         dataSource={products}
                         loading={loading}
                         columns={columns}
