@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Email Template</title>
+    <title>Xác nhận email đăng ký</title>
 </head>
+
 <body
     style="margin: 0; padding: 0; background-color: #000000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
     <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%"
@@ -18,7 +19,7 @@
                     <!-- Logo Section -->
                     <tr>
                         <td align="center" style="background-color: #ff4040; padding: 40px 0;">
-                            <img src="https://sv1.anhsieuviet.com/2024/11/28/logo-white-cleaned.png" alt="Logo"
+                            <img src="https://sv1.anhsieuviet.com/2024/12/08/logo-white.png" alt="Logo"
                                 style="width: 300px; height: auto;">
                         </td>
                     </tr>

@@ -48,7 +48,9 @@ Route::prefix('products')->group(function () {
 });
 
 Route::prefix('vouchers')->group(function () {
-    Route::get('/', [VoucherController::class, 'listVoucher'])->name('listVoucher');
+    Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+        Route::get('/', [VoucherController::class, 'listVoucher'])->name('listVoucher');
+    });
     Route::post('/add', [VoucherController::class, 'createVoucher'])->name('createVoucher');
     Route::get('/{id}', [VoucherController::class, 'show'])->name('show');
     Route::post('/update/{id}', [VoucherController::class, 'update'])->name('update');
@@ -76,11 +78,15 @@ Route::prefix('/account')->group(function () {
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
 
-Route::middleware(['auth:sanctum', 'role:admin'])->prefix('/users')->group(function () {
-    Route::get('/', [UserController::class, 'index']);
+Route::prefix('/users')->group(function () {
+    Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+        Route::get('/', [UserController::class, 'index']);
+    });
+    Route::middleware(['auth:sanctum'])->group(function () {
+        Route::post('/update/{id}', [UserController::class, 'update']);
+    });
     Route::get('/{id}', [UserController::class, 'show']);
     Route::post('/add', [UserController::class, 'store']);
-    Route::post('/update/{id}', [UserController::class, 'update']);
     Route::delete('/{id}', [UserController::class, 'destroy']);
     Route::patch('/restore/{id}', [UserController::class, 'restore']);
 });
@@ -149,7 +155,6 @@ Route::prefix('orders')->group(function () {
     Route::post('/statistics', [OrderController::class, 'getStatistics']);
     Route::post('/RevenueByDate', [OrderController::class, 'getRevenueByDate']);
     Route::post('/getMonthlySpending', [OrderController::class, 'getMonthlySpending']);
-
 });
 
 // Route tính phí vận chuyển
@@ -157,11 +162,13 @@ Route::post('/calculate-shipping-fee', [ShippingController::class, 'calculateFee
 
 Route::prefix('variants')->group(callback: function () {
     Route::get('/', [VariantProductController::class, 'index']); // Lấy danh sách biến thể
+    Route::get('/unique-values', [VariantProductController::class, 'getUniqueColorsAndSizes']);
     Route::post('/', [VariantProductController::class, 'store']); // Thêm biến thể
     Route::get('/{id}', [VariantProductController::class, 'show']); // Lấy thông tin biến thể
     Route::get('/product/{id}', [VariantProductController::class, 'findByProductId']);
     Route::post('/update/{id}', [VariantProductController::class, 'update']); // Cập nhật biến thể
     Route::delete('/{id}', [VariantProductController::class, 'destroy']); // Xóa biến thể
+
 });
 
 Route::prefix('cart')->group(function () {

@@ -1,12 +1,10 @@
 import { clearCart } from "@/js/redux/cart";
-import { toggleMode } from "@/js/redux/toggleTheme";
+import { setNotification } from "@/js/redux/notification";
 import { logout } from "@/js/redux/user";
-import { notification } from "antd";
 import { Dropdown, Popconfirm } from "antd";
 import axios from "axios";
 import { useMemo } from "react";
-import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 function Header() {
@@ -20,7 +18,7 @@ function Header() {
             key: '0',
             label: (
                 <span onClick={() => nav('/')} style={{ cursor: 'pointer', width: '100%' }}>
-                    Về trang chính
+                    Trang chính
                 </span>
             ),
         },
@@ -28,7 +26,7 @@ function Header() {
             key: '1',
             label: (
                 <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer', width: '100%' }}>
-                    Tài khoản của tôi
+                    Tài khoản
                 </span>
             ),
         },
@@ -49,12 +47,18 @@ function Header() {
                             })
                             dispatch(logout())
                             dispatch(clearCart())
-                            localStorage.removeItem('accessToken');
-                            localStorage.removeItem('user');
-                            notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                            dispatch(setNotification({
+                                type: 'success', // Type of notification
+                                message: 'Đăng xuất thành công', // Notification message
+                                description: 'Bạn đã đăng xuất khỏi tài khoản của mình.', // Additional description
+                            }));
                             nav('/')
                         } catch (error) {
-                            console.log(error)
+                            dispatch(setNotification({
+                                type: 'error',
+                                message: 'Đăng xuất thất bại',
+                                description: 'Đã xảy ra lỗi khi cố gắng đăng xuất. Vui lòng thử lại.',
+                            }));
                         }
                     }}
                     onCancel={() => {
@@ -77,41 +81,6 @@ function Header() {
                 <nav className="navbar navbar-light py-0 row no-gutters px-3 px-lg-0 justify-content-end">
                     <div
                         className="col-md-6 d-flex flex-wrap justify-content-md-end align-items-center order-0 order-md-1">
-                        <div className="color-modes position-relative pe-4">
-                            <a className="bd-theme btn btn-link nav-link dropdown-toggle d-inline-flex align-items-center justify-content-center text-primary p-0 position-relative rounded-circle"
-                                href="#" aria-expanded="true" data-bs-toggle="dropdown" data-bs-display="static"
-                                aria-label="Toggle theme (light)">
-                                <svg className="bi my-1 theme-icon-active">
-                                    <use href="#sun-fill"></use>
-                                </svg>
-                            </a>
-                            <ul className="dropdown-menu dropdown-menu-end fs-14px" data-bs-popper="static">
-                                <li>
-                                    <button onClick={() => dispatch(toggleMode('light'))} type="button" className="dropdown-item d-flex align-items-center"
-                                        data-bs-theme-value="light" aria-pressed="true">
-                                        <svg className="bi me-4 opacity-50 theme-icon">
-                                            <use href="#sun-fill"></use>
-                                        </svg>
-                                        Light
-                                        <svg className="bi ms-auto d-none">
-                                            <use href="#check2"></use>
-                                        </svg>
-                                    </button>
-                                </li>
-                                <li>
-                                    <button onClick={() => dispatch(toggleMode('dark'))} type="button" className="dropdown-item d-flex align-items-center"
-                                        data-bs-theme-value="dark" aria-pressed="false">
-                                        <svg className="bi me-4 opacity-50 theme-icon">
-                                            <use href="#moon-stars-fill"></use>
-                                        </svg>
-                                        Dark
-                                        <svg className="bi ms-auto d-none">
-                                            <use href="#check2"></use>
-                                        </svg>
-                                    </button>
-                                </li>
-                            </ul>
-                        </div>
                         <div className="pe-4">
                             Hello {userInfo.name}!
                         </div>

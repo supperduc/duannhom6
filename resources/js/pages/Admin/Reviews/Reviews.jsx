@@ -1,12 +1,11 @@
-import ConfigFormAdmin from "@/js/components/Admin/ConfigFormAdmin";
-import ConfigTableAdmin from "@/js/components/Admin/ConfigTableAdmin";
-import { notification, Popconfirm, Select, Skeleton, Table } from "antd";
+import { setNotification } from "@/js/redux/notification";
+import { Popconfirm, Select, Skeleton, Table } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch } from 'react-redux'; // Nhập khẩu useDispatch
 
 function Reviews() {
-    const theme = useSelector(state => state.toggleMode.theme)
+    const dispatch = useDispatch(); // Khởi tạo dispatch
     const [reviews, setReviews] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState({
@@ -17,25 +16,17 @@ function Reviews() {
 
     const fetchReview = async () => {
         try {
-            // Create an array to hold the query parameters
             const queryParams = [];
-
-            // Check if star exists and is not empty
             if (search.star) {
                 queryParams.push(`star=${search.star}`);
             }
-
-            // Check if product_id exists and is not empty
             if (search.product_id) {
                 queryParams.push(`product_id=${search.product_id}`);
             }
-
-            // Join the parameters with '&' and construct the full URL
             const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
             let { data } = await axios.get(`/api/reviews${queryString}`);
-
             setReviews(data.data);
-            setLoading(false)
+            setLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -44,21 +35,20 @@ function Reviews() {
     const fetchProduct = async () => {
         try {
             const { data } = await axios.get('/api/products');
-            setProductOption(data)
+            setProductOption(data);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         fetchProduct();
-    }, [])
+    }, []);
 
     useEffect(() => {
         const handler = setTimeout(() => {
             fetchReview();
         }, 300);
-
         return () => {
             clearTimeout(handler);
         };
@@ -72,22 +62,23 @@ function Reviews() {
             align: 'center',
         },
         {
-            title: 'Image', // Tiêu đề cột mới
-            dataIndex: 'image', // Thuộc tính chứa URL hình ảnh
+            title: 'Hình ảnh',
+            dataIndex: 'image',
             key: 'image',
             align: 'center',
             render: (image) => (
-                <img src={`/storage/${image[0]}`} alt="Review" style={{ width: '50px', height: '50px', objectFit: 'cover' }} />
+                <img src={`/storage/${image[0]}`} alt="Đánh giá"
+                    style={{ width: '50px', height: '50px', objectFit: 'cover' }} />
             ),
         },
         {
-            title: 'Name',
+            title: 'Tên',
             dataIndex: 'name',
             key: 'name',
             align: 'center',
         },
         {
-            title: 'Total Comment',
+            title: 'Tổng số bình luận',
             dataIndex: 'reviews',
             key: 'reviews',
             align: 'center',
@@ -98,13 +89,13 @@ function Reviews() {
     const expandedRowRender = (review) => {
         const nestedColumns = [
             {
-                title: 'Use',
+                title: 'Người dùng',
                 dataIndex: ['user', 'name'],
                 key: ['user', 'name'],
                 align: 'center',
             },
             {
-                title: 'Star',
+                title: 'Sao',
                 dataIndex: 'star',
                 key: 'star',
                 align: 'center',
@@ -128,19 +119,19 @@ function Reviews() {
                 )
             },
             {
-                title: 'Content',
+                title: 'Nội dung',
                 dataIndex: 'content',
                 key: 'content',
                 align: 'center',
             },
             {
-                title: 'Date',
+                title: 'Ngày',
                 dataIndex: 'created_at',
                 key: 'created_at',
                 align: 'center',
             },
             {
-                title: 'Action',
+                title: 'Hành động',
                 fixed: 'right',
                 align: 'center',
                 render: (_, record) => {
@@ -154,26 +145,21 @@ function Reviews() {
                                         let { status } = await axios.delete(`/api/reviews/${record.id}`);
                                         if (status) {
                                             fetchReview(); // Gọi lại hàm fetchReview để cập nhật danh sách
-                                            notification.success({
-                                                message: 'Xóa thành công',
-                                                description: 'Đánh giá đã được xóa thành công.',
-                                            }); // Hiển thị thông báo thành công
+                                            dispatch(setNotification({ type: 'success', message: 'Xóa thành công', description: 'Đánh giá đã được xóa thành công.' })); // Hiển thị thông báo thành công
                                         }
                                     } catch (error) {
-                                        notification.error({
-                                            message: 'Xóa không thành công',
-                                            description: 'Đã có lỗi xảy ra khi xóa đánh giá.',
-                                        }); // Hiển thị thông báo lỗi nếu có
+                                        dispatch(setNotification({ type: 'error', message: 'Xóa không thành công', description: 'Đã có lỗi xảy ra khi xóa đánh giá.' })); // Hiển thị thông báo lỗi nếu có
                                     }
                                 }}
                                 okText="Có"
                                 cancelText="Không"
                             >
-                                <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+                                <button
+                                    className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
                                     <i className="fa-solid fa-trash me-2"></i> Xóa
                                 </button>
                             </Popconfirm>
-                        </div >
+                        </div>
                     )
                 },
             },
@@ -191,67 +177,55 @@ function Reviews() {
 
     return loading ? <Skeleton active /> : (
         <>
-            <style>
-                {`
-                    .ant-pagination-item-link {
-                        color: ${theme === 'dark' ? 'white' : 'black'} !important; 
-                    }
-                `}
-            </style>
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
-                    <h2 className="fs-4 mb-0">List Reviews</h2>
+                    <h2 className="fs-4 mb-0">Danh sách đánh giá</h2>
                 </div>
             </div>
             <div className="card mb-4 rounded-4 p-7" style={{ transform: "none" }}>
                 <div className="d-flex justify-content-end">
-                    <ConfigFormAdmin>
-                        <div className='w-70 d-flex justify-content-end gap-5'>
-                            <Select
-                                allowClear
-                                showSearch
-                                optionFilterProp="label"
-                                onChange={(value) => {
-                                    setSearch({ ...search, product_id: value }) // Cập nhật product_id khi chọn sản phẩm
-                                }}
-                                style={{ width: '50%' }} size='large' options={[
-                                    ...productOption?.map(item => ({
-                                        value: item.id,
-                                        label: item.name
-                                    }))
-                                ]}
-                                placeholder="Tìm kiếm sản phẩm"
-                            />
-                            <Select
-                                onChange={(value) => {
-                                    setSearch({ ...search, star: value })
-                                }}
-                                style={{ width: '20%' }} defaultValue={''} size='large' options={[
-                                    { value: '', label: 'All Stars' },
-                                    { value: '1', label: '1 Star' },
-                                    { value: '2', label: '2 Star' },
-                                    { value: '3', label: '3 Star' },
-                                    { value: '4', label: '4 Star' },
-                                    { value: '5', label: '5 Star' },
-                                ]} />
-                        </div>
-                    </ConfigFormAdmin>
+                    <div className='w-70 d-flex justify-content-end gap-5'>
+                        <Select
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            onChange={(value) => {
+                                setSearch({ ...search, product_id: value }) // Cập nhật product_id khi chọn sản phẩm
+                            }}
+                            style={{ width: '50%' }} size='large' options={[
+                                ...productOption?.map(item => ({
+                                    value: item.id,
+                                    label: item.name
+                                }))
+                            ]}
+                            placeholder="Tìm kiếm sản phẩm"
+                        />
+                        <Select
+                            onChange={(value) => {
+                                setSearch({ ...search, star: value })
+                            }}
+                            style={{ width: '20%' }} defaultValue={''} size='large' options={[
+                                { value: '', label: 'Tất cả sao' },
+                                { value: '1', label: '1 sao' },
+                                { value: '2', label: '2 sao' },
+                                { value: '3', label: '3 sao' },
+                                { value: '4', label: '4 sao' },
+                                { value: '5', label: '5 sao' },
+                            ]} />
+                    </div>
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
-                    <ConfigTableAdmin>
-                        <Table
-                            className={theme === 'dark' ? 'custom-table-dark' : ''}
-                            dataSource={reviews}
-                            loading={loading}
-                            columns={columns}
-                            rowKey="id"
-                            expandable={{
-                                expandedRowRender: expandedRowRender,
-                                rowExpandable: (review) => review.name !== '',
-                            }}
-                            pagination={false}
-                        />
-                    </ConfigTableAdmin>
+                    <Table
+                        dataSource={reviews}
+                        loading={loading}
+                        columns={columns}
+                        rowKey="id"
+                        expandable={{
+                            expandedRowRender: expandedRowRender,
+                            rowExpandable: (review) => review.name !== '',
+                        }}
+                        pagination={false}
+                    />
                 </div>
             </div>
         </>
