@@ -18,7 +18,8 @@ class Order extends Model
         'address_id',
         'email',
         'user_id',
-        'discount_id',
+        'discount',
+        'shipping',
         'order_price',
 
     ];

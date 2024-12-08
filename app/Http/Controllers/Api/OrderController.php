@@ -162,7 +162,8 @@ class OrderController extends Controller
                 'status' => 'donhangdadat', // Trạng thái mặc định khi tạo mới
                 'order_code' => $request->order_code ?? 'ORD-' . strtoupper(uniqid()), // Tạo mã đơn hàng
                 'note' => $request->note,
-                'discount_id' => null, // Logic mã giảm giá nếu cần
+                'discount' => $request->discount, // Logic mã giảm giá nếu cần
+                'shipping' => $request->shipping,
                 'order_price' => 0, // Tổng giá trị đơn hàng sẽ được cập nhật sau
             ]);
 
