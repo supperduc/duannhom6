@@ -25,12 +25,16 @@ class OrderItem extends Model
 
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class, 'product_id', 'id');
     }
 
     // Quan hệ với bảng reviews
     public function reviews()
     {
         return $this->hasMany(Reviews::class, 'order_item_id', 'id');
+    }
+    public function items()
+    {
+        return $this->hasMany(OrderItem::class, 'order_id', 'id'); // Điều chỉnh tên bảng và khóa nếu cần
     }
 }

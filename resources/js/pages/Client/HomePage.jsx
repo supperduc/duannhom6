@@ -1,9 +1,9 @@
 import { setCart } from '@/js/redux/cart';
-import { notification, Skeleton } from 'antd';
+import { setNotification } from '@/js/redux/notification';
+import { Skeleton } from 'antd';
 import axios from 'axios';
-import { useEffect, useState, useMemo } from 'react';
-import { useSelector } from 'react-redux';
-import { useDispatch } from 'react-redux';
+import { useEffect, useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import Slider from 'react-slick';
 
@@ -11,7 +11,6 @@ const HomePage = () => {
   const nav = useNavigate();
   const dispatch = useDispatch();
   const userInfo = useSelector(state => state.user.user)
-  const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [products, setProducts] = useState(undefined);
   const [loading, setLoading] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
@@ -71,11 +70,11 @@ const HomePage = () => {
   }), []);
 
   const addToCartNotifi = () => {
-    api['success']({
-      message: 'Add Success!',
-      description: 'The product has been added to your cart!',
-      duration: 1
-    });
+    dispatch(setNotification({
+      type: 'success',
+      message: 'Thêm thành công!',
+      description: 'Sản phẩm đã được thêm vào giỏ hàng!'
+    }));
   };
 
   useEffect(() => {
@@ -99,7 +98,6 @@ const HomePage = () => {
             return null; // Trả về null nếu sản phẩm không còn variant nào
           })
           .filter(product => product !== null);
-
         setProducts(filteredProducts);
         setLoading(false);
       } catch (error) {
@@ -110,7 +108,6 @@ const HomePage = () => {
 
   return (
     <>
-      {contextHolder}
       <section>
         <Slider
           className='hero hero-header-04 slick-slider-dots-inside container container-xxl mx-auto'
@@ -155,10 +152,10 @@ const HomePage = () => {
             </div>
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 light-mode-img'
-              src="/images/banner/Banner1.jpg" alt="" />
+              src="/images/banner/Banner1.webp" alt="" />
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 dark-mode-img'
-              src="/images/banner/Banner1.jpg" alt="" />
+              src="/images/banner/Banner1.webp" alt="" />
           </div>
           <div className='vh-100 d-flex align-items-center py-lg-21 px-0'>
             <div className='z-index-2 container container-xxl py-21 pt-xl-10 pb-xl-11 ps-lg-19 ps-6'>
@@ -185,11 +182,11 @@ const HomePage = () => {
             </div>
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
-              src='/images/banner/Banner2.jpg'
+              src='/images/banner/Banner2.webp'
             />
             <img
               className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
-              src='/images/banner/Banner2.jpg'
+              src='/images/banner/Banner2.webp'
             />
           </div>
           <div className='vh-100 d-flex align-items-center py-lg-21 px-0'>
@@ -217,11 +214,11 @@ const HomePage = () => {
             </div>
             <img
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
-              src='/images/banner/Banner4.jpg'
+              src='/images/banner/Banner3.webp'
             />
             <img
               className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
-              src='/images/banner/Banner4.jpg'
+              src='/images/banner/Banner3.webp'
             />
           </div>
         </Slider>
@@ -323,11 +320,11 @@ const HomePage = () => {
         </div>
       </section> */}
       {loading ? <Skeleton active /> : (
-        <section style={{marginBottom: '200px'}}>
+        <section style={{ marginBottom: '200px' }}>
           <div className='container container-xxl pt-14 pt-lg-18'>
             <div className='row align-items-center mb-9 mt-3'>
               <div className='col-sm-8'>
-                <h2 className='h3 mb-0'>Our Bestsellers</h2>
+                <h2 className='h3 mb-0'>Sản phẩm bán chạy</h2>
               </div>
               <div className='col-sm-4 text-sm-end'>
                 <span
@@ -335,7 +332,7 @@ const HomePage = () => {
                   onClick={() => nav('/allproduct')}
                   className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
                 >
-                  Shop All Products{' '}
+                  Xem tất cả sản phẩm khác{' '}
                   <svg className='icon'>
                     <use href='#icon-arrow-right'></use>
                   </svg>
@@ -375,7 +372,7 @@ const HomePage = () => {
                                 loading='eager'
                               />
                             </span>
-                            <div className='position-absolute d-flex z-index-2 product-actions horizontal'>
+                            <div className='position-absolute d-flex z-index-2 horizontal'>
                               <a
                                 role='button'
                                 className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm add_to_cart'
@@ -394,13 +391,13 @@ const HomePage = () => {
                                     console.log(error);
                                   }
                                 }}
-                                data-bs-toggle='tooltip'
-                                data-bs-placement='top'
-                                data-bs-title='Add To Cart'
+                              // data-bs-toggle='tooltip'
+                              // data-bs-placement='top'
+                              // data-bs-title='Add To Cart'
                               >
-                                <svg className='icon icon-shopping-bag-open-light'>
+                                {/* <svg className='icon icon-shopping-bag-open-light'>
                                   <use href='#icon-shopping-bag-open-light'></use>
-                                </svg>
+                                </svg> */}
                               </a>
                               {/* Other action buttons */}
                             </div>
@@ -418,7 +415,7 @@ const HomePage = () => {
                               <div className='rating'>
                                 {/* Rating stars */}
                               </div>
-                              <span className='reviews ms-4 pt-3 fs-14px'>2947 reviews</span>
+                              {/* <span className='reviews ms-4 pt-3 fs-14px'>2947 reviews</span> */}
                             </div>
                           </div>
                         </div>

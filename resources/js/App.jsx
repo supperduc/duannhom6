@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { Route, Routes } from 'react-router-dom'
 import ProfileLayout from './components/Client/ProfileLayout'
 import VerifyEmail from './components/Client/VerifyEmail'
@@ -21,48 +21,29 @@ import Voucher from './pages/Admin/Voucher'
 import AddressProfile from './pages/Client/AddressProfile'
 import AllProduct from './pages/Client/AllProduct'
 import Cart from './pages/Client/Cart'
+import ChangePassword from './pages/Client/ChangePassword'
 import CheckOut from "./pages/Client/CheckOut"
 import HomePage from './pages/Client/HomePage'
 import ClientProfile from './pages/Client/MyProfile'
 import OrderDetail from './pages/Client/OrderDetail'
 import ProductDetailClient from './pages/Client/ProductDetal'
+import UserOrders from './pages/Client/UserOrders'
 import { setCart } from './redux/cart'
-import { toggleMode } from './redux/toggleTheme'
-import { login } from './redux/user'
 
 function App() {
     const dispatch = useDispatch();
-
-    const fetchTheme = () => {
-        const theme = localStorage.getItem('theme'); // Lấy theme từ localStorage
-        if (theme) {
-            dispatch(toggleMode(theme)); // Dispatch action với theme lấy được
-        }
-    };
+    const user = useSelector(state => state.user.user);
 
     const fetchCart = async (id) => {
         let { data } = await axios.get(`/api/cart/user/${id}`);
         dispatch(setCart(data))
     };
 
-    const checkLoginStatus = () => {
-        const accessToken = localStorage.getItem('accessToken'); // Hoặc từ Redux store
-        const user = JSON.parse(localStorage.getItem('user')); // Hoặc từ Redux store
-
-        if (accessToken && user) {
-            dispatch(login({
-                user,
-                accessToken
-            })); // Dispatch login action
-            fetchCart(user.id)
-        }
-    };
-
     useEffect(() => {
-        fetchTheme();
-        checkLoginStatus();
+        localStorage.setItem('theme', 'light'); // Gán theme mặc định
+        fetchCart(user.id)
     }, []);
-    
+
     return (
         <Routes>
             <Route path="/" element={<ClientLayout />}>
@@ -76,6 +57,8 @@ function App() {
                 <Route path='profile' element={<ProfileLayout />}>
                     <Route path="my-account" element={<ClientProfile />} />
                     <Route path="address" element={<AddressProfile />} />
+                    <Route path="change-password" element={<ChangePassword />} />
+                    <Route path="orders" element={<UserOrders />} />
                 </Route>
             </Route>
 

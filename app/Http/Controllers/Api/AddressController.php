@@ -66,15 +66,19 @@ class AddressController extends Controller
             // 'ward' => 'sometimes|required|string|max:255',
             'district' => 'sometimes|required|string|max:255',
             'city' => 'sometimes|required|string|max:255',
-            'is_default' => 'sometimes|boolean',
+            'is_default' => 'sometimes|integer',
         ]);
 
         if ($validator->fails()) {
             return response()->json($validator->errors(), 400);
         }
+        // Nếu đang là mặc định và người dùng muốn đổi `is_default` về 0
+        if ($address->is_default === 1 && $request->is_default === 0) {
+            return response()->json(['message' => 'Cần ít nhất một địa chỉ mặc định'], 400);
+        }
 
         // Nếu is_default là 1, cập nhật tất cả địa chỉ của user_id để đặt is_default thành 0
-        if ($request->is_default == 1) {
+        if ($request->is_default === 1 && $address->is_default === 0) {
             Address::where('user_id', $address->user_id)->update(['is_default' => 0]);
         }
 

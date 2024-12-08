@@ -19,7 +19,7 @@
                     <!-- Logo Section -->
                     <tr>
                         <td align="center" style="background-color: #ff4040; padding: 40px 0;">
-                            <img src="https://sv1.anhsieuviet.com/2024/11/28/logo-white-cleaned.png" alt="Logo"
+                            <img src="https://sv1.anhsieuviet.com/2024/12/08/logo-white.png" alt="Logo"
                                 style="width: 300px; height: auto;">
                         </td>
                     </tr>

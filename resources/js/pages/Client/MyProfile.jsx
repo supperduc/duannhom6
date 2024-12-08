@@ -1,14 +1,30 @@
-import { Input } from "antd";
-import { Button, Divider, Form, Modal, Splitter, Upload } from "antd";
+import { setNotification } from "@/js/redux/notification";
+import { login, logout } from "@/js/redux/user";
+import { LoadingOutlined } from "@ant-design/icons";
+import { Button, Divider, Form, Input, Modal, Spin, Splitter, Upload } from "antd";
+import axios from "axios";
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi'; // Import locale for Vietnamese
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
+const getBase64 = (img, callback) => {
+  const reader = new FileReader();
+  reader.addEventListener('load', () => callback(reader.result));
+  reader.readAsDataURL(img);
+};
 
 function MyProfile() {
-  const [form] = Form.useForm();
+  const nav = useNavigate();
+  const dispatch = useDispatch();
   const userInfo = useSelector(state => state.user.user);
-  const [open, setOpen] = useState(false)
+  const token = useSelector(state => state.user.accessToken);
+  const [form] = Form.useForm();
+  const [open, setOpen] = useState(false);
+  const [spinning, setSpinning] = useState(false);
+  const [imageUrl, setImageUrl] = useState(undefined);
+  const [originFile, setOriginFile] = useState(undefined);
 
   // Set locale to Vietnamese
   dayjs.locale('vi');
@@ -24,14 +40,68 @@ function MyProfile() {
 
   return (
     <>
+      <Spin
+        spinning={spinning}
+        fullscreen
+        indicator={
+          <LoadingOutlined
+            style={{
+              fontSize: 48,
+            }}
+            spin
+          />
+        }
+      />
       <Modal
         forceRender
         title="Thông tin người dùng"
         open={open}
-        onOk={() => form.submit(0)}
+        onOk={() => form.submit()}
         onCancel={() => setOpen(false)}
       >
-        <Form form={form} layout="vertical" onFinish={(values) => console.log(values)}>
+        <Form form={form} layout="vertical" onFinish={async (values) => {
+          setSpinning(true);
+          try {
+            const { statusText } = await axios.post(`/api/users/update/${userInfo.id}`, values, {
+              headers: {
+                Authorization: `Bearer ${token.split('|')[1]}`,
+              }
+            });
+            if (statusText === 'OK') {
+              if (values.email !== userInfo.email) {
+                dispatch(logout()); // Gọi action logout
+                // Điều hướng về trang chính
+                nav('/');
+                // Hiển thị thông báo và logout
+                dispatch(setNotification({
+                  type: 'success',
+                  message: 'Thành công',
+                  description: 'Thay đổi thông tin thành công, vui lòng đăng nhập lại'
+                }));
+              } else {
+                const updatedUserInfo = { ...userInfo, ...values };
+                dispatch(login({ accessToken: token, user: updatedUserInfo }));
+                // Hiển thị thông báo thay đổi thành công
+                dispatch(setNotification({
+                  type: 'success',
+                  message: 'Thành công',
+                  description: 'Thay đổi thành công'
+                })); // Dispatch thông báo
+              }
+            }
+          } catch (error) {
+            // Hiển thị thông báo lỗi
+            dispatch(setNotification({
+              type: 'error',
+              message: 'Có lỗi xảy ra',
+              description: error.response?.data?.message || 'Vui lòng thử lại sau.'
+            })); // Dispatch thông báo lỗi
+          } finally {
+            // Đảm bảo modal luôn đóng lại
+            setOpen(false);
+            setSpinning(false);
+          }
+        }}>
           <Form.Item
             name="name"
             label="Tên"
@@ -88,14 +158,17 @@ function MyProfile() {
               color: 'black',
             }}>
               <Upload
+                id="avatar"
                 name="avatar"
                 listType="picture-circle"
                 className="avatar-uploader"
                 showUploadList={false}
                 // beforeUpload={beforeUpload}
-                onChange={(file) => {
-                  console.log(file)
-
+                onChange={(info) => {
+                  setOriginFile(info.file.originFileObj);
+                  getBase64(info.file.originFileObj, (url) => {
+                    setImageUrl(url);
+                  });
                 }}
                 customRequest={(options) => {
                   // Gọi onSuccess ngay lập tức
@@ -103,18 +176,50 @@ function MyProfile() {
                 }}
               >
                 <img
-                  src={userInfo?.image === null ? '/images/blank-avatar-photo-place-holder-600nw-1114445501.webp' : ''}
-                  alt="avatar"
-                  style={{
-                    width: '100%',
-                    borderRadius: 9999
-                  }}
+                  src={imageUrl ? imageUrl : (userInfo?.image ? `/storage/${userInfo.image}` : '/images/blank-avatar-photo-place-holder-600nw-1114445501.webp')}
+                  style={{ width: '100%', borderRadius: 9999, height: '100%' }}
                 />
               </Upload>
-              <Button size="large">Chọn ảnh</Button>
+              {imageUrl ? (
+                <div className="d-flex gap-5">
+                  <Button size="large" type="primary"
+                    onClick={async () => {
+                      try {
+                        const formData = new FormData;
+                        formData.append('image', originFile);
+                        const { data, statusText } = await axios.post(`/api/users/update/${userInfo.id}`, formData, {
+                          headers: {
+                            Authorization: `Bearer ${token.split('|')[1]}`,
+                          }
+                        })
+                        if (statusText === 'OK') {
+                          setImageUrl(undefined);
+                          setOriginFile(undefined);
+                          dispatch(setNotification({
+                            type: 'success',
+                            message: 'Thành công',
+                            description: 'Cập nhật ảnh đại diện thành công'
+                          }));
+                          dispatch(login({ accessToken: token, user: data }))
+                        }
+                      } catch (error) {
+                        // Hiển thị thông báo lỗi
+                        dispatch(setNotification({
+                          type: 'error',
+                          message: 'Có lỗi xảy ra',
+                          description: error.response?.data?.message || 'Vui lòng thử lại sau.'
+                        })); // Dispatch thông báo lỗi
+                      }
+                    }}
+                  >Xác nhận</Button>
+                  <Button size="large" danger onClick={() => {
+                    setOriginFile(undefined)
+                    setImageUrl(undefined)
+                  }}>Hủy</Button>
+                </div>
+              ) : <Button size="large" onClick={() => document.getElementById('avatar').click()}>Chọn ảnh</Button>}
             </div>
           </Splitter.Panel>
-
         </Splitter>
       </div>
     </>

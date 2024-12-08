@@ -82,6 +82,7 @@ class ShippingController extends Controller
 
         // Phí vận chuyển tối đa 50000
         $max_fee = 50000;
+
         if ($shipping_fee > $max_fee) {
             $shipping_fee = $max_fee;
         }

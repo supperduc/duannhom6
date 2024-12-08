@@ -46,7 +46,7 @@ return [
     |
     */
 
-    'expiration' => 120, // Thời gian hết hạn token 120p
+    'expiration' => null, // Thời gian hết hạn token 120p
 
     /*
     |--------------------------------------------------------------------------

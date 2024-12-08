@@ -1,7 +1,7 @@
 import { clearCart, setCart } from '@/js/redux/cart';
-import { toggleMode } from '@/js/redux/toggleTheme';
+import { setNotification } from '@/js/redux/notification';
 import { logout } from '@/js/redux/user';
-import { ConfigProvider, Dropdown, InputNumber, notification, Popconfirm } from 'antd';
+import { Dropdown, InputNumber, Popconfirm } from 'antd';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -10,7 +10,6 @@ import AuthModal from './AuthModal';
 
 const Header = React.memo(() => {
     const nav = useNavigate();
-    const theme = useSelector(state => state.toggleMode.theme);
     const userInfo = useSelector(state => state.user.user);
     const cart = useSelector(state => state.cart.userCart);
     const accessToken = useSelector(state => state.user.accessToken);
@@ -40,7 +39,7 @@ const Header = React.memo(() => {
         {
             key: '2',
             label: (
-                <span onClick={() => nav('/profile/my-orders')} style={{ cursor: 'pointer', width: '100%' }}>
+                <span onClick={() => nav('/profile/orders')} style={{ cursor: 'pointer', width: '100%' }}>
                     Đơn mua
                 </span>
             ),
@@ -54,6 +53,7 @@ const Header = React.memo(() => {
                     description="Bạn có chắc chắn muốn đăng xuất?"
                     onConfirm={async (e) => {
                         try {
+                            setOpen(false);
                             e.stopPropagation()
                             await axios.post(`/api/account/logout`, {}, {
                                 headers: {
@@ -62,12 +62,18 @@ const Header = React.memo(() => {
                             })
                             dispatch(logout())
                             dispatch(clearCart())
-                            localStorage.removeItem('accessToken');
-                            localStorage.removeItem('user');
-                            setOpen(false);
-                            notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                            nav('/')
+                            dispatch(setNotification({
+                                type: 'success', // Type of notification
+                                message: 'Đăng xuất thành công', // Notification message
+                                description: 'Bạn đã đăng xuất khỏi tài khoản của mình.', // Additional description
+                            }));
                         } catch (error) {
-                            console.log(error)
+                            dispatch(setNotification({
+                                type: 'error',
+                                message: 'Đăng xuất thất bại',
+                                description: 'Đã xảy ra lỗi khi cố gắng đăng xuất. Vui lòng thử lại.',
+                            }));
                         }
                     }}
                     onCancel={() => {
@@ -133,16 +139,24 @@ const Header = React.memo(() => {
                                     <span className="fs-24 toggle-icon" />
                                 </button>
                             </div>
+                            <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
+                                <img className="light-mode-img" src="/images/logo/logo-white.png" width={150} height={100} style={{
+                                    objectFit: 'cover'
+                                }} />
+                                <img className="dark-mode-img" src="/images/logo/logo-dark.png" width={77} height={48} style={{
+                                    objectFit: 'cover'
+                                }} />
+                            </span>
                             <div className="d-none d-xl-flex w-xl-50">
                                 <ul className="navbar-nav">
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/')}>Home</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/')}>Trang chủ</a>
                                     </li>
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>All Products</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>Tất cả sản phẩm</a>
                                     </li>
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Category</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Danh mục</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {cate?.map(item => (
                                                 <li key={item.id}>
@@ -156,7 +170,7 @@ const Header = React.memo(() => {
                                         </ul>
                                     </li>
                                     <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
-                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Brand</a>
+                                        <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Hãng</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {brand?.map(item => (
                                                 <li key={item.id}>
@@ -171,14 +185,6 @@ const Header = React.memo(() => {
                                     </li>
                                 </ul>
                             </div>
-                            <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
-                                <img className="light-mode-img" src="/images/logo/logo-light.png" width={200} height={50} style={{
-                                    objectFit: 'cover'
-                                }} />
-                                <img className="dark-mode-img" src="/images/logo/logo-dark.png" width={77} height={48} style={{
-                                    objectFit: 'cover'
-                                }} />
-                            </span>
                             <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
                                 <div className="px-5 d-none d-xl-inline-block">
                                     {userInfo ? (<span style={{
@@ -217,37 +223,6 @@ const Header = React.memo(() => {
                                         <span className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square" style={{ width: 18, height: 18 }}>{cart?.length}</span>
                                     </a>
                                 </div>
-                                <div className="color-modes position-relative ps-5">
-                                    <a className="bd-theme btn btn-link nav-link dropdown-toggle d-inline-flex align-items-center justify-content-center text-primary p-0 position-relative rounded-circle" href="#" aria-expanded="true" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme (light)">
-                                        <svg className="bi my-1 theme-icon-active">
-                                            <use href="#sun-fill" />
-                                        </svg>
-                                    </a>
-                                    <ul className="dropdown-menu dropdown-menu-end fs-14px" data-bs-popper="static">
-                                        <li>
-                                            <button onClick={() => dispatch(toggleMode('light'))} type="button" className="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="true">
-                                                <svg className="bi me-4 opacity-50 theme-icon">
-                                                    <use href="#sun-fill" />
-                                                </svg>
-                                                Light
-                                                <svg className="bi ms-auto d-none">
-                                                    <use href="#check2" />
-                                                </svg>
-                                            </button>
-                                        </li>
-                                        <li>
-                                            <button onClick={() => dispatch(toggleMode('dark'))} type="button" className="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
-                                                <svg className="bi me-4 opacity-50 theme-icon">
-                                                    <use href="#moon-stars-fill" />
-                                                </svg>
-                                                Dark
-                                                <svg className="bi ms-auto d-none">
-                                                    <use href="#check2" />
-                                                </svg>
-                                            </button>
-                                        </li>
-                                    </ul>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -262,7 +237,7 @@ const Header = React.memo(() => {
 
             <div id="shoppingCart" data-bs-scroll="false" className="offcanvas offcanvas-end">
                 <div className="offcanvas-header fs-4">
-                    <h4 className="offcanvas-title fw-semibold">Shopping Bag</h4>
+                    <h4 className="offcanvas-title fw-semibold">Giỏ hàng</h4>
                     <button id='btnCloseCart' type="button" className="btn-close btn-close-bg-none" data-bs-dismiss="offcanvas" aria-label="Close">
                         <i className="fa-solid fa-times"></i>
                     </button>
@@ -300,7 +275,7 @@ const Header = React.memo(() => {
                                                             <p className="fw-500 fs-12px text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60, margin: 0 }}>{product?.name}</p>
                                                         </div>
                                                         <div className='fs-12px d-flex gap-3 align-items-center'>
-                                                            Size: {item?.size}, Color: <span style={{
+                                                            Cỡ: {item?.size}, Màu: <span style={{
                                                                 border: '1px solid black',
                                                                 width: '50px',
                                                                 display: 'inline-block',
@@ -313,55 +288,47 @@ const Header = React.memo(() => {
                                             </td>
                                             <td className="align-middle p-0">
                                                 <div className="input-group position-relative shop-quantity">
-                                                    <ConfigProvider
-                                                        theme={{
-                                                            components: {
-                                                                InputNumber: {
-                                                                    activeBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                    colorBgContainer: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                    colorText: theme === 'dark' ? "white" : 'black',
-                                                                    handleBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                                                },
-                                                            },
-                                                        }}
-                                                    >
-                                                        <InputNumber
-                                                            className='border-0'
-                                                            size='large'
-                                                            max={product?.variants.find(variant => variant.color === item.color && variant.size === item.size)?.stock || 0}
-                                                            min={1}
-                                                            value={item.quantity}
-                                                            onChange={async (value) => {
-                                                                try {
-                                                                    const variant = product?.variants.find(variant => variant.color === item.color && variant.size === item.size);
-                                                                    if (variant) {
-                                                                        if (value <= variant.stock) {
-                                                                            let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
-                                                                                user_id: userInfo.id,
-                                                                                product_id: product.id,
-                                                                                quantity: value,
-                                                                                price: Number(product.price) + Number(variant.sale_price),
-                                                                                variant_id: variant.id
-                                                                            });
-                                                                            dispatch(setCart([...data]));
-                                                                        } else {
-                                                                            notification.error({
-                                                                                message: 'Thông báo',
-                                                                                description: `Bạn đã đạt tối đa số lượng của sản phẩm: ${variant.stock}`,
-                                                                            });
-                                                                        }
-                                                                    } else {
-                                                                        notification.error({
-                                                                            message: 'Thông báo',
-                                                                            description: 'Không tìm thấy variant với màu và kích thước này.',
+                                                    <InputNumber
+                                                        size='large'
+                                                        max={product?.variants.find(variant => variant.color === item.color && variant.size === item.size)?.stock || 0}
+                                                        min={1}
+                                                        value={item.quantity}
+                                                        onChange={async (value) => {
+                                                            try {
+                                                                const variant = product?.variants.find(variant => variant.color === item.color && variant.size === item.size);
+                                                                if (variant) {
+                                                                    if (value <= variant.stock) {
+                                                                        let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
+                                                                            user_id: userInfo.id,
+                                                                            product_id: product.id,
+                                                                            quantity: value,
+                                                                            price: Number(product.price) + Number(variant.sale_price),
+                                                                            variant_id: variant.id
                                                                         });
+                                                                        dispatch(setCart([...data]));
+                                                                    } else {
+                                                                        dispatch(setNotification({
+                                                                            type: 'error',
+                                                                            message: 'Thông báo',
+                                                                            description: `Bạn đã đạt tối đa số lượng của sản phẩm: ${variant.stock}`,
+                                                                        }));
                                                                     }
-                                                                } catch (error) {
-                                                                    console.log(error);
+                                                                } else {
+                                                                    dispatch(setNotification({
+                                                                        type: 'error',
+                                                                        message: 'Thông báo',
+                                                                        description: 'Không tìm thấy variant với màu và kích thước này.',
+                                                                    }));
                                                                 }
-                                                            }}
-                                                        />
-                                                    </ConfigProvider>
+                                                            } catch (error) {
+                                                                dispatch(setNotification({
+                                                                    type: 'error',
+                                                                    message: 'Lỗi',
+                                                                    description: 'Đã xảy ra lỗi trong quá trình xử lý. Vui lòng thử lại.',
+                                                                }));
+                                                            }
+                                                        }}
+                                                    />
                                                 </div>
                                             </td>
                                         </tr>
@@ -373,7 +340,7 @@ const Header = React.memo(() => {
                 </div>
                 <div className="offcanvas-footer flex-wrap">
                     <div className="d-flex align-items-center justify-content-between w-100 mb-5">
-                        <span className="text-body-emphasis">Total price:</span>
+                        <span className="text-body-emphasis">Tổng tiền:</span>
                         <span className="cart-total fw-bold text-body-emphasis">{totalPrice} đ</span>
                     </div>
                     {cart?.length !== 0 ? (
@@ -382,12 +349,12 @@ const Header = React.memo(() => {
                                 title="Check Out" onClick={() => {
                                     nav('/checkout');
                                     document.getElementById('btnCloseCart').click();
-                                }}>Check Out</span>
+                                }}>Thanh toán</span>
                             <span role='button' onClick={() => {
                                 nav('/cart');
                                 document.getElementById('btnCloseCart').click();
                             }} className="btn btn-outline-dark w-100"
-                                title="View shopping cart">View shopping cart</span>
+                                title="View shopping cart">Xem giỏ hàng</span>
                         </>
                     ) : ''}
                 </div>

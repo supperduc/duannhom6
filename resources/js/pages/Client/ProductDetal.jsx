@@ -1,7 +1,7 @@
 import { setCart } from '@/js/redux/cart';
+import { setNotification } from '@/js/redux/notification';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
-import { Image } from 'antd';
-import { ConfigProvider, Form, InputNumber, notification, Skeleton } from 'antd';
+import { Button, Form, Image, InputNumber, Skeleton } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
@@ -13,7 +13,6 @@ const ProductDetail = () => {
   const { id } = useParams();
   const nav = useNavigate();
   const dispatch = useDispatch();
-  const theme = useSelector(state => state.toggleMode.theme);
   const userInfo = useSelector(state => state.user.user);
   const [form] = Form.useForm()
   const [product, setProduct] = useState(null);
@@ -22,11 +21,10 @@ const ProductDetail = () => {
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [uniqueColors, setUniqueColors] = useState()
   const [stock, setStock] = useState();
   const [imageIndex, setImageIndex] = useState(0);
-  const [reviews, setReviews] = useState()
+  const [reviews, setReviews] = useState(undefined)
 
   let dragging = false
 
@@ -86,11 +84,22 @@ const ProductDetail = () => {
     try {
       const { data } = await axios.get(`/api/products/details/${id}`);
       setProduct(data);
+
       if (data.variants.length > 0) {
-        const uniqueColors = [...new Set(data.variants.map(variant => variant.color))];
-        setUniqueColors(uniqueColors);
-        setSelectedColor(uniqueColors[0]);
-        const sizesForColor = data.variants.filter(item => item.color === uniqueColors[0]);
+        // Lấy các màu độc nhất
+        const allColors = [...new Set(data.variants.map(variant => variant.color))];
+
+        // Lọc các màu có ít nhất một cỡ còn hàng
+        const availableColors = allColors.filter(color => {
+          const sizesForColor = data.variants.filter(item => item.color === color);
+          return sizesForColor;
+        });
+
+        setUniqueColors(availableColors);
+        setSelectedColor(availableColors[0]);
+
+        // Lấy cỡ cho màu đã chọn
+        const sizesForColor = data.variants.filter(item => item.color === availableColors[0]);
         const minSize = Math.min(...sizesForColor.map(item => item.size));
         setSelectedSize(minSize);
         const currentVariant = sizesForColor.find(item => item.size === minSize);
@@ -98,8 +107,9 @@ const ProductDetail = () => {
           setStock(currentVariant.stock);
         }
       } else {
-        nav('/')
+        nav('/');
       }
+
       return data;
     } catch (error) {
       console.error(error);
@@ -149,11 +159,11 @@ const ProductDetail = () => {
   }, [id]);
 
   const addToCartNotifi = () => {
-    api.success({
+    dispatch(setNotification({
+      type: 'success',
       message: 'Thêm thành công!',
       description: 'Sản phẩm đã được thêm vào giỏ hàng của bạn!',
-      duration: 1,
-    });
+    }));
   };
 
   const calculateTotalStars = () => {
@@ -196,15 +206,14 @@ const ProductDetail = () => {
 
   return (
     <>
-      {contextHolder}
       <div>
         <section className="z-index-2 position-relative pb-2 mb-12">
           <div className="bg-body-secondary mb-3">
             <div className="container">
               <nav className="py-4 lh-30px" aria-label="breadcrumb">
                 <ol className="breadcrumb justify-content-center py-1 mb-0">
-                  <li className="breadcrumb-item"><span title="Home" role='button' onClick={() => nav('/')}>Home</span></li>
-                  <li className="breadcrumb-item"><span title="All Product" role='button' onClick={() => nav('/allproduct')}>All Product</span></li>
+                  <li className="breadcrumb-item"><span title="Home" role='button' onClick={() => nav('/')}>Trang chủ</span></li>
+                  <li className="breadcrumb-item"><span title="All Product" role='button' onClick={() => nav('/allproduct')}>Tất cả sản phẩm</span></li>
                   <li className="breadcrumb-item active" aria-current="page">{product?.name}</li>
                 </ol>
               </nav>
@@ -328,11 +337,11 @@ const ProductDetail = () => {
                   <Form form={form} onFinish={async (value) => {
                     if (!userInfo) {
                       // Nếu người dùng chưa đăng nhập, hiển thị thông báo hoặc redirect
-                      api.error({
+                      dispatch(setNotification({
+                        type: 'error',
                         message: 'Chưa đăng nhập',
                         description: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!',
-                        duration: 1,
-                      });
+                      }));
                       return; // Dừng lại không thực hiện thêm vào giỏ hàng
                     }
                     try {
@@ -347,11 +356,11 @@ const ProductDetail = () => {
                       addToCartNotifi()
                       dispatch(setCart([...data]))
                     } catch (error) {
-                      api.error({
+                      dispatch(setNotification({
+                        type: 'error',
                         message: 'Lỗi',
-                        description: 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
-                        duration: 1
-                      })
+                        description: error.response?.data.error || 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
+                      }));
                     }
                   }}
                     initialValues={{ quantity: 1 }} className="pb-8">
@@ -359,7 +368,7 @@ const ProductDetail = () => {
                       <>
                         <div className="form-group product-color mb-7 mt-3">
                           <label className="mb-2 pb-4">
-                            <span className="fw-semibold text-body-emphasis me-2 pe-4">Color:</span>
+                            <span className="fw-semibold text-body-emphasis me-2 pe-4">Màu sắc:</span>
                             <span className='text-white'>{selectedColor?.charAt(0).toUpperCase() + selectedColor?.slice(1)}</span>
                           </label>
                           {uniqueColors?.find(color => color != 'default') ? (
@@ -389,93 +398,93 @@ const ProductDetail = () => {
                           ) : ''}
                         </div>
                         <div className="form-group shop-swatch mb-7 d-flex align-items-center">
-                          <span className="fw-semibold text-body-emphasis me-7">Size: </span>
+                          <span className="fw-semibold text-body-emphasis me-7">Kích cỡ: </span>
                           <ul className="list-inline d-flex justify-content-start mb-0">
                             {product?.variants.filter(item => item.color == selectedColor).sort((a, b) => a.size - b.size).map(item => (
                               <li key={item.size} className="list-inline-item me-4 fw-semibold">
-                                <input type="radio" id={`${item.size}`} name="radio" className="product-info-size d-none" checked={item.size == selectedSize} onChange={event => {
-                                  form.setFieldValue('quantity', 1)
-                                  form.setFields([{ name: 'quantity', errors: [] }])
-                                  setSelectedSize(event.target.id)
-                                }} />
-                                <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-${theme === 'dark' ? 'white' : 'black'}`} data-var="full size">{item.size}</label>
+                                <input type="radio" id={`${item.size}`} name="radio" className="product-info-size d-none" checked={item.size == selectedSize}
+                                  onChange={event => {
+                                    form.setFieldValue('quantity', 1)
+                                    form.setFields([{ name: 'quantity', errors: [] }])
+                                    const newSize = event.target.id;
+                                    setSelectedSize(newSize);
+
+                                    // Cập nhật stock dựa trên kích thước đã chọn
+                                    const currentVariant = product?.variants.find(item => item.color === selectedColor && item.size === Number(newSize));
+
+                                    if (currentVariant) {
+                                      setStock(currentVariant.stock);
+                                    }
+                                  }}
+                                />
+                                <label htmlFor={`${item.size}`} className={`fs-14px p-4 d-block rounded text-decoration-none border text-black`} data-var="full size">{item.size}</label>
                               </li>
                             ))}
                           </ul>
                         </div>
+                        <div className="form-group shop-swatch mb-7 d-flex align-items-center">
+                          <span className="fw-semibold text-body-emphasis me-7">Sản phẩm còn trong kho: {product?.variants.find(variant => variant?.color == selectedColor && variant?.size == selectedSize)?.stock}</span>
+                        </div>
                       </>
                     ) : ''}
                     <div style={{ display: 'flex', gap: '20px', flexDirection: 'column' }}>
-                      <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'start', height: '100px' }}>
-                        <label className="text-body-emphasis fw-semibold fs-15px pt-5">Quantity: </label>
-                        <ConfigProvider
-                          theme={{
-                            components: {
-                              InputNumber: {
-                                activeBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                colorBgContainer: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                colorText: theme === 'dark' ? "white" : 'black',
-                                handleBg: theme === 'dark' ? '#343a40' : '#f5f5f5',
-                                inputFontSize: 17
-                              },
-                            },
-                          }}
+                      <div style={{ flexDirection: 'row', display: 'flex', alignItems: 'start' }}>
+                        <label className="text-body-emphasis fw-semibold fs-15px pt-5">Số lượng: </label>
+
+                        <Form.Item
+                          layout='horizontal'
+                          name="quantity"
+                          style={{ margin: 0 }}
                         >
-                          <Form.Item
-                            layout='horizontal'
-                            name="quantity"
-                            style={{ margin: 0 }}
-                          >
-                            <InputNumber
-                              className='w-50 border-0 px-6 py-4'
-                              size='large'
-                              controls={false}
-                              onChange={(value) => {
-                                // Cập nhật giá trị
-                                if (value < 1) {
-                                  form.setFields([{ name: 'quantity', errors: ['Số lượng tối thiểu là 1!'] }]);
-                                } else if (value > stock) {
-                                  // Thiết lập thông báo lỗi khi vượt quá giới hạn
-                                  form.setFields([{ name: 'quantity', errors: [`Số lượng tối đa là ${stock}!`] }]);
-                                  // Reset giá trị về max
-                                  form.setFieldValue('quantity', stock);
-                                } else {
-                                  // Xóa lỗi nếu giá trị hợp lệ
-                                  form.setFields([{ name: 'quantity', errors: [] }]);
-                                  // Cập nhật giá trị nếu hợp lệ
-                                  form.setFieldValue('quantity', value);
-                                }
-                              }}
-                              addonBefore={<MinusOutlined role='button' onClick={() => {
-                                const currentValue = form.getFieldValue('quantity');
-                                if (currentValue > 1) {
-                                  form.setFieldValue('quantity', currentValue - 1);
-                                  form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
-                                } else {
-                                  form.setFields([{ name: 'quantity', errors: [`Số lượng tối thiểu là 1!`] }]);
-                                }
-                              }} />}
-                              addonAfter={<PlusOutlined role='button' onClick={() => {
-                                const currentValue = form.getFieldValue('quantity');
-                                if (currentValue < stock) {
-                                  form.setFieldValue('quantity', currentValue + 1);
-                                  form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
-                                } else {
-                                  form.setFields([{ name: 'quantity', errors: [`Số lượng còn trong kho là ${stock}!`] }]); // Set error 
-                                }
-                              }} />}
-                            />
-                          </Form.Item>
-                        </ConfigProvider>
+                          <InputNumber
+                            className='w-50 border-0 px-6 py-4'
+                            size='large'
+                            controls={false}
+                            onChange={(value) => {
+                              // Cập nhật giá trị
+                              if (value < 1) {
+                                form.setFields([{ name: 'quantity', errors: ['Số lượng tối thiểu là 1!'] }]);
+                              } else if (value > stock) {
+                                // Thiết lập thông báo lỗi khi vượt quá giới hạn
+                                form.setFields([{ name: 'quantity', errors: [`Số lượng tối đa là ${stock}!`] }]);
+                                // Reset giá trị về max
+                                form.setFieldValue('quantity', stock);
+                              } else {
+                                // Xóa lỗi nếu giá trị hợp lệ
+                                form.setFields([{ name: 'quantity', errors: [] }]);
+                                // Cập nhật giá trị nếu hợp lệ
+                                form.setFieldValue('quantity', value);
+                              }
+                            }}
+                            addonBefore={<MinusOutlined role='button' onClick={() => {
+                              const currentValue = form.getFieldValue('quantity');
+                              if (currentValue > 1) {
+                                form.setFieldValue('quantity', currentValue - 1);
+                                form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
+                              } else {
+                                form.setFields([{ name: 'quantity', errors: [`Số lượng tối thiểu là 1!`] }]);
+                              }
+                            }} />}
+                            addonAfter={<PlusOutlined role='button' onClick={() => {
+                              const currentValue = form.getFieldValue('quantity');
+                              if (currentValue < stock) {
+                                form.setFieldValue('quantity', currentValue + 1);
+                                form.setFields([{ name: 'quantity', errors: [] }]); // Clear errors 
+                              } else {
+                                form.setFields([{ name: 'quantity', errors: [`Số lượng còn trong kho là ${stock}!`] }]); // Set error 
+                              }
+                            }} />}
+                          />
+                        </Form.Item>
                       </div>
-                      <div className="col-sm-8 pt-9 mt-2 mt-sm-0 pt-sm-0">
-                        <button type="submit" className="btn-hover-bg-primary btn-hover-border-primary btn btn-lg btn-dark w-100">
-                          Add To Cart
-                        </button>
+                      <div className="col-sm-8">
+                        <Button disabled={stock === 0} size='large' htmlType='submit' className="w-100">
+                          Thêm vào giỏ hàng
+                        </Button>
                       </div>
                     </div>
                   </Form>
-                  <div className="d-flex align-items-center flex-wrap">
+                  {/* <div className="d-flex align-items-center flex-wrap">
                     <a href="compare.html" className="text-decoration-none fw-semibold fs-6 me-9 pe-2 d-flex align-items-center">
                       <svg className="icon fs-5">
                         <use href="#icon-arrows-left-right-light" />
@@ -494,18 +503,18 @@ const ProductDetail = () => {
                       </svg>
                       <span className="ms-4 ps-2">Share</span>
                     </a>
-                  </div>
+                  </div> */}
                   <ul className="single-product-meta list-unstyled border-top pt-7 mt-7">
                     <li className="d-flex mb-4 pb-2 align-items-center">
-                      <span className="text-body-emphasis fw-semibold fs-14px">SKU:</span>
+                      <span className="text-body-emphasis fw-semibold fs-14px">Mã Sản Phẩm:</span>
                       <span className="ps-4">{product?.product_code}</span>
                     </li>
                     <li className="d-flex mb-4 pb-2 align-items-center">
-                      <span className="text-body-emphasis fw-semibold fs-14px">Category:</span>
+                      <span className="text-body-emphasis fw-semibold fs-14px">Danh Mục:</span>
                       <span className="ps-4">{product?.category?.name}</span>
                     </li>
                     <li className="d-flex mb-4 pb-2 align-items-center">
-                      <span className="text-body-emphasis fw-semibold fs-14px">Brand:</span>
+                      <span className="text-body-emphasis fw-semibold fs-14px">Hãng:</span>
                       <span className="ps-4">{product?.brand?.name}</span>
                     </li>
                   </ul>
@@ -514,7 +523,7 @@ const ProductDetail = () => {
                       <div className="accordion-item pb-4">
                         <h2 className="accordion-header" id="flush-headingOne">
                           <a className=" text-decoration-none" href="#" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
-                            <span className="fs-4">Product Detail</span>
+                            <span className="fs-4">Mô Tả Về Sản Phẩm</span>
                           </a>
                         </h2>
                       </div>
@@ -533,7 +542,7 @@ const ProductDetail = () => {
                 <div className="border-top w-100 h-1px" />
                 <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
                   <div className="text-center">
-                    <h2 className="mb-12">Product with same category</h2>
+                    <h2 className="mb-12">Sản phẩm có cùng danh mục</h2>
                   </div>
                   <Slider
                     centerMode={true}
@@ -552,7 +561,7 @@ const ProductDetail = () => {
                             }} className="hover-zoom-in d-block" title="Shield Conditioner">
                               <img src={`/storage/${item.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
                             </span>
-                            <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
+                            {/* <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                               <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
                                 <svg className="icon icon-eye-light">
                                   <use href="#icon-eye-light" />
@@ -569,8 +578,8 @@ const ProductDetail = () => {
                                   <use href="#icon-arrows-left-right-light" />
                                 </svg>
                               </a>
-                            </div>
-                            <span
+                            </div> */}
+                            {/* <span
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
@@ -588,7 +597,7 @@ const ProductDetail = () => {
                               }}
                               role='button' className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">
                               Add To Cart
-                            </span>
+                            </span> */}
                           </figure>
                           <div className="card-body text-center p-0">
                             <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
@@ -599,7 +608,7 @@ const ProductDetail = () => {
                                 nav(`/product/${item.id}`)
                               }
                             }} className="text-decoration-none text-reset">{item.name}</span></h4>
-                            <div className="d-flex align-items-center fs-12px justify-content-center">
+                            {/* <div className="d-flex align-items-center fs-12px justify-content-center">
                               <div className="rating">
                                 <div className="empty-stars">
                                   <span className="star">
@@ -656,7 +665,7 @@ const ProductDetail = () => {
                                   </span>
                                 </div>
                               </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                            </div>
+                            </div> */}
                           </div>
                         </div>
                       </div>
@@ -670,7 +679,7 @@ const ProductDetail = () => {
                 <div className="border-top w-100 h-1px" />
                 <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
                   <div className="text-center">
-                    <h2 className="mb-12">Product with same brand</h2>
+                    <h2 className="mb-12">Sản phẩm có cùng hãng</h2>
                   </div>
                   <Slider
                     centerMode={true}
@@ -689,7 +698,7 @@ const ProductDetail = () => {
                             }} className="hover-zoom-in d-block" title="Shield Conditioner">
                               <img src={`/storage/${item?.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
                             </span>
-                            <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
+                            {/* <div className="position-absolute d-flex z-index-2 product-actions  vertical"><a className="text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm quick-view" href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Quick View">
                               <span data-bs-toggle="modal" data-bs-target="#quickViewModal" className="d-flex align-items-center justify-content-center">
                                 <svg className="icon icon-eye-light">
                                   <use href="#icon-eye-light" />
@@ -706,8 +715,8 @@ const ProductDetail = () => {
                                   <use href="#icon-arrows-left-right-light" />
                                 </svg>
                               </a>
-                            </div>
-                            <span
+                            </div> */}
+                            {/* <span
                               onClick={async () => {
                                 try {
                                   let { data } = await axios.post('/api/cart/add', {
@@ -725,7 +734,7 @@ const ProductDetail = () => {
                               }}
                               role='button' className="btn btn-add-to-cart btn-dark btn-hover-bg-primary btn-hover-border-primary position-absolute z-index-2 text-nowrap">
                               Add To Cart
-                            </span>
+                            </span> */}
                           </figure>
                           <div className="card-body text-center p-0">
                             <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
@@ -736,7 +745,7 @@ const ProductDetail = () => {
                                 nav(`/product/${item.id}`)
                               }
                             }}>{item.name}</span></h4>
-                            <div className="d-flex align-items-center fs-12px justify-content-center">
+                            {/* <div className="d-flex align-items-center fs-12px justify-content-center">
                               <div className="rating">
                                 <div className="empty-stars">
                                   <span className="star">
@@ -793,7 +802,7 @@ const ProductDetail = () => {
                                   </span>
                                 </div>
                               </div><span className="reviews ms-4 pt-3 fs-14px">2947 reviews</span>
-                            </div>
+                            </div> */}
                           </div>
                         </div>
                       </div>
@@ -876,7 +885,12 @@ const ProductDetail = () => {
                           <div className="mb-8">
                             {Object.keys(starPercentages).map(star => (
                               <div key={star} className="d-flex align-items-center justify-content-center mb-5">
-                                <p className="text-start m-0 review-star">{star} stars</p>
+                                <p className="text-start m-0 review-star d-flex gap-2 align-items-center">
+                                  <span>{star}</span>
+                                  <svg className="icon star text-primary">
+                                    <use href="#star" />
+                                  </svg>
+                                </p>
                                 <div className="mx-5 d-block mw-160px mw-lg-120px mw-sm-60 w-100">
                                   <div className="progress" style={{ height: 6 }}>
                                     <div className="progress-bar" role="progressbar" style={{ width: `${starPercentages[star]}%` }} aria-valuenow={starPercentages[star]} aria-valuemin={0} aria-valuemax={100} />
@@ -1025,7 +1039,7 @@ const ProductDetail = () => {
                     </div>
                   </div>
                 </div> */}
-                    {reviews?.length <= 0 ? "" : (
+                    {!reviews && reviews?.length <= 0 ? "" : (
                       <div className=" mt-12">
                         <h3 className="fs-5">{reviews.length} Review{reviews.length > 1 ? 's' : ''}</h3>
                         {reviews.map(review => {

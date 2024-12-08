@@ -118,6 +118,8 @@ class BonutsPointsController extends Controller
     //         'message' => 'Không tìm thấy bản ghi tương ứng'
     //     ],  Response::HTTP_NOT_FOUND);
     // }
+
+    //Điểm danh nhận điểm
     public function checkIn(Request $request)
 {
     $user = Auth::user();
@@ -126,7 +128,8 @@ class BonutsPointsController extends Controller
         // Lấy bản ghi bonusPoints của người dùng hoặc tạo mới nếu chưa tồn tại
         // Kiểm tra xem người dùng đã có bản ghi bonusPoints chưa
         $bonus = $user->bonusPoints;
-        if (!$bonus) { // Nếu chưa có, tạo mới bản ghi bonusPoints
+        if (!$bonus) {
+            // Nếu chưa có, tạo mới bản ghi bonusPoints
             $bonus = new BonutsPoints(['user_id' => $user->id, 'total_points' => 0]);
             $bonus->save();
         }
@@ -154,11 +157,16 @@ class BonutsPointsController extends Controller
 
     // Cộng điểm
     $bonus->increment('total_points', 10); // Nhận 10 xu khi điểm danh
-    $bonus->increment('star_point', 10); // Tăng điểm đánh giá
     $bonus->save();
 
-    return response()->json(['message' => 'Diem danh thanh cong'], 200);
+    return response()->json([
+        'message' => 'Diem danh thanh cong',
+        'Lan diem danh lien tiep'=>$bonus->consecutive_check_ins,
+        'So diem'=>$bonus->total_points,
+    ], 200);
 }
+
+    //Sử dụng điểm
 
     public function spendPoints(Request $request)
     {
@@ -170,17 +178,43 @@ class BonutsPointsController extends Controller
         }
         $bonus->decrement('total_points', $points);
         $bonus->save();
-        return response()->json(['message' => 'Thanh toan thanh cong'], 200);
+        return response()->json([
+            'message' => 'Thanh toan thanh cong',
+            'So diem con lai la' => $bonus->total_points
+        ], 200);
     }
+
+    //Bình luận, đánh giá được điểm
     public function submitReview(Request $request)
     {
         $user = Auth::user();
         $reviewText = $request->input('review');
-        Reviews::create(['user_id' => $user->id, 'content' => $reviewText]);
+        $starRating = $request->input('star_rating'); // Nhận đầu vào đánh giá sao (nếu có)
+
+        // Tạo bản ghi đánh giá
+        Reviews::create([
+            'user_id' => $user->id,
+            'content' => $reviewText,
+            'star_rating' => $starRating // Lưu đánh giá sao nếu có
+        ]);
+
+        // Lấy bản ghi bonusPoints của người dùng hoặc tạo mới nếu chưa tồn tại
         $bonus = $user->bonusPoints ?: new BonutsPoints(['user_id' => $user->id]);
+        if (!$bonus->exists) {
+            $bonus->save();
+        }
+
+        // Cộng điểm
         $bonus->increment('total_points', 20); // Nhận 20 xu khi viết đánh giá
         $bonus->increment('star_point', 20); // Tăng điểm đánh giá
         $bonus->save();
-        return response()->json(['message' => 'Danh gia thanh cong'], 200);
+
+        return response()->json([
+            'message' => 'Danh gia thanh cong',
+            'So diem'=> $bonus->total_points,
+            'So kiem duoc tu binh luan, danh gia'=> $bonus->star_point,
+        ], 200);
     }
+
+
 }

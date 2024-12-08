@@ -29,7 +29,7 @@ class Kernel extends ConsoleKernel
         // Lên lịch chạy command mỗi phút
         $schedule->command('orders:auto-confirm')->everyMinute();
         // Chạy command hàng ngày
-         $schedule->command('orders:update-status')->daily();
+         $schedule->command('orders:update-status')->everyMinute();
     }
 
     /**

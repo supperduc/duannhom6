@@ -36,4 +36,8 @@ class Order extends Model
     {
         return $this->belongsTo(Address::class, 'address_id', 'id');
     }
+    public function items()
+    {
+        return $this->hasMany(OrderItem::class, 'order_id', 'id'); // Điều chỉnh tên bảng và khóa nếu cần
+    }
 }
