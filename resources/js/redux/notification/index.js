@@ -19,13 +19,10 @@ export const notifiSlice = createSlice({
         description: description,
       });
     },
-    clearNotification: (state) => {
-      state.notification = null; // Xóa thông báo
-    },
   },
 });
 
 // Action creators are generated for each case reducer function
-export const { setNotification, clearNotification } = notifiSlice.actions;
+export const { setNotification } = notifiSlice.actions;
 
 export default notifiSlice.reducer;
