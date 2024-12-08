@@ -1,8 +1,8 @@
 import provincesData from '@/js/provinces.json';
-import {Button, Cascader, Col, ConfigProvider, Form, Input, Modal, Row, Switch} from 'antd';
-import {useEffect, useState} from 'react';
+import { Button, Cascader, Col, ConfigProvider, Form, Input, Modal, Row, Switch } from 'antd';
+import { useEffect, useState } from 'react';
 
-const AddressModal = ({open, onClose, onSave, forceDefault, record = undefined}) => {
+const AddressModal = ({ open, onClose, onSave, forceDefault, record = undefined }) => {
     const [form] = Form.useForm();
     const [options, setOptions] = useState([]);
 
@@ -39,7 +39,9 @@ const AddressModal = ({open, onClose, onSave, forceDefault, record = undefined})
                 open={open}
                 onCancel={() => {
                     onClose();
-                    form.resetFields();
+                    if (record) {
+                        form.resetFields();
+                    }
                 }}
                 footer={null}
                 forceRender
@@ -50,18 +52,18 @@ const AddressModal = ({open, onClose, onSave, forceDefault, record = undefined})
                             <Form.Item
                                 name="recipient_name"
                                 label="Tên người nhận"
-                                rules={[{required: true, message: 'Vui lòng nhập họ và tên!'}]}
+                                rules={[{ required: true, message: 'Vui lòng nhập họ và tên!' }]}
                             >
-                                <Input size='large'/>
+                                <Input size='large' />
                             </Form.Item>
                         </Col>
                         <Col md={12}>
                             <Form.Item
                                 name="phone_number"
                                 label="Số điện thoại"
-                                rules={[{required: true, message: 'Vui lòng nhập số điện thoại!'}]}
+                                rules={[{ required: true, message: 'Vui lòng nhập số điện thoại!' }]}
                             >
-                                <Input size='large'/>
+                                <Input size='large' />
                             </Form.Item>
                         </Col>
                     </Row>
@@ -77,11 +79,11 @@ const AddressModal = ({open, onClose, onSave, forceDefault, record = undefined})
                         <Form.Item
                             name="address"
                             label="Chọn địa chỉ"
-                            rules={[{required: true, message: 'Vui lòng chọn địa chỉ!'}]}
+                            rules={[{ required: true, message: 'Vui lòng chọn địa chỉ!' }]}
                         >
                             <Cascader
                                 showSearch={(inputValue, path) => path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1)}
-                                options={options} placeholder="Chọn địa chỉ" size='large'/>
+                                options={options} placeholder="Chọn địa chỉ" size='large' />
                         </Form.Item>
                     </ConfigProvider>
 
@@ -89,15 +91,15 @@ const AddressModal = ({open, onClose, onSave, forceDefault, record = undefined})
                         name="street_address"
                         label="Địa chỉ cụ thể"
                         className="custom-cascader"
-                        rules={[{required: true, message: 'Vui lòng nhập địa chỉ!'}]}
+                        rules={[{ required: true, message: 'Vui lòng nhập địa chỉ!' }]}
                     >
-                        <Input size='large'/>
+                        <Input size='large' />
                     </Form.Item>
 
                     <div className='d-flex justify-content-between align-items-center'>
                         <Form.Item name='is_default' layout='horizontal' label="Đặt làm địa chỉ mặc định"
-                                   valuePropName="checked">
-                            <Switch disabled={forceDefault || (record && record.is_default === 1)}/>
+                            valuePropName="checked">
+                            <Switch disabled={forceDefault || (record && record.is_default === 1)} />
                         </Form.Item>
                         <Form.Item>
                             <Button type="primary" htmlType="submit">
