@@ -133,11 +133,27 @@ class AuthController extends Controller
             ], 404); // 404 Not Found
         }
 
+        // Kiểm tra mật khẩu mới và cũ
+        $passwordReset = DB::table('password_reset_tokens')
+            ->where('email', $request->email)
+            ->latest('created_at')
+            ->first();
+
+        // Kiểm tra nếu mật khẩu mới đã hết hạn
+        if ($passwordReset) {
+            $expiresAt = Carbon::parse($passwordReset->created_at)->addHour();  // Tồn tại 1h
+            if (Carbon::now()->greaterThan($expiresAt)) {
+                return response()->json([
+                    'message' => 'Mật khẩu mới đã hết hạn, vui lòng yêu cầu nhận lại mật khẩu.'
+                ], 403);
+            }
+        }
+
         // Kiểm tra nếu password sai thì báo lỗi
         if (!Hash::check($request->password, $user->password)) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Lỗi. Thông tin không chính xác',
+                'message' => 'Lỗi. Mật khẩu không đúng.',
             ], 401);
         }
 
@@ -191,36 +207,48 @@ class AuthController extends Controller
             'created_at' => Carbon::now()
         ]);
 
+        // Lấy tên người dùng
+        $user = User::where('email', $request->email)->first();
+
+        // Tạo mật khẩu mới ngẫu nhiên có 6 kí tự
+        $newPassword = Str::random(6);
+
         // Gửi email cho người dùng
-        Mail::send('emails.reset-password', ['token' => $token], function ($message) use ($request) {
+        Mail::send('emails.reset-password', ['token' => $token, 'password' => $newPassword, 'username' => $user->name], function ($message) use ($request) {
             $message->from('admin@gmail.com', 'Admin');
             $message->to($request->email);
-            $message->subject('Reset Password');
+            $message->subject('Mật khẩu mới của bạn');
         });
+        // Cập nhật mật khẩu mới vào database và mã hóa nó
+        User::where('email', $request->email)->update(['password' => Hash::make($newPassword)]);
 
-        return response()->json(['message' => 'Đã gửi link đặt lại mật khẩu, vui lòng kiểm tra email của bạn'], 200);
+        return response()->json(['message' => 'Kiểm tra email của bạn để dùng mật khẩu mới để đăng nhập'], 200);
     }
 
     // Đặt lại mật khẩu
-    public function resetPassword(Request $request, $token)
+    public function resetPassword(Request $request)
     {
         $request->validate([
+            'old_password' => 'required|string|min:4',
             'email' => 'required|email|exists:users,email',
             'new_password' => 'required|string|min:4',
             'confirm_password' => 'required|same:new_password'
         ]);
 
-        $updatePassword = DB::table('password_reset_tokens')->where([
-            'email' => $request->email,
-            'token' => $token
-        ])->first();
+        // Kiểm tra người dùng có tồn tại không
+        $user = User::where('email', $request->email)->first();
 
-        if ($updatePassword) {
-            return response()->json(['message' => 'email không hợp lệ'], 401);
+        // Kiểm tra mật khẩu cũ đúng không
+        if (!Hash::check($request->old_password, $user->password)) {
+            return response()->json([
+                'message' => 'Mật khẩu cũ không đúng, vui lòng nhập lại!'
+            ], 401);
         }
 
+        // Cập nhật mật khẩu mới vào database và mã hóa nó
         User::where('email', $request->email)->update(['password' => Hash::make($request->new_password)]);
 
+        // Xóa token reset mật khẩu
         DB::table('password_reset_tokens')->where('email', $request->email)->delete();
 
         return response()->json(['message' => 'Mật khẩu đã được đặt lại thành công'], 200);

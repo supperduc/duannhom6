@@ -70,15 +70,15 @@ class ShippingController extends Controller
             $shipping_fee = 40000;
         }
 
+        // Cứ thêm mỗi 1 sản phẩm sẽ tăng thêm 500 phí vận chuyển
+        $add_quantity = 500;
+        $shipping_fee += $total_quantity * $add_quantity;
+
         // Kiểm tra miễn phí vận chuyển
         if ($order_price >= 5000000 || $total_quantity >= 5) {
             // Miễn phí vận chuyển cho đơn hàng có giá từ 5.000.000 vnd hoặc có tổng số lượng từ 5 sản phẩm trở lên
             $shipping_fee = 0;
         }
-
-        // Cứ thêm mỗi 1 sản phẩm sẽ tăng thêm 500 phí vận chuyển
-        $add_quantity = 500;
-        $shipping_fee += $total_quantity * $add_quantity;
 
         // Phí vận chuyển tối đa 50000
         $max_fee = 50000;

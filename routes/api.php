@@ -69,7 +69,7 @@ Route::prefix('/account')->group(function () {
     // Route quên mật khẩu
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     // Route đặt lại mật khẩu
-    Route::post('/reset-password/{token}', [AuthController::class, 'resetPassword']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     // Route đăng xuất
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 });
