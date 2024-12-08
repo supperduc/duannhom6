@@ -1,5 +1,6 @@
+import { setNotification } from '@/js/redux/notification';
 import { FrownOutlined, LoadingOutlined, MehOutlined, SmileOutlined } from '@ant-design/icons';
-import { Button, Card, Col, Form, Image, Input, Menu, Modal, notification, Rate, Result, Row, Select, Skeleton, Spin } from 'antd';
+import { Button, Card, Col, Form, Image, Input, Menu, Modal, Rate, Result, Row, Select, Skeleton, Spin } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -49,7 +50,6 @@ function UserOrders() {
   const userInfo = useSelector(state => state.user.user);
   const token = useSelector(state => state.user.accessToken);
   const [form] = Form.useForm();
-  const [api, contextHolder] = notification.useNotification();
   const [isProductSelected, setIsProductSelected] = useState(false);
   const [selectedKey, setSelectedKey] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(undefined)
@@ -113,7 +113,6 @@ function UserOrders() {
           />
         }
       />
-      {contextHolder}
       <Modal
         forceRender
         title="Gửi phản hồi"
@@ -135,10 +134,7 @@ function UserOrders() {
                 }
               });
               if (statusText === 'Created') {
-                api.success({
-                  message: 'Thành công',
-                  description: 'Phản hồi của bạn đã được gửi thành công!',
-                });
+                dispatch(setNotification('success', 'Thành công', 'Phản hồi của bạn đã được gửi thành công!'));
                 setSpinning(true);
                 fetchOrders()
                 setOpen(false); // Đóng modal sau khi gửi thành công
@@ -147,10 +143,7 @@ function UserOrders() {
               }
             } catch (error) {
               // Hiển thị thông báo lỗi
-              api.error({
-                message: 'Lỗi',
-                description: 'Đã xảy ra lỗi khi gửi phản hồi. Vui lòng thử lại sau.',
-              });
+              dispatch(setNotification('error', 'Lỗi', 'Đã xảy ra lỗi khi gửi phản hồi. Vui lòng thử lại sau.'));
             }
           }}>
             <Row gutter={[24, 24]}>

@@ -1,6 +1,6 @@
+import { setNotification } from '@/js/redux/notification'
 import { FrownOutlined, LoadingOutlined, MehOutlined, SmileOutlined } from '@ant-design/icons'
-import { Spin } from 'antd'
-import { Button, Col, Form, Input, Modal, notification, Popconfirm, Rate, Row, Select, Skeleton } from 'antd'
+import { Button, Col, Form, Input, Modal, Popconfirm, Rate, Row, Select, Skeleton, Spin } from 'antd'
 import axios from 'axios'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
@@ -18,7 +18,6 @@ const customIcons = {
 function OrderDetail() {
     const { id } = useParams();
     const token = useSelector(state => state.user.accessToken);
-    const [api, contextHolder] = notification.useNotification();
     const [form] = Form.useForm();
     const [loading, setLoading] = useState(true)
     const [open, setOpen] = useState(false);
@@ -69,7 +68,6 @@ function OrderDetail() {
                     />
                 }
             />
-            {contextHolder}
             <Modal
                 title="Gửi phản hồi"
                 open={open}
@@ -89,10 +87,7 @@ function OrderDetail() {
                             }
                         });
                         if (statusText === 'Created') {
-                            api.success({
-                                message: 'Thành công',
-                                description: 'Phản hồi của bạn đã được gửi thành công!',
-                            });
+                            dispatch(setNotification('success', 'Thành công', 'Phản hồi của bạn đã được gửi thành công!'));
                             setSpinning(true);
                             fetchOrder()
                             setOpen(false); // Đóng modal sau khi gửi thành công
@@ -101,10 +96,7 @@ function OrderDetail() {
                         }
                     } catch (error) {
                         // Hiển thị thông báo lỗi
-                        api.error({
-                            message: 'Lỗi',
-                            description: 'Đã xảy ra lỗi khi gửi phản hồi. Vui lòng thử lại sau.',
-                        });
+                        dispatch(setNotification('error', 'Lỗi', 'Đã xảy ra lỗi khi gửi phản hồi. Vui lòng thử lại sau.'));
                     }
                 }}>
                     <Row gutter={[24, 24]}>
@@ -234,10 +226,7 @@ function OrderDetail() {
                                             }
                                             onConfirm={async () => {
                                                 if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
-                                                    notification.error({
-                                                        message: 'Lỗi',
-                                                        description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
-                                                    }); // Hiển thị thông báo lỗi
+                                                    dispatch(setNotification('error', 'Lỗi', 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'));// Hiển thị thông báo lỗi
                                                     return; // Ngăn không cho thực hiện hành động hủy
                                                 }
                                                 try {
@@ -401,10 +390,7 @@ function OrderDetail() {
                                                                         }
                                                                         onConfirm={async () => {
                                                                             if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
-                                                                                notification.error({
-                                                                                    message: 'Lỗi',
-                                                                                    description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
-                                                                                }); // Hiển thị thông báo lỗi
+                                                                                dispatch(setNotification('error', 'Lỗi', 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'));// Hiển thị thông báo lỗi
                                                                                 return; // Ngăn không cho thực hiện hành động hủy
                                                                             }
                                                                             try {
@@ -438,10 +424,7 @@ function OrderDetail() {
                                                                         }
                                                                         onConfirm={async () => {
                                                                             if (!note.trim()) { // Kiểm tra nếu ghi chú rỗng
-                                                                                notification.error({
-                                                                                    message: 'Lỗi',
-                                                                                    description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.',
-                                                                                }); // Hiển thị thông báo lỗi
+                                                                                dispatch(setNotification('error', 'Lỗi', 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'));
                                                                                 return; // Ngăn không cho thực hiện hành động hủy
                                                                             }
                                                                             try {
