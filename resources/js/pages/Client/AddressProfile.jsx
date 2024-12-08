@@ -1,16 +1,16 @@
 import { Button, Divider, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import AddressModal from './AddressModal';
-import { notification } from 'antd';
+import { setNotification } from '@/js/redux/notification';
 
 function AddressProfile() {
+  const dispatch = useDispatch(); // Khởi tạo dispatch
   const userInfo = useSelector(state => state.user.user);
-  const [api, contextHolder] = notification.useNotification();
   const [addresses, setAddresses] = useState([]);
-  const [openAdd, setOpenAdd] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [openAdd, setOpenAdd] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [editItem, setEditItem] = useState(undefined);
 
   const fetchAddress = async () => {
@@ -19,7 +19,7 @@ function AddressProfile() {
       if (data.length > 0) {
         const sortedAddresses = data.sort((a, b) => (a.is_default === b.is_default) ? 0 : a.is_default ? -1 : 1);
         setAddresses(sortedAddresses);
-      } else setAddresses([])
+      } else setAddresses([]);
     } catch (error) {
       console.log(error);
     } finally {
@@ -41,23 +41,15 @@ function AddressProfile() {
         city: newAddress.address[0],
         district: newAddress.address[1],
         is_default: newAddress.is_default
-      })
+      });
       if (statusText === 'Created') {
         fetchAddress();
-        setOpenAdd(false)
-        api.success({
-          message: 'Địa chỉ đã được thêm thành công!',
-          placement: 'topRight'
-        });
+        setOpenAdd(false);
+        dispatch(setNotification({ type: 'success', message: 'Địa chỉ đã được thêm thành công!', placement: 'topRight' }));
       }
     } catch (error) {
-      api.error({
-        message: 'Có lỗi xảy ra',
-        description: 'Đã xảy ra lỗi khi thêm địa chỉ. Vui lòng thử lại.',
-        placement: 'topRight',
-      });
+      dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra', description: 'Đã xảy ra lỗi khi thêm địa chỉ. Vui lòng thử lại.', placement: 'topRight' }));
     }
-    // Bạn có thể cập nhật state hoặc gửi yêu cầu API tại đây
   };
 
   const handleEditAddress = async (editAddress) => {
@@ -68,34 +60,25 @@ function AddressProfile() {
         city: editAddress.address[0],
         district: editAddress.address[1],
         is_default: Number(editAddress.is_default)
-      })
+      });
       if (statusText === 'OK') {
         fetchAddress();
         setOpenAdd(false);
-        setEditItem(undefined)
-        api.success({
-          message: 'Địa chỉ đã được cập nhật thành công!',
-          placement: 'topRight',
-        });
+        setEditItem(undefined);
+        dispatch(setNotification({ type: 'success', message: 'Địa chỉ đã được cập nhật thành công!', placement: 'topRight' }));
       }
     } catch (error) {
-      api.error({
-        message: 'Có lỗi xảy ra',
-        description: 'Đã xảy ra lỗi khi thêm địa chỉ. Vui lòng thử lại.',
-        placement: 'topRight',
-      });
+      dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra', description: 'Đã xảy ra lỗi khi cập nhật địa chỉ. Vui lòng thử lại.', placement: 'topRight' }));
     }
-    // Bạn có thể cập nhật state hoặc gửi yêu cầu API tại đây
   };
 
   return loading ? <Skeleton active /> : (
     <>
-      {contextHolder}
       <AddressModal
         open={openAdd}
         onClose={() => {
           setOpenAdd(false);
-          setEditItem(undefined)
+          setEditItem(undefined);
         }}
         onSave={!editItem ? handleSaveAddress : handleEditAddress}
         forceDefault={addresses.length > 0 ? false : true}
@@ -125,17 +108,17 @@ function AddressProfile() {
                           address: [item.city, item.district],
                           is_default: item.is_default,
                           street_address: item.street_address
-                        })
-                        setOpenAdd(true)
+                        });
+                        setOpenAdd(true);
                       }}
                         style={{ padding: 0 }}
                       >Cập nhật</Button>
                       {!item.is_default ? <Button type='link' style={{ padding: 0 }} onClick={async () => {
                         try {
                           const { statusText } = await axios.delete(`/api/address/${item.id}`);
-                          if (statusText === 'OK') fetchAddress()
+                          if (statusText === 'OK') fetchAddress();
                         } catch (error) {
-                          console.log(error)
+                          console.log(error);
                         }
                       }}>Xóa</Button> : ''}
                     </div>
@@ -145,9 +128,9 @@ function AddressProfile() {
                     {!item.is_default && <Button onClick={async () => {
                       try {
                         const { statusText } = await axios.post(`/api/address/${item.id}`, { is_default: 1 });
-                        if (statusText === 'OK') fetchAddress()
+                        if (statusText === 'OK') fetchAddress();
                       } catch (error) {
-                        console.log(error)
+                        console.log(error);
                       }
                     }}>Đặt làm địa chỉ mặc định</Button>}
                   </div>
@@ -163,12 +146,12 @@ function AddressProfile() {
                 </div>
                 <Divider />
               </div>
-            )
+            );
           })}
         </div>
       </div>
     </>
-  )
+  );
 }
 
-export default AddressProfile
+export default AddressProfile;

@@ -1,6 +1,7 @@
 import { clearCart } from "@/js/redux/cart";
+import { setNotification } from "@/js/redux/notification";
 import { logout } from "@/js/redux/user";
-import { Dropdown, notification, Popconfirm } from "antd";
+import { Dropdown, Popconfirm } from "antd";
 import axios from "axios";
 import { useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -46,12 +47,18 @@ function Header() {
                             })
                             dispatch(logout())
                             dispatch(clearCart())
-                            localStorage.removeItem('accessToken');
-                            localStorage.removeItem('user');
-                            notification.success({ message: 'Đăng xuất thành công' }); // Thêm thông báo ở đây
+                            dispatch(setNotification({
+                                type: 'success', // Type of notification
+                                message: 'Đăng xuất thành công', // Notification message
+                                description: 'Bạn đã đăng xuất khỏi tài khoản của mình.', // Additional description
+                            }));
                             nav('/')
                         } catch (error) {
-                            console.log(error)
+                            dispatch(setNotification({
+                                type: 'error',
+                                message: 'Đăng xuất thất bại',
+                                description: 'Đã xảy ra lỗi khi cố gắng đăng xuất. Vui lòng thử lại.',
+                            }));
                         }
                     }}
                     onCancel={() => {

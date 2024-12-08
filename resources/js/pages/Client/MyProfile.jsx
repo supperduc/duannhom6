@@ -1,6 +1,7 @@
+import { setNotification } from "@/js/redux/notification";
 import { login, logout } from "@/js/redux/user";
 import { LoadingOutlined } from "@ant-design/icons";
-import { Button, Divider, Form, Input, Modal, notification, Spin, Splitter, Upload } from "antd";
+import { Button, Divider, Form, Input, Modal, Spin, Splitter, Upload } from "antd";
 import axios from "axios";
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi'; // Import locale for Vietnamese
@@ -14,7 +15,6 @@ function MyProfile() {
   const userInfo = useSelector(state => state.user.user);
   const token = useSelector(state => state.user.accessToken);
   const [form] = Form.useForm();
-  const [api, contextHolder] = notification.useNotification();
   const [open, setOpen] = useState(false);
   const [spinning, setSpinning] = useState(false);
 
@@ -44,7 +44,6 @@ function MyProfile() {
           />
         }
       />
-      {contextHolder}
       <Modal
         forceRender
         title="Thông tin người dùng"
@@ -53,7 +52,7 @@ function MyProfile() {
         onCancel={() => setOpen(false)}
       >
         <Form form={form} layout="vertical" onFinish={async (values) => {
-          setSpinning(true)
+          setSpinning(true);
           try {
             const { statusText } = await axios.post(`/api/users/update/${userInfo.id}`, values, {
               headers: {
@@ -66,24 +65,17 @@ function MyProfile() {
                 // Điều hướng về trang chính
                 nav('/');
                 // Hiển thị thông báo và logout
-                api.success({
-                  message: 'Thay đổi thông tin thành công, vui lòng đăng nhập lại',
-                });
+                dispatch(setNotification('success', 'Thay đổi thông tin thành công, vui lòng đăng nhập lại', '')); // Dispatch thông báo
               } else {
                 const updatedUserInfo = { ...userInfo, ...values };
-                dispatch(login({ accessToken: token, user: updatedUserInfo }))
+                dispatch(login({ accessToken: token, user: updatedUserInfo }));
                 // Hiển thị thông báo thay đổi thành công
-                api.success({
-                  message: 'Thay đổi thành công',
-                });
+                dispatch(setNotification('success', 'Thay đổi thành công', '')); // Dispatch thông báo
               }
             }
           } catch (error) {
             // Hiển thị thông báo lỗi
-            api.error({
-              message: 'Có lỗi xảy ra',
-              description: error.response?.data?.message || 'Vui lòng thử lại sau.',
-            });
+            dispatch(setNotification('error', 'Có lỗi xảy ra', error.response?.data?.message || 'Vui lòng thử lại sau.')); // Dispatch thông báo lỗi
           } finally {
             // Đảm bảo modal luôn đóng lại
             setOpen(false);

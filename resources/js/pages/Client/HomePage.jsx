@@ -1,9 +1,9 @@
 import { setCart } from '@/js/redux/cart';
-import { notification, Skeleton } from 'antd';
+import { setNotification } from '@/js/redux/notification';
+import { Skeleton } from 'antd';
 import axios from 'axios';
-import { useEffect, useState, useMemo } from 'react';
-import { useSelector } from 'react-redux';
-import { useDispatch } from 'react-redux';
+import { useEffect, useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import Slider from 'react-slick';
 
@@ -11,7 +11,6 @@ const HomePage = () => {
   const nav = useNavigate();
   const dispatch = useDispatch();
   const userInfo = useSelector(state => state.user.user)
-  const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [products, setProducts] = useState(undefined);
   const [loading, setLoading] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
@@ -71,11 +70,7 @@ const HomePage = () => {
   }), []);
 
   const addToCartNotifi = () => {
-    api['success']({
-      message: 'Add Success!',
-      description: 'The product has been added to your cart!',
-      duration: 1
-    });
+    dispatch(setNotification('success', 'Thêm thành công!', 'Sản phẩm đã được thêm vào giỏ hàng!'));
   };
 
   useEffect(() => {
@@ -109,7 +104,6 @@ const HomePage = () => {
 
   return (
     <>
-      {contextHolder}
       <section>
         <Slider
           className='hero hero-header-04 slick-slider-dots-inside container container-xxl mx-auto'

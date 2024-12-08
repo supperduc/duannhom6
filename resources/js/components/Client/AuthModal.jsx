@@ -1,6 +1,7 @@
+import { setNotification } from '@/js/redux/notification';
 import { login } from '@/js/redux/user';
 import { LoadingOutlined } from '@ant-design/icons';
-import { Button, Form, Input, Modal, Spin, Tabs, notification } from 'antd';
+import { Button, Form, Input, Modal, Spin, Tabs } from 'antd';
 import axios from 'axios';
 import { useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
@@ -11,10 +12,10 @@ const AuthModal = ({ open, onClose }) => {
     const [registerForm] = Form.useForm();
     const [activeTab, setActiveTab] = useState('login');
     const [loading, setLoading] = useState(false);
-    const [api, contextHolder] = notification.useNotification();
     const [isResetPassword, setIsResetPassword] = useState(false);
 
     const handleLogin = async (values) => {
+        setLoading(true);
         try {
             const { data } = await axios.post('/api/account/login', values);
             if (data.status === 'success') {
@@ -24,18 +25,24 @@ const AuthModal = ({ open, onClose }) => {
                 loginForm.resetFields();
                 registerForm.resetFields();
                 onClose();
-                notification.success({
-                    message: 'Thành công',
+                dispatch(setNotification({
+                    type: 'success',
+                    message: 'Thành công!',
                     description: 'Đăng nhập thành công!',
-                });
+                }));
             } else {
-                api.error({ message: 'Lỗi', description: data.message || 'Lỗi đăng nhập!' });
+                dispatch(setNotification({
+                    type: 'error',
+                    message: 'Lỗi',
+                    description: data.message || 'Lỗi đăng nhập!',
+                }));
             }
         } catch (error) {
-            api.error({
+            dispatch(setNotification({
+                type: 'error',
                 message: 'Lỗi',
                 description: error.response?.data?.message || 'Lỗi kết nối máy chủ!',
-            });
+            }));
         } finally {
             setLoading(false);
         }
@@ -46,21 +53,27 @@ const AuthModal = ({ open, onClose }) => {
         try {
             const { data } = await axios.post('/api/account/register', values);
             if (data.status === 'success') {
-                api.success({
+                dispatch(setNotification({
+                    type: 'success',
                     message: 'Thành công',
                     description: 'Đăng ký thành công! Hãy đăng nhập để tiếp tục.',
-                });
+                }));
                 loginForm.setFieldsValue({ email: values.email, password: values.password });
                 registerForm.resetFields();
                 setActiveTab('login');
             } else {
-                api.error({ message: 'Lỗi', description: data.message || 'Lỗi đăng ký!' });
+                dispatch(setNotification({
+                    type: 'error',
+                    message: 'Lỗi',
+                    description: data.message || 'Lỗi đăng ký!',
+                }));
             }
         } catch (error) {
-            api.error({
+            dispatch(setNotification({
+                type: 'error',
                 message: 'Lỗi',
                 description: error.response?.data?.message || 'Lỗi kết nối máy chủ!',
-            });
+            }));
         } finally {
             setLoading(false);
         }
@@ -74,20 +87,26 @@ const AuthModal = ({ open, onClose }) => {
                 newPassword: values.newPassword,
             });
             if (data.status === 'success') {
-                notification.success({
+                dispatch(setNotification({
+                    type: 'success',
                     message: 'Thành công',
                     description: 'Mật khẩu đã được đặt lại thành công!',
-                });
+                }));
                 setIsResetPassword(false);
                 loginForm.resetFields();
             } else {
-                notification.error({ message: 'Lỗi', description: data.message || 'Lỗi đặt lại mật khẩu!' });
+                dispatch(setNotification({
+                    type: 'error',
+                    message: 'Lỗi',
+                    description: data.message || 'Lỗi đặt lại mật khẩu!',
+                }));
             }
         } catch (error) {
-            notification.error({
+            dispatch(setNotification({
+                type: 'error',
                 message: 'Lỗi',
                 description: 'Không thể kết nối đến máy chủ!',
-            });
+            }));
         } finally {
             setLoading(false);
         }
@@ -244,12 +263,21 @@ const AuthModal = ({ open, onClose }) => {
 
     return (
         <>
-            {contextHolder}
+            <Spin
+                spinning={loading}
+                fullscreen
+                indicator={
+                    <LoadingOutlined
+                        style={{
+                            fontSize: 48,
+                        }}
+                        spin
+                    />
+                }
+            />
             <Modal title="Đăng Nhập / Đăng Ký" forceRender open={open} onCancel={onClose} footer={null}>
-                <Spin spinning={loading} size="large" tip="Loading..." indicator={<LoadingOutlined />}>
-                    <Tabs defaultActiveKey="login" activeKey={activeTab} onChange={setActiveTab} items={items} />
-                </Spin>
-            </Modal>
+                <Tabs defaultActiveKey="login" activeKey={activeTab} onChange={setActiveTab} items={items} />
+            </Modal >
         </>
     );
 };

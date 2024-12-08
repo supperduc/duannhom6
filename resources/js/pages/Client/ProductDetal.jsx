@@ -1,6 +1,7 @@
 import { setCart } from '@/js/redux/cart';
+import { setNotification } from '@/js/redux/notification';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Form, Image, InputNumber, notification, Skeleton } from 'antd';
+import { Button, Form, Image, InputNumber, Skeleton } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
@@ -20,7 +21,6 @@ const ProductDetail = () => {
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [api, contextHolder] = notification.useNotification({ maxCount: 1 });
   const [uniqueColors, setUniqueColors] = useState()
   const [stock, setStock] = useState();
   const [imageIndex, setImageIndex] = useState(0);
@@ -159,11 +159,7 @@ const ProductDetail = () => {
   }, [id]);
 
   const addToCartNotifi = () => {
-    api.success({
-      message: 'Thêm thành công!',
-      description: 'Sản phẩm đã được thêm vào giỏ hàng của bạn!',
-      duration: 1,
-    });
+    dispatch(setNotification('success', 'Thêm thành công!', 'Sản phẩm đã được thêm vào giỏ hàng của bạn!'));
   };
 
   const calculateTotalStars = () => {
@@ -206,7 +202,6 @@ const ProductDetail = () => {
 
   return (
     <>
-      {contextHolder}
       <div>
         <section className="z-index-2 position-relative pb-2 mb-12">
           <div className="bg-body-secondary mb-3">
@@ -338,11 +333,7 @@ const ProductDetail = () => {
                   <Form form={form} onFinish={async (value) => {
                     if (!userInfo) {
                       // Nếu người dùng chưa đăng nhập, hiển thị thông báo hoặc redirect
-                      api.error({
-                        message: 'Chưa đăng nhập',
-                        description: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!',
-                        duration: 1,
-                      });
+                      dispatch(setNotification('error', 'Chưa đăng nhập', 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!'));
                       return; // Dừng lại không thực hiện thêm vào giỏ hàng
                     }
                     try {
@@ -357,11 +348,7 @@ const ProductDetail = () => {
                       addToCartNotifi()
                       dispatch(setCart([...data]))
                     } catch (error) {
-                      api.error({
-                        message: 'Lỗi',
-                        description: 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
-                        duration: 1
-                      })
+                      dispatch(setNotification('error', 'Lỗi', 'Lỗi khi thêm sản phẩm vào giỏ hàng!'));
                     }
                   }}
                     initialValues={{ quantity: 1 }} className="pb-8">

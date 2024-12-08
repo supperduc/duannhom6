@@ -1,5 +1,6 @@
+import { setNotification } from "@/js/redux/notification";
 import { UploadOutlined } from "@ant-design/icons";
-import { Button, Col, ColorPicker, Form, Input, InputNumber, Modal, notification, Popconfirm, Row, Select, Table, Upload } from "antd";
+import { Button, Col, ColorPicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Table, Upload } from "antd";
 import axios from 'axios';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,7 +19,6 @@ function index() {
     const [validSizes, setValidSizes] = useState([]);
     const [productId, setProductId] = useState();
     const [selectedColor, setSelectedColor] = useState(null);
-    const [api, contextHolder] = notification.useNotification({ maxCount: 1 })
 
     const sizeOptions = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
 
@@ -148,19 +148,11 @@ function index() {
                 setEditingVariant(undefined);
                 setProductId(undefined);
                 setSelectedColor(null);
-                api.success({
-                    message: 'Thành công',
-                    description: 'Biến thể đã được thêm thành công!',
-                });
+                dispatch(setNotification({ type: 'success', message: 'Thành công', description: 'Biến thể đã được thêm thành công!' }));
             }
         } catch (error) {
             const errorMessage = error.response?.data?.message || 'Có lỗi xảy ra khi thêm biến thể. Vui lòng thử lại.';
-
-            // Thông báo lỗi
-            api.error({
-                message: 'Lỗi',
-                description: errorMessage,
-            });
+            dispatch(setNotification({ type: 'error', message: 'Lỗi', description: errorMessage }));
         }
     };
 
@@ -350,7 +342,6 @@ function index() {
 
     return (
         <>
-            {contextHolder}
             <div className="row mb-9 align-items-center justify-content-between">
                 <div className="col-md-6 mb-8 mb-md-0">
                     <h2 className="fs-4 mb-0">Danh sách sản phẩm</h2>
