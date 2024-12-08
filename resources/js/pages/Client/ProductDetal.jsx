@@ -159,7 +159,11 @@ const ProductDetail = () => {
   }, [id]);
 
   const addToCartNotifi = () => {
-    dispatch(setNotification('success', 'Thêm thành công!', 'Sản phẩm đã được thêm vào giỏ hàng của bạn!'));
+    dispatch(setNotification({
+      type: 'success',
+      message: 'Thêm thành công!',
+      description: 'Sản phẩm đã được thêm vào giỏ hàng của bạn!',
+    }));
   };
 
   const calculateTotalStars = () => {
@@ -333,7 +337,11 @@ const ProductDetail = () => {
                   <Form form={form} onFinish={async (value) => {
                     if (!userInfo) {
                       // Nếu người dùng chưa đăng nhập, hiển thị thông báo hoặc redirect
-                      dispatch(setNotification('error', 'Chưa đăng nhập', 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!'));
+                      dispatch(setNotification({
+                        type: 'error',
+                        message: 'Chưa đăng nhập',
+                        description: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!',
+                      }));
                       return; // Dừng lại không thực hiện thêm vào giỏ hàng
                     }
                     try {
@@ -348,7 +356,11 @@ const ProductDetail = () => {
                       addToCartNotifi()
                       dispatch(setCart([...data]))
                     } catch (error) {
-                      dispatch(setNotification('error', 'Lỗi', 'Lỗi khi thêm sản phẩm vào giỏ hàng!'));
+                      dispatch(setNotification({
+                        type: 'error',
+                        message: 'Lỗi',
+                        description: error.response?.data.error || 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
+                      }));
                     }
                   }}
                     initialValues={{ quantity: 1 }} className="pb-8">
