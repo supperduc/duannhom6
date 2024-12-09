@@ -48,9 +48,9 @@ Route::prefix('products')->group(function () {
 });
 
 Route::prefix('vouchers')->group(function () {
-    Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-        Route::get('/', [VoucherController::class, 'listVoucher'])->name('listVoucher');
-    });
+    // Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/', [VoucherController::class, 'listVoucher'])->name('listVoucher');
+    // });
     Route::post('/add', [VoucherController::class, 'createVoucher'])->name('createVoucher');
     Route::get('/{id}', [VoucherController::class, 'show'])->name('show');
     Route::post('/update/{id}', [VoucherController::class, 'update'])->name('update');
@@ -79,9 +79,9 @@ Route::prefix('/account')->group(function () {
 });
 
 Route::prefix('/users')->group(function () {
-    Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-        Route::get('/', [UserController::class, 'index']);
-    });
+    // Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/', [UserController::class, 'index']);
+    // });
     Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/update/{id}', [UserController::class, 'update']);
     });

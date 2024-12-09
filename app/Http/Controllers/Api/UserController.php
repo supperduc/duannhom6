@@ -17,12 +17,12 @@ class UserController extends Controller
     public function index(Request $request)
     {
         // Kiểm tra quyền admin
-        if (auth()->user()->role !== 'admin') {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Bạn không có quyền truy cập chức năng này',
-            ], 403); // Forbidden
-        }
+        // if (auth()->user()->role !== 'admin') {
+        //     return response()->json([
+        //         'status' => 'error',
+        //         'message' => 'Bạn không có quyền truy cập chức năng này',
+        //     ], 403); // Forbidden
+        // }
 
         $key = $request->input('key');        // Lấy từ khóa tìm kiếm
         $status = $request->input('status');  // Lấy trạng thái tìm kiếm
