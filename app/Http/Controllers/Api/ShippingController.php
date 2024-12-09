@@ -35,20 +35,9 @@ class ShippingController extends Controller
         // Tính khoảng cách giữa kho và địa chỉ người dùng
         $distance = GeoCodingService::haversine($lat_kho, $lon_kho, $coordinates['lat'], $coordinates['lon']);
 
-        // Lấy id đơn hàng
-        $order_id = $request->input('order_id');
-
-        // Lấy thông tin đơn hàng
-        $order = Order::find($order_id);
-        if (!$order) {
-            return response()->json(['error' => 'Đơn hàng không tồn tại.'], 404);
-        }
-
-        // Lấy giá của đơn hàng
-        $order_price = $order->order_price;
-
-        // Tính tổng số lượng sản phẩm từ các đơn hàng con trong 1 đơn hàng
-        $total_quantity = OrderItem::where('order_id', $order_id)->sum('quantity');
+        // Lấy thông tin từ frontend truyền vào
+        $order_price = $request->input('order_price', 0);
+        $total_quantity = $request->input('quantity', 0);
 
         // Tính phí vận chuyển
         $base_fee = 10000; // phí mặc định
@@ -58,16 +47,16 @@ class ShippingController extends Controller
             $shipping_fee = $base_fee;
         } elseif ($distance > 5 && $distance <= 10) {
             // Trên 5km đến 10km
-            $shipping_fee = 15000;
+            $shipping_fee = $base_fee + 5000;
         } elseif ($distance > 10 && $distance <= 20) {
             // Trên 10km đến 20km
-            $shipping_fee = 20000;
+            $shipping_fee = $base_fee + 10000;
         } elseif ($distance > 20 && $distance <= 50) {
             // Ngoại thành
-            $shipping_fee = 30000;
+            $shipping_fee = $base_fee + 20000;
         } elseif ($distance > 50) {
             // Liên tỉnh
-            $shipping_fee = 40000;
+            $shipping_fee = $base_fee + 30000;
         }
 
         // Cứ thêm mỗi 1 sản phẩm sẽ tăng thêm 500 phí vận chuyển
@@ -87,9 +76,15 @@ class ShippingController extends Controller
         }
 
         return response()->json([
-            'message' => 'Khoảng cách từ kho tới địa chỉ: ' . $address->getFullAddress() . ' và giá phí vận chuyển',
+            'message' => 'Tính phí vận chuyển thành công!',
             'distance' => $distance,
-            'shipping_fee' => $shipping_fee
+            'shipping_fee' => $shipping_fee,
+            'details' => [
+                'base_fee' => $base_fee,
+                'distance_fee' => $shipping_fee - ($total_quantity * $add_quantity),
+                'add_quantity' => $total_quantity * $add_quantity,
+                'shipping_fee' => $shipping_fee
+            ]
         ]);
     }
 }
