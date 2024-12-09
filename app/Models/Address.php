@@ -26,7 +26,8 @@ class Address extends Model
     // Trả về địa chỉ đầy đủ
     public function getFullAddress()
     {
-        return  $this->street_address . ', ' . $this->district . ', ' . $this->city;
+        return  $this->district . ', ' . $this->city;
+        // return  $this->street_address . ', ' . $this->district . ', ' . $this->city;
     }
 
     public function order()

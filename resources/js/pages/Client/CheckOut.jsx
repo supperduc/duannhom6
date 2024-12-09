@@ -14,6 +14,7 @@ const CheckOut = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const userInfo = useSelector(state => state.user.user);
+  const token = useSelector(state => state.user.accessToken);
   const userCart = useSelector(state => state.cart.userCart);
   const searchParams = new URLSearchParams(location.search);
   const isSuccess = searchParams.get('isSuccess');
@@ -43,7 +44,11 @@ const CheckOut = () => {
 
   const fetchVoucher = async () => {
     try {
-      const { data } = await axios.get(`/api/vouchers?user_ids=${userInfo.id}`);
+      const { data } = await axios.get(`/api/vouchers?user_ids=${userInfo.id}`, {
+        headers: {
+          Authorization: `Bearer ${token.split('|')[1]}`
+        }
+      });
       if (data.length > 0) setVouchers(data);
     } catch (error) {
       console.log(error);
