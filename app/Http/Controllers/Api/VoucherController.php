@@ -100,14 +100,6 @@ class VoucherController extends Controller
     //list-voucher
     public function listVoucher(Request $request)
     {
-        // // Kiểm tra quyền admin
-        // if (auth()->user()->role !== 'admin') {
-        //     return response()->json([
-        //         'status' => 'error',
-        //         'message' => 'Bạn không có quyền truy cập chức năng này',
-        //     ], 403); // Forbidden
-        // }
-
         $query = Voucher::query();
 
         // Danh sách các filters hợp lệ
@@ -115,14 +107,10 @@ class VoucherController extends Controller
             'discount_code' => 'like',     // Tìm kiếm theo chuỗi
             'type' => '=',                // So sánh chính xác
             'status' => '=',              // So sánh chính xác
-            // 'is_special' => '=',          // So sánh boolean
-            // 'start_date' => '>=',         // Lọc từ ngày bắt đầu
-            // 'end_date' => '<=',           // Lọc đến ngày kết thúc
             'limit' => 'like',
             'condition' => '=',
             'fixed' => '=',
             'value' => '=',
-
         ];
 
         // Áp dụng các filters
@@ -147,39 +135,6 @@ class VoucherController extends Controller
             }
         }
 
-
-        //     // Lọc theo `user_ids` với dữ liệu dạng JSON hoặc chuỗi JSON
-        // if ($request->has('user_ids')) {
-        //     $userIds = $request->input('user_ids');
-
-        //     if (is_array($userIds)) {
-        //         // Nếu đầu vào là mảng
-        //         $query->where(function ($query) use ($userIds) {
-        //             foreach ($userIds as $userId) {
-        //                 $query->orWhereJsonContains('user_ids', (int)$userId);
-        //             }
-        //         });
-        //     } elseif (is_string($userIds)) {
-        //         // Nếu đầu vào là chuỗi, chuyển thành mảng sau khi kiểm tra
-        //         $userIds = json_decode($userIds, true);
-        //         if (json_last_error() === JSON_ERROR_NONE && is_array($userIds)) {
-        //             $query->where(function ($query) use ($userIds) {
-        //                 foreach ($userIds as $userId) {
-        //                     $query->orWhereJsonContains('user_ids', (int)$userId);
-        //                 }
-        //             });
-        //         } else {
-        //             // Nếu chuỗi không phải JSON hợp lệ, sử dụng explode
-        //             $userIds = explode(',', $userIds);
-        //             $query->where(function ($query) use ($userIds) {
-        //                 foreach ($userIds as $userId) {
-        //                     $query->orWhereJsonContains('user_ids', (int)trim($userId));
-        //                 }
-        //             });
-        //         }
-        //     }
-        // }
-
         // Xử lý điều kiện lọc is_special
         if ($request->has('is_special')) {
             $isSpecial = filter_var($request->input('is_special'), FILTER_VALIDATE_BOOLEAN);
@@ -195,71 +150,48 @@ class VoucherController extends Controller
             $query->whereBetween('end_date', [$request->end_from, $request->end_to]);
         }
 
-        // Thực hiện phân trang nếu có yêu cầu phân trang
-        if (
-            $request->has('page') && $request->page > 0
-        ) {
+        // Kiểm tra xem có tham số page hay không
+        if ($request->has('page')) {
+            // Thực hiện phân trang nếu có yêu cầu phân trang
             $perPage = 12; // Số bản ghi trên mỗi trang
-
-            $listVoucher = $query->paginate($perPage);
-            // Duyệt qua từng phần tử trong kết quả đã phân trang
-            foreach ($listVoucher as $voucher) {
-                $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
-                if (is_array($userIds)) {
-                    $users = User::whereIn('id', $userIds)->pluck('name')->toArray();
-                    $voucher->users = $users; // Thêm thông tin người dùng vào thuộc tính tạm thời
-                } else {
-                    $voucher->users = [];
-                }
-            }
-            // Trả về kết quả đã phân trang
-            return response()->json($listVoucher, 200);
+            $paginate = $query->paginate($perPage);
+            $listVoucher = $paginate->getCollection();
         } else {
-            // Nếu không có yêu cầu phân trang, lấy toàn bộ dữ liệu
-            $vouchers = $query->get();
-            // Tạo phản hồi với thông tin chi tiết của các user_ids
-            $response = $vouchers->map(function ($voucher) {
-                $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
-                if (is_array($userIds)) {
-                    $users = User::whereIn('id', $userIds)->pluck('name');
-                    // Thêm thông tin người dùng vào phản hồi
-                    return [
-                        'id' => $voucher->id,
-                        'discount_code' => $voucher->discount_code,
-                        'type' => $voucher->type,
-                        'value' => $voucher->value,
-                        'fixed' => $voucher->fixed,
-                        'condition' => $voucher->condition,
-                        'status' => $voucher->status,
-                        'start_date' => $voucher->start_date,
-                        'end_date' => $voucher->end_date,
-                        'limit' => $voucher->limit,
-                        'is_special' => $voucher->is_special,
-                        'created_at' => $voucher->created_at,
-                        'updated_at' => $voucher->updated_at,
-                        'users' => $users,
-                    ];
-                }
-                return [
-                    'id' => $voucher->id,
-                    'discount_code' => $voucher->discount_code,
-                    'type' => $voucher->type,
-                    'value' => $voucher->value,
-                    'fixed' => $voucher->fixed,
-                    'condition' => $voucher->condition,
-                    'status' => $voucher->status,
-                    'start_date' => $voucher->start_date,
-                    'end_date' => $voucher->end_date,
-                    'limit' => $voucher->limit,
-                    'is_special' => $voucher->is_special,
-                    'created_at' => $voucher->created_at,
-                    'updated_at' => $voucher->updated_at,
-                    'users' => [],
-                ];
-            });
-            // Trả về phản hồi
-            return response()->json($response, 200);
+            // Nếu không có tham số page, lấy tất cả voucher
+            $listVoucher = $query->get();
         }
+
+        // Duyệt qua từng phần tử trong kết quả
+        $response = collect($listVoucher)->map(function ($voucher) use ($request) {
+            // Lấy user_ids từ voucher
+            $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
+
+            $users = User::whereIn('id', $userIds)->pluck('name')->toArray();
+            return [
+                'id' => $voucher->id,
+                'discount_code' => $voucher->discount_code,
+                'type' => $voucher->type,
+                'value' => $voucher->value,
+                'fixed' => $voucher->fixed,
+                'condition' => $voucher->condition,
+                'status' => $voucher->status,
+                'start_date' => $voucher->start_date,
+                'end_date' => $voucher->end_date,
+                'limit' => $voucher->limit,
+                'is_special' => $voucher->is_special,
+                'created_at' => $voucher->created_at,
+                'updated_at' => $voucher->updated_at,
+                'users' => $userIds ? $users : [],
+            ];
+        });
+        // Trả về kết quả
+        return response()->json([
+            'data' => $response,
+            'current_page' => $request->has('page') ? $paginate->currentPage() : null,
+            'last_page' => $request->has('page') ? $paginate->lastPage() : null,
+            'per_page' => $request->has('page') ? $paginate->perPage() : null,
+            'total' => $request->has('page') ? $paginate->total() : null,
+        ], 200);
     }
 
     //show-voucher
