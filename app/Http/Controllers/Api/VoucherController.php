@@ -100,13 +100,13 @@ class VoucherController extends Controller
     //list-voucher
     public function listVoucher(Request $request)
     {
-        // Kiểm tra quyền admin
-        if (auth()->user()->role !== 'admin') {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Bạn không có quyền truy cập chức năng này',
-            ], 403); // Forbidden
-        }
+        // // Kiểm tra quyền admin
+        // if (auth()->user()->role !== 'admin') {
+        //     return response()->json([
+        //         'status' => 'error',
+        //         'message' => 'Bạn không có quyền truy cập chức năng này',
+        //     ], 403); // Forbidden
+        // }
 
         $query = Voucher::query();
 
@@ -200,7 +200,51 @@ class VoucherController extends Controller
         } else {
             $listVoucher = $query->get();
         }
-        return response()->json($listVoucher, 200);
+        // Lấy các voucher từ query
+        $vouchers = $query->get();
+        // Tạo phản hồi với thông tin chi tiết của các user_ids
+        $response = $vouchers->map(function ($voucher) {
+            $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
+            if (is_array($userIds)) {
+                $users = User::whereIn('id', $userIds)->pluck('name');
+                // Thêm thông tin người dùng vào phản hồi
+                return [
+                    'id' => $voucher->id,
+                    'discount_code' => $voucher->discount_code,
+                    'type' => $voucher->type,
+                    'value' => $voucher->value,
+                    'fixed' => $voucher->fixed,
+                    'condition' => $voucher->condition,
+                    'status' => $voucher->status,
+                    'start_date' => $voucher->start_date,
+                    'end_date' => $voucher->end_date,
+                    'limit' => $voucher->limit,
+                    'is_special' => $voucher->is_special,
+                    'created_at' => $voucher->created_at,
+                    'updated_at' => $voucher->updated_at,
+                    'users' => $users,
+                    // Đây là nơi thêm thông tin người dùng
+                ];
+            }
+            return [
+                'id' => $voucher->id,
+                'discount_code' => $voucher->discount_code,
+                'type' => $voucher->type,
+                'value' => $voucher->value,
+                'fixed' => $voucher->fixed,
+                'condition' => $voucher->condition,
+                'status' => $voucher->status,
+                'start_date' => $voucher->start_date,
+                'end_date' => $voucher->end_date,
+                'limit' => $voucher->limit,
+                'is_special' => $voucher->is_special,
+                'created_at' => $voucher->created_at,
+                'updated_at' => $voucher->updated_at,
+                'users' => [],
+                // Trường hợp không có user_ids
+            ];
+        });
+        return response()->json(['status' => 'success', 'data' => $response], 200);
     }
 
     //show-voucher
