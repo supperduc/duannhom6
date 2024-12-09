@@ -194,20 +194,52 @@ class VoucherController extends Controller
         if ($request->has('end_from') && $request->has('end_to')) {
             $query->whereBetween('end_date', [$request->end_from, $request->end_to]);
         }
-        //phân trang
-        if ($request->has('page') && $request->page > 0) {
-            $listVoucher = $query->paginate(12);
+
+        // Thực hiện phân trang nếu có yêu cầu phân trang
+        if (
+            $request->has('page') && $request->page > 0
+        ) {
+            $perPage = 12; // Số bản ghi trên mỗi trang
+
+            $listVoucher = $query->paginate($perPage);
+            // Duyệt qua từng phần tử trong kết quả đã phân trang
+            foreach ($listVoucher as $voucher) {
+                $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
+                if (is_array($userIds)) {
+                    $users = User::whereIn('id', $userIds)->pluck('name')->toArray();
+                    $voucher->users = $users; // Thêm thông tin người dùng vào thuộc tính tạm thời
+                } else {
+                    $voucher->users = [];
+                }
+            }
+            // Trả về kết quả đã phân trang
+            return response()->json($listVoucher, 200);
         } else {
-            $listVoucher = $query->get();
-        }
-        // Lấy các voucher từ query
-        $vouchers = $query->get();
-        // Tạo phản hồi với thông tin chi tiết của các user_ids
-        $response = $vouchers->map(function ($voucher) {
-            $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
-            if (is_array($userIds)) {
-                $users = User::whereIn('id', $userIds)->pluck('name');
-                // Thêm thông tin người dùng vào phản hồi
+            // Nếu không có yêu cầu phân trang, lấy toàn bộ dữ liệu
+            $vouchers = $query->get();
+            // Tạo phản hồi với thông tin chi tiết của các user_ids
+            $response = $vouchers->map(function ($voucher) {
+                $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
+                if (is_array($userIds)) {
+                    $users = User::whereIn('id', $userIds)->pluck('name');
+                    // Thêm thông tin người dùng vào phản hồi
+                    return [
+                        'id' => $voucher->id,
+                        'discount_code' => $voucher->discount_code,
+                        'type' => $voucher->type,
+                        'value' => $voucher->value,
+                        'fixed' => $voucher->fixed,
+                        'condition' => $voucher->condition,
+                        'status' => $voucher->status,
+                        'start_date' => $voucher->start_date,
+                        'end_date' => $voucher->end_date,
+                        'limit' => $voucher->limit,
+                        'is_special' => $voucher->is_special,
+                        'created_at' => $voucher->created_at,
+                        'updated_at' => $voucher->updated_at,
+                        'users' => $users,
+                    ];
+                }
                 return [
                     'id' => $voucher->id,
                     'discount_code' => $voucher->discount_code,
@@ -222,29 +254,12 @@ class VoucherController extends Controller
                     'is_special' => $voucher->is_special,
                     'created_at' => $voucher->created_at,
                     'updated_at' => $voucher->updated_at,
-                    'users' => $users,
-                    // Đây là nơi thêm thông tin người dùng
+                    'users' => [],
                 ];
-            }
-            return [
-                'id' => $voucher->id,
-                'discount_code' => $voucher->discount_code,
-                'type' => $voucher->type,
-                'value' => $voucher->value,
-                'fixed' => $voucher->fixed,
-                'condition' => $voucher->condition,
-                'status' => $voucher->status,
-                'start_date' => $voucher->start_date,
-                'end_date' => $voucher->end_date,
-                'limit' => $voucher->limit,
-                'is_special' => $voucher->is_special,
-                'created_at' => $voucher->created_at,
-                'updated_at' => $voucher->updated_at,
-                'users' => [],
-                // Trường hợp không có user_ids
-            ];
-        });
-        return response()->json(['status' => 'success', 'data' => $response], 200);
+            });
+            // Trả về phản hồi
+            return response()->json($response, 200);
+        }
     }
 
     //show-voucher
