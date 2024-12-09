@@ -32,9 +32,9 @@ const dataURLtoFile = (dataurl, filename) => {
 
 function UserManagement() {
     const dispatch = useDispatch(); // Khởi tạo dispatch
-    const [form] = Form.useForm();
     const token = useSelector(state => state.user.accessToken);
-    const user = JSON.parse(localStorage.getItem('user'));
+    const user = useSelector(state => state.user.user);
+    const [form] = Form.useForm();
     const [users, setUsers] = useState([]);
     const [search, setSearch] = useState({ key: '', status: '', role: '' });
     const [isEdit, setIsEdit] = useState(undefined);
@@ -235,7 +235,11 @@ function UserManagement() {
                         if (imageFile) formData.append('image', imageFile);
 
                         try {
-                            const { statusText } = isEdit ? await axios.post(`/api/users/update/${isEdit}`, formData) : await axios.post(`/api/users/add`, formData);
+                            const { statusText } = isEdit ? await axios.post(`/api/users/update/${isEdit}`, formData, {
+                                headers: {
+                                    Authorization: `Bearer ${token.split('|')[1]}`
+                                }
+                            }) : await axios.post(`/api/users/add`, formData);
                             if (statusText === 'OK') {
                                 fetchUsers(search);
                                 setIsEdit(undefined);
