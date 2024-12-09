@@ -184,7 +184,6 @@ function UserManagement() {
 
     return (
         <>
-            {contextHolder}
             <Modal
                 forceRender
                 title={`${isEdit ? 'Chỉnh sửa' : 'Thêm'} Người dùng`}
