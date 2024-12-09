@@ -3,9 +3,11 @@ import { UploadOutlined } from "@ant-design/icons";
 import { Button, Col, ColorPicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Table, Upload } from "antd";
 import axios from 'axios';
 import { memo, useEffect, useMemo, useState } from 'react';
+import { useDispatch } from "react-redux";
 import { useNavigate } from 'react-router-dom';
 
 function index() {
+    const dispatch = useDispatch()
     const nav = useNavigate();
     const [form] = Form.useForm();
     const [products, setProducts] = useState([]);

@@ -4,6 +4,7 @@ import { Button, Col, Form, Input, Modal, Popconfirm, Rate, Row, Select, Skeleto
 import axios from 'axios'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
 import { useParams } from 'react-router-dom'
 
@@ -17,12 +18,12 @@ const customIcons = {
 
 function OrderDetail() {
     const { id } = useParams();
+    const dispatch = useDispatch();
     const token = useSelector(state => state.user.accessToken);
     const [form] = Form.useForm();
     const [loading, setLoading] = useState(true)
     const [open, setOpen] = useState(false);
     const [orderDetail, setOrderDetail] = useState({})
-    const [shipping, setShipping] = useState(0)
     const [note, setNote] = useState('');
     const [isOverThreeDays, setIsOverThreeDays] = useState(false);
     const [isProductSelected, setIsProductSelected] = useState(false);
@@ -35,10 +36,6 @@ function OrderDetail() {
         try {
             let { data } = await axios.get(`/api/orders/${id}`)
             setOrderDetail(data)
-            let res = await axios.post(`/api/calculate-shipping-fee`, {
-                address_id: data.address_id
-            });
-            setShipping(Math.floor(res.data.shipping_fee));
             const updatedDate = dayjs(data.updated_at);
             const today = dayjs();
             setIsOverThreeDays(today.diff(updatedDate, 'day') > 3);
@@ -380,11 +377,11 @@ function OrderDetail() {
                                                             </div>
                                                             <div className="d-flex w-100">
                                                                 <span className="d-inline-block w-50">Phí vận chuyển:</span>
-                                                                <span className="d-inline-block w-50 text-end fw-normal">{shipping.toLocaleString()} đ</span>
+                                                                <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.shipping.toLocaleString()} đ</span>
                                                             </div>
                                                             <div className="d-flex w-100 mb-5">
                                                                 <span className="d-inline-block w-50">Tổng cộng:</span>
-                                                                <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + shipping).toLocaleString()} đ</span>
+                                                                <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + orderDetail?.shipping).toLocaleString()} đ</span>
                                                             </div>
                                                             <div className='d-flex justify-content-end'>
                                                                 {orderDetail?.status === 'donhangdadat' ? (

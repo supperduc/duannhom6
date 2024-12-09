@@ -100,7 +100,7 @@ class VoucherController extends Controller
     //list-voucher
     public function listVoucher(Request $request)
     {
-        // // Kiểm tra quyền admin
+        // Kiểm tra quyền admin
         // if (auth()->user()->role !== 'admin') {
         //     return response()->json([
         //         'status' => 'error',
