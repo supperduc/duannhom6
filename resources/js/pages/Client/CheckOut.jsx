@@ -80,15 +80,16 @@ const CheckOut = () => {
 
   const fetchShip = async (address_id) => {
     setOpen(false);
-    setLoading(true);
+    setSpinning(true);
     try {
       const { data } = await axios.post(`/api/calculate-shipping-fee`, {
         address_id: address_id
       });
       setShipping(Math.floor(data.shipping_fee));
-      setLoading(false);
     } catch (error) {
       console.log(error);
+    } finally {
+      setSpinning(false)
     }
   };
 
@@ -613,6 +614,7 @@ const CheckOut = () => {
                                   const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
                                   if (value) {
                                     setVoucherCode(value)
+                                    setSpinning(true)
                                     try {
                                       const { data } = await axios.post(`/api/vouchers/apply-voucher`, {
                                         discount_code: value,
@@ -624,6 +626,8 @@ const CheckOut = () => {
                                       setTotalPrice(basePrice - Number(data.discount))
                                     } catch (error) {
                                       console.log(error)
+                                    } finally {
+                                      setSpinning(false)
                                     }
                                   } else {
                                     setVoucherSale(0)
