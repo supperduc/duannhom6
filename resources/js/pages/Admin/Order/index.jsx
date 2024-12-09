@@ -2,8 +2,10 @@ import { setNotification } from '@/js/redux/notification';
 import { Button, Form, Input, Select, Table } from 'antd';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
+import { useDispatch } from 'react-redux';
 
 function Index() {
+    const dispatch = useDispatch()
     const [form] = Form.useForm();
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);

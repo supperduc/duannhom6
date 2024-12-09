@@ -18,7 +18,8 @@ class Order extends Model
         'address_id',
         'email',
         'user_id',
-        'discount_id',
+        'discount',
+        'shipping',
         'order_price',
 
     ];
@@ -34,7 +35,7 @@ class Order extends Model
 
     public function address()
     {
-        return $this->belongsTo(Address::class);
+        return $this->belongsTo(Address::class, 'address_id', 'id');
     }
     public function items()
     {

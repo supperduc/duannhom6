@@ -5,14 +5,33 @@ import { Button, Divider, Form, Input, Modal, Spin, Splitter, Upload } from "ant
 import axios from "axios";
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi'; // Import locale for Vietnamese
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
-const getBase64 = (img, callback) => {
+const getBase64 = async (img, callback) => {
   const reader = new FileReader();
   reader.addEventListener('load', () => callback(reader.result));
-  reader.readAsDataURL(img);
+
+  if (typeof img !== 'string') {
+    reader.readAsDataURL(img);
+  } else {
+    const res = await fetch(`/storage/${img}`);
+    const blob = await res.blob();
+    reader.readAsDataURL(blob);
+  }
+};
+
+const dataURLtoFile = (dataurl, filename) => {
+  const arr = dataurl.split(',');
+  const mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = atob(arr[1]);
+  let n = bstr.length; // Change const to let
+  const u8arr = new Uint8Array(n);
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new File([u8arr], filename, { type: mime });
 };
 
 function MyProfile() {
@@ -25,6 +44,19 @@ function MyProfile() {
   const [spinning, setSpinning] = useState(false);
   const [imageUrl, setImageUrl] = useState(undefined);
   const [originFile, setOriginFile] = useState(undefined);
+  const [isChangeImg, setIsChangeImg] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      if (userInfo.image) {
+        await getBase64(userInfo.image, (dataUrl) => {
+          const fileData = dataURLtoFile(dataUrl, "imageName.jpg");
+          setOriginFile(fileData);
+        });
+        setImageUrl(`/storage/${userInfo.image}`);
+      }
+    })()
+  }, [])
 
   // Set locale to Vietnamese
   dayjs.locale('vi');
@@ -61,8 +93,13 @@ function MyProfile() {
       >
         <Form form={form} layout="vertical" onFinish={async (values) => {
           setSpinning(true);
+          const formData = new FormData;
+          Object.keys(values).forEach(key => {
+            formData.append(key, values[key]);
+          });
+          formData.append('image', originFile);
           try {
-            const { statusText } = await axios.post(`/api/users/update/${userInfo.id}`, values, {
+            const { statusText } = await axios.post(`/api/users/update/${userInfo.id}`, formData, {
               headers: {
                 Authorization: `Bearer ${token.split('|')[1]}`,
               }
@@ -168,6 +205,7 @@ function MyProfile() {
                   setOriginFile(info.file.originFileObj);
                   getBase64(info.file.originFileObj, (url) => {
                     setImageUrl(url);
+                    setIsChangeImg(true)
                   });
                 }}
                 customRequest={(options) => {
@@ -180,7 +218,7 @@ function MyProfile() {
                   style={{ width: '100%', borderRadius: 9999, height: '100%' }}
                 />
               </Upload>
-              {imageUrl ? (
+              {isChangeImg ? (
                 <div className="d-flex gap-5">
                   <Button size="large" type="primary"
                     onClick={async () => {
@@ -195,6 +233,7 @@ function MyProfile() {
                         if (statusText === 'OK') {
                           setImageUrl(undefined);
                           setOriginFile(undefined);
+                          setIsChangeImg(false)
                           dispatch(setNotification({
                             type: 'success',
                             message: 'Thành công',
@@ -215,6 +254,7 @@ function MyProfile() {
                   <Button size="large" danger onClick={() => {
                     setOriginFile(undefined)
                     setImageUrl(undefined)
+                    setIsChangeImg(false)
                   }}>Hủy</Button>
                 </div>
               ) : <Button size="large" onClick={() => document.getElementById('avatar').click()}>Chọn ảnh</Button>}

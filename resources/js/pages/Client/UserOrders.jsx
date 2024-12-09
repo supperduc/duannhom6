@@ -3,7 +3,7 @@ import { FrownOutlined, LoadingOutlined, MehOutlined, SmileOutlined } from '@ant
 import { Button, Card, Col, Form, Image, Input, Menu, Modal, Rate, Result, Row, Select, Skeleton, Spin } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 const items = [
@@ -46,6 +46,7 @@ const customIcons = {
 };
 
 function UserOrders() {
+  const dispatch = useDispatch();
   const nav = useNavigate();
   const userInfo = useSelector(state => state.user.user);
   const token = useSelector(state => state.user.accessToken);
@@ -242,7 +243,7 @@ function UserOrders() {
                         <div className='d-flex gap-4'>
                           <Image width={80} src={`/storage/${item.product.image[0]}`} />
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                            <span style={{ fontSize: '16px', fontWeight: 600 }}>{item.product.name}</span>
+                            <span style={{ fontSize: '16px', fontWeight: 600, cursor: 'pointer' }} onClick={() => nav(`/product/${item.product.id}`)}>{item.product.name}</span>
                             <div className='d-flex align-items-center gap-4'>Màu: <span style={{
                               border: '1px solid black',
                               width: '50px',

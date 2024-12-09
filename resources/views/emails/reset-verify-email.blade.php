@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xác nhận email đăng ký</title>
+    <title>Xác nhận lại email</title>
 </head>
 
 <body
