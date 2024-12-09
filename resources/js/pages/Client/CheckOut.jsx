@@ -49,7 +49,14 @@ const CheckOut = () => {
           Authorization: `Bearer ${token.split('|')[1]}`
         }
       });
-      if (data.length > 0) setVouchers(data);
+      if (data.data.length > 0) {
+        const eligibleVouchers = data.data.filter(voucher => {
+          // Giả sử voucher.value là giá trị giảm giá và voucher.fixed là giá trị giảm tối đa
+          console.log(voucher.condition)
+          return voucher.condition <= totalPrice; // Điều kiện lọc
+        });
+        setVouchers(eligibleVouchers);
+      };
     } catch (error) {
       console.log(error);
     }
