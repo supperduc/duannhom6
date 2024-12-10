@@ -210,6 +210,10 @@ class VoucherController extends Controller
         // Tăng giới hạn thời gian thực thi
         // set_time_limit(120); // 120 giây
 
+        // show user trước khi truyền hoặc không truyền dữ liệu vào
+        $user_ids = $request->has('user_ids') ? $request->input('user_ids') : $voucher->user_ids;
+        // $product_ids = $request->has('product_ids') ? $request->input('product_ids') : $voucher->product_ids;
+
         // Tạo đối tượng Voucher với dữ liệu từ request
         $data = [
             'condition' => $request->condition,
@@ -217,8 +221,8 @@ class VoucherController extends Controller
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
             'limit' => $request->limit,
-            'product_ids' => $request->product_ids,
-            'user_ids' => $request->user_ids,
+            // 'product_ids' => $product_ids,
+            'user_ids' => $user_ids,
             'discount_code' => $request->discount_code ?? $voucher->discount_code, // Giữ mã giảm giá cũ nếu không có mã mới
             'type' => $request->type,
             'fixed' => $request->fixed,
