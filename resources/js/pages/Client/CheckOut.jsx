@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AddressModal from './AddressModal';
+import { Form } from 'antd';
 
 const CheckOut = () => {
   const nav = useNavigate();
@@ -17,6 +18,7 @@ const CheckOut = () => {
   const token = useSelector(state => state.user.accessToken);
   const userCart = useSelector(state => state.cart.userCart);
   const searchParams = new URLSearchParams(location.search);
+  const [form] = Form.useForm();
   const isSuccess = searchParams.get('isSuccess');
   const paramMethod = searchParams.get('payment_method');
   const paramAddress = searchParams.get('address_id');
@@ -37,12 +39,20 @@ const CheckOut = () => {
   const [voucherSale, setVoucherSale] = useState(0);
   const [voucherCode, setVoucherCode] = useState('');
   const [shipping, setShipping] = useState(20000);
+  const [totalQuantity, setTotalQuantity] = useState(0);
 
   useEffect(() => {
-    setTotalPrice(Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping);
+    const totalPriceValue = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
+    const totalQuantityValue = userCart.reduce((total, item) => total + item.quantity, 0); //Tính tổng quantity
+    setTotalPrice(totalPriceValue);
+    setTotalQuantity(totalQuantityValue); // Cập nhật tổng quantity
+    fetchVoucher(totalPriceValue);
+    setVoucherCode('');
+    setVoucherSale(0);
+    form.resetFields()
   }, [userCart, shipping]);
 
-  const fetchVoucher = async () => {
+  const fetchVoucher = async (price) => {
     try {
       const { data } = await axios.get(`/api/vouchers?user_ids=${userInfo.id}`, {
         headers: {
@@ -52,11 +62,14 @@ const CheckOut = () => {
       if (data.data.length > 0) {
         const eligibleVouchers = data.data.filter(voucher => {
           // Giả sử voucher.value là giá trị giảm giá và voucher.fixed là giá trị giảm tối đa
-          console.log(voucher.condition)
-          return voucher.condition <= totalPrice; // Điều kiện lọc
+          return voucher.condition <= price; // Điều kiện lọc
         });
-        setVouchers(eligibleVouchers);
-      };
+
+        // Kiểm tra nếu eligibleVouchers có độ dài lớn hơn 0 mới gọi setVouchers
+        if (eligibleVouchers.length > 0) {
+          setVouchers(eligibleVouchers);
+        }
+      }
     } catch (error) {
       console.log(error);
     }
@@ -81,7 +94,7 @@ const CheckOut = () => {
     } catch (error) {
       console.log(error);
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   };
 
@@ -90,9 +103,11 @@ const CheckOut = () => {
     setSpinning(true);
     try {
       const { data } = await axios.post(`/api/calculate-shipping-fee`, {
-        address_id: address_id
+        address_id: address_id,
+        order_price: totalPrice,
+        quantity: totalQuantity
       });
-      setShipping(Math.floor(data.shipping_fee));
+      setShipping(data.shipping_fee);
     } catch (error) {
       console.log(error);
     } finally {
@@ -109,7 +124,6 @@ const CheckOut = () => {
   useEffect(() => {
     if (userInfo) {
       fetchAddress(false);
-      fetchVoucher();
       setPaymentMethod('cod');
     }
   }, [userInfo]);
@@ -609,42 +623,53 @@ const CheckOut = () => {
                           {vouchers ? (
                             <>
                               <div style={{ color: 'black' }}>Chọn mã voucher giảm giá:</div>
-                              <Select
-                                showSearch
-                                allowClear
-                                optionFilterProp='label'
-                                options={[...vouchers?.map(item => ({
-                                  value: item.discount_code,
-                                  label: `${item.is_special ? 'Mã đặc biệt - ' : ''} ${item.discount_code} - Giảm ${item.type === 'percent' ? `${Number(item.value).toFixed(0)}%` : `₫${Number(item.value).toLocaleString()}`} ${item.fixed > 0 ? `- Giảm tối đa ₫${Number(item.fixed).toLocaleString()}` : ''}`,
-                                }))]}
-                                onChange={async (value) => {
-                                  const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
-                                  if (value) {
-                                    setVoucherCode(value)
-                                    setSpinning(true)
-                                    try {
-                                      const { data } = await axios.post(`/api/vouchers/apply-voucher`, {
-                                        discount_code: value,
-                                        order_price: basePrice,
-                                        user_id: userInfo.id,
-                                        is_order: false
-                                      })
-                                      setVoucherSale(Number(data.discount))
-                                      setTotalPrice(basePrice - Number(data.discount))
-                                    } catch (error) {
-                                      console.log(error)
-                                    } finally {
-                                      setSpinning(false)
-                                    }
-                                  } else {
-                                    setVoucherSale(0)
-                                    setTotalPrice(basePrice)
-                                  }
-                                }}
+                              <Form
                                 style={{
                                   width: '50%',
                                 }}
-                              />
+                                form={form}
+                                name='form'
+                              >
+                                <Form.Item
+                                  style={{ margin: 0 }}
+                                  name='voucher'
+                                >
+                                  <Select
+                                    showSearch
+                                    allowClear
+                                    optionFilterProp='label'
+                                    options={[...vouchers?.map(item => ({
+                                      value: item.discount_code,
+                                      label: `${item.is_special ? 'Mã đặc biệt - ' : ''} ${item.discount_code} - Giảm ${item.type === 'percent' ? `${Number(item.value).toFixed(0)}%` : `₫${Number(item.value).toLocaleString()}`} ${item.fixed > 0 ? `- Giảm tối đa ₫${Number(item.fixed).toLocaleString()}` : ''}`,
+                                    }))]}
+                                    onChange={async (value) => {
+                                      const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
+                                      if (value) {
+                                        setVoucherCode(value)
+                                        setSpinning(true)
+                                        try {
+                                          const { data } = await axios.post(`/api/vouchers/apply-voucher`, {
+                                            discount_code: value,
+                                            order_price: basePrice,
+                                            user_id: userInfo.id,
+                                            is_order: false
+                                          })
+                                          setVoucherSale(Number(data.discount))
+                                          setTotalPrice(basePrice - Number(data.discount))
+                                        } catch (error) {
+                                          console.log(error)
+                                        } finally {
+                                          setSpinning(false)
+                                        }
+                                      } else {
+                                        setVoucherSale(0)
+                                        setTotalPrice(basePrice)
+                                      }
+                                    }}
+
+                                  />
+                                </Form.Item>
+                              </Form>
                             </>
                           ) : ''}
                         </div>
