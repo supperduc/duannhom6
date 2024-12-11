@@ -16,7 +16,7 @@ function ClientLayout() {
 
   const fetchCart = async (id) => {
     let { data } = await axios.get(`/api/cart/user/${id}`);
-    if (!data.find(item => item.notification)) {
+    if (data.find(item => item.notification)) {
       dispatch(setNotification({
         type: 'error', // Loại thông báo
         message: 'Lỗi giỏ hàng', // Tiêu đề thông báo

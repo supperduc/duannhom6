@@ -40,6 +40,20 @@ const CheckOut = () => {
   const [voucherCode, setVoucherCode] = useState('');
   const [shipping, setShipping] = useState(0);
 
+  useEffect(() => {
+    // Kiểm tra xem có sản phẩm nào trong giỏ hàng có status === 'deactive'
+    const hasDeactiveProduct = userCart.some(item => item.product.status === 'deactive');
+
+    if (hasDeactiveProduct) {
+      dispatch(setNotification({
+        type: 'error',
+        message: 'Có sản phẩm không hoạt động trong giỏ hàng',
+        description: 'Vui lòng kiểm tra lại giỏ hàng của bạn.',
+      }));
+      nav('/'); // Điều hướng về trang chủ
+    }
+  }, [userCart, dispatch, nav]);
+
   const fetchVoucher = async (price) => {
     try {
       const { data } = await axios.get(`/api/vouchers?user_ids=${userInfo.id}`, {
