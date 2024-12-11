@@ -651,7 +651,7 @@ const CheckOut = () => {
                                         setVoucherCode(value)
                                         setSpinning(true)
                                         try {
-                                          const { data } = await axios.post(`/ api / vouchers / apply - voucher`, {
+                                          const { data } = await axios.post(`/api/vouchers/apply-voucher`, {
                                             discount_code: value,
                                             order_price: basePrice,
                                             user_id: userInfo.id,
