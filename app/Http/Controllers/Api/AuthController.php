@@ -51,6 +51,14 @@ class AuthController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        // Kiểm tra xem email đã tồn tại chưa
+        if (User::where('email', $request->email)->exists()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Email đã tồn tại, vui lòng sử dụng email khác.'
+            ], Response::HTTP_CONFLICT); // 409 Conflict
+        }
+
         // Lấy dữ liệu yêu cầu và xử lí ảnh
         $data = $request->except('image');
         $data['image'] = "";
