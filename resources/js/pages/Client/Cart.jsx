@@ -94,7 +94,6 @@ function Cart() {
                                         const variantStock = product?.variants.find(variant =>
                                             variant.color === item.color && variant.size === item.size
                                         )?.stock;
-                                        console.log(product.status)
                                         return (
                                             <tr key={item.id} className="position-relative">
                                                 <th scope="row" className="pe-5 ps-8 py-7 shop-product"
