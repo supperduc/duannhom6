@@ -134,11 +134,13 @@ function ListVoucher() {
         },
         {
             title: 'Người Dùng Sở Hữu',
-            dataIndex: 'users',
-            key: 'users',
+            dataIndex: 'user_ids',
+            key: 'user_ids',
             align: 'center',
-            render: (text) => {
-                return text.join(', '); // Ghép tên lại thành chuỗi
+            render: (ids) => {
+                if (!ids) return ''; // Nếu không có dữ liệu
+                const userNames = users.filter(user => ids.includes(user.id)).map(user => user.name); // Tìm tên người dùng
+                return userNames.join(', '); // Ghép tên lại thành chuỗi
             }
         },
         {

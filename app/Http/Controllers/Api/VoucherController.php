@@ -206,7 +206,7 @@ class VoucherController extends Controller
         $response = $vouchers->map(function ($voucher) {
             $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
             if (is_array($userIds)) {
-                $users = User::whereIn('id', $userIds)->pluck('name');
+                $users = User::whereIn('id', $userIds)->pluck('id');
                 // Thêm thông tin người dùng vào phản hồi
                 return [
                     'id' => $voucher->id,
@@ -222,7 +222,7 @@ class VoucherController extends Controller
                     'is_special' => $voucher->is_special,
                     'created_at' => $voucher->created_at,
                     'updated_at' => $voucher->updated_at,
-                    'users' => $users,
+                    'user_ids' => $users,
                     // Đây là nơi thêm thông tin người dùng
                 ];
             }
