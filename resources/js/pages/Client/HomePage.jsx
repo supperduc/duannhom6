@@ -82,7 +82,7 @@ const HomePage = () => {
     setLoading(true);
     (async () => {
       try {
-        let { data } = await axios.get('/api/products');
+        let { data } = await axios.get('/api/products?status=active');
         const filteredProducts = data
           .map(product => {
             // Lọc các variant có stock > 0

@@ -165,8 +165,27 @@ class VoucherController extends Controller
         $response = collect($listVoucher)->map(function ($voucher) use ($request) {
             // Lấy user_ids từ voucher
             $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
-
-            $users = User::whereIn('id', $userIds)->pluck('name')->toArray();
+            if (is_array($userIds)) {
+                $users = User::whereIn('id', $userIds)->pluck('name');
+                // Thêm thông tin người dùng vào phản hồi
+                return [
+                    'id' => $voucher->id,
+                    'discount_code' => $voucher->discount_code,
+                    'type' => $voucher->type,
+                    'value' => $voucher->value,
+                    'fixed' => $voucher->fixed,
+                    'condition' => $voucher->condition,
+                    'status' => $voucher->status,
+                    'start_date' => $voucher->start_date,
+                    'end_date' => $voucher->end_date,
+                    'limit' => $voucher->limit,
+                    'is_special' => $voucher->is_special,
+                    'created_at' => $voucher->created_at,
+                    'updated_at' => $voucher->updated_at,
+                    'users' => $users,
+                    // Đây là nơi thêm thông tin người dùng
+                ];
+            }
             return [
                 'id' => $voucher->id,
                 'discount_code' => $voucher->discount_code,

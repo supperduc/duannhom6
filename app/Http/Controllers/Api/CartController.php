@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
+use App\Models\Product;
 use App\Models\VariantProduct;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,9 +13,36 @@ class CartController extends Controller
 {
     public function getUserCart($user_id)
     {
-        $cartItems = Cart::with('product')->where('user_id', $user_id)->get(); // Giả sử bạn đã định nghĩa mối quan hệ trong model Cart
-        return response()->json($cartItems, 200);
+        // Lấy giỏ hàng của người dùng và các sản phẩm liên quan
+        $cartItems = Cart::with('product')->where('user_id', $user_id)->get();
+
+        // Chuyển đổi các mục giỏ hàng thành mảng và kiểm tra điều kiện
+        $response = $cartItems->map(function ($item) {
+            $data = $item->toArray(); // Chuyển đối tượng thành mảng
+
+            // Kiểm tra trạng thái sản phẩm
+            if ($item->product && $item->product->status === 'deactive') {
+                $data['notification'] = 'Sản phẩm này đã dừng hoạt động.';
+            }
+
+            // Kiểm tra tồn kho của sản phẩm trong bảng variant_products
+            $variant = VariantProduct::where('product_id', $item->product_id)
+                ->where('color', $item->color)  // Điều chỉnh nếu cần, ví dụ nếu có color hoặc size
+                ->where('size', $item->size)    // Điều chỉnh nếu cần
+                ->first();
+
+            // Nếu có biến thể và số lượng lớn hơn tồn kho, thêm thông báo hết hàng
+            if ($variant && $item->quantity > $variant->stock) {
+                $data['notification'] = 'Sản phẩm này đã hết hàng.';
+            }
+
+            return $data;
+        });
+
+        // Trả về phản hồi dưới dạng JSON
+        return response()->json($response, 200);
     }
+
 
     /**
      * Thêm sản phẩm vào giỏ hàng.
@@ -30,6 +58,14 @@ class CartController extends Controller
             'quantity' => 'required|integer',
             'price' => 'required|numeric',
         ]);
+        // Kiểm tra trạng thái sản phẩm trong bảng products
+        $product = Product::find($validatedData['product_id']);
+        if (!$product) {
+            return response()->json(['error' => 'Sản phẩm không tồn tại.'], 400);
+        }
+        if ($product->status === 'deactive') {
+            return response()->json(['error' => 'Sản phẩm đã dừng hoạt động.'], 400);
+        }
 
         // Lấy thông tin biến thể dựa trên product_id, color và size
         $variant = VariantProduct::where('product_id', $validatedData['product_id'])
@@ -80,8 +116,10 @@ class CartController extends Controller
      */
     public function update(Request $request, $id)
     {
+        // Tìm mục giỏ hàng
         $cartItem = Cart::findOrFail($id);
 
+        // Xác thực dữ liệu đầu vào
         $validatedData = $request->validate([
             'user_id' => 'required|integer',
             'product_id' => 'required|integer',
@@ -91,15 +129,27 @@ class CartController extends Controller
             'price' => 'required|numeric',
         ]);
 
-        // Nếu không có sản phẩm trùng, cập nhật thông tin cho sản phẩm hiện tại
+        // Kiểm tra trạng thái sản phẩm trong bảng products
+        $product = Product::find($validatedData['product_id']);
+        if (!$product) {
+            return response()->json(['error' => 'Sản phẩm không tồn tại.'], 400);
+        }
+        if ($product->status === 'deactive') {
+            return response()->json(['error' => 'Sản phẩm đã dừng hoạt động.'], 400);
+        }
+
+        // Tính toán lại tổng giá
         $validatedData['total_price'] = $validatedData['quantity'] * $validatedData['price'];
+
+        // Cập nhật thông tin mục giỏ hàng
         $cartItem->update($validatedData);
 
-        // Lấy lại giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
+        // Lấy lại danh sách giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
         $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
 
         return response()->json($cartItems, Response::HTTP_OK);
     }
+
 
     public function deleteUserCart($user_id)
     {

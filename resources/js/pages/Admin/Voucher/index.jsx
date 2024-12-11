@@ -46,12 +46,8 @@ function ListVoucher() {
     const fetchVoucher = async (search) => {
         try {
             const queryString = buildQueryString(search);
-            let { data } = await axios.get(`/api/vouchers${queryString}`, {
-                headers: {
-                    Authorization: `Bearer ${token.split('|')[1]}`
-                }
-            });
-            setVouchers(data);
+            let { data } = await axios.get(`/api/vouchers${queryString}`);
+            setVouchers(data.data);
             setLoading(false);
         } catch (error) {
             console.log(error);
@@ -137,13 +133,17 @@ function ListVoucher() {
             align: 'center',
         },
         {
-            title: ' Người Dùng Sở Hữu',
+            title: 'Người Dùng Sở Hữu',
             dataIndex: 'user_ids',
             key: 'user_ids',
             align: 'center',
             render: (ids) => {
                 if (!ids) return ''; // Nếu không có dữ liệu
                 const userNames = users.filter(user => ids.includes(user.id)).map(user => user.name); // Tìm tên người dùng
+                const maxDisplay = 3; // Số lượng tên người dùng tối đa hiển thị
+                if (userNames.length > maxDisplay) {
+                    return userNames.slice(0, maxDisplay).join(', ') + '...'; // Cắt ngắn và thêm "..."
+                }
                 return userNames.join(', '); // Ghép tên lại thành chuỗi
             }
         },

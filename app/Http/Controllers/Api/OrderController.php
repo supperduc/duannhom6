@@ -148,6 +148,7 @@ class OrderController extends Controller
             'cart' => $cartItems
         ], 200);
     }
+
     public function store(Request $request)
     {
         try {
@@ -173,6 +174,7 @@ class OrderController extends Controller
             if ($cartItems->isEmpty()) {
                 return response()->json(['error' => 'Giỏ hàng trống'], 400);
             }
+
             // Lấy email từ bảng users dựa vào user_id
             $user = User::find($order->user_id);
             if (!$user || !$user->email) {
@@ -183,6 +185,15 @@ class OrderController extends Controller
             $orderPrice = 0;
 
             foreach ($cartItems as $cartItem) {
+                // Kiểm tra trạng thái của sản phẩm
+                $product = Product::find($cartItem->product_id);
+                if (!$product || $product->status == 'deactive') {
+                    return response()->json([
+                        'error' => 'Trong hóa đơn có sản phẩm ngừng hoạt động',
+                        'product_id' => $cartItem->product_id,
+                    ], 400);
+                }
+
                 // Tìm sản phẩm trong bảng variant_products
                 $variant = VariantProduct::where('product_id', $cartItem->product_id)
                     ->where('color', $cartItem->color)
@@ -232,7 +243,7 @@ class OrderController extends Controller
             // Xóa các mục trong bảng cart của người dùng
             Cart::where('user_id', $request->user_id)->delete();
             // Gửi email sử dụng email từ bảng users
-            // Mail::to($user->email)->send(new OrderCreatedMail($order));
+            Mail::to($user->email)->send(new OrderCreatedMail($order));
 
             // Commit transaction
             DB::commit();
@@ -251,6 +262,8 @@ class OrderController extends Controller
             ], 500);
         }
     }
+
+
     public function updateStatushuytrahang(Request $request, $id)
     {
         // Lấy đơn hàng
