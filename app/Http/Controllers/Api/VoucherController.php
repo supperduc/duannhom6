@@ -100,6 +100,14 @@ class VoucherController extends Controller
     //list-voucher
     public function listVoucher(Request $request)
     {
+        // Kiểm tra quyền admin
+        // if (auth()->user()->role !== 'admin') {
+        //     return response()->json([
+        //         'status' => 'error',
+        //         'message' => 'Bạn không có quyền truy cập chức năng này',
+        //     ], 403); // Forbidden
+        // }
+
         $query = Voucher::query();
 
         // Danh sách các filters hợp lệ
@@ -186,24 +194,19 @@ class VoucherController extends Controller
         if ($request->has('end_from') && $request->has('end_to')) {
             $query->whereBetween('end_date', [$request->end_from, $request->end_to]);
         }
-
-        // Kiểm tra xem có tham số page hay không
-        if ($request->has('page')) {
-            // Thực hiện phân trang nếu có yêu cầu phân trang
-            $perPage = 12; // Số bản ghi trên mỗi trang
-            $paginate = $query->paginate($perPage);
-            $listVoucher = $paginate->getCollection();
+        //phân trang
+        if ($request->has('page') && $request->page > 0) {
+            $listVoucher = $query->paginate(12);
         } else {
-            // Nếu không có tham số page, lấy tất cả voucher
             $listVoucher = $query->get();
         }
-
-        // Duyệt qua từng phần tử trong kết quả
-        $response = collect($listVoucher)->map(function ($voucher) use ($request) {
-            // Lấy user_ids từ voucher
+        // Lấy các voucher từ query
+        $vouchers = $query->get();
+        // Tạo phản hồi với thông tin chi tiết của các user_ids
+        $response = $vouchers->map(function ($voucher) {
             $userIds = is_array($voucher->user_ids) ? $voucher->user_ids : json_decode($voucher->user_ids, true);
             if (is_array($userIds)) {
-                $users = User::whereIn('id', $userIds)->pluck('name');
+                $users = User::whereIn('id', $userIds)->pluck('id');
                 // Thêm thông tin người dùng vào phản hồi
                 return [
                     'id' => $voucher->id,
@@ -219,7 +222,7 @@ class VoucherController extends Controller
                     'is_special' => $voucher->is_special,
                     'created_at' => $voucher->created_at,
                     'updated_at' => $voucher->updated_at,
-                    'users' => $users,
+                    'user_ids' => $users,
                     // Đây là nơi thêm thông tin người dùng
                 ];
             }
@@ -237,17 +240,11 @@ class VoucherController extends Controller
                 'is_special' => $voucher->is_special,
                 'created_at' => $voucher->created_at,
                 'updated_at' => $voucher->updated_at,
-                'users' => $userIds ? $users : [],
+                'users' => [],
+                // Trường hợp không có user_ids
             ];
         });
-        // Trả về kết quả
-        return response()->json([
-            'data' => $response,
-            'current_page' => $request->has('page') ? $paginate->currentPage() : null,
-            'last_page' => $request->has('page') ? $paginate->lastPage() : null,
-            'per_page' => $request->has('page') ? $paginate->perPage() : null,
-            'total' => $request->has('page') ? $paginate->total() : null,
-        ], 200);
+        return response()->json(['status' => 'success', 'data' => $response], 200);
     }
 
     //show-voucher
