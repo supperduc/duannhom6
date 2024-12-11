@@ -14,6 +14,7 @@ function AllProduct() {
   const [products, setProducts] = useState();
   const [loading, setLoading] = useState(false);
   const [priceRange, setPriceRange] = useState({ min: 0, max: 10000000 });
+  const [color, setColor] = useState('')
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -27,6 +28,7 @@ function AllProduct() {
       if (searchParams.get('category')) queryParams.push(`category_id=${searchParams.get('category')}`);
       if (searchParams.get('brand')) queryParams.push(`brand_id=${searchParams.get('brand')}`);
       if (searchParams.get('status')) queryParams.push(`status=${searchParams.get('status')}`);
+      if (color != '') queryParams.push(`color=${color}`)
       queryParams.push(`price_min=${priceRange.min}`);
       queryParams.push(`price_max=${priceRange.max}`);
 
@@ -63,7 +65,7 @@ function AllProduct() {
     }, 300);
 
     return () => clearTimeout(timeout);
-  }, [searchParams, search, priceRange]);
+  }, [searchParams, search, priceRange, color]);
 
   return (
     <>
@@ -140,7 +142,7 @@ function AllProduct() {
               </div>
             )}
           </div>
-          <AllProductSideBar searchParams={searchParams} setSearchParams={setSearchParams} priceRange={priceRange} setPriceRange={setPriceRange} />
+          <AllProductSideBar searchParams={searchParams} setSearchParams={setSearchParams} priceRange={priceRange} setPriceRange={setPriceRange} color={color} setColor={setColor} />
         </div>
       </div>
     </>

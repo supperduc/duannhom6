@@ -2,7 +2,7 @@ import { Slider } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 
-function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPriceRange }) {
+function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPriceRange, color, setColor }) {
   const [categories, setCategories] = useState();
   const [brands, setBrands] = useState();
   const [filterVariant, setFilterVariant] = useState({
@@ -127,23 +127,39 @@ function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPrice
               gap: 10,
               width: '50%'
             }}>
-              {filterVariant?.colors.map((color, index) => {
+              {filterVariant?.colors.map((item, index) => {
+                const isSelected = item === color; // Kiểm tra xem màu này có được chọn không
                 return (
                   <span style={{
-                    backgroundColor: `#${color}`,
+                    backgroundColor: `#${item}`,
                     width: 30,
                     height: 30,
                     display: 'inline-block',
                     borderRadius: 9999,
                     padding: 5,
-                    border: '1px solid gray',
+                    border: isSelected ? '2px solid blue' : '1px solid gray', // Đổi màu viền nếu được chọn
                     cursor: 'pointer'
                   }}
                     key={index}
+                    onClick={() => setColor(item)}
                   ></span>
                 )
               })}
             </div>
+            {color != '' ? (
+              <span
+                onClick={() => {
+                  setColor('')
+                }}
+                role='button'
+                title=""
+                style={{ marginTop: 10 }}
+                className={`text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center text-uppercase fs-14px fw-semibold letter-spacing-5`}>
+                <span className="text-hover-underline">
+                  <i className="fa fa-times me-3"></i>Bỏ chọn
+                </span>
+              </span>
+            ) : ''}
           </div>
           <div className="widget widget-product-category">
             <h4 className="widget-title fs-5 mb-6">Theo khoảng giá</h4>
