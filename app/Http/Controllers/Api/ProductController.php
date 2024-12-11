@@ -39,10 +39,11 @@ class ProductController extends Controller
             });
         }
 
-        // Lọc theo các thuộc tính khác
+        // Áp dụng các filters
         foreach ($filters as $key => $operator) {
-            if ($request->has($key) && !empty($request->$key)) {
-                $query->where($key, $operator, '%' . $request->$key . '%');
+            if ($request->has($key)) {
+                $value = $request->input($key);
+                $query->where($key, $operator === 'like' ? 'like' : $operator, $operator === 'like' ? "%$value%" : $value);
             }
         }
 
@@ -295,8 +296,10 @@ class ProductController extends Controller
     //top 10 lượt view
     public function topViewedProducts()
     {
-        //lấy giá trị view và xếp từ cao xuống thấp
-        $topProducts = Product::orderBy('view', 'desc')
+        // Lọc chỉ các sản phẩm có trạng thái "active"
+        $topProducts = Product::where('status', 'active')
+        // Xếp hạng theo lượt xem từ cao xuống thấp
+        ->orderBy('view', 'desc')
         //lấy giới hạn
             ->take(10)
             ->get();
@@ -313,6 +316,8 @@ class ProductController extends Controller
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             // Điều kiện chỉ lấy các đơn hàng có trạng thái 'danhan' (đã nhận hàng)
             ->where('orders.status', 'danhan')
+            // Điều kiện chỉ lấy các sản phẩm có trạng thái 'active'
+            ->where('products.status', 'active')
             // Nhóm kết quả theo 'product_id' để tính tổng số lượng bán cho từng sản phẩm riêng biệt
             ->groupBy('product_id')
             // Sắp xếp kết quả theo tổng số lượng bán, từ cao xuống thấp
@@ -326,4 +331,14 @@ class ProductController extends Controller
 
         return response()->json($topProducts, 200);
     }
+    public function hotProducts()
+{
+    // Lấy các sản phẩm có trạng thái "active" và "is_hot" là "yes"
+    $hotProducts = Product::where('status', 'active')  // Lọc chỉ các sản phẩm có trạng thái "active"
+                          ->where('is_hot', 'yes')    // Lọc chỉ các sản phẩm có thuộc tính "is_hot" là "yes"
+                          ->get();                    // Lấy tất cả các sản phẩm phù hợp
+
+    return response()->json($hotProducts, 200);
+}
+
 }

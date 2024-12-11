@@ -14,11 +14,12 @@ use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\VariantProductController;
 use App\Http\Controllers\Api\CartController;
-use App\Http\Controllers\Api\ProductController;
+
 use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\PaymentController;
 
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ShippingController;
 
 /*
@@ -43,7 +44,7 @@ Route::prefix('products')->group(function () {
     Route::get('/trashed', [ProductController::class, 'getTrashedProducts'])->name('getTrashedProducts');
     Route::get('/top-view', [ProductController::class, 'topViewedProducts'])->name('topViewedProducts');
     Route::get('/top-selling', [ProductController::class, 'topSellingProducts'])->name('topSellingProducts');
-
+    Route::get('/hot', [ProductController::class, 'hotProducts'])->name('hotProducts');
     // Route::get('/all', [ProductController::class, 'getAllProducts']);
 });
 
