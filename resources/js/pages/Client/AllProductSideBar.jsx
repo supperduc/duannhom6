@@ -47,8 +47,6 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
     fetchFilterVariant();
   }, [])
 
-  console.log(filterVariant)
-
   return (
     <div className="col-lg-3 d-lg-block d-none">
       <div className="position-sticky top-0">
@@ -127,20 +125,22 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
             <h4 className="widget-title fs-5 mb-6">Theo màu sắc</h4>
             <div className='d-flex' style={{
               flexWrap: 'wrap',
-              gap: 10
+              gap: 10,
+              width: '50%'
             }}>
-              {filterVariant?.colors.map(color => {
+              {filterVariant?.colors.map((color, index) => {
                 return (
                   <span style={{
                     backgroundColor: `#${color}`,
-                    width: 50,
-                    height: 50,
+                    width: 30,
+                    height: 30,
                     display: 'inline-block',
                     borderRadius: 9999,
                     padding: 5,
                     border: '1px solid gray',
                     cursor: 'pointer'
                   }}
+                    key={index}
                   ></span>
                 )
               })}
