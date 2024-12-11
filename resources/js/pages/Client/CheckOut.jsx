@@ -71,10 +71,6 @@ const CheckOut = () => {
         if (!isNew) {
           const newDefaultAddress = data.find(address => address.is_default === 1);
           setSelectedAddress(newDefaultAddress);
-          const res = await axios.post(`/api/calculate-shipping-fee`, {
-            address_id: newDefaultAddress.id
-          });
-          setShipping(Math.floor(res.data.shipping_fee));
         }
       }
     } catch (error) {
@@ -223,12 +219,14 @@ const CheckOut = () => {
   };
 
   useEffect(() => {
-    const totalPriceValue = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
-    setTotalPrice(totalPriceValue);
-    fetchVoucher(totalPriceValue);
-    setVoucherCode('');
-    setVoucherSale(0);
-    form.resetFields();
+    if (userCart) {
+      const totalPriceValue = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
+      setTotalPrice(totalPriceValue);
+      fetchVoucher(totalPriceValue);
+      setVoucherCode('');
+      setVoucherSale(0);
+      form.resetFields();
+    }
   }, [userCart, shipping]); // Không cần selectedAddress ở đây
 
   useEffect(() => {
