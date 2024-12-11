@@ -189,7 +189,7 @@ class OrderController extends Controller
                 $product = Product::find($cartItem->product_id);
                 if (!$product || $product->status == 'deactive') {
                     return response()->json([
-                        'error' => 'Sản phẩm này đã ngừng hoạt động',
+                        'error' => 'Trong hóa đơn có sản phẩm ngừng hoạt động',
                         'product_id' => $cartItem->product_id,
                     ], 400);
                 }
