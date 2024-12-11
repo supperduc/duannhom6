@@ -12,6 +12,8 @@ const HomePage = () => {
   const dispatch = useDispatch();
   const userInfo = useSelector(state => state.user.user)
   const [products, setProducts] = useState(undefined);
+  const [topSell, setTopSell] = useState(undefined);
+  const [topView, setTopView] = useState(undefined);
   const [loading, setLoading] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -69,6 +71,48 @@ const HomePage = () => {
     ],
   }), []);
 
+  const fetchProducts = async () => {
+    try {
+      const { data } = await axios.get('/api/products?status=active');
+      const filteredProducts = data.filter(product => product.variants.some(variant => variant.stock > 0));
+
+      // Kiểm tra độ dài của filteredProducts
+      if (filteredProducts.length > 0) {
+        setProducts(filteredProducts);
+      }
+    } catch (error) {
+      console.error('Error fetching products:', error);
+    }
+  };
+
+  const fetchTopSell = async () => {
+    try {
+      const { data } = await axios.get('/api/products/top-selling'); // Thay thế bằng URL API thực tế
+      const filteredTopSell = data.filter(product => product.variants.some(variant => variant.stock > 0));
+
+      // Kiểm tra độ dài của filteredTopSell
+      if (filteredTopSell.length > 0) {
+        setTopSell(filteredTopSell);
+      }
+    } catch (error) {
+      console.error('Error fetching top sell products:', error);
+    }
+  };
+
+  const fetchTopView = async () => {
+    try {
+      const { data } = await axios.get('/api/products/top-view'); // Thay thế bằng URL API thực tế
+      const filteredTopView = data.filter(product => product.variants.some(variant => variant.stock > 0));
+
+      // Kiểm tra độ dài của filteredTopView
+      if (filteredTopView.length > 0) {
+        setTopView(filteredTopView);
+      }
+    } catch (error) {
+      console.error('Error fetching top view products:', error);
+    }
+  };
+
   const addToCartNotifi = () => {
     dispatch(setNotification({
       type: 'success',
@@ -78,32 +122,11 @@ const HomePage = () => {
   };
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     setLoading(true);
-    (async () => {
-      try {
-        let { data } = await axios.get('/api/products?status=active');
-        const filteredProducts = data
-          .map(product => {
-            // Lọc các variant có stock > 0
-            const filteredVariants = product.variants.filter(variant => variant.stock > 0);
-
-            // Nếu còn variant nào thì giữ lại sản phẩm, ngược lại ẩn sản phẩm
-            if (filteredVariants.length > 0) {
-              return {
-                ...product,
-                variants: filteredVariants
-              };
-            }
-            return null; // Trả về null nếu sản phẩm không còn variant nào
-          })
-          .filter(product => product !== null);
-        setProducts(filteredProducts);
-        setLoading(false);
-      } catch (error) {
-        console.log(error);
-      }
-    })();
+    fetchProducts();
+    fetchTopSell();
+    fetchTopView();
+    setLoading(false);
   }, []);
 
   return (
@@ -223,123 +246,245 @@ const HomePage = () => {
           </div>
         </Slider>
       </section>
-      {/* <section className='pt-10'>
-        <div className='container container-xxl'>
-          <div className='row gx-30px gy-30px'>
-            <div className='col-12 col-lg-4' >
-              <div className='card border-0 rounded-0 banner-03 hover-zoom-in hover-shine'>
-                <img
-                  className=' card-img object-fit-cover light-mode-img'
-                  src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/banner/banner-08.jpg'
-                  width='450'
-                  height='450'
-                  alt='Summer Collection'
-                />
-                <img
-                  className=' dark-mode-img card-img object-fit-cover'
-                  src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/banner/banner-white-08.jpg'
-                  width='450'
-                  height='450'
-                  alt='Summer Collection'
-                />
-                <div className='card-img-overlay d-inline-flex flex-column px-11 pt-11 pb-9'>
-                  <h3 className='card-title fw-semibold mb-5'>Summer Collection</h3>
-                  <p className='card-text fs-18px fw-semibold text-body-emphasis'>Starting at $17.99</p>
-                  <div className='mt-auto'>
-                    <a href='#' className='btn btn-link text-decoration-none p-0 fs-6 fw-semibold'>
-                      Shop Now
-                      <svg className='icon'>
-                        <use href='#icon-arrow-right'></use>
-                      </svg>
-                    </a>
-                  </div>
+      {topSell ? (
+        loading ? <Skeleton active /> : (
+          <section style={{ marginBottom: '50px' }}>
+            <div className='container container-xxl pt-14 pt-lg-18'>
+              <div className='row align-items-center mb-9 mt-3'>
+                <div className='col-sm-8'>
+                  <h2 className='h3 mb-0'>Sản phẩm bán chạy</h2>
+                </div>
+                <div className='col-sm-4 text-sm-end'>
+                  <span
+                    role='button'
+                    onClick={() => nav('/allproduct')}
+                    className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
+                  >
+                    Xem tất cả sản phẩm khác{' '}
+                    <svg className='icon'>
+                      <use href='#icon-arrow-right'></use>
+                    </svg>
+                  </span>
                 </div>
               </div>
+              <Slider {...productSliderSettings}>
+                {topSell?.map((item, index) => {
+                  if (index < 20) {
+                    return (
+                      <div key={item?.id}>
+                        <div className='card card-product grid-1 bg-transparent border-0'>
+                          <figure className='card-img-top position-relative mb-7 overflow-hidden'>
+                            <span
+                              role='button'
+                              onMouseDown={() => setIsDragging(true)}
+                              onMouseUp={() => setIsDragging(false)}
+                              onMouseLeave={() => setIsDragging(false)}
+                              onClick={(e) => {
+                                if (!isDragging) {
+                                  setTimeout(() => {
+                                    nav(`/product/${item.id}`);
+                                  }, 0);
+                                } else {
+                                  e.preventDefault();
+                                }
+                              }}
+                              className='hover-zoom-in d-block'
+                              title={item.name}
+                            >
+                              <img
+                                src={`/storage/${item?.image[0]}`}
+                                className='img-fluid w-100'
+                                alt={item.name}
+                                style={{ width: 258, height: 258 }}
+                                loading='eager'
+                              />
+                            </span>
+                            <div className='position-absolute d-flex z-index-2 horizontal'>
+                              <a
+                                role='button'
+                                className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm add_to_cart'
+                                onClick={async () => {
+                                  try {
+                                    let { data } = await axios.post('/api/cart/add', {
+                                      user_id: userInfo.id,
+                                      product_id: item.id,
+                                      quantity: 1,
+                                      price: item.price,
+                                      variant_id: 1
+                                    });
+                                    addToCartNotifi();
+                                    dispatch(setCart([...data]));
+                                  } catch (error) {
+                                    console.log(error);
+                                  }
+                                }}
+                              // data-bs-toggle='tooltip'
+                              // data-bs-placement='top'
+                              // data-bs-title='Add To Cart'
+                              >
+                                {/* <svg className='icon icon-shopping-bag-open-light'>
+                                  <use href='#icon-shopping-bag-open-light'></use>
+                                </svg> */}
+                              </a>
+                              {/* Other action buttons */}
+                            </div>
+                          </figure>
+                          <div className='card-body text-center p-0'>
+                            <span className='d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6'>
+                              <ins className='text-decoration-none'>{Number(item.price.split('.')[0]).toLocaleString()}đ</ins>
+                            </span>
+                            <h4 className='product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3'>
+                              <span className='text-decoration-none text-reset' role='button' onClick={() => nav(`/product/${item.id}`)}>
+                                {item.name}
+                              </span>
+                            </h4>
+                            <div className='d-flex align-items-center fs-12px justify-content-center'>
+                              <div className='rating'>
+                                {/* Rating stars */}
+                              </div>
+                              {/* <span className='reviews ms-4 pt-3 fs-14px'>2947 reviews</span> */}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }
+                })}
+              </Slider>
             </div>
-            <div className='col-12 col-lg-4' >
-              <div className='card border-0 rounded-0 banner-03 hover-zoom-in hover-shine'>
-                <img
-                  className=' card-img object-fit-cover light-mode-img'
-                  src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/banner/banner-06.jpg'
-                  width='450'
-                  height='450'
-                  alt='What’s New?'
-                />
-                <img
-                  className=' dark-mode-img card-img object-fit-cover'
-                  src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/banner/banner-white-06.jpg'
-                  width='450'
-                  height='450'
-                  alt='What’s New?'
-                />
-                <div className='card-img-overlay d-inline-flex flex-column px-11 pt-11 pb-9'>
-                  <h3 className='card-title fw-semibold mb-5'>What’s New?</h3>
-                  <p className='card-text fs-18px fw-semibold text-body-emphasis'>Get the glow</p>
-                  <div className='mt-auto'>
-                    <a href='#' className='btn btn-link text-decoration-none p-0 fs-6 fw-semibold'>
-                      Discover Now
-                      <svg className='icon'>
-                        <use href='#icon-arrow-right'></use>
-                      </svg>
-                    </a>
-                  </div>
+          </section>
+        )
+      ) : ''}
+      {topView ? (
+        loading ? <Skeleton active /> : (
+          <section style={{ marginBottom: '50px' }}>
+            <div className='container container-xxl pt-14 pt-lg-18'>
+              <div className='row align-items-center mb-9 mt-3'>
+                <div className='col-sm-8'>
+                  <h2 className='h3 mb-0'>Sản phẩm có nhiều lượt xem</h2>
+                </div>
+                <div className='col-sm-4 text-sm-end'>
+                  <span
+                    role='button'
+                    onClick={() => nav('/allproduct')}
+                    className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
+                  >
+                    Xem tất cả sản phẩm khác{' '}
+                    <svg className='icon'>
+                      <use href='#icon-arrow-right'></use>
+                    </svg>
+                  </span>
                 </div>
               </div>
+              <Slider {...productSliderSettings}>
+                {topView?.map((item, index) => {
+                  if (index < 20) {
+                    return (
+                      <div key={item?.id}>
+                        <div className='card card-product grid-1 bg-transparent border-0'>
+                          <figure className='card-img-top position-relative mb-7 overflow-hidden'>
+                            <span
+                              role='button'
+                              onMouseDown={() => setIsDragging(true)}
+                              onMouseUp={() => setIsDragging(false)}
+                              onMouseLeave={() => setIsDragging(false)}
+                              onClick={(e) => {
+                                if (!isDragging) {
+                                  setTimeout(() => {
+                                    nav(`/product/${item.id}`);
+                                  }, 0);
+                                } else {
+                                  e.preventDefault();
+                                }
+                              }}
+                              className='hover-zoom-in d-block'
+                              title={item.name}
+                            >
+                              <img
+                                src={`/storage/${item?.image[0]}`}
+                                className='img-fluid w-100'
+                                alt={item.name}
+                                style={{ width: 258, height: 258 }}
+                                loading='eager'
+                              />
+                            </span>
+                            <div className='position-absolute d-flex z-index-2 horizontal'>
+                              <a
+                                role='button'
+                                className='text-body-emphasis bg-body bg-dark-hover text-light-hover rounded-circle square product-action shadow-sm add_to_cart'
+                                onClick={async () => {
+                                  try {
+                                    let { data } = await axios.post('/api/cart/add', {
+                                      user_id: userInfo.id,
+                                      product_id: item.id,
+                                      quantity: 1,
+                                      price: item.price,
+                                      variant_id: 1
+                                    });
+                                    addToCartNotifi();
+                                    dispatch(setCart([...data]));
+                                  } catch (error) {
+                                    console.log(error);
+                                  }
+                                }}
+                              // data-bs-toggle='tooltip'
+                              // data-bs-placement='top'
+                              // data-bs-title='Add To Cart'
+                              >
+                                {/* <svg className='icon icon-shopping-bag-open-light'>
+                                  <use href='#icon-shopping-bag-open-light'></use>
+                                </svg> */}
+                              </a>
+                              {/* Other action buttons */}
+                            </div>
+                          </figure>
+                          <div className='card-body text-center p-0'>
+                            <span className='d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6'>
+                              <ins className='text-decoration-none'>{Number(item.price.split('.')[0]).toLocaleString()}đ</ins>
+                            </span>
+                            <h4 className='product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3'>
+                              <span className='text-decoration-none text-reset' role='button' onClick={() => nav(`/product/${item.id}`)}>
+                                {item.name}
+                              </span>
+                            </h4>
+                            <div className='d-flex align-items-center fs-12px justify-content-center'>
+                              <div className='rating'>
+                                {/* Rating stars */}
+                              </div>
+                              {/* <span className='reviews ms-4 pt-3 fs-14px'>2947 reviews</span> */}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }
+                })}
+              </Slider>
             </div>
-            <div className='col-12 col-lg-4' >
-              <div className='card border-0 rounded-0 banner-03 hover-zoom-in hover-shine'>
-                <img
-                  className=' card-img object-fit-cover light-mode-img'
-                  src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/banner/banner-07.jpg'
-                  width='450'
-                  height='450'
-                  alt='Buy 1 Get 1'
-                />
-                <img
-                  className=' dark-mode-img card-img object-fit-cover'
-                  src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/banner/banner-white-07.jpg'
-                  width='450'
-                  height='450'
-                  alt='Buy 1 Get 1'
-                />
-                <div className='card-img-overlay d-inline-flex flex-column px-11 pt-11 pb-9'>
-                  <h3 className='card-title fw-semibold mb-5'>Buy 1 Get 1</h3>
-                  <p className='card-text fs-18px fw-semibold text-body-emphasis'>Starting at $7.99</p>
-                  <div className='mt-auto'>
-                    <a href='#' className='btn btn-link text-decoration-none p-0 fs-6 fw-semibold'>
-                      Discover Now
-                      <svg className='icon'>
-                        <use href='#icon-arrow-right'></use>
-                      </svg>
-                    </a>
-                  </div>
+          </section>
+        )
+      ) : ''}
+      {products ? (
+        loading ? <Skeleton active /> : (
+          <section style={{ marginBottom: '200px' }}>
+            <div className='container container-xxl pt-14 pt-lg-18'>
+              <div className='row align-items-center mb-9 mt-3'>
+                <div className='col-sm-8'>
+                  <h2 className='h3 mb-0'>Sản phẩm đang hot</h2>
+                </div>
+                <div className='col-sm-4 text-sm-end'>
+                  <span
+                    role='button'
+                    onClick={() => nav('/allproduct')}
+                    className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
+                  >
+                    Xem tất cả sản phẩm khác{' '}
+                    <svg className='icon'>
+                      <use href='#icon-arrow-right'></use>
+                    </svg>
+                  </span>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section> */}
-      {loading ? <Skeleton active /> : (
-        <section style={{ marginBottom: '200px' }}>
-          <div className='container container-xxl pt-14 pt-lg-18'>
-            <div className='row align-items-center mb-9 mt-3'>
-              <div className='col-sm-8'>
-                <h2 className='h3 mb-0'>Sản phẩm bán chạy</h2>
-              </div>
-              <div className='col-sm-4 text-sm-end'>
-                <span
-                  role='button'
-                  onClick={() => nav('/allproduct')}
-                  className='btn btn-link p-0 text-body-emphasis text-decoration-none fw-semibold text-primary-hover'
-                >
-                  Xem tất cả sản phẩm khác{' '}
-                  <svg className='icon'>
-                    <use href='#icon-arrow-right'></use>
-                  </svg>
-                </span>
-              </div>
-            </div>
-            {products ? (
               <Slider {...productSliderSettings}>
                 {products?.map((item, index) => {
                   if (index < 20) {
@@ -424,10 +569,10 @@ const HomePage = () => {
                   }
                 })}
               </Slider>
-            ) : null}
-          </div>
-        </section>
-      )}
+            </div>
+          </section>
+        )
+      ) : ''}
       {/* {loading ? <Skeleton active /> : (
         <section id='under_25'>
           <div className='container container-xxl pt-14 pt-lg-17 pb-16 pb-lg-20 mt-3'>

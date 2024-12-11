@@ -1,3 +1,4 @@
+import { Slider } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { createSearchParams, useNavigate } from 'react-router-dom';
@@ -46,8 +47,6 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
     fetchBrand();
     fetchFilterVariant();
   }, [])
-
-  console.log(filterVariant)
 
   return (
     <div className="col-lg-3 d-lg-block d-none">
@@ -127,24 +126,41 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
             <h4 className="widget-title fs-5 mb-6">Theo màu sắc</h4>
             <div className='d-flex' style={{
               flexWrap: 'wrap',
-              gap: 10
+              gap: 10,
+              width: '50%'
             }}>
-              {filterVariant?.colors.map(color => {
+              {filterVariant?.colors.map((color, index) => {
                 return (
                   <span style={{
                     backgroundColor: `#${color}`,
-                    width: 50,
-                    height: 50,
+                    width: 30,
+                    height: 30,
                     display: 'inline-block',
                     borderRadius: 9999,
                     padding: 5,
                     border: '1px solid gray',
                     cursor: 'pointer'
                   }}
+                    key={index}
                   ></span>
                 )
               })}
             </div>
+          </div>
+          <div className="widget widget-product-category">
+            <h4 className="widget-title fs-5 mb-6">Theo khoảng giá</h4>
+            <Slider
+              range
+              step={50000}
+              max={10000000}
+              marks={{
+                0: '₫0',
+                5000000: '₫' + (5000000).toLocaleString(),
+                10000000: '₫' + (10000000).toLocaleString()
+              }}
+              tooltip={{ formatter: (value) => `₫${value.toLocaleString()}` }}
+              onChange={(value) => console.log(value)}
+            />
           </div>
         </aside>
       </div>

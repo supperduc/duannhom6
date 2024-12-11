@@ -46,7 +46,6 @@ function AllProduct() {
         .filter(product => product !== null);
 
       setProducts(filteredProducts);
-      dispatch(setNotification({ type: 'success', message: 'Sản phẩm đã được tải thành công!', placement: 'topRight' }));
     } catch (error) {
       console.log(error);
       dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra', description: 'Không thể tải sản phẩm. Vui lòng thử lại.', placement: 'topRight' }));

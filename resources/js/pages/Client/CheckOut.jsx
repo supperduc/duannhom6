@@ -1,6 +1,6 @@
 import AddressListModal from '@/js/components/Client/AddressListModal';
 import { clearCart } from '@/js/redux/cart';
-import { setNotification } from '@/js/redux/notification'; // Đường dẫn chính xác
+import { setNotification } from '@/js/redux/notification';
 import { LoadingOutlined } from '@ant-design/icons';
 import { Button, Radio, Result, Select, Skeleton, Spin } from 'antd';
 import axios from 'axios';
@@ -38,19 +38,7 @@ const CheckOut = () => {
   const [totalPrice, setTotalPrice] = useState();
   const [voucherSale, setVoucherSale] = useState(0);
   const [voucherCode, setVoucherCode] = useState('');
-  const [shipping, setShipping] = useState(20000);
-  const [totalQuantity, setTotalQuantity] = useState(0);
-
-  useEffect(() => {
-    const totalPriceValue = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
-    const totalQuantityValue = userCart.reduce((total, item) => total + item.quantity, 0); //Tính tổng quantity
-    setTotalPrice(totalPriceValue);
-    setTotalQuantity(totalQuantityValue); // Cập nhật tổng quantity
-    fetchVoucher(totalPriceValue);
-    setVoucherCode('');
-    setVoucherSale(0);
-    form.resetFields()
-  }, [userCart, shipping]);
+  const [shipping, setShipping] = useState(0);
 
   const fetchVoucher = async (price) => {
     try {
@@ -61,11 +49,9 @@ const CheckOut = () => {
       });
       if (data.data.length > 0) {
         const eligibleVouchers = data.data.filter(voucher => {
-          // Giả sử voucher.value là giá trị giảm giá và voucher.fixed là giá trị giảm tối đa
-          return voucher.condition <= price; // Điều kiện lọc
+          return voucher.condition <= price;
         });
 
-        // Kiểm tra nếu eligibleVouchers có độ dài lớn hơn 0 mới gọi setVouchers
         if (eligibleVouchers.length > 0) {
           setVouchers(eligibleVouchers);
         }
@@ -94,32 +80,32 @@ const CheckOut = () => {
     } catch (error) {
       console.log(error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   };
 
-  const fetchShip = async (address_id) => {
+  const fetchShip = async (address_id, total_price, total_quantity) => {
     setOpen(false);
     setSpinning(true);
     try {
       const { data } = await axios.post(`/api/calculate-shipping-fee`, {
         address_id: address_id,
-        order_price: totalPrice,
-        quantity: totalQuantity
+        order_price: total_price,
+        quantity: total_quantity
       });
       setShipping(data.shipping_fee);
     } catch (error) {
       console.log(error);
     } finally {
-      setSpinning(false)
+      setSpinning(false);
     }
   };
 
-  useEffect(() => {
-    if (selectedAddress) {
-      fetchShip(selectedAddress.id);
-    }
-  }, [selectedAddress]);
+  // useEffect(() => {
+  //   if (selectedAddress) {
+  //     fetchShip(selectedAddress.id);
+  //   }
+  // }, [selectedAddress]);
 
   useEffect(() => {
     if (userInfo) {
@@ -146,7 +132,7 @@ const CheckOut = () => {
 
   const handleSaveAddress = async (newAddress) => {
     try {
-      let { data, statusText } = await axios.post(`/api/address`, {
+      let { data, statusText } = await axios.post(`/ api / address`, {
         ...newAddress,
         user_id: userInfo.id,
         city: newAddress.address[0],
@@ -236,6 +222,23 @@ const CheckOut = () => {
     }
   };
 
+  useEffect(() => {
+    const totalPriceValue = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
+    setTotalPrice(totalPriceValue);
+    fetchVoucher(totalPriceValue);
+    setVoucherCode('');
+    setVoucherSale(0);
+    form.resetFields();
+  }, [userCart, shipping]); // Không cần selectedAddress ở đây
+
+  useEffect(() => {
+    if (selectedAddress && userCart.length > 0) {
+      const totalPriceValue = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
+      const totalQuantityValue = userCart.reduce((total, item) => total + item.quantity, 0);
+      fetchShip(selectedAddress.id, totalPriceValue, totalQuantityValue);
+    }
+  }, [userCart, selectedAddress]); // Chỉ gọi fetchShip khi userCart hoặc selectedAddress thay đổi
+
   return loading ? (<Skeleton active />) : (
     <div>
       <Spin indicator={<LoadingOutlined style={{ fontSize: 50 }} />} spinning={spinning} fullscreen />
@@ -243,7 +246,7 @@ const CheckOut = () => {
         <Result
           status="success"
           title="Đặt hàng thành công!"
-          // subTitle={`Cảm ơn bạn đã đặt hàng. Mã đơn hàng của bạn là: ${orderId.order_code}`}
+          // subTitle={`Cảm ơn bạn đã đặt hàng.Mã đơn hàng của bạn là: ${ orderId.order_code } `}
           extra={[
             <Button
               key="home"
@@ -254,7 +257,7 @@ const CheckOut = () => {
             </Button>,
             <Button
               key="details"
-              onClick={() => nav(`/order/detail/${orderId.id}`)}
+              onClick={() => nav(`/ order / detail / ${orderId.id} `)}
             >
               Xem chi tiết đơn hàng
             </Button>,
@@ -349,7 +352,7 @@ const CheckOut = () => {
                                 fontWeight: 700,
                                 color: '#222'
                               }}>
-                                {`${selectedAddress?.recipient_name} (+84) ${selectedAddress?.phone_number}`}
+                                {`${selectedAddress?.recipient_name} (+84) ${selectedAddress?.phone_number} `}
                               </div>
                               {/* Name + Phone */}
                               {/* Address */}
@@ -358,7 +361,7 @@ const CheckOut = () => {
                                 wordBreak: 'break-word',
                                 color: 'rgba(0,0,0,.8)'
                               }}>
-                                {`${selectedAddress?.street_address}, ${selectedAddress?.district}, ${selectedAddress?.city}`}
+                                {`${selectedAddress?.street_address}, ${selectedAddress?.district}, ${selectedAddress?.city} `}
                               </div>
                               {/* Address */}
                               {selectedAddress.is_default === 1 ? (
@@ -481,7 +484,7 @@ const CheckOut = () => {
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis'
                                   }}>
-                                    <img width={70} height={70} loading="lazy" style={{ border: 0 }} src={`/storage/${cart?.product.image[0]}`} alt="product image" />
+                                    <img width={70} height={70} loading="lazy" style={{ border: 0 }} src={`/storage/${cart?.product.image[0]} `} alt="product image" />
                                     <span style={{
                                       display: 'flex',
                                       flexDirection: 'column',
@@ -520,7 +523,7 @@ const CheckOut = () => {
                                       width: '50px',
                                       display: 'inline-block',
                                       height: '15px',
-                                      background: `#${cart.color}`
+                                      background: `#${cart.color} `
                                     }}></span>, Cỡ: {cart.size}</span>
                                   </div>
                                   <div style={{
@@ -640,7 +643,7 @@ const CheckOut = () => {
                                     optionFilterProp='label'
                                     options={[...vouchers?.map(item => ({
                                       value: item.discount_code,
-                                      label: `${item.is_special ? 'Mã đặc biệt - ' : ''} ${item.discount_code} - Giảm ${item.type === 'percent' ? `${Number(item.value).toFixed(0)}%` : `₫${Number(item.value).toLocaleString()}`} ${item.fixed > 0 ? `- Giảm tối đa ₫${Number(item.fixed).toLocaleString()}` : ''}`,
+                                      label: `${item.is_special ? 'Mã đặc biệt - ' : ''} ${item.discount_code} - Giảm ${item.type === 'percent' ? `${Number(item.value).toFixed(0)}%` : `₫${Number(item.value).toLocaleString()}`} ${item.fixed > 0 ? `- Giảm tối đa ₫${Number(item.fixed).toLocaleString()}` : ''} `,
                                     }))]}
                                     onChange={async (value) => {
                                       const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
@@ -648,7 +651,7 @@ const CheckOut = () => {
                                         setVoucherCode(value)
                                         setSpinning(true)
                                         try {
-                                          const { data } = await axios.post(`/api/vouchers/apply-voucher`, {
+                                          const { data } = await axios.post(`/ api / vouchers / apply - voucher`, {
                                             discount_code: value,
                                             order_price: basePrice,
                                             user_id: userInfo.id,

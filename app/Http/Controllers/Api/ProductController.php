@@ -296,11 +296,9 @@ class ProductController extends Controller
     //top 10 lượt view
     public function topViewedProducts()
     {
-        // Lọc chỉ các sản phẩm có trạng thái "active"
-        $topProducts = Product::where('status', 'active')
-        // Xếp hạng theo lượt xem từ cao xuống thấp
-        ->orderBy('view', 'desc')
-        //lấy giới hạn
+        // Lấy 10 sản phẩm có lượt xem cao nhất và tải cả biến thể
+        $topProducts = Product::with('variants') // Tải biến thể
+            ->orderBy('view', 'desc')
             ->take(10)
             ->get();
 
@@ -312,7 +310,7 @@ class ProductController extends Controller
     {
         // Truy vấn để lấy top 10 sản phẩm bán chạy
         $topProducts = OrderItem::select('product_id', DB::raw('SUM(quantity) as total_quantity'))
-        // Nối với bảng 'orders' dựa trên 'order_id' của bảng 'order_items'
+            // Nối với bảng 'orders' dựa trên 'order_id' của bảng 'order_items'
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             // Điều kiện chỉ lấy các đơn hàng có trạng thái 'danhan' (đã nhận hàng)
             ->where('orders.status', 'danhan')
@@ -324,8 +322,8 @@ class ProductController extends Controller
             ->orderBy('total_quantity', 'desc')
             // Giới hạn kết quả trả về là 10 sản phẩm
             ->take(10)
-            // Tải thông tin sản phẩm liên quan thông qua quan hệ 'product
-            ->with('product')
+            // Tải thông tin sản phẩm liên quan thông qua quan hệ 'product' và tải cả biến thể
+            ->with(['product.variants']) // Tải thông tin sản phẩm và biến thể
             // Tải thông tin sản phẩm liên quan
             ->get();
 
