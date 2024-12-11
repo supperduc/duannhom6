@@ -1,10 +1,8 @@
 import { Slider } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { createSearchParams, useNavigate } from 'react-router-dom';
 
-function AllProductSideBar({ searchParams, setSearchParams }) {
-  const nav = useNavigate()
+function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPriceRange }) {
   const [categories, setCategories] = useState();
   const [brands, setBrands] = useState();
   const [filterVariant, setFilterVariant] = useState({
@@ -158,8 +156,12 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
                 5000000: '₫' + (5000000).toLocaleString(),
                 10000000: '₫' + (10000000).toLocaleString()
               }}
+              value={[priceRange.min, priceRange.max]}
               tooltip={{ formatter: (value) => `₫${value.toLocaleString()}` }}
-              onChange={(value) => console.log(value)}
+              onChange={(value) => setPriceRange({
+                min: value[0],
+                max: value[1]
+              })}
             />
           </div>
         </aside>

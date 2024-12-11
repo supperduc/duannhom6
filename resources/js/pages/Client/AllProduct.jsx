@@ -13,6 +13,7 @@ function AllProduct() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState();
   const [loading, setLoading] = useState(false);
+  const [priceRange, setPriceRange] = useState({ min: 0, max: 10000000 });
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -26,6 +27,8 @@ function AllProduct() {
       if (searchParams.get('category')) queryParams.push(`category_id=${searchParams.get('category')}`);
       if (searchParams.get('brand')) queryParams.push(`brand_id=${searchParams.get('brand')}`);
       if (searchParams.get('status')) queryParams.push(`status=${searchParams.get('status')}`);
+      queryParams.push(`price_min=${priceRange.min}`);
+      queryParams.push(`price_max=${priceRange.max}`);
 
       const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
       const { data } = await axios.get(`/api/products${queryString}`);
@@ -60,7 +63,7 @@ function AllProduct() {
     }, 300);
 
     return () => clearTimeout(timeout);
-  }, [searchParams, search]);
+  }, [searchParams, search, priceRange]);
 
   return (
     <>
@@ -137,7 +140,7 @@ function AllProduct() {
               </div>
             )}
           </div>
-          <AllProductSideBar searchParams={searchParams} setSearchParams={setSearchParams} />
+          <AllProductSideBar searchParams={searchParams} setSearchParams={setSearchParams} priceRange={priceRange} setPriceRange={setPriceRange} />
         </div>
       </div>
     </>
