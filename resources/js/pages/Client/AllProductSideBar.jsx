@@ -1,3 +1,4 @@
+import { Slider } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { createSearchParams, useNavigate } from 'react-router-dom';
@@ -145,6 +146,21 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
                 )
               })}
             </div>
+          </div>
+          <div className="widget widget-product-category">
+            <h4 className="widget-title fs-5 mb-6">Theo khoảng giá</h4>
+            <Slider
+              range
+              step={50000}
+              max={10000000}
+              marks={{
+                0: '₫0',
+                5000000: '₫' + (5000000).toLocaleString(),
+                10000000: '₫' + (10000000).toLocaleString()
+              }}
+              tooltip={{ formatter: (value) => `₫${value.toLocaleString()}` }}
+              onChange={(value) => console.log(value)}
+            />
           </div>
         </aside>
       </div>
