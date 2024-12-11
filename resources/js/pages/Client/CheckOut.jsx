@@ -132,7 +132,7 @@ const CheckOut = () => {
 
   const handleSaveAddress = async (newAddress) => {
     try {
-      let { data, statusText } = await axios.post(`/ api / address`, {
+      let { data, statusText } = await axios.post(`/api/address`, {
         ...newAddress,
         user_id: userInfo.id,
         city: newAddress.address[0],
@@ -257,7 +257,7 @@ const CheckOut = () => {
             </Button>,
             <Button
               key="details"
-              onClick={() => nav(`/ order / detail / ${orderId.id} `)}
+              onClick={() => nav(`/order/detail/${orderId.id} `)}
             >
               Xem chi tiết đơn hàng
             </Button>,
