@@ -39,10 +39,11 @@ class ProductController extends Controller
             });
         }
 
-        // Lọc theo các thuộc tính khác
+        // Áp dụng các filters
         foreach ($filters as $key => $operator) {
-            if ($request->has($key) && !empty($request->$key)) {
-                $query->where($key, $operator, '%' . $request->$key . '%');
+            if ($request->has($key)) {
+                $value = $request->input($key);
+                $query->where($key, $operator === 'like' ? 'like' : $operator, $operator === 'like' ? "%$value%" : $value);
             }
         }
 
