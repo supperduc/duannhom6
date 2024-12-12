@@ -144,7 +144,7 @@ function MyProfile() {
             label="Tên"
             rules={[{ required: true, message: 'Vui lòng nhập tên!' }]}
           >
-            <Input size="large" />
+            <Input size="large" maxLength={50} />
           </Form.Item>
           <Form.Item
             name="email"
