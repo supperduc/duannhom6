@@ -113,7 +113,6 @@ function Index() {
                                 <Select.Option value="danggiaohang">Đang giao hàng</Select.Option>
                                 <Select.Option value="dagiaohang">Đã giao hàng</Select.Option>
                                 <Select.Option value="danhan">Đã nhận</Select.Option>
-                                <Select.Option value="danhgia">Đang đánh giá</Select.Option>
                                 <Select.Option value="dahuy">Đã hủy</Select.Option>
                                 <Select.Option value="dangtrahang">Đang trả hàng</Select.Option>
                                 <Select.Option value="trahangthanhcong">Trả hàng thành công</Select.Option>
@@ -131,7 +130,6 @@ function Index() {
                                     status === 'danggiaohang' ? 'Đang giao hàng' :
                                         status === 'dagiaohang' ? 'Đã giao hàng' :
                                             status === 'danhan' ? 'Đã nhận' :
-                                                status === 'danhgia' ? 'Đang đánh giá' :
                                                     status === 'dangtrahang' ? 'Đang trả hàng' :
                                                         status === 'trahangthanhcong' ? 'Trả hàng thành công' :
                                                             'Trạng thái không xác định'}
