@@ -183,7 +183,11 @@ function OrderDetail() {
                                                         fetchOrder();
                                                     }
                                                 } catch (error) {
-                                                    console.log(error);
+                                                    dispatch(setNotification({
+                                                        type: 'error',
+                                                        message: 'Lỗi',
+                                                        description: error.response.data.error || 'Lỗi khi xác nhận đơn hàng.'
+                                                    }));
                                                 }
                                             }}
                                             okText="Có"
@@ -204,7 +208,11 @@ function OrderDetail() {
                                                         fetchOrder();
                                                     }
                                                 } catch (error) {
-                                                    console.log(error);
+                                                    dispatch(setNotification({
+                                                        type: 'error',
+                                                        message: 'Lỗi',
+                                                        description: error.response.data.error || 'Lỗi khi nhận đơn hàng.'
+                                                    }));
                                                 }
                                             }}
                                             okText="Có"
@@ -245,7 +253,11 @@ function OrderDetail() {
                                                         setNote(''); // Reset ghi chú sau khi hủy
                                                     }
                                                 } catch (error) {
-                                                    console.log(error);
+                                                    dispatch(setNotification({
+                                                        type: 'error',
+                                                        message: 'Lỗi',
+                                                        description: error.response.data.error || 'Lỗi khi trả đơn hàng.'
+                                                    }));
                                                 }
                                             }}
                                             okText="Có"
@@ -452,7 +464,7 @@ function OrderDetail() {
                                                                                 dispatch(setNotification({
                                                                                     type: 'error',
                                                                                     message: 'Lỗi',
-                                                                                    description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'
+                                                                                    description: 'Vui lòng nhập ghi chú trước khi trả đơn hàng.'
                                                                                 })); // Hiển thị thông báo lỗi
                                                                                 return; // Ngăn không cho thực hiện hành động hủy
                                                                             }
@@ -463,7 +475,11 @@ function OrderDetail() {
                                                                                     setNote(''); // Reset ghi chú sau khi hủy
                                                                                 }
                                                                             } catch (error) {
-                                                                                console.log(error);
+                                                                                dispatch(setNotification({
+                                                                                    type: 'error',
+                                                                                    message: 'Lỗi',
+                                                                                    description: error.response.data.error || 'Lỗi khi trả đơn hàng.'
+                                                                                }));
                                                                             }
                                                                         }}
                                                                         okText="Có"
