@@ -22,7 +22,7 @@ class CartController extends Controller
 
             // Kiểm tra trạng thái sản phẩm
             if ($item->product && $item->product->status === 'deactive') {
-                $data['notification'] = 'Sản phẩm này đã dừng hoạt động.';
+                $data['notification'] = 'Dừng hoạt động.';
             }
 
             // Kiểm tra tồn kho của sản phẩm trong bảng variant_products
@@ -33,7 +33,7 @@ class CartController extends Controller
 
             // Nếu có biến thể và số lượng lớn hơn tồn kho, thêm thông báo hết hàng
             if ($variant && $item->quantity > $variant->stock) {
-                $data['notification'] = 'Sản phẩm này đã hết hàng.';
+                $data['notification'] = 'Hết hàng.';
             }
 
             return $data;
