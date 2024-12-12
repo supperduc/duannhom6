@@ -142,7 +142,7 @@ function MyProfile() {
           <Form.Item
             name="name"
             label="Tên"
-            rules={[{ required: true, message: 'Vui lòng nhập tên!' }]}
+            rules={[{ required: true, message: 'Vui lòng nhập tên!' }, { max: 50, message: 'Tên không quá 50 ký tự' }]}
           >
             <Input size="large" maxLength={50} />
           </Form.Item>
