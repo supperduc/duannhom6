@@ -216,7 +216,17 @@ const Header = React.memo(() => {
                                     </Dropdown>
                                 </div>
                                 <div className="px-5 d-none d-xl-inline-block">
-                                    <a className="position-relative lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shopping Cart" aria-expanded="false">
+                                    <a className="position-relative lh-1 color-inherit text-decoration-none cursor-pointer" onClick={() => nav('/wishlist')}>
+                                        <svg className="icon icon-star-light">
+                                            <use xlinkHref="#icon-star-light"></use>
+                                        </svg>
+                                        <span
+                                            className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square"
+                                            style={{ width: 18, height: 18 }}>3</span>
+                                    </a>
+                                </div>
+                                <div className="px-5 d-none d-xl-inline-block">
+                                    <a className="position-relative lh-1 color-inherit text-decoration-none cursor-pointer" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shopping Cart" aria-expanded="false">
                                         <svg className="icon icon-star-light">
                                             <use xlinkHref="#icon-shopping-bag-open-light" />
                                         </svg>

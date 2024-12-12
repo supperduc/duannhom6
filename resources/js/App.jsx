@@ -26,6 +26,7 @@ import ClientProfile from './pages/Client/MyProfile'
 import OrderDetail from './pages/Client/OrderDetail'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import UserOrders from './pages/Client/UserOrders'
+import WishList from './pages/Client/WishList'
 
 function App() {
     useEffect(() => {
@@ -48,6 +49,7 @@ function App() {
                     <Route path="change-password" element={<ChangePassword />} />
                     <Route path="orders" element={<UserOrders />} />
                 </Route>
+                <Route path='wishlist' element={<WishList />} />
             </Route>
 
             <Route path="/admin" element={<PrivateRouter><DefaultLayout /></PrivateRouter>}>
