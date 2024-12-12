@@ -5,187 +5,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 
 function Index() {
-    const dispatch = useDispatch()
+    const dispatch = useDispatch();
     const [form] = Form.useForm();
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [editingRow, setEditingRow] = useState(null);
+    const [editingCell, setEditingCell] = useState(null);
     const [search, setSearch] = useState({
         order_code: '',
         status: '',
         payment_method: ''
-    });
-
-    const OrderTable = React.memo(({ orders, loading, handleEdit, editingRow, form, handleSave }) => {
-        const columns = useMemo(() => [
-            {
-                title: 'Mã đơn hàng',
-                dataIndex: 'order_code',
-                align: 'center',
-            },
-            {
-                title: 'Tên',
-                dataIndex: ['address', 'recipient_name'],
-                align: 'center',
-            },
-            {
-                title: 'Điện thoại',
-                dataIndex: ['address', 'phone_number'],
-                align: 'center',
-            },
-            {
-                title: 'Địa chỉ',
-                dataIndex: ['address', 'street_address'],
-                align: 'center',
-            },
-            {
-                title: 'Giá đơn hàng',
-                dataIndex: 'order_price',
-                align: 'center',
-                render: (price) => `${Number(price).toLocaleString()} đ`
-            },
-            {
-                title: 'Phương thức thanh toán',
-                dataIndex: 'payment_method',
-                align: 'center',
-                render: (value) => value === 'cod' ? 'Khi giao hàng' : 'VNPAY'
-            },
-            {
-                title: 'Trạng thái',
-                dataIndex: 'status',
-                align: 'center',
-                width: 150,
-                render: (status, record) => (
-                    editingRow && editingRow.id === record.id ? (
-                        <Form form={form} name='form'>
-                            <Form.Item name="status" style={{ margin: 0 }}>
-                                <Select>
-                                    <Select.Option value="donhangdadat">Đơn hàng đã đặt</Select.Option>
-                                    <Select.Option value="daxacnhanthongtintt">Đã xác nhận thông tin thanh
-                                        toán</Select.Option>
-                                    <Select.Option value="danggiaohang">Đang giao hàng</Select.Option>
-                                    <Select.Option value="dagiaohang">Đã giao hàng</Select.Option>
-                                    <Select.Option value="danhan">Đã nhận</Select.Option>
-                                    <Select.Option value="danhgia">Đang đánh giá</Select.Option>
-                                    <Select.Option value="dahuy">Đã hủy</Select.Option>
-                                    <Select.Option value="dangtrahang">Đang trả hàng</Select.Option>
-                                    <Select.Option value="trahangthanhcong">Trả hàng thành công</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        </Form>
-                    ) : (
-                        <span
-                            className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${status === 'dahuy' ? 'alert-danger' : status === 'danggiaohang' ? 'alert-warning' : 'alert-success'} border-0 text-capitalize fs-12`}>
-                            {status === 'dahuy' ? 'Đã hủy' :
-                                status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
-                                    status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
-                                        status === 'danggiaohang' ? 'Đang giao hàng' :
-                                            status === 'dagiaohang' ? 'Đã giao hàng' :
-                                                status === 'danhan' ? 'Đã nhận' :
-                                                    status === 'danhgia' ? 'Đang đánh giá' :
-                                                        status === 'dangtrahang' ? 'Đang trả hàng' :
-                                                            status === 'trahangthanhcong' ? 'Trả hàng thành công' :
-                                                                'Trạng thái không xác định'}
-                        </span>
-                    )
-                ),
-            },
-            {
-                title: 'Hành động',
-                fixed: 'right',
-                align: 'center',
-                render: (_, record) => (
-                    <div className="d-flex flex-nowrap justify-content-center">
-                        {editingRow && editingRow.id === record.id ? (
-                            <>
-                                <Button onClick={handleSave} className="btn btn-success py-4 px-5 btn-xs fs-13px me-2">
-                                    <i className="fa-solid fa-check me-2"></i> Lưu
-                                </Button>
-                                <Button onClick={() => handleEdit(undefined)}
-                                    className="btn btn-danger py-4 px-5 btn-xs fs-13px">
-                                    <i className="fa-solid fa-times me-2"></i> Hủy
-                                </Button>
-                            </>
-                        ) : (
-                            <Button onClick={() => handleEdit(record)}
-                                className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                                <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
-                            </Button>
-                        )}
-                    </div>
-                ),
-            }
-        ], [editingRow, form, handleEdit, handleSave]);
-
-        const expandedRowRender = (record) => {
-            const orderItemsColumns = [
-                {
-                    title: 'Tên',
-                    dataIndex: ['product', 'name'],
-                    align: 'center',
-                },
-                {
-                    title: 'Hình ảnh',
-                    dataIndex: ['product', 'image'],
-                    align: 'center',
-                    render: (image) => (
-                        <img src={`/storage/${image}`} alt="Sản phẩm" style={{ width: 50, height: 50 }} />
-                    ),
-                },
-                {
-                    title: 'Màu',
-                    dataIndex: 'color',
-                    align: 'center',
-                    render: (color) => color.charAt(0).toUpperCase() + color.slice(1)
-                },
-                {
-                    title: 'Kích thước',
-                    dataIndex: 'size',
-                    align: 'center',
-                },
-                {
-                    title: 'Số lượng',
-                    dataIndex: 'quantity',
-                    align: 'center',
-                },
-                {
-                    title: 'Giá',
-                    dataIndex: 'price',
-                    align: 'center',
-                    render: (price) => `${Number(price).toLocaleString()} đ`
-                },
-                {
-                    title: 'Tổng giá',
-                    dataIndex: 'total_price',
-                    align: 'center',
-                    render: (totalPrice) => `${Number(totalPrice).toLocaleString()} đ`
-                },
-            ];
-
-            return (
-                <Table
-                    columns={orderItemsColumns}
-                    dataSource={record.order_items}
-                    pagination={false}
-                    rowKey="id"
-                />
-            );
-        };
-
-        return (
-            <Table
-                dataSource={orders}
-                loading={loading}
-                columns={columns}
-                rowKey="id"
-                pagination={{ pageSize: 5 }}
-                scroll={{ x: 'max-content' }}
-                expandable={{
-                    expandedRowRender,
-                    rowExpandable: (record) => record.order_items && record.order_items.length > 0,
-                }}
-            />
-        );
     });
 
     const fetchOrders = async () => {
@@ -201,23 +29,22 @@ function Index() {
 
     useEffect(() => {
         const handler = setTimeout(() => {
-            fetchOrders(); // Gọi fetchOrders sau 300ms
+            fetchOrders();
         }, 300);
 
         return () => {
-            clearTimeout(handler); // Dọn dẹp timer khi component unmount hoặc khi search thay đổi
+            clearTimeout(handler);
         };
     }, [search]);
 
-    const handleEdit = (record) => {
-        setEditingRow(record);
+    const handleEdit = (record, columnKey) => {
+        setEditingCell(record ? { record, columnKey } : null);
         if (record) form.setFieldsValue({ status: record.status });
     };
 
-    const handleSave = async () => {
+    const handleSave = async (id, values) => {
         try {
-            const values = await form.validateFields();
-            const { statusText } = await axios.post(`/api/orders/${editingRow.id}/update-status`, values);
+            const { statusText } = await axios.post(`/api/orders/${id}/update-status`, values);
             if (statusText === 'OK') {
                 fetchOrders();
                 dispatch(setNotification({
@@ -226,7 +53,7 @@ function Index() {
                     description: 'Trạng thái đơn hàng đã được cập nhật.',
                 }));
             }
-            setEditingRow(null);
+            setEditingCell(null);
         } catch (error) {
             dispatch(setNotification({
                 type: 'error',
@@ -235,6 +62,84 @@ function Index() {
             }));
         }
     };
+
+    const columns = useMemo(() => [
+        {
+            title: 'Mã đơn hàng',
+            dataIndex: 'order_code',
+            align: 'center',
+            fixed: 'left'
+        },
+        {
+            title: 'Tên',
+            dataIndex: ['address', 'recipient_name'],
+            align: 'center',
+        },
+        {
+            title: 'Điện thoại',
+            dataIndex: ['address', 'phone_number'],
+            align: 'center',
+        },
+        {
+            title: 'Địa chỉ',
+            dataIndex: ['address', 'street_address'],
+            align: 'center',
+        },
+        {
+            title: 'Giá đơn hàng',
+            dataIndex: 'order_price',
+            align: 'center',
+            render: (price) => `${Number(price).toLocaleString()} đ`
+        },
+        {
+            title: 'Phương thức thanh toán',
+            dataIndex: 'payment_method',
+            align: 'center',
+            render: (value) => value === 'cod' ? 'Khi giao hàng' : 'VNPAY'
+        },
+        {
+            title: 'Trạng thái',
+            dataIndex: 'status',
+            align: 'center',
+            fixed: 'right',
+            width: 150,
+            render: (status, record) => (
+                editingCell && editingCell.record.id === record.id && editingCell.columnKey === 'status' ? (
+                    <Form form={form} name='form'>
+                        <Form.Item name="status" style={{ margin: 0 }}>
+                            <Select onChange={(value) => handleSave(record.id, { status: value })} onBlur={() => setEditingCell(null)}>
+                                <Select.Option value="donhangdadat">Đơn hàng đã đặt</Select.Option>
+                                <Select.Option value="daxacnhanthongtintt">Đã xác nhận thông tin thanh toán</Select.Option>
+                                <Select.Option value="danggiaohang">Đang giao hàng</Select.Option>
+                                <Select.Option value="dagiaohang">Đã giao hàng</Select.Option>
+                                <Select.Option value="danhan">Đã nhận</Select.Option>
+                                <Select.Option value="danhgia">Đang đánh giá</Select.Option>
+                                <Select.Option value="dahuy">Đã hủy</Select.Option>
+                                <Select.Option value="dangtrahang">Đang trả hàng</Select.Option>
+                                <Select.Option value="trahangthanhcong">Trả hàng thành công</Select.Option>
+                            </Select>
+                        </Form.Item>
+                    </Form>
+                ) : (
+                    <span
+                        onClick={() => handleEdit(record, 'status')}
+                        className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${status === 'dahuy' ? 'alert-danger' : status === 'danggiaohang' ? 'alert-warning' : 'alert-success'} border-0 text-capitalize fs-12`}
+                    >
+                        {status === 'dahuy' ? 'Đã hủy' :
+                            status === 'donhangdadat' ? 'Đơn hàng đã đặt' :
+                                status === 'daxacnhanthongtintt' ? 'Đã xác nhận thông tin thanh toán' :
+                                    status === 'danggiaohang' ? 'Đang giao hàng' :
+                                        status === 'dagiaohang' ? 'Đã giao hàng' :
+                                            status === 'danhan' ? 'Đã nhận' :
+                                                status === 'danhgia' ? 'Đang đánh giá' :
+                                                    status === 'dangtrahang' ? 'Đang trả hàng' :
+                                                        status === 'trahangthanhcong' ? 'Trả hàng thành công' :
+                                                            'Trạng thái không xác định'}
+                    </span>
+                )
+            ),
+        },
+    ], [editingCell, form]);
 
     return (
         <>
@@ -271,7 +176,7 @@ function Index() {
                                 { value: 'daxacnhanthongtintt', label: 'Đã xác nhận thông tin thanh toán' },
                                 { value: 'danggiaohang', label: 'Đang giao hàng' },
                                 { value: 'dagiaohang', label: 'Đã giao hàng' },
-                                { value: 'danhan', label: 'Đã nhận' },
+                                { value: 'danhan ', label: 'Đã nhận' },
                                 { value: 'danhgia', label: 'Đang đánh giá' },
                                 { value: 'dahuy', label: 'Đã hủy' },
                                 { value: 'dangtrahang', label: 'Đang trả hàng' },
@@ -281,13 +186,29 @@ function Index() {
                     </div>
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
-                    <OrderTable
-                        orders={orders}
+                    <Table
+                        bordered
+                        dataSource={orders}
                         loading={loading}
-                        handleEdit={handleEdit}
-                        editingRow={editingRow}
-                        form={form}
-                        handleSave={handleSave}
+                        columns={columns}
+                        rowKey="id"
+                        pagination={{ pageSize: 5 }}
+                        scroll={{ x: 'max-content' }}
+                        rowClassName="editable-row"
+                        components={{
+                            body: {
+                                cell: ({ title, editable, children, ...restProps }) => {
+                                    return (
+                                        <td {...restProps}>
+                                            {editable ? children : <span>{children}</span>}
+                                        </td>
+                                    );
+                                },
+                            },
+                        }}
+                        shouldCellUpdate={(prev, next) => {
+                            return prev.editingCell !== next.editingCell;
+                        }}
                     />
                 </div>
             </div>
