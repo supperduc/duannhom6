@@ -375,10 +375,12 @@ function OrderDetail() {
                                                                 <span className="d-inline-block w-50">Tạm tính:</span>
                                                                 <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.order_items?.reduce((total, item) => total + item.total_price, 0).toLocaleString()} đ</span>
                                                             </div>
-                                                            <div className="d-flex w-100">
-                                                                <span className="d-inline-block w-50">Phí vận chuyển:</span>
-                                                                <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.shipping.toLocaleString()} đ</span>
-                                                            </div>
+                                                            {orderDetail?.shipping !== 0 ? (
+                                                                <div className="d-flex w-100">
+                                                                    <span className="d-inline-block w-50">Phí vận chuyển:</span>
+                                                                    <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.shipping.toLocaleString()} đ</span>
+                                                                </div>
+                                                            ) : ''}
                                                             {orderDetail?.discount !== 0 ? (
                                                                 <div className="d-flex w-100">
                                                                     <span className="d-inline-block w-50">Giảm giá từ voucher:</span>
