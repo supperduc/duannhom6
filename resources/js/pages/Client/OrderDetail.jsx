@@ -396,12 +396,12 @@ function OrderDetail() {
                                                             {orderDetail?.discount !== 0 ? (
                                                                 <div className="d-flex w-100">
                                                                     <span className="d-inline-block w-50">Giảm giá từ voucher:</span>
-                                                                    <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.discount.toLocaleString()} đ</span>
+                                                                    <span className="d-inline-block w-50 text-end fw-normal">- {orderDetail?.discount.toLocaleString()} đ</span>
                                                                 </div>
                                                             ) : ''}
                                                             <div className="d-flex w-100 mb-5">
                                                                 <span className="d-inline-block w-50">Tổng cộng:</span>
-                                                                <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + orderDetail?.shipping).toLocaleString()} đ</span>
+                                                                <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + orderDetail?.shipping - orderDetail?.discount).toLocaleString()} đ</span>
                                                             </div>
                                                             <div className='d-flex justify-content-end'>
                                                                 {orderDetail?.status === 'donhangdadat' ? (
