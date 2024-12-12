@@ -137,14 +137,15 @@ function ListVoucher() {
             dataIndex: 'user_ids',
             key: 'user_ids',
             align: 'center',
+            ellipsis: true,
             render: (ids) => {
                 if (!ids) return ''; // Nếu không có dữ liệu
                 const userNames = users.filter(user => ids.includes(user.id)).map(user => user.name); // Tìm tên người dùng
-                const maxDisplay = 3; // Số lượng tên người dùng tối đa hiển thị
-                if (userNames.length > maxDisplay) {
-                    return userNames.slice(0, maxDisplay).join(', ') + '...'; // Cắt ngắn và thêm "..."
-                }
-                return userNames.join(', '); // Ghép tên lại thành chuỗi
+                return (
+                    <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100px' }}>
+                        {userNames.join(', ')}
+                    </div>
+                );
             }
         },
         {
