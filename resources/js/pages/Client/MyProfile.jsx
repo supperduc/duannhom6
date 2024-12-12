@@ -156,9 +156,38 @@ function MyProfile() {
           <Form.Item
             name="phone"
             label="Số Điện Thoại"
-            rules={[{ required: true, message: 'Vui lòng nhập số điện thoại!' }]}
+            rules={[
+              { required: true, message: '' },
+              {
+                validator: (_, value) => {
+                  if (!value) {
+                    return Promise.reject(new Error('Vui lòng nhập số điện thoại!'));
+                  }
+                  if (!value.startsWith('0')) {
+                    return Promise.reject(new Error('Số điện thoại phải bắt đầu bằng 0!'));
+                  }
+                  if (!/^\d+$/.test(value)) {
+                    return Promise.reject(new Error('Số điện thoại chỉ chứa các số!'));
+                  }
+                  if (value.length !== 10) {
+                    return Promise.reject(new Error('Số điện thoại phải có đúng 10 chữ số!'));
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
           >
-            <Input size="large" />
+            <Input
+              size="large"
+              maxLength={10}
+              onKeyDown={(event) => {
+                const isNumber = /[0-9]/.test(event.key);
+                const isControlKey = event.ctrlKey || event.key === 'Backspace' || event.key === 'Delete';
+                if (!isNumber && !isControlKey) {
+                  event.preventDefault();
+                }
+              }}
+            />
           </Form.Item>
         </Form>
       </Modal>
