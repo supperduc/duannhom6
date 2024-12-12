@@ -208,7 +208,6 @@ const CheckOut = () => {
         shipping: shipping,
         discount: voucherSale
       };
-      console.log(orderData)
       if (paymentMethod === 'vnpay') {
         let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode });
         if (data && data.data) {
