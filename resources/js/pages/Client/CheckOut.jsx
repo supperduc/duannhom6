@@ -175,7 +175,7 @@ const CheckOut = () => {
             user_id: userInfo.id,
             address_id: paramAddress,
             payment_method: paramMethod,
-            order_price: paramOrderPrice,
+            order_price: paramOrderPrice + paramShipping - paramDiscount,
             order_code: paramOrderCode,
             shipping: paramShipping,
             discount: paramDiscount
@@ -204,7 +204,7 @@ const CheckOut = () => {
         payment_method: paymentMethod,
         address_id: selectedAddress.id,
         user_id: userInfo.id,
-        order_price: totalPrice,
+        order_price: totalPrice + shipping - voucherSale,
         shipping: shipping,
         discount: voucherSale
       };
