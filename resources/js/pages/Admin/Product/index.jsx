@@ -150,7 +150,7 @@ function index() {
                 setEditingVariant(undefined);
                 setProductId(undefined);
                 setSelectedColor(null);
-                dispatch(setNotification({ type: 'success', message: 'Thành công', description: 'Biến thể đã được thêm thành công!' }));
+                dispatch(setNotification({ type: 'success', message: 'Thành công', description: editingVariant ? 'Biến thể đã được sửa thành công!' : 'Biến thể đã được thêm thành công!' }));
             }
         } catch (error) {
             const errorMessage = error.response?.data?.message || 'Có lỗi xảy ra khi thêm biến thể. Vui lòng thử lại.';

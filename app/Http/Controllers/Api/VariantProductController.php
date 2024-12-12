@@ -140,7 +140,7 @@ class VariantProductController extends Controller
         return response()->json([
             'message' => 'Cập nhật biến thể thành công!',
             'data' => $variant
-        ]);
+        ], 201);
     }
 
     // Xóa biến thể theo ID
