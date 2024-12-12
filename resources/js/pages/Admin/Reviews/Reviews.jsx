@@ -167,6 +167,7 @@ function Reviews() {
 
         return (
             <Table
+                bordered
                 columns={nestedColumns}
                 dataSource={review.reviews}
                 pagination={false}
@@ -216,6 +217,7 @@ function Reviews() {
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
                     <Table
+                        bordered
                         dataSource={reviews}
                         loading={loading}
                         columns={columns}

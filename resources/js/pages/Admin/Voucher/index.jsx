@@ -463,6 +463,7 @@ function ListVoucher() {
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
                     <Table
+                        bordered
                         dataSource={vouchers}
                         loading={loading}
                         columns={columns}

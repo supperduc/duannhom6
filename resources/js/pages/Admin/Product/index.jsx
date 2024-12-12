@@ -326,6 +326,7 @@ function index() {
 
         return (
             <Table
+                bordered
                 columns={variantColumns}
                 dataSource={record.variants}
                 pagination={false}
@@ -416,6 +417,7 @@ function index() {
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
                     <Table
+                        bordered
                         rowSelection={rowSelection}
                         dataSource={products}
                         loading={loading}

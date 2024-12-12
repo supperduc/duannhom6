@@ -262,6 +262,7 @@ function Brands() {
                 </div>
                 <div className="card-body px-0 pt-7 pb-0">
                     <Table
+                        bordered
                         columns={columns}
                         dataSource={brands}
                         loading={loading}
