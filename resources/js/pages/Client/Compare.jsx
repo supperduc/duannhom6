@@ -1,7 +1,47 @@
+import { Button, Result } from "antd";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 const CompareProducts = () => {
+  const nav = useNavigate();
+  const compareIds = useSelector(state => state.compare.compareProducts);
+  const [showError, setShowError] = useState(false);
+  const [products, setProducts] = useState();
 
-  return (
+  const fetchProduct = async () => {
+    try {
+      const { data } = await axios.post('/api/products/bulk', {
+        ids: compareIds
+      })
+      setProducts(data)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  useEffect(() => {
+    if (compareIds.length === 0 || compareIds.length === 1) {
+      setShowError(true);
+    } else {
+      setShowError(false);
+      fetchProduct();
+    }
+  }, [compareIds]);
+
+  return showError ? (
+    <Result
+      status="error"
+      title="Lỗi"
+      subTitle="Sản phẩm trong mục so sánh của bạn đang quá ít, vui lòng thêm các sản phẩm khác để so sánh!"
+      extra={[
+        <Button type="primary" onClick={() => nav('/')}>
+          Về trang chủ
+        </Button>
+      ]}
+    />
+  ) : (
     <>
       <main id="content" className="wrapper layout-page">
         <section className="z-index-2 position-relative pb-2 mb-12">
