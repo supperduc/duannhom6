@@ -295,15 +295,17 @@ class ProductController extends Controller
 
     //top 10 lượt view
     public function topViewedProducts()
-    {
-        // Lấy 10 sản phẩm có lượt xem cao nhất và tải cả biến thể
-        $topProducts = Product::with('variants') // Tải biến thể
-            ->orderBy('view', 'desc')
-            ->take(10)
-            ->get();
+{
+    // Lấy các sản phẩm có trạng thái "active", xếp hạng theo lượt xem từ cao xuống thấp, và giới hạn kết quả trả về là 10 sản phẩm
+    $topProducts = Product::with('variants') // Tải biến thể
+                          ->where('status', 'active') // Lọc chỉ các sản phẩm có trạng thái "active"
+                          ->orderBy('view', 'desc') // Xếp hạng theo lượt xem từ cao xuống thấp
+                          ->take(10) // Giới hạn kết quả trả về là 10 sản phẩm
+                          ->get();
 
-        return response()->json($topProducts, 200);
-    }
+    return response()->json($topProducts, 200);
+}
+
 
     //top 10 sản phẩm bán chay không dùng is_hot
     public function topSellingProducts()
