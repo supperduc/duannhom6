@@ -32,9 +32,9 @@ const CompareProducts = () => {
 
   return showError ? (
     <Result
-      status="error"
-      title="Lỗi"
-      subTitle="Sản phẩm trong mục so sánh của bạn đang quá ít, vui lòng thêm các sản phẩm khác để so sánh!"
+      status="404"
+      title="Không có sản phẩm trong danh sách so sánh"
+      subTitle="Vui lòng thêm sản phẩm vào danh sách so sánh của bạn"
       extra={[
         <Button type="primary" onClick={() => nav('/')}>
           Về trang chủ
