@@ -346,7 +346,7 @@ const Header = React.memo(() => {
                     </div>
                     {cart?.length !== 0 ? (
                         <>
-                            <span href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
+                            <span className="btn btn-dark w-100 mb-7"
                                 title="Check Out" onClick={() => {
                                     const hasDeactiveProduct = cart.some(item => {
                                         const product = products?.find(p => p.id === item.product_id);

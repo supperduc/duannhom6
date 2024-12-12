@@ -107,7 +107,7 @@ function Cart() {
                                                         <div>
                                                             <p className="fw-500 mb-1" style={{ color: product?.status === 'deactive' ? 'gray' : 'black', cursor: product?.status === 'deactive' ? 'not-allowed' : 'pointer' }}
                                                                 onClick={() => {
-                                                                    if (product?.status === active) {
+                                                                    if (product?.status === 'active') {
                                                                         nav(`/product/${product.id}`)
                                                                     }
                                                                 }}>{product?.name}</p>

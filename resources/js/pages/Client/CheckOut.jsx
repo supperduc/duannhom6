@@ -253,7 +253,6 @@ const CheckOut = () => {
 
   return loading ? (<Skeleton active />) : (
     <div>
-      <Spin indicator={<LoadingOutlined style={{ fontSize: 50 }} />} spinning={spinning} fullscreen />
       {orderSuccess ? (
         <Result
           status="success"
@@ -277,6 +276,7 @@ const CheckOut = () => {
         />
       ) : (
         <>
+          <Spin indicator={<LoadingOutlined style={{ fontSize: 50 }} />} spinning={spinning} fullscreen />
           <div style={{ backgroundColor: '#f5f5f5' }}>
             <AddressListModal
               open={open} // Prop open để kiểm soát trạng thái hiển thị modal
