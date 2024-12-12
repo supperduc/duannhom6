@@ -27,6 +27,7 @@ import OrderDetail from './pages/Client/OrderDetail'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import UserOrders from './pages/Client/UserOrders'
 import WishList from './pages/Client/WishList'
+import CompareProducts from './pages/Client/Compare'
 
 function App() {
     useEffect(() => {
@@ -50,6 +51,7 @@ function App() {
                     <Route path="orders" element={<UserOrders />} />
                 </Route>
                 <Route path='wishlist' element={<WishList />} />
+                <Route path='compare' element={<CompareProducts />} />
             </Route>
 
             <Route path="/admin" element={<PrivateRouter><DefaultLayout /></PrivateRouter>}>
