@@ -24,6 +24,9 @@ const CheckOut = () => {
   const paramAddress = searchParams.get('address_id');
   const paramOrderPrice = searchParams.get('order_price');
   const paramOrderCode = searchParams.get('vnp_TxnRef');
+  const paramShipping = searchParams.get('shipping');
+  const paramDiscount = searchParams.get('discount');
+  const paramDiscountCode = searchParams.get('discountCode');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderId, setOrderId] = useState(null);
@@ -39,6 +42,20 @@ const CheckOut = () => {
   const [voucherSale, setVoucherSale] = useState(0);
   const [voucherCode, setVoucherCode] = useState('');
   const [shipping, setShipping] = useState(0);
+
+  useEffect(() => {
+    // Kiểm tra xem có sản phẩm nào trong giỏ hàng có status === 'deactive'
+    const hasDeactiveProduct = userCart.some(item => item.product.status === 'deactive');
+
+    if (hasDeactiveProduct) {
+      dispatch(setNotification({
+        type: 'error',
+        message: 'Có sản phẩm không hoạt động trong giỏ hàng',
+        description: 'Vui lòng kiểm tra lại giỏ hàng của bạn.',
+      }));
+      nav('/'); // Điều hướng về trang chủ
+    }
+  }, [userCart, dispatch, nav]);
 
   const fetchVoucher = async (price) => {
     try {
@@ -71,10 +88,6 @@ const CheckOut = () => {
         if (!isNew) {
           const newDefaultAddress = data.find(address => address.is_default === 1);
           setSelectedAddress(newDefaultAddress);
-          const res = await axios.post(`/api/calculate-shipping-fee`, {
-            address_id: newDefaultAddress.id
-          });
-          setShipping(Math.floor(res.data.shipping_fee));
         }
       }
     } catch (error) {
@@ -132,7 +145,7 @@ const CheckOut = () => {
 
   const handleSaveAddress = async (newAddress) => {
     try {
-      let { data, statusText } = await axios.post(`/ api / address`, {
+      let { data, statusText } = await axios.post(`/api/address`, {
         ...newAddress,
         user_id: userInfo.id,
         city: newAddress.address[0],
@@ -157,17 +170,29 @@ const CheckOut = () => {
     (async () => {
       if (userInfo) {
         if (isSuccess === 'done' && !hasCalledOrderApi) {
-          setOrderSuccess(true);
+          setSpinning(true)
           const { data } = await axios.post('/api/orders/orders', {
             user_id: userInfo.id,
             address_id: paramAddress,
             payment_method: paramMethod,
-            order_price: paramOrderPrice,
-            order_code: paramOrderCode
+            order_price: paramOrderPrice + paramShipping - paramDiscount,
+            order_code: paramOrderCode,
+            shipping: paramShipping,
+            discount: paramDiscount
           });
           setOrderId(data.order);
+          if (paramDiscount != 0) {
+            await axios.post('/api/vouchers/apply-voucher', {
+              discount_code: paramDiscountCode,
+              order_price: paramOrderPrice,
+              user_id: userInfo.id,
+              is_order: true
+            });
+          }
           dispatch(clearCart());
           setHasCalledOrderApi(true);
+          setOrderSuccess(true);
+          setSpinning(false)
         }
       }
     })();
@@ -179,11 +204,12 @@ const CheckOut = () => {
         payment_method: paymentMethod,
         address_id: selectedAddress.id,
         user_id: userInfo.id,
-        order_price: totalPrice,
-        shipping: shipping
+        order_price: totalPrice + shipping - voucherSale,
+        shipping: shipping,
+        discount: voucherSale
       };
       if (paymentMethod === 'vnpay') {
-        let { data } = await axios.post('/api/vnpay_payment', orderData);
+        let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode });
         if (data && data.data) {
           window.location.href = data.data;
         } else {
@@ -195,7 +221,7 @@ const CheckOut = () => {
         }
       } else if (paymentMethod === 'cod') {
         setSpinning(true);
-        const { data } = await axios.post('/api/orders/orders', { ...orderData, discount: voucherSale });
+        const { data } = await axios.post('/api/orders/orders', orderData);
         if (voucherSale !== 0) {
           await axios.post('/api/vouchers/apply-voucher', {
             discount_code: voucherCode,
@@ -223,12 +249,14 @@ const CheckOut = () => {
   };
 
   useEffect(() => {
-    const totalPriceValue = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
-    setTotalPrice(totalPriceValue);
-    fetchVoucher(totalPriceValue);
-    setVoucherCode('');
-    setVoucherSale(0);
-    form.resetFields();
+    if (userCart) {
+      const totalPriceValue = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
+      setTotalPrice(totalPriceValue);
+      fetchVoucher(totalPriceValue);
+      setVoucherCode('');
+      setVoucherSale(0);
+      form.resetFields();
+    }
   }, [userCart, shipping]); // Không cần selectedAddress ở đây
 
   useEffect(() => {
@@ -241,7 +269,6 @@ const CheckOut = () => {
 
   return loading ? (<Skeleton active />) : (
     <div>
-      <Spin indicator={<LoadingOutlined style={{ fontSize: 50 }} />} spinning={spinning} fullscreen />
       {orderSuccess ? (
         <Result
           status="success"
@@ -257,7 +284,7 @@ const CheckOut = () => {
             </Button>,
             <Button
               key="details"
-              onClick={() => nav(`/ order / detail / ${orderId.id} `)}
+              onClick={() => nav(`/order/detail/${orderId.id} `)}
             >
               Xem chi tiết đơn hàng
             </Button>,
@@ -265,6 +292,7 @@ const CheckOut = () => {
         />
       ) : (
         <>
+          <Spin indicator={<LoadingOutlined style={{ fontSize: 50 }} />} spinning={spinning} fullscreen />
           <div style={{ backgroundColor: '#f5f5f5' }}>
             <AddressListModal
               open={open} // Prop open để kiểm soát trạng thái hiển thị modal
@@ -651,7 +679,7 @@ const CheckOut = () => {
                                         setVoucherCode(value)
                                         setSpinning(true)
                                         try {
-                                          const { data } = await axios.post(`/ api / vouchers / apply - voucher`, {
+                                          const { data } = await axios.post(`/api/vouchers/apply-voucher`, {
                                             discount_code: value,
                                             order_price: basePrice,
                                             user_id: userInfo.id,

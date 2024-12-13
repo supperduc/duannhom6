@@ -1,6 +1,4 @@
-import axios from 'axios'
 import { useEffect } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
 import { Route, Routes } from 'react-router-dom'
 import ProfileLayout from './components/Client/ProfileLayout'
 import VerifyEmail from './components/Client/VerifyEmail'
@@ -28,20 +26,12 @@ import ClientProfile from './pages/Client/MyProfile'
 import OrderDetail from './pages/Client/OrderDetail'
 import ProductDetailClient from './pages/Client/ProductDetal'
 import UserOrders from './pages/Client/UserOrders'
-import { setCart } from './redux/cart'
+import WishList from './pages/Client/WishList'
+import CompareProducts from './pages/Client/Compare'
 
 function App() {
-    const dispatch = useDispatch();
-    const user = useSelector(state => state.user.user);
-
-    const fetchCart = async (id) => {
-        let { data } = await axios.get(`/api/cart/user/${id}`);
-        dispatch(setCart(data))
-    };
-
     useEffect(() => {
         localStorage.setItem('theme', 'light'); // Gán theme mặc định
-        fetchCart(user.id)
     }, []);
 
     return (
@@ -60,6 +50,8 @@ function App() {
                     <Route path="change-password" element={<ChangePassword />} />
                     <Route path="orders" element={<UserOrders />} />
                 </Route>
+                <Route path='wishlist' element={<WishList />} />
+                <Route path='compare' element={<CompareProducts />} />
             </Route>
 
             <Route path="/admin" element={<PrivateRouter><DefaultLayout /></PrivateRouter>}>

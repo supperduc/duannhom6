@@ -183,7 +183,11 @@ function OrderDetail() {
                                                         fetchOrder();
                                                     }
                                                 } catch (error) {
-                                                    console.log(error);
+                                                    dispatch(setNotification({
+                                                        type: 'error',
+                                                        message: 'Lỗi',
+                                                        description: error.response.data.error || 'Lỗi khi xác nhận đơn hàng.'
+                                                    }));
                                                 }
                                             }}
                                             okText="Có"
@@ -204,7 +208,11 @@ function OrderDetail() {
                                                         fetchOrder();
                                                     }
                                                 } catch (error) {
-                                                    console.log(error);
+                                                    dispatch(setNotification({
+                                                        type: 'error',
+                                                        message: 'Lỗi',
+                                                        description: error.response.data.error || 'Lỗi khi nhận đơn hàng.'
+                                                    }));
                                                 }
                                             }}
                                             okText="Có"
@@ -234,7 +242,7 @@ function OrderDetail() {
                                                     dispatch(setNotification({
                                                         type: 'error',
                                                         message: 'Lỗi',
-                                                        description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'
+                                                        description: 'Vui lòng nhập ghi chú trước khi trả đơn hàng.'
                                                     })); // Hiển thị thông báo lỗi
                                                     return; // Ngăn không cho thực hiện hành động hủy
                                                 }
@@ -245,7 +253,11 @@ function OrderDetail() {
                                                         setNote(''); // Reset ghi chú sau khi hủy
                                                     }
                                                 } catch (error) {
-                                                    console.log(error);
+                                                    dispatch(setNotification({
+                                                        type: 'error',
+                                                        message: 'Lỗi',
+                                                        description: error.response.data.error || 'Lỗi khi trả đơn hàng.'
+                                                    }));
                                                 }
                                             }}
                                             okText="Có"
@@ -375,13 +387,21 @@ function OrderDetail() {
                                                                 <span className="d-inline-block w-50">Tạm tính:</span>
                                                                 <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.order_items?.reduce((total, item) => total + item.total_price, 0).toLocaleString()} đ</span>
                                                             </div>
-                                                            <div className="d-flex w-100">
-                                                                <span className="d-inline-block w-50">Phí vận chuyển:</span>
-                                                                <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.shipping.toLocaleString()} đ</span>
-                                                            </div>
+                                                            {orderDetail?.shipping !== 0 ? (
+                                                                <div className="d-flex w-100">
+                                                                    <span className="d-inline-block w-50">Phí vận chuyển:</span>
+                                                                    <span className="d-inline-block w-50 text-end fw-normal">{orderDetail?.shipping.toLocaleString()} đ</span>
+                                                                </div>
+                                                            ) : ''}
+                                                            {orderDetail?.discount !== 0 ? (
+                                                                <div className="d-flex w-100">
+                                                                    <span className="d-inline-block w-50">Giảm giá từ voucher:</span>
+                                                                    <span className="d-inline-block w-50 text-end fw-normal">- {orderDetail?.discount.toLocaleString()} đ</span>
+                                                                </div>
+                                                            ) : ''}
                                                             <div className="d-flex w-100 mb-5">
                                                                 <span className="d-inline-block w-50">Tổng cộng:</span>
-                                                                <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + orderDetail?.shipping).toLocaleString()} đ</span>
+                                                                <span className="d-inline-block w-50 text-end fs-5 fw-semibold">{(Number(orderDetail.order_price) + orderDetail?.shipping - orderDetail?.discount).toLocaleString()} đ</span>
                                                             </div>
                                                             <div className='d-flex justify-content-end'>
                                                                 {orderDetail?.status === 'donhangdadat' ? (
@@ -413,7 +433,11 @@ function OrderDetail() {
                                                                                     setNote(''); // Reset ghi chú sau khi hủy
                                                                                 }
                                                                             } catch (error) {
-                                                                                console.log(error);
+                                                                                dispatch(setNotification({
+                                                                                    type: 'error',
+                                                                                    message: 'Lỗi',
+                                                                                    description: error.response.data.error || 'Lỗi khi hủy đơn hàng.'
+                                                                                }));
                                                                             }
                                                                         }}
                                                                         okText="Có"
@@ -440,7 +464,7 @@ function OrderDetail() {
                                                                                 dispatch(setNotification({
                                                                                     type: 'error',
                                                                                     message: 'Lỗi',
-                                                                                    description: 'Vui lòng nhập ghi chú trước khi hủy đơn hàng.'
+                                                                                    description: 'Vui lòng nhập ghi chú trước khi trả đơn hàng.'
                                                                                 })); // Hiển thị thông báo lỗi
                                                                                 return; // Ngăn không cho thực hiện hành động hủy
                                                                             }
@@ -451,7 +475,11 @@ function OrderDetail() {
                                                                                     setNote(''); // Reset ghi chú sau khi hủy
                                                                                 }
                                                                             } catch (error) {
-                                                                                console.log(error);
+                                                                                dispatch(setNotification({
+                                                                                    type: 'error',
+                                                                                    message: 'Lỗi',
+                                                                                    description: error.response.data.error || 'Lỗi khi trả đơn hàng.'
+                                                                                }));
                                                                             }
                                                                         }}
                                                                         okText="Có"

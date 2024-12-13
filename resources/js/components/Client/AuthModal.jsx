@@ -56,7 +56,7 @@ const AuthModal = ({ open, onClose }) => {
                 dispatch(setNotification({
                     type: 'success',
                     message: 'Thành công',
-                    description: 'Đăng ký thành công! Hãy đăng nhập để tiếp tục.',
+                    description: 'Đăng ký thành công! Vui lòng kiểm tra email xác minh.',
                 }));
                 loginForm.setFieldsValue({ email: values.email, password: values.password });
                 registerForm.resetFields();
@@ -82,11 +82,10 @@ const AuthModal = ({ open, onClose }) => {
     const handleResetPassword = async (values) => {
         setLoading(true);
         try {
-            const { data } = await axios.post('/api/account/forgot-password', {
+            const { data, statusText } = await axios.post('/api/account/forgot-password', {
                 email: values.email,
-                newPassword: values.newPassword,
             });
-            if (data.status === 'success') {
+            if (statusText === 'OK') {
                 dispatch(setNotification({
                     type: 'success',
                     message: 'Thành công',
@@ -142,35 +141,6 @@ const AuthModal = ({ open, onClose }) => {
                             >
                                 <Input.Password placeholder="Mật khẩu" size="large" />
                             </Form.Item>
-                        )}
-
-                        {isResetPassword && (
-                            <>
-                                <Form.Item
-                                    label="Mật khẩu mới"
-                                    name="newPassword"
-                                    rules={[{ required: true, message: 'Vui lòng nhập mật khẩu mới!' }]}
-                                >
-                                    <Input.Password placeholder="Mật khẩu mới" size="large" />
-                                </Form.Item>
-                                <Form.Item
-                                    label="Nhập lại mật khẩu mới"
-                                    name="confirmNewPassword"
-                                    rules={[
-                                        { required: true, message: 'Vui lòng nhập lại mật khẩu mới!' },
-                                        ({ getFieldValue }) => ({
-                                            validator(_, value) {
-                                                if (!value || getFieldValue('newPassword') === value) {
-                                                    return Promise.resolve();
-                                                }
-                                                return Promise.reject(new Error('Mật khẩu không khớp!'));
-                                            },
-                                        }),
-                                    ]}
-                                >
-                                    <Input.Password placeholder="Nhập lại mật khẩu mới" size="large" />
-                                </Form.Item>
-                            </>
                         )}
 
                         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
@@ -262,23 +232,30 @@ const AuthModal = ({ open, onClose }) => {
     );
 
     return (
-        <>
-            <Spin
-                spinning={loading}
-                fullscreen
-                indicator={
-                    <LoadingOutlined
-                        style={{
-                            fontSize: 48,
-                        }}
-                        spin
-                    />
-                }
-            />
-            <Modal title="Đăng Nhập / Đăng Ký" forceRender open={open} onCancel={onClose} footer={null}>
-                <Tabs defaultActiveKey="login" activeKey={activeTab} onChange={setActiveTab} items={items} />
-            </Modal >
-        </>
+        <Modal title="Đăng Nhập / Đăng Ký" forceRender open={open} onCancel={onClose} footer={null}>
+            {loading && (
+                <div style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: 'rgba(255, 255, 255, 0.7)', // Màu nền với độ mờ
+                    zIndex: 999 // Đảm bảo rằng lớp phủ nằm trên các thành phần khác
+                }}>
+                    <div style={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        zIndex: 1000 // Đảm bảo rằng Spin nằm trên lớp phủ
+                    }}>
+                        <Spin indicator={<LoadingOutlined style={{ fontSize: 48 }} spin />} />
+                    </div>
+                </div>
+            )}
+            <Tabs defaultActiveKey="login" activeKey={activeTab} onChange={setActiveTab} items={items} />
+        </Modal>
     );
 };
 

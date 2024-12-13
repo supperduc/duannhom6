@@ -1,10 +1,8 @@
 import { Slider } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { createSearchParams, useNavigate } from 'react-router-dom';
 
-function AllProductSideBar({ searchParams, setSearchParams }) {
-  const nav = useNavigate()
+function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPriceRange, color, setColor }) {
   const [categories, setCategories] = useState();
   const [brands, setBrands] = useState();
   const [filterVariant, setFilterVariant] = useState({
@@ -129,23 +127,39 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
               gap: 10,
               width: '50%'
             }}>
-              {filterVariant?.colors.map((color, index) => {
+              {filterVariant?.colors.map((item, index) => {
+                const isSelected = item === color; // Kiểm tra xem màu này có được chọn không
                 return (
                   <span style={{
-                    backgroundColor: `#${color}`,
+                    backgroundColor: `#${item}`,
                     width: 30,
                     height: 30,
                     display: 'inline-block',
                     borderRadius: 9999,
                     padding: 5,
-                    border: '1px solid gray',
+                    border: isSelected ? '2px solid blue' : '1px solid gray', // Đổi màu viền nếu được chọn
                     cursor: 'pointer'
                   }}
                     key={index}
+                    onClick={() => setColor(item)}
                   ></span>
                 )
               })}
             </div>
+            {color != '' ? (
+              <span
+                onClick={() => {
+                  setColor('')
+                }}
+                role='button'
+                title=""
+                style={{ marginTop: 10 }}
+                className={`text-reset position-relative d-block text-decoration-none text-body-emphasis-hover d-flex align-items-center text-uppercase fs-14px fw-semibold letter-spacing-5`}>
+                <span className="text-hover-underline">
+                  <i className="fa fa-times me-3"></i>Bỏ chọn
+                </span>
+              </span>
+            ) : ''}
           </div>
           <div className="widget widget-product-category">
             <h4 className="widget-title fs-5 mb-6">Theo khoảng giá</h4>
@@ -158,8 +172,12 @@ function AllProductSideBar({ searchParams, setSearchParams }) {
                 5000000: '₫' + (5000000).toLocaleString(),
                 10000000: '₫' + (10000000).toLocaleString()
               }}
+              value={[priceRange.min, priceRange.max]}
               tooltip={{ formatter: (value) => `₫${value.toLocaleString()}` }}
-              onChange={(value) => console.log(value)}
+              onChange={(value) => setPriceRange({
+                min: value[0],
+                max: value[1]
+              })}
             />
           </div>
         </aside>

@@ -24,8 +24,17 @@ class PaymentController extends Controller
         $address_id = $request->input('address_id');
         $payment_method = $request->input('payment_method');
         $price = $request->input('order_price');
+        $shipping = $request->input('shipping');
+        $discount = $request->input('discount');
+        $discountCode = $request->input('discountCode');
         $vnp_Url = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-        $vnp_Returnurl = "http://127.0.0.1:8000/checkout?isSuccess=" . urlencode('done') . "&address_id=" . urlencode($address_id) . "&payment_method=" . urlencode($payment_method) . "&order_price=" . urlencode($price);
+        $vnp_Returnurl = "http://127.0.0.1:8000/checkout?isSuccess=" . urlencode('done') .
+            "&address_id=" . urlencode($address_id) .
+            "&payment_method=" . urlencode($payment_method) .
+            "&order_price=" . urlencode($price) .
+            "&shipping=" . urlencode($shipping) .
+            "&discount=" . urlencode($discount) .
+            "&discountCode=" . urlencode($discountCode);
         $vnp_TmnCode = "CTTSFJPK"; //Mã website tại VNPAY 
         $vnp_HashSecret = "L10CKFWNNLYA00ZO34VE3HOTY9CG8SLL"; //Chuỗi bí mật
 

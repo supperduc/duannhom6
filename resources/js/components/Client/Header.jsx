@@ -216,7 +216,17 @@ const Header = React.memo(() => {
                                     </Dropdown>
                                 </div>
                                 <div className="px-5 d-none d-xl-inline-block">
-                                    <a className="position-relative lh-1 color-inherit text-decoration-none" href="#" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shopping Cart" aria-expanded="false">
+                                    <a className="position-relative lh-1 color-inherit text-decoration-none cursor-pointer" onClick={() => nav('/wishlist')}>
+                                        <svg className="icon icon-star-light">
+                                            <use xlinkHref="#icon-star-light"></use>
+                                        </svg>
+                                        <span
+                                            className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square"
+                                            style={{ width: 18, height: 18 }}>3</span>
+                                    </a>
+                                </div>
+                                <div className="px-5 d-none d-xl-inline-block">
+                                    <a className="position-relative lh-1 color-inherit text-decoration-none cursor-pointer" data-bs-toggle="offcanvas" data-bs-target="#shoppingCart" aria-controls="shopping Cart" aria-expanded="false">
                                         <svg className="icon icon-star-light">
                                             <use xlinkHref="#icon-shopping-bag-open-light" />
                                         </svg>
@@ -272,7 +282,7 @@ const Header = React.memo(() => {
                                                             <span className="fs-12px fw-bold text-body-em phasis">{Number(item.price).toLocaleString()} đ</span>
                                                         </p>
                                                         <div className='text-truncate-2line'>
-                                                            <p className="fw-500 fs-12px text-body-emphasis" style={{ maxWidth: 150, maxHeight: 60, margin: 0 }}>{product?.name}</p>
+                                                            <p className="fw-500 fs-12px" style={{ maxWidth: 150, maxHeight: 60, margin: 0, color: product?.status === 'deactive' ? 'gray' : 'black' }}>{product?.name}</p>
                                                         </div>
                                                         <div className='fs-12px d-flex gap-3 align-items-center'>
                                                             Cỡ: {item?.size}, Màu: <span style={{
@@ -283,12 +293,14 @@ const Header = React.memo(() => {
                                                                 background: `#${item?.color}`
                                                             }}></span>
                                                         </div>
+                                                        <span style={{ fontSize: 13, color: 'red' }}>{item?.notification}</span>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="align-middle p-0">
                                                 <div className="input-group position-relative shop-quantity">
                                                     <InputNumber
+                                                        disabled={product?.status === 'deactive'}
                                                         size='large'
                                                         max={product?.variants.find(variant => variant.color === item.color && variant.size === item.size)?.stock || 0}
                                                         min={1}
@@ -345,10 +357,24 @@ const Header = React.memo(() => {
                     </div>
                     {cart?.length !== 0 ? (
                         <>
-                            <span href="https://templates.g5plus.net/shop/checkout.html" className="btn btn-dark w-100 mb-7"
+                            <span className="btn btn-dark w-100 mb-7"
                                 title="Check Out" onClick={() => {
-                                    nav('/checkout');
-                                    document.getElementById('btnCloseCart').click();
+                                    const hasDeactiveProduct = cart.some(item => {
+                                        const product = products?.find(p => p.id === item.product_id);
+                                        return product?.status === 'deactive';
+                                    });
+                                    if (hasDeactiveProduct) {
+                                        // Nếu có sản phẩm deactive, hiển thị thông báo lỗi
+                                        dispatch(setNotification({
+                                            type: 'error',
+                                            message: 'Lỗi',
+                                            description: 'Có sản phẩm trong giỏ hàng đã bị ngừng bán. Vui lòng kiểm tra lại.',
+                                        }));
+                                    } else {
+                                        // Nếu không có sản phẩm deactive, điều hướng đến trang thanh toán
+                                        nav('/checkout');
+                                        document.getElementById('btnCloseCart').click();
+                                    }
                                 }}>Thanh toán</span>
                             <span role='button' onClick={() => {
                                 nav('/cart');

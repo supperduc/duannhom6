@@ -4,7 +4,6 @@ use App\Http\Controllers\Api\VerifiEmailController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BonutsPointsController;
-use App\Http\Controllers\Api\FavouriteProductsController;
 use App\Http\Controllers\Api\PostsController;
 use App\Http\Controllers\Api\ReviewsController;
 use App\Http\Controllers\Api\UserController;
@@ -102,13 +101,6 @@ Route::prefix('bonuts_points')->middleware('auth:sanctum')->group(function () {
     Route::post('/check_in', [BonutsPointsController::class, 'checkIn']); // Tiêu điểm
     Route::post('/spend_points', [BonutsPointsController::class, 'spendPoints']); // Gửi đánh giá
     Route::post('/submit_review', [BonutsPointsController::class, 'submitReview']);
-});
-
-Route::prefix('favourite_products')->group(function () {
-    //TODO: API sản phẩm yêu thích
-    Route::apiResource('/', FavouriteProductsController::class);
-    // Route khôi phục bản ghi khi xóa mềm
-    Route::patch('/restore/{id}', action: [FavouriteProductsController::class, 'restore']);
 });
 
 Route::prefix('posts')->group(function () {

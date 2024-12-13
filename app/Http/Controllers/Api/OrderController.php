@@ -58,10 +58,6 @@ class OrderController extends Controller
         return response()->json($orders, 200);
     }
 
-
-
-
-
     // Hiển thị chi tiết đơn hàng
     public function show($id)
     {
@@ -115,37 +111,6 @@ class OrderController extends Controller
         return response()->json([
             'message' => 'Đổi trạng thái thành công',
             'order' => $order
-        ], 200);
-    }
-    public function update(Request $request, $id)
-    {
-        // Tìm đơn hàng theo ID
-        $order = Order::find($id);
-        if (!$order) {
-            return response()->json(['error' => 'Order not found'], 404);
-        }
-        // Cập nhật chỉ các trường cần thiết trong order
-        $order->update($request->only(['payment_method', 'name', 'phone', 'address', 'user_id']));
-
-        // Lấy dữ liệu từ bảng cart theo user_id của order
-        $cartItems = Cart::where('user_id', $order->user_id)->get();
-
-        // Thêm từng mục trong cart vào bảng order_items
-        foreach ($cartItems as $cartItem) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $cartItem->product_id,
-                'color' => $cartItem->color,
-                'size' => $cartItem->size,
-                'price' => $cartItem->price,
-                'quantity' => $cartItem->quantity,
-                'total_price' => $cartItem->total_price,
-            ]);
-        }
-
-        return response()->json([
-            'order' => $order,
-            'cart' => $cartItems
         ], 200);
     }
 
@@ -242,8 +207,8 @@ class OrderController extends Controller
 
             // Xóa các mục trong bảng cart của người dùng
             Cart::where('user_id', $request->user_id)->delete();
-            // Gửi email sử dụng email từ bảng users
-            Mail::to($user->email)->send(new OrderCreatedMail($order));
+            // // Gửi email sử dụng email từ bảng users
+            // Mail::to($user->email)->send(new OrderCreatedMail($order));
 
             // Commit transaction
             DB::commit();
@@ -263,7 +228,6 @@ class OrderController extends Controller
         }
     }
 
-
     public function updateStatushuytrahang(Request $request, $id)
     {
         // Lấy đơn hàng
@@ -277,6 +241,18 @@ class OrderController extends Controller
         $newStatus = $request->input('status');
         $note = $request->input('note');
 
+        $statusMap = [
+            'donhangdadat' => 'Đơn hàng đã đặt',
+            'daxacnhanthongtintt' => 'Đã xác nhận thông tin',
+            'danggiaohang' => 'Đang giao hàng',
+            'dagiaohang' => 'Đã giao hàng',
+            'danhan' => 'Đã nhận',
+            'danhgia' => 'Đánh giá',
+            'dangtrahang' => 'Đang trả hàng',
+            'trahangthanhcong' => 'Trả hàng thành công',
+            'dahuy' => 'Đã hủy',
+        ];
+
         // Định nghĩa các trạng thái chuyển đổi hợp lệ
         $validTransitions = [
             'donhangdadat' => ['daxacnhanthongtintt', 'dahuy'],
@@ -287,8 +263,10 @@ class OrderController extends Controller
 
         // Kiểm tra trạng thái mới hợp lệ
         if (!isset($validTransitions[$order->status]) || !in_array($newStatus, $validTransitions[$order->status])) {
+            $currentStatus = $statusMap[$order->status];
+            $newStatusText = $statusMap[$newStatus];
             return response()->json([
-                'error' => "Invalid status transition from '{$order->status}' to '{$newStatus}'"
+                'error' => "Không thể chuyển từ trạng thái $currentStatus sang trạng thái $newStatusText",
             ], 400);
         }
 
