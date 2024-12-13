@@ -293,6 +293,7 @@ const Header = React.memo(() => {
                                                                 background: `#${item?.color}`
                                                             }}></span>
                                                         </div>
+                                                        <span style={{ fontSize: 13, color: 'red' }}>{item?.notification}</span>
                                                     </div>
                                                 </div>
                                             </td>
