@@ -300,6 +300,7 @@ class ProductController extends Controller
             $products->each(function ($product) {
                 $reviews = $product->orderItems->pluck('reviews')->flatten();
                 $product->average_rating = $reviews->count() > 0 ? $reviews->avg('star') : 0;
+                $product->total_reviews = $reviews->count();
             });
 
             return response()->json($products, 200);
