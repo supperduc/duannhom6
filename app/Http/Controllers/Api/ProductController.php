@@ -272,6 +272,17 @@ class ProductController extends Controller
         return response()->json($product, 200);
     }
 
+    // Phương thức để tính trung bình số sao
+    public function getAverageRatingAttribute()
+    {
+        $reviews = $this->orderItems()->with('reviews')->get()->pluck('reviews')->flatten();
+        if ($reviews->count() > 0) {
+            return $reviews->avg('star');
+        } else {
+            return 0; // Hoặc giá trị mặc định nào đó
+        }
+    }
+
     //lấy danh sách nhiều sản phẩm theo id
     public function getProductsByIds(Request $request)
     {
@@ -281,9 +292,15 @@ class ProductController extends Controller
             $ids = $request->ids;
 
             // Lấy các sản phẩm theo ID
-            $products = Product::with('variants', 'category', 'brand')
+            $products = Product::with('variants', 'category', 'brand','orderItems.reviews')
                 ->whereIn('id', $ids)
                 ->get();
+
+            // Thêm trung bình số sao cho từng sản phẩm
+            $products->each(function ($product) {
+                $reviews = $product->orderItems->pluck('reviews')->flatten();
+                $product->average_rating = $reviews->count() > 0 ? $reviews->avg('star') : 0;
+            });
 
             return response()->json($products, 200);
         }
@@ -295,16 +312,16 @@ class ProductController extends Controller
 
     //top 10 lượt view
     public function topViewedProducts()
-{
-    // Lấy các sản phẩm có trạng thái "active", xếp hạng theo lượt xem từ cao xuống thấp, và giới hạn kết quả trả về là 10 sản phẩm
-    $topProducts = Product::with('variants') // Tải biến thể
-                          ->where('status', 'active') // Lọc chỉ các sản phẩm có trạng thái "active"
-                          ->orderBy('view', 'desc') // Xếp hạng theo lượt xem từ cao xuống thấp
-                          ->take(10) // Giới hạn kết quả trả về là 10 sản phẩm
-                          ->get();
+    {
+        // Lấy các sản phẩm có trạng thái "active", xếp hạng theo lượt xem từ cao xuống thấp, và giới hạn kết quả trả về là 10 sản phẩm
+        $topProducts = Product::with('variants') // Tải biến thể
+            ->where('status', 'active') // Lọc chỉ các sản phẩm có trạng thái "active"
+            ->orderBy('view', 'desc') // Xếp hạng theo lượt xem từ cao xuống thấp
+            ->take(10) // Giới hạn kết quả trả về là 10 sản phẩm
+            ->get();
 
-    return response()->json($topProducts, 200);
-}
+        return response()->json($topProducts, 200);
+    }
 
 
     //top 10 sản phẩm bán chay không dùng is_hot
@@ -332,13 +349,12 @@ class ProductController extends Controller
         return response()->json($topProducts, 200);
     }
     public function hotProducts()
-{
-    // Lấy các sản phẩm có trạng thái "active" và "is_hot" là "yes"
-    $hotProducts = Product::where('status', 'active')  // Lọc chỉ các sản phẩm có trạng thái "active"
-                          ->where('is_hot', 'yes')    // Lọc chỉ các sản phẩm có thuộc tính "is_hot" là "yes"
-                          ->get();                    // Lấy tất cả các sản phẩm phù hợp
+    {
+        // Lấy các sản phẩm có trạng thái "active" và "is_hot" là "yes"
+        $hotProducts = Product::where('status', 'active')  // Lọc chỉ các sản phẩm có trạng thái "active"
+            ->where('is_hot', 'yes')    // Lọc chỉ các sản phẩm có thuộc tính "is_hot" là "yes"
+            ->get();                    // Lấy tất cả các sản phẩm phù hợp
 
-    return response()->json($hotProducts, 200);
-}
-
+        return response()->json($hotProducts, 200);
+    }
 }

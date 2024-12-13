@@ -50,6 +50,7 @@ class Product extends Model
     {
         return $this->hasMany(OrderItem::class, 'product_id', 'id');
     }
+    
     // public function voucher() {
     //     return $this->hasMany(Voucher::class,'product_ids');
     // }
