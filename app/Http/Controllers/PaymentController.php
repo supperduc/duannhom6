@@ -4,6 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Controller;
+use App\Models\Cart;
+use App\Models\Product;
+use App\Models\OrderItem;
+use App\Models\VariantProduct;
+
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -21,6 +26,46 @@ class PaymentController extends Controller
 
     public function vnpay_payment(Request $request)
     {
+        $cartItems = Cart::where('user_id', $request->user_id)->get();
+
+        if ($cartItems->isEmpty()) {
+            return response()->json(['error' => 'Giỏ hàng trống'], 400);
+        }
+        foreach ($cartItems as $cartItem) {
+            // Kiểm tra trạng thái của sản phẩm
+            $product = Product::find($cartItem->product_id);
+            if (!$product || $product->status == 'deactive') {
+                return response()->json([
+                    'error' => 'Trong hóa đơn có sản phẩm ngừng hoạt động',
+                    'product_id' => $cartItem->product_id,
+                ], 400);
+            }
+
+            // Tìm sản phẩm trong bảng variant_products
+            $variant = VariantProduct::where('product_id', $cartItem->product_id)
+                ->where('color', $cartItem->color)
+                ->where('size', $cartItem->size)
+                ->lockForUpdate() // Khóa bản ghi để tránh race condition
+                ->first();
+
+            if (!$variant) {
+                return response()->json([
+                    'error' => 'Không tìm thấy biển thể sản phẩm trong kho',
+                    'product_id' => $cartItem->product_id,
+                ], 404);
+            }
+
+            // Kiểm tra tồn kho
+            if ($variant->stock < $cartItem->quantity) {
+                return response()->json([
+                    'error' => 'Sản phẩm không đủ hàng tồn kho',
+                    'product_id' => $cartItem->product_id,
+                    'available_stock' => $variant->stock,
+                ], 400);
+            }
+
+
+        }
         $address_id = $request->input('address_id');
         $payment_method = $request->input('payment_method');
         $price = $request->input('order_price');
