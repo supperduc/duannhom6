@@ -34,12 +34,12 @@ use App\Http\Controllers\Api\ShippingController;
 
 Route::prefix('products')->group(function () {
     Route::get('/', [ProductController::class, 'listProduct'])->name('listProduct');
-    Route::get('/ids', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
+    Route::post('/ids', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
     Route::post('/add', [ProductController::class, 'addProduct'])->name('addProduct');
     Route::post('/update/{id}', [ProductController::class, 'updateProduct'])->name('updateProduct');
     Route::delete('/{id}', [ProductController::class, 'delete'])->name('delete');
     Route::get('/details/{id}', [ProductController::class, 'getProductDetails'])->name('getProductDetails');
-    Route::post('/bulk', [ProductController::class, 'getProductsByIds'])->name('getProductsByIds');
+    Route::post('/bulk', [ProductController::class, 'getBulk'])->name('getBulk');
     Route::get('/trashed', [ProductController::class, 'getTrashedProducts'])->name('getTrashedProducts');
     Route::get('/top-view', [ProductController::class, 'topViewedProducts'])->name('topViewedProducts');
     Route::get('/top-selling', [ProductController::class, 'topSellingProducts'])->name('topSellingProducts');
