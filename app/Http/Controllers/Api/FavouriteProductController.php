@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\VariantProduct;
 use Illuminate\Http\Request;
 use App\Models\FavouriteProduct;
 
@@ -13,33 +14,38 @@ class FavouriteProductController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'user_id' => 'required|exists:users,id', // Xác định user_id từ request
-            'product_id' => 'required|exists:products,id',
+            'user_id' => 'required|exists:users,id',
+            'variant_products_id' => 'required|exists:variant_products,id',
         ]);
 
+        // Lấy thông tin từ bảng variant_products
+        $variantProduct = VariantProduct::find($request->variant_products_id);
+
         // Kiểm tra trạng thái của sản phẩm
-        $product = Product::find($request->product_id);
-        if ($product->status === 'deactive') {
+        $product = $variantProduct->product;
+        if ($product->is_active === false) {
             return response()->json([
                 'error' => 'This product is currently deactivated',
             ], 400);
         }
 
-        // Kiểm tra nếu sản phẩm đã có trong danh sách yêu thích
+        // Kiểm tra nếu sản phẩm và biến thể đã có trong danh sách yêu thích
         $existingFavourite = FavouriteProduct::where('user_id', $request->user_id)
-            ->where('product_id', $request->product_id)
+            ->where('product_id', $variantProduct->product_id)
+            ->where('variant_products_id', $request->variant_products_id)
             ->first();
 
         if ($existingFavourite) {
             return response()->json([
-                'error' => 'This product is already in your favourites',
+                'error' => 'This product with the specified variant is already in your favourites',
             ], 400);
         }
 
-        // Nếu không có, tiến hành thêm vào yêu thích
+        // Thêm sản phẩm vào danh sách yêu thích
         $favourite = FavouriteProduct::create([
             'user_id' => $request->user_id,
-            'product_id' => $request->product_id,
+            'product_id' => $variantProduct->product_id,
+            'variant_products_id' => $request->variant_products_id,
         ]);
 
         return response()->json([
@@ -58,12 +64,12 @@ class FavouriteProductController extends Controller
         ]);
 
         $favourites = FavouriteProduct::where('user_id', $request->user_id)
-            ->with('product') // Assumes a `product` relationship exists in FavouriteProduct model
+            ->with(['product', 'variantProduct']) // Load cả product và variantProduct
             ->get();
 
         // Thêm thông báo cho sản phẩm dừng hoạt động
         foreach ($favourites as $favourite) {
-            if ($favourite->product && $favourite->product->status === 'deactive') {
+            if ($favourite->product && $favourite->product->is_active === false) {
                 $favourite->product->message = 'This product is currently deactivated';
             }
         }
@@ -79,11 +85,11 @@ class FavouriteProductController extends Controller
     {
         $request->validate([
             'user_id' => 'required|exists:users,id',
-            'product_id' => 'required|exists:products,id',
+            'variant_products_id' => 'required|exists:variant_products,id',
         ]);
 
         $favourite = FavouriteProduct::where('user_id', $request->user_id)
-            ->where('product_id', $request->product_id)
+            ->where('variant_products_id', $request->variant_products_id)
             ->first();
 
         if (!$favourite) {

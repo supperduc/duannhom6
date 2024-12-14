@@ -10,9 +10,13 @@ class FavouriteProduct extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['user_id', 'product_id'];
+    protected $fillable = ['user_id', 'product_id', 'variant_products_id',];
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+    public function variantProduct()
+    {
+        return $this->belongsTo(VariantProduct::class, 'variant_products_id');
     }
 }
