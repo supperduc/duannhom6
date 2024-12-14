@@ -195,6 +195,21 @@ const CheckOut = () => {
     })();
   }, [userInfo]);
 
+  const vnpayment = async (orderData) => {
+    try {
+      let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode, user_id });
+      if (data && data.data) {
+        window.location.href = data.data;
+      }
+    } catch (error) {
+      dispatch(setNotification({
+        type: 'error',
+        message: 'Có lỗi xảy ra',
+        description: error.response.data.error || 'Đã xảy ra lỗi khi gửi yêu cầu thanh toán. Vui lòng thử lại sau.',
+      }));
+    }
+  }
+
   const handlePayment = async () => {
     try {
       const orderData = {
@@ -206,16 +221,7 @@ const CheckOut = () => {
         discount: voucherSale
       };
       if (paymentMethod === 'vnpay') {
-        let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode, user_id });
-        if (data && data.data) {
-          window.location.href = data.data;
-        } else {
-          dispatch(setNotification({
-            type: 'error',
-            message: 'Có lỗi xảy ra',
-            description: 'Đã xảy ra lỗi khi gửi yêu cầu thanh toán. Vui lòng thử lại sau.',
-          }));
-        }
+        vnpayment(orderData)
       } else if (paymentMethod === 'cod') {
         setSpinning(true);
         const { data } = await axios.post('/api/orders/orders', orderData);
