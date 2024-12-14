@@ -484,7 +484,7 @@ function index() {
                                 label='Tồn kho'
                                 rules={[{ required: true }]}
                             >
-                                <InputNumber size="large" min={1} className='w-100' />
+                                <InputNumber size="large" min={0} className='w-100' />
                             </Form.Item>
                         </Col>
                     </Row>
