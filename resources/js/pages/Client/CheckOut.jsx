@@ -196,9 +196,9 @@ const CheckOut = () => {
   }, [userInfo]);
 
   const vnpayment = async (orderData) => {
+    setSpinning(true)
     try {
-      let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode, user_id });
-      console.log(data)
+      let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode, user_id: userInfo.id });
       if (data && data.data) {
         window.location.href = data.data;
       }
@@ -208,6 +208,8 @@ const CheckOut = () => {
         message: 'Có lỗi xảy ra',
         description: error.response.data.error || 'Đã xảy ra lỗi khi gửi yêu cầu thanh toán. Vui lòng thử lại sau.',
       }));
+    } finally {
+      setSpinning(false)
     }
   }
 
