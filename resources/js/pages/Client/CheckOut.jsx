@@ -198,6 +198,7 @@ const CheckOut = () => {
   const vnpayment = async (orderData) => {
     try {
       let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode, user_id });
+      console.log(data)
       if (data && data.data) {
         window.location.href = data.data;
       }
