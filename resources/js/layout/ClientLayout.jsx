@@ -16,14 +16,14 @@ function ClientLayout() {
 
   const fetchCart = async (id) => {
     let { data } = await axios.get(`/api/cart/user/${id}`);
-    if (data.find(item => item.notification)) {
+    if (data.general_notification) {
       dispatch(setNotification({
         type: 'error', // Loại thông báo
         message: 'Lỗi giỏ hàng', // Tiêu đề thông báo
-        description: 'Giỏ hàng của bạn có sản phẩm đã bị vô hiệu hóa.', // Mô tả thông báo
+        description: data.general_notification || 'Giỏ hàng của bạn có sản phẩm đã bị vô hiệu hóa.', // Mô tả thông báo
       }));
     }
-    dispatch(setCart(data))
+    dispatch(setCart(data.cart))
   };
 
   useEffect(() => {

@@ -16,32 +16,49 @@ class CartController extends Controller
         // Lấy giỏ hàng của người dùng và các sản phẩm liên quan
         $cartItems = Cart::with('product')->where('user_id', $user_id)->get();
 
+        $hasNotification = false; // Biến kiểm tra có thông báo hay không
+
         // Chuyển đổi các mục giỏ hàng thành mảng và kiểm tra điều kiện
-        $response = $cartItems->map(function ($item) {
+        $response = $cartItems->map(function ($item) use (&$hasNotification) {
             $data = $item->toArray(); // Chuyển đối tượng thành mảng
 
             // Kiểm tra trạng thái sản phẩm
             if ($item->product && $item->product->status === 'deactive') {
-                $data['notification'] = 'Sản phẩm này đã dừng hoạt động.';
+                $data['notification'] = 'Dừng hoạt động.';
+                $hasNotification = true; // Đánh dấu có thông báo
             }
 
             // Kiểm tra tồn kho của sản phẩm trong bảng variant_products
             $variant = VariantProduct::where('product_id', $item->product_id)
-                ->where('color', $item->color)  // Điều chỉnh nếu cần, ví dụ nếu có color hoặc size
-                ->where('size', $item->size)    // Điều chỉnh nếu cần
+                ->where('color', $item->color)
+                ->where('size', $item->size)
                 ->first();
 
-            // Nếu có biến thể và số lượng lớn hơn tồn kho, thêm thông báo hết hàng
-            if ($variant && $item->quantity > $variant->stock) {
-                $data['notification'] = 'Sản phẩm này đã hết hàng.';
+            // Nếu có biến thể và số lượng lớn hơn tồn kho
+            if ($variant) {
+                if ($item->quantity > $variant->stock) {
+                    $data['notification'] = 'Hết hàng';
+                    $hasNotification = true; // Đánh dấu có thông báo
+                }
             }
 
             return $data;
         });
 
+        // Thêm thông báo chung nếu có bất kỳ thông báo nào trong giỏ hàng
+        $generalNotification = $hasNotification
+            ? 'Trong giỏ hàng có sản phẩm dừng hoạt động hoặc đã hết hàng.'
+            : null;
+
         // Trả về phản hồi dưới dạng JSON
-        return response()->json($response, 200);
+        return response()->json([
+            'cart' => $response,
+            'general_notification' => $generalNotification,
+            'status' => 'success',
+            'message' => 'Dữ liệu giỏ hàng đã được lấy thành công.'
+        ], 200);
     }
+
 
 
     /**

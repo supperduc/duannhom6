@@ -79,6 +79,9 @@ function Cart() {
                                             Số lượng
                                         </th>
                                         <th scope='col' className='fw-semibold border-1 text-center'>
+                                            Trạng thái
+                                        </th>
+                                        <th scope='col' className='fw-semibold border-1 text-center'>
                                             Giá
                                         </th>
                                         <th scope='col' className='fw-semibold border-1'>
@@ -213,6 +216,9 @@ function Cart() {
                                                         size='large'
                                                         min={1}
                                                         max={variantStock} />
+                                                </td>
+                                                <td className="align-middle text-center">
+                                                    <p className="mb-0 fw-bold mr-xl-11" style={{ color: item?.notification ? 'red' : 'black' }}>{item?.notification ?? 'Còn hàng.'}</p>
                                                 </td>
                                                 <td className="align-middle text-center">
                                                     <p className="mb-0 fw-bold mr-xl-11" style={{ color: product?.status === 'deactive' ? 'gray' : 'black' }}>{Number(item?.price * item?.quantity).toLocaleString()} đ</p>

@@ -24,6 +24,9 @@ const CheckOut = () => {
   const paramAddress = searchParams.get('address_id');
   const paramOrderPrice = searchParams.get('order_price');
   const paramOrderCode = searchParams.get('vnp_TxnRef');
+  const paramShipping = searchParams.get('shipping');
+  const paramDiscount = searchParams.get('discount');
+  const paramDiscountCode = searchParams.get('discountCode');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderId, setOrderId] = useState(null);
@@ -41,10 +44,7 @@ const CheckOut = () => {
   const [shipping, setShipping] = useState(0);
 
   useEffect(() => {
-    // Kiểm tra xem có sản phẩm nào trong giỏ hàng có status === 'deactive'
-    const hasDeactiveProduct = userCart.some(item => item.product.status === 'deactive');
-
-    if (hasDeactiveProduct) {
+    if (userCart.find(item => item.notification)) {
       dispatch(setNotification({
         type: 'error',
         message: 'Có sản phẩm không hoạt động trong giỏ hàng',
@@ -167,21 +167,51 @@ const CheckOut = () => {
     (async () => {
       if (userInfo) {
         if (isSuccess === 'done' && !hasCalledOrderApi) {
-          setOrderSuccess(true);
+          setSpinning(true)
           const { data } = await axios.post('/api/orders/orders', {
             user_id: userInfo.id,
             address_id: paramAddress,
             payment_method: paramMethod,
-            order_price: paramOrderPrice,
-            order_code: paramOrderCode
+            order_price: paramOrderPrice + paramShipping - paramDiscount,
+            order_code: paramOrderCode,
+            shipping: paramShipping,
+            discount: paramDiscount
           });
           setOrderId(data.order);
+          if (paramDiscount != 0) {
+            await axios.post('/api/vouchers/apply-voucher', {
+              discount_code: paramDiscountCode,
+              order_price: paramOrderPrice,
+              user_id: userInfo.id,
+              is_order: true
+            });
+          }
           dispatch(clearCart());
           setHasCalledOrderApi(true);
+          setOrderSuccess(true);
+          setSpinning(false)
         }
       }
     })();
   }, [userInfo]);
+
+  const vnpayment = async (orderData) => {
+    setSpinning(true)
+    try {
+      let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode, user_id: userInfo.id });
+      if (data && data.data) {
+        window.location.href = data.data;
+      }
+    } catch (error) {
+      dispatch(setNotification({
+        type: 'error',
+        message: 'Có lỗi xảy ra',
+        description: error.response.data.error || 'Đã xảy ra lỗi khi gửi yêu cầu thanh toán. Vui lòng thử lại sau.',
+      }));
+    } finally {
+      setSpinning(false)
+    }
+  }
 
   const handlePayment = async () => {
     try {
@@ -189,23 +219,15 @@ const CheckOut = () => {
         payment_method: paymentMethod,
         address_id: selectedAddress.id,
         user_id: userInfo.id,
-        order_price: totalPrice,
-        shipping: shipping
+        order_price: totalPrice + shipping - voucherSale,
+        shipping: shipping,
+        discount: voucherSale
       };
       if (paymentMethod === 'vnpay') {
-        let { data } = await axios.post('/api/vnpay_payment', orderData);
-        if (data && data.data) {
-          window.location.href = data.data;
-        } else {
-          dispatch(setNotification({
-            type: 'error',
-            message: 'Có lỗi xảy ra',
-            description: 'Đã xảy ra lỗi khi gửi yêu cầu thanh toán. Vui lòng thử lại sau.',
-          }));
-        }
+        vnpayment(orderData)
       } else if (paymentMethod === 'cod') {
         setSpinning(true);
-        const { data } = await axios.post('/api/orders/orders', { ...orderData, discount: voucherSale });
+        const { data } = await axios.post('/api/orders/orders', orderData);
         if (voucherSale !== 0) {
           await axios.post('/api/vouchers/apply-voucher', {
             discount_code: voucherCode,
