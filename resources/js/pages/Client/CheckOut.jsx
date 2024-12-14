@@ -206,7 +206,7 @@ const CheckOut = () => {
         discount: voucherSale
       };
       if (paymentMethod === 'vnpay') {
-        let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode });
+        let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode, user_id });
         if (data && data.data) {
           window.location.href = data.data;
         } else {
