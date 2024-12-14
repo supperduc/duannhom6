@@ -72,7 +72,7 @@ const CompareProducts = () => {
                     <span className="fs-6 text-body-emphasis fw-500">Products</span>
                   </th>
                   {products?.map(product => (
-                    <th scope="col" className="pb-9">
+                    <th scope="col" className="pb-9" key={product.id}>
                       <p className="fs-18px text-center mt-4 mb-6 text-body-emphasis fw-semibold">{product.name}</p>
                       <a href="#" className="text-center d-block">
                         <Image src={`/storage/${product.image}`} className="lazy-image" alt="Priming Moisturize" style={{ objectFit: 'cover' }} width={150} height={150} />
@@ -87,7 +87,7 @@ const CompareProducts = () => {
                     <span className="fs-6 text-body-emphasis fw-500">Customer Rattings</span>
                   </th>
                   {products?.map(product => (
-                    <th scope="col" className="px-6 px-lg-9 align-middle">
+                    <th scope="col" className="px-6 px-lg-9 align-middle" key={product.id}>
                       <div className="d-flex align-items-center">
                         <span className="fw-semibold text-body-emphasis me-6 fs-15px">{product.average_rating}</span>
                         <ul className="list-inline mb-0 lh-0 flex-shrink-0">
@@ -107,7 +107,7 @@ const CompareProducts = () => {
                     <span className="fs-6 text-body-emphasis fw-500">Price</span>
                   </th>
                   {products?.map(product => (
-                    <th scope="col" className="px-6 px-lg-9 align-middle">
+                    <th scope="col" className="px-6 px-lg-9 align-middle" key={product.id}>
                       <span className="pe-3 fs-18px font-weight-bold text-body-emphasis">${Number(product.price).toLocaleString()}</span>
                     </th>
                   ))}
@@ -133,8 +133,7 @@ const CompareProducts = () => {
                   {products?.map(product => {
                     const totalSell = product.order_items.reduce((acc, item) => acc + item.quantity, 0);
                     return (
-                      <th scope="col" className="px-6 px-lg-9 align-middle fs-15px fw-500">{totalSell}</th>
-
+                      <th scope="col" className="px-6 px-lg-9 align-middle fs-15px fw-500" key={product.id}>{totalSell}</th>
                     );
                   })}
                 </tr>
@@ -142,7 +141,7 @@ const CompareProducts = () => {
                   <th scope="col" className="bg-body-tertiary">
                   </th>
                   {products?.map(product => (
-                    <th scope="col" className="px-6 text-center align-middle py-7">
+                    <th scope="col" className="px-6 text-center align-middle py-7" key={product.id}>
                       <a className="btn btn-dark btn-hover-bg-primary border-0 py-4 cursor-pointer" onClick={() => {
                         dispatch(removeCompareProductAction(product.id))
                       }}>Xóa</a>

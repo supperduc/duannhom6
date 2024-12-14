@@ -13,6 +13,7 @@ const Header = React.memo(() => {
     const userInfo = useSelector(state => state.user.user);
     const cart = useSelector(state => state.cart.userCart);
     const accessToken = useSelector(state => state.user.accessToken);
+    const compareItems = useSelector(state => state.compare.compareProducts);
     const dispatch = useDispatch();
     const [products, setProducts] = useState();
     const [cate, setCate] = useState();
@@ -214,6 +215,16 @@ const Header = React.memo(() => {
                                             </svg>
                                         </span>
                                     </Dropdown>
+                                </div>
+                                <div className="px-5 d-none d-xl-inline-block">
+                                    <a className="position-relative lh-1 color-inherit text-decoration-none cursor-pointer" onClick={() => nav('/compare')}>
+                                        <svg className="icon icon-star-light">
+                                            <use href="#icon-arrows-left-right-light" />
+                                        </svg>
+                                        <span
+                                            className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square"
+                                            style={{ width: 18, height: 18 }}>{compareItems.length}</span>
+                                    </a>
                                 </div>
                                 <div className="px-5 d-none d-xl-inline-block">
                                     <a className="position-relative lh-1 color-inherit text-decoration-none cursor-pointer" onClick={() => nav('/wishlist')}>
