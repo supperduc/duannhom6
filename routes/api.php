@@ -146,6 +146,10 @@ Route::prefix('orders')->group(function () {
     Route::post('/statistics', [OrderController::class, 'getStatistics']);
     Route::post('/RevenueByDate', [OrderController::class, 'getRevenueByDate']);
     Route::post('/getMonthlySpending', [OrderController::class, 'getMonthlySpending']);
+    Route::post('/statistics/returning-customers', [OrderController::class, 'getReturningCustomersStatistics']);
+    Route::post('/user-spending-detailed', [OrderController::class, 'getUserSpendingDetailed']);
+
+
 });
 
 // Route tính phí vận chuyển
