@@ -401,6 +401,20 @@ class OrderController extends Controller
         // Tính tổng số sản phẩm từ bảng products
         $totalProductCount = (int) Product::count();
 
+        // Tính tổng số đơn hàng chưa xử lý
+        $pendingOrders = (int) Order::whereIn('status', ['donhangdadat', 'dangtrahang', 'dahuy'])->count();
+
+        // Tính tổng số đơn hàng đã xử lý
+        $processedOrders = (int) Order::whereIn('status', ['daxacnhanthongtintt', 'danggiaohang', 'dagiaohang', 'trahangthanhcong'])->count();
+
+        // Tính tổng số đơn hàng thành công
+        $successfulOrders = (int) Order::whereIn('status', ['danhan', 'danhgia'])->count();
+
+        // Tính tỷ lệ đơn hàng thành công
+        $successRate = $totalOrders > 0
+            ? round(($successfulOrders / $totalOrders) * 100, 2) // Làm tròn 2 chữ số thập phân
+            : 0;
+
         // Trả về kết quả
         return response()->json([
             'revenue' => $totalRevenue,
@@ -409,8 +423,14 @@ class OrderController extends Controller
             'monthly_earning' => $monthlyEarning,
             'categories' => $totalCategories,
             'product_count' => $totalProductCount, // Tổng số sản phẩm
+            'pending_orders' => $pendingOrders, // Đơn hàng chưa xử lý
+            'processed_orders' => $processedOrders, // Đơn hàng đã xử lý
+            'successful_orders' => $successfulOrders, // Đơn hàng thành công
+            'success_rate' => $successRate // Tỷ lệ đơn hàng thành công (%)
         ], 200);
     }
+
+
     public function getRevenueByDate(Request $request)
     {
         // Lấy dữ liệu ngày bắt đầu và kết thúc từ request
@@ -582,6 +602,93 @@ class OrderController extends Controller
             'month' => $month,
             'year' => $year,
             'total_spent' => (float) $totalSpent, // Chuyển về kiểu float cho kết quả chính xác
+        ], 200);
+    }
+    public function getReturningCustomersStatistics(Request $request)
+    {
+        // Lọc theo ngày, tháng, năm (nếu có)
+        $startDate = $request->start_date ? Carbon::parse($request->start_date) : null;
+        $endDate = $request->end_date ? Carbon::parse($request->end_date) : null;
+
+        // Query cơ bản để lấy danh sách khách hàng quay lại mua hàng
+        $query = Order::selectRaw('user_id, COUNT(*) as order_count')
+            ->groupBy('user_id')
+            ->having('order_count', '>', 1); // Chỉ lấy những người mua hàng nhiều hơn 1 lần
+
+        // Lọc theo ngày tạo đơn hàng nếu có
+        if ($startDate && $endDate) {
+            $query->whereBetween('created_at', [$startDate->startOfDay(), $endDate->endOfDay()]);
+        } elseif ($startDate) {
+            $query->where('created_at', '>=', $startDate->startOfDay());
+        } elseif ($endDate) {
+            $query->where('created_at', '<=', $endDate->endOfDay());
+        }
+
+        // Lấy danh sách user_id của khách hàng quay lại mua hàng
+        $returningUsers = $query->pluck('user_id')->toArray();
+
+        // Thống kê số lượng khách hàng quay lại mua hàng theo ngày, tháng, năm
+        $statistics = Order::whereIn('user_id', $returningUsers)
+            ->selectRaw("
+                DATE(created_at) as date,
+                MONTH(created_at) as month,
+                YEAR(created_at) as year,
+                COUNT(DISTINCT user_id) as returning_customers
+            ")
+            ->groupBy('date', 'month', 'year')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->orderBy('date')
+            ->get();
+
+        return response()->json([
+            'statistics' => $statistics
+        ], 200);
+    }
+    public function getUserSpendingDetailed(Request $request)
+    {
+        // Validate request
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+            'group_by' => 'nullable|in:month,year', // Mặc định không nhóm nếu không chỉ định
+        ]);
+
+        // Lấy thông tin từ request
+        $userId = $request->user_id;
+        $startDate = Carbon::parse($request->start_date)->startOfDay();
+        $endDate = Carbon::parse($request->end_date)->endOfDay();
+        $groupBy = $request->group_by;
+
+        // Lấy tổng chi tiêu của người dùng trong khoảng thời gian
+        $query = Order::where('user_id', $userId)
+            ->whereBetween('created_at', [$startDate, $endDate]);
+
+        // Tính tổng chi tiêu theo nhóm (nếu có)
+        if ($groupBy === 'month') {
+            $data = $query->selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, SUM(order_price + shipping - discount) as total_spending')
+                ->groupBy('year', 'month')
+                ->orderBy('year', 'asc')
+                ->orderBy('month', 'asc')
+                ->get();
+        } elseif ($groupBy === 'year') {
+            $data = $query->selectRaw('YEAR(created_at) as year, SUM(order_price + shipping - discount) as total_spending')
+                ->groupBy('year')
+                ->orderBy('year', 'asc')
+                ->get();
+        } else {
+            $data = $query->selectRaw('SUM(order_price + shipping - discount) as total_spending')
+                ->first();
+        }
+
+        // Trả về kết quả
+        return response()->json([
+            'user_id' => $userId,
+            'start_date' => $startDate->toDateString(),
+            'end_date' => $endDate->toDateString(),
+            'group_by' => $groupBy,
+            'data' => $data,
         ], 200);
     }
 }

@@ -494,7 +494,31 @@ const ProductDetail = () => {
                       </svg>
                       <span className="ms-4 ps-2">So sánh</span>
                     </a>
-                    <a href="#" className="text-decoration-none fw-semibold fs-6 me-9 pe-2 d-flex align-items-center">
+                    <a className="text-decoration-none fw-semibold fs-6 me-9 pe-2 d-flex align-items-center cursor-pointer" onClick={async () => {
+                      const variant = product.variants.find(
+                        item => item.color === selectedColor && item.size === Number(selectedSize)
+                      );
+
+                      try {
+                        const { statusText } = await axios.post('/api/favourites', {
+                          user_id: userInfo.id,
+                          variant_products_id: variant.id
+                        })
+                        if (statusText === 'Created') {
+                          dispatch(setNotification({
+                            type: 'success',
+                            message: 'Thành công',
+                            description: 'Thêm sản phẩm vào mục yêu thích thành công!',
+                          }))
+                        }
+                      } catch (error) {
+                        dispatch(setNotification({
+                          type: 'error',
+                          message: 'Lỗi',
+                          description: error.response?.data.error || 'Lỗi khi thêm sản phẩm vào mục yêu thích!',
+                        }))
+                      }
+                    }}>
                       <svg className="icon fs-5">
                         <use href="#icon-star-light" />
                       </svg>

@@ -44,10 +44,7 @@ const CheckOut = () => {
   const [shipping, setShipping] = useState(0);
 
   useEffect(() => {
-    // Kiểm tra xem có sản phẩm nào trong giỏ hàng có status === 'deactive'
-    const hasDeactiveProduct = userCart.some(item => item.product.status === 'deactive');
-
-    if (hasDeactiveProduct) {
+    if (userCart.find(item => item.notification)) {
       dispatch(setNotification({
         type: 'error',
         message: 'Có sản phẩm không hoạt động trong giỏ hàng',
@@ -198,6 +195,24 @@ const CheckOut = () => {
     })();
   }, [userInfo]);
 
+  const vnpayment = async (orderData) => {
+    setSpinning(true)
+    try {
+      let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode, user_id: userInfo.id });
+      if (data && data.data) {
+        window.location.href = data.data;
+      }
+    } catch (error) {
+      dispatch(setNotification({
+        type: 'error',
+        message: 'Có lỗi xảy ra',
+        description: error.response.data.error || 'Đã xảy ra lỗi khi gửi yêu cầu thanh toán. Vui lòng thử lại sau.',
+      }));
+    } finally {
+      setSpinning(false)
+    }
+  }
+
   const handlePayment = async () => {
     try {
       const orderData = {
@@ -209,16 +224,7 @@ const CheckOut = () => {
         discount: voucherSale
       };
       if (paymentMethod === 'vnpay') {
-        let { data } = await axios.post('/api/vnpay_payment', { ...orderData, discountCode: voucherCode });
-        if (data && data.data) {
-          window.location.href = data.data;
-        } else {
-          dispatch(setNotification({
-            type: 'error',
-            message: 'Có lỗi xảy ra',
-            description: 'Đã xảy ra lỗi khi gửi yêu cầu thanh toán. Vui lòng thử lại sau.',
-          }));
-        }
+        vnpayment(orderData)
       } else if (paymentMethod === 'cod') {
         setSpinning(true);
         const { data } = await axios.post('/api/orders/orders', orderData);
