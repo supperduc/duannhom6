@@ -500,7 +500,7 @@ const ProductDetail = () => {
                       );
 
                       try {
-                        const { data, statusText } = await axios.post('/api/favourites', {
+                        const { statusText } = await axios.post('/api/favourites', {
                           user_id: userInfo.id,
                           variant_products_id: variant.id
                         })
