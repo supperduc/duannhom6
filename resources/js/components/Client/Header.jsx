@@ -282,7 +282,7 @@ const Header = React.memo(() => {
                                                             <span className="fs-12px fw-bold text-body-em phasis">{Number(item.price).toLocaleString()} đ</span>
                                                         </p>
                                                         <div className='text-truncate-2line'>
-                                                            <p className="fw-500 fs-12px" style={{ maxWidth: 150, maxHeight: 60, margin: 0, color: product?.status === 'deactive' ? 'gray' : 'black' }}>{product?.name}</p>
+                                                            <p className="fw-500 fs-12px" style={{ maxWidth: 150, maxHeight: 60, margin: 0, color: item?.notification ? 'gray' : 'black' }}>{product?.name}</p>
                                                         </div>
                                                         <div className='fs-12px d-flex gap-3 align-items-center'>
                                                             Cỡ: {item?.size}, Màu: <span style={{
@@ -300,7 +300,7 @@ const Header = React.memo(() => {
                                             <td className="align-middle p-0">
                                                 <div className="input-group position-relative shop-quantity">
                                                     <InputNumber
-                                                        disabled={product?.status === 'deactive'}
+                                                        disabled={item?.notification}
                                                         size='large'
                                                         max={product?.variants.find(variant => variant.color === item.color && variant.size === item.size)?.stock || 0}
                                                         min={1}
@@ -359,11 +359,7 @@ const Header = React.memo(() => {
                         <>
                             <span className="btn btn-dark w-100 mb-7"
                                 title="Check Out" onClick={() => {
-                                    const hasDeactiveProduct = cart.some(item => {
-                                        const product = products?.find(p => p.id === item.product_id);
-                                        return product?.status === 'deactive';
-                                    });
-                                    if (hasDeactiveProduct) {
+                                    if (cart.find(item => item.notification)) {
                                         // Nếu có sản phẩm deactive, hiển thị thông báo lỗi
                                         dispatch(setNotification({
                                             type: 'error',

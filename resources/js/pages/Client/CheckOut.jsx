@@ -44,10 +44,7 @@ const CheckOut = () => {
   const [shipping, setShipping] = useState(0);
 
   useEffect(() => {
-    // Kiểm tra xem có sản phẩm nào trong giỏ hàng có status === 'deactive'
-    const hasDeactiveProduct = userCart.some(item => item.product.status === 'deactive');
-
-    if (hasDeactiveProduct) {
+    if (userCart.find(item => item.notification)) {
       dispatch(setNotification({
         type: 'error',
         message: 'Có sản phẩm không hoạt động trong giỏ hàng',
