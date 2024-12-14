@@ -502,15 +502,20 @@ const ProductDetail = () => {
                       try {
                         const { data, statusText } = await axios.post('/api/favourites', {
                           user_id: userInfo.id,
-                          product_id: id,
-                          variant_id: variant.id
+                          variant_products_id: variant.id
                         })
-                        console.log(data, statusText)
+                        if (statusText === 'Created') {
+                          dispatch(setNotification({
+                            type: 'success',
+                            message: 'Thành công',
+                            description: 'Thêm sản phẩm vào mục yêu thích thành công!',
+                          }))
+                        }
                       } catch (error) {
                         dispatch(setNotification({
                           type: 'error',
                           message: 'Lỗi',
-                          description: error.response?.data.error || 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
+                          description: error.response?.data.error || 'Lỗi khi thêm sản phẩm vào mục yêu thích!',
                         }))
                       }
                     }}>
