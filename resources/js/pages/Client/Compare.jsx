@@ -108,7 +108,7 @@ const CompareProducts = () => {
                   </th>
                   {products?.map(product => (
                     <th scope="col" className="px-6 px-lg-9 align-middle" key={product.id}>
-                      <span className="pe-3 fs-18px font-weight-bold text-body-emphasis">${Number(product.price).toLocaleString()}</span>
+                      <span className="pe-3 fs-18px font-weight-bold text-body-emphasis">₫ {Number(product.price).toLocaleString()}</span>
                     </th>
                   ))}
                 </tr>

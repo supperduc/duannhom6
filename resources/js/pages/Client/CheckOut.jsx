@@ -567,7 +567,7 @@ const CheckOut = () => {
                                     textOverflow: 'ellipsis',
                                     justifyContent: 'flex-end',
                                     flex: 2
-                                  }}>₫{Number(cart.price).toLocaleString()}</div>
+                                  }}>₫ {Number(cart.price).toLocaleString()}</div>
                                   <div style={{
                                     alignItems: 'center',
                                     display: 'flex',
@@ -584,7 +584,7 @@ const CheckOut = () => {
                                     flex: 2,
                                     justifyContent: 'flex-end',
                                     fontWeight: 500
-                                  }}>₫{Number(cart.total_price).toLocaleString()}</div>
+                                  }}>₫ {Number(cart.total_price).toLocaleString()}</div>
                                 </div>
                               )
                             })}
@@ -615,7 +615,7 @@ const CheckOut = () => {
                               justifyContent: 'flex-end',
                               display: 'flex',
                               alignItems: 'center',
-                            }}>₫{Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)).toLocaleString()}</div>
+                            }}>₫ {Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)).toLocaleString()}</div>
                           </div>
                         </div>
                       </div>
@@ -677,7 +677,7 @@ const CheckOut = () => {
                                     optionFilterProp='label'
                                     options={[...vouchers?.map(item => ({
                                       value: item.discount_code,
-                                      label: `${item.is_special ? 'Mã đặc biệt - ' : ''} ${item.discount_code} - Giảm ${item.type === 'percent' ? `${Number(item.value).toFixed(0)}%` : `₫${Number(item.value).toLocaleString()}`} ${item.fixed > 0 ? `- Giảm tối đa ₫${Number(item.fixed).toLocaleString()}` : ''} `,
+                                      label: `${item.is_special ? 'Mã đặc biệt - ' : ''} ${item.discount_code} - Giảm ${item.type === 'percent' ? `${Number(item.value).toFixed(0)}%` : `₫ ${Number(item.value).toLocaleString()}`} ${item.fixed > 0 ? `- Giảm tối đa ₫${Number(item.fixed).toLocaleString()}` : ''} `,
                                     }))]}
                                     onChange={async (value) => {
                                       const basePrice = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
@@ -728,7 +728,7 @@ const CheckOut = () => {
                               height: 40,
                               minWidth: 100,
                               padding: '0 25px 0 10px'
-                            }}>₫{Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)).toLocaleString()}</div>
+                            }}>₫ {Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)).toLocaleString()}</div>
                           </div>
                           <div className='d-flex align-items-center justify-content-between'>
                             <h3 style={{
@@ -747,7 +747,7 @@ const CheckOut = () => {
                               height: 40,
                               minWidth: 100,
                               padding: '0 25px 0 10px'
-                            }}>₫{shipping.toLocaleString()}</div>
+                            }}>₫ {shipping.toLocaleString()}</div>
                           </div>
                           {voucherSale !== 0 ? (
                             <div className='d-flex align-items-center justify-content-between'>
@@ -767,7 +767,7 @@ const CheckOut = () => {
                                 height: 40,
                                 minWidth: 100,
                                 padding: '0 25px 0 10px'
-                              }}>- ₫{voucherSale.toLocaleString()}</div>
+                              }}>- ₫ {voucherSale.toLocaleString()}</div>
                             </div>
                           ) : ''}
                           <div className='d-flex align-items-center justify-content-between gap-5'>
@@ -788,7 +788,7 @@ const CheckOut = () => {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'flex-end'
-                            }}>₫{totalPrice.toLocaleString()}</div>
+                            }}>₫ {totalPrice.toLocaleString()}</div>
                           </div>
                         </div>
                         <div

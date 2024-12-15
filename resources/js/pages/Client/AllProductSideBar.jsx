@@ -168,12 +168,12 @@ function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPrice
               step={50000}
               max={10000000}
               marks={{
-                0: '₫0',
-                5000000: '₫' + (5000000).toLocaleString(),
-                10000000: '₫' + (10000000).toLocaleString()
+                0: '₫ 0',
+                5000000: '₫ ' + (5000000).toLocaleString(),
+                10000000: '₫ ' + (10000000).toLocaleString()
               }}
               value={[priceRange.min, priceRange.max]}
-              tooltip={{ formatter: (value) => `₫${value.toLocaleString()}` }}
+              tooltip={{ formatter: (value) => `₫ ${value.toLocaleString()}` }}
               onChange={(value) => setPriceRange({
                 min: value[0],
                 max: value[1]

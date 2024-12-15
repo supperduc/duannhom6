@@ -255,18 +255,18 @@ function UserOrders() {
                             <span>Số lượng: {item.quantity}</span>
                           </div>
                         </div>
-                        <span style={{ color: 'red', fontSize: 18 }}>Giá: ₫{item.price.toLocaleString()}</span>
+                        <span style={{ color: 'red', fontSize: 18 }}>Giá: ₫ {item.price.toLocaleString()}</span>
                       </div>
                     ))}
                   </div>
                   <div className='d-flex justify-content-between align-items-center mt-10'>
                     <div style={{ fontSize: 18 }}>
                       <p>Phương thức thanh toán: {order.payment_method === 'cod' ? 'Thanh toán khi nhận hàng' : 'Ví VNPAY'}</p>
-                      <p>Phí giao hàng: ₫{order?.shipping.toLocaleString()}</p>
+                      <p>Phí giao hàng: ₫ {order?.shipping.toLocaleString()}</p>
                       {order?.discount !== 0 && order?.discount ? (
-                        <p>Giảm từ voucher: ₫{order?.discount.toLocaleString()}</p>
+                        <p>Giảm từ voucher: ₫ {order?.discount.toLocaleString()}</p>
                       ) : ''}
-                      <p>Tổng giá: ₫{(order?.order_price + order?.shipping - order?.discount).toLocaleString()}</p>
+                      <p>Tổng giá: ₫ {(order?.order_price + order?.shipping - order?.discount).toLocaleString()}</p>
                     </div>
                     <div className='d-flex gap-5'>
                       {order?.status === 'danhan' && order?.order_items?.filter(item => item.is_reviews === 0).length > 0 ? (
