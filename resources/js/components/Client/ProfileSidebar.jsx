@@ -39,11 +39,11 @@ function ProfileSidebar() {
     {
       type: 'divider',
     },
-    // {
-    //   key: 'sub3',
-    //   label: 'Kho Voucher',
-    //   icon: <BarcodeOutlined />,
-    // },
+    {
+      key: 'vouchers',
+      label: <span style={{ width: '100%' }} onClick={() => nav('vouchers')}>Kho voucher</span>,
+      icon: <BarcodeOutlined />,
+    },
   ];
 
   return (
