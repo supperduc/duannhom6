@@ -25,7 +25,7 @@ class FavouriteProductController extends Controller
         $product = $variantProduct->product;
         if ($product->is_active === false) {
             return response()->json([
-                'error' => 'This product is currently deactivated',
+                'error' => 'Sản phẩm này dừng hoạt động',
             ], 400);
         }
 
@@ -37,7 +37,7 @@ class FavouriteProductController extends Controller
 
         if ($existingFavourite) {
             return response()->json([
-                'error' => 'This product with the specified variant is already in your favourites',
+                'error' => 'Sản phẩm với biến thể đã có trong danh sách yêu thích của bạn',
             ], 400);
         }
 
@@ -49,7 +49,7 @@ class FavouriteProductController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Product added to favourites successfully',
+            'message' => 'Sản phẩm thêm vào mục yêu thích thành công',
             'data' => $favourite,
         ], 201);
     }
@@ -70,7 +70,7 @@ class FavouriteProductController extends Controller
         // Thêm thông báo cho sản phẩm dừng hoạt động
         foreach ($favourites as $favourite) {
             if ($favourite->product && $favourite->product->is_active === false) {
-                $favourite->product->message = 'This product is currently deactivated';
+                $favourite->product->message = 'Sản phẩm này dừng hoạt động';
             }
         }
 
@@ -93,11 +93,11 @@ class FavouriteProductController extends Controller
             ->first();
 
         if (!$favourite) {
-            return response()->json(['error' => 'Favourite product not found'], 404);
+            return response()->json(['error' => 'Không tìm thấy sản phẩm yêu thích'], 404);
         }
 
         $favourite->delete();
 
-        return response()->json(['message' => 'Product removed from favourites'], 200);
+        return response()->json(['message' => 'Sản phẩm đã bị xóa khỏi mục yêu thích'], 200);
     }
 }
