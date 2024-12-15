@@ -479,14 +479,16 @@ class VoucherController extends Controller
             return response()->json(['error' => 'Voucher không tồn tại.'], 404);
         }
         // Kiểm tra trạng thái của voucher
-        if ($voucher->status != 'active'
+        if (
+            $voucher->status != 'active'
         ) {
             return response()->json(['error' => 'Voucher không hợp lệ hoặc đã hết hạn.'], 400);
         }
         // Kiểm tra điều kiện is_special và thao tác với trường limit nếu cần
         if (is_null($voucher->is_special) || $voucher->is_special == '0') {
             // Nếu voucher không phải là special (is_special là null hoặc 0), thực hiện kiểm tra liên quan đến trường limit
-            if ($voucher->limit <= 0
+            if (
+                $voucher->limit <= 0
             ) {
                 return response()->json(['error' => 'Voucher đã đạt đến giới hạn sử dụng.'], 400);
             }
@@ -497,25 +499,24 @@ class VoucherController extends Controller
         } else {
             return response()->json(['error' => 'Dữ liệu user_ids không hợp lệ.'], 400);
         }
-        // Lấy danh sách user_ids hiện tại từ voucher
-        $userIds = $voucher->user_ids;
-
-        // Thêm các user_id mới vào danh sách nếu chưa tồn tại
-        $existingUserIds = [];
-        foreach ($newUserIds as $newUserId) {
-            if (in_array($newUserId, $userIds)) {
-                $existingUserIds[] = $newUserId;
-            } else {
-                $userIds[] = $newUserId;
-            }
+        // Lấy ID người dùng hiện tại từ phiên đăng nhập
+        $userId = auth()->id();
+        if (is_null($userId)) {
+            return response()->json(['error' => 'Bạn phải đăng nhập để thêm voucher.'], 401);
         }
-        // Nếu có user_id đã tồn tại, trả về thông báo lỗi
-        if (!empty($existingUserIds)) {
+        // Lấy danh sách user_ids hiện tại từ voucher
+        $userIds = $voucher->user_ids ?? [];
+
+        // Kiểm tra nếu user_id đã tồn tại trong danh sách
+        if (in_array($userId, $userIds)) {
             return response()->json(['error' => 'Voucher đã được thêm rồi'], 400);
         }
+        // Thêm user_id vào danh sách
+        $userIds[] = $userId;
+        
         // Cập nhật lại user_ids cho voucher mà không cần mã hóa lại
         $voucher->user_ids = $userIds;
         $voucher->save();
-        return response()->json(['message' => 'Người dùng đã được thêm vào voucher thành công.',$voucher], 200);
+        return response()->json(['message' => 'Người dùng đã được thêm vào voucher thành công.', $voucher], 200);
     }
 }
