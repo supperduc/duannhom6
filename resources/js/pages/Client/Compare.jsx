@@ -124,8 +124,7 @@ const CompareProducts = () => {
                     const totalStock = product.variants.reduce((acc, variant) => acc + variant.stock, 0);
                     return (
                       <th scope="col" className="px-6 px-lg-9 align-middle" key={product.id}>
-                        <i className={`fas ${totalStock > 0 ? 'fa-check' : 'fa-times'} fs-12px px-2 py-1 rounded-circle ${totalStock > 0 ? 'bg-primary' : 'bg-danger'} text-white d-inline-flex align-items-center justify-content-center`} />
-                        <span className="fs-15px fw-500 ms-3">{totalStock > 0 ? 'In stock' : 'Out of stock'}</span>
+                        <span className="fs-18px fw-500 ms-3" style={{ color: totalStock > 0 ? 'green' : 'red' }}>{totalStock > 0 ? 'Còn hàng' : 'Hết hàng'}</span>
                       </th>
                     );
                   })}
