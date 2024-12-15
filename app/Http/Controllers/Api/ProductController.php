@@ -353,6 +353,8 @@ class ProductController extends Controller
         $topProducts = OrderItem::select('product_id', DB::raw('SUM(quantity) as total_quantity'))
             // Nối với bảng 'orders' dựa trên 'order_id' của bảng 'order_items'
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            // Nối với bảng 'products' dựa trên 'product_id' của bảng 'order_items'
+            ->join('products', 'order_items.product_id', '=', 'products.id')
             // Điều kiện chỉ lấy các đơn hàng có trạng thái 'danhan' (đã nhận hàng)
             ->where('orders.status', 'danhan')
             // Điều kiện chỉ lấy các sản phẩm có trạng thái 'active'
