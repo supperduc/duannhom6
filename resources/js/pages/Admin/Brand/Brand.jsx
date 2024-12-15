@@ -1,9 +1,12 @@
+import { setNotification } from "@/js/redux/notification";
 import { PlusOutlined } from "@ant-design/icons";
 import { Button, Col, Form, Image, Input, Modal, Popconfirm, Row, Table, Upload, message } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 
 function Brands() {
+    const dispatch = useDispatch();
     const [form] = Form.useForm();
     const [brands, setBrands] = useState([]);
     const [isEdit, setIsEdit] = useState(undefined);
@@ -184,14 +187,14 @@ function Brands() {
                                     headers: { "Content-Type": "multipart/form-data" },
                                 });
                             }
-
+                            dispatch(setNotification({ type: 'success', message: 'Thành công!', description: `${isEdit ? 'Sửa' : 'Thêm'} thương hiệu thành công!` }));
                             fetchBrands();
                             setOpen(false);
                             form.resetFields();
                             setFileList([]);
                             setImageChanged(false);
                         } catch (error) {
-                            console.error("Lỗi khi lưu thương hiệu:", error.response?.data || error.message);
+                            dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra khi xóa người dùng!', description: error.response?.data.message || 'Vui lòng thử lại sau.' }));
                         } finally {
                             setConfirmLoading(false);
                         }
