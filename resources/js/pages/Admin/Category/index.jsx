@@ -1,8 +1,11 @@
+import { setNotification } from "@/js/redux/notification";
 import { Button, Col, Form, Input, Modal, Popconfirm, Row, Table } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 
 function index() {
+    const dispatch = useDispatch();
     const [form] = Form.useForm();
     const [cates, setCates] = useState([]);
     const [isEdit, setIsEdit] = useState(undefined);
@@ -123,14 +126,16 @@ function index() {
                         try {
                             let { statusText } = isEdit ? await axios.post(`/api/category/${isEdit}`, values) : await axios.post(`/api/category`, values);
                             if (statusText === 'OK') {
-                                fetchCate();
+                                fetchCate(search);
                                 setIsEdit(undefined)
                                 setOpen(false);
-                                setConfimrLoading(false);
                                 form.resetFields();
+                                dispatch(setNotification({ type: 'success', message: 'Thành công!', description: `${isEdit ? 'Sửa' : 'Thêm'} danh mục thành công.` }));
                             }
                         } catch (error) {
-                            console.log(error)
+                            dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra khi xóa người dùng!', description: error.response?.data.message || 'Vui lòng thử lại sau.' }));
+                        } finally {
+                            setConfimrLoading(false);
                         }
                     }}
                 >
