@@ -24,7 +24,7 @@ const ProductDetail = () => {
   const [loading, setLoading] = useState(true);
   const [uniqueColors, setUniqueColors] = useState()
   const [stock, setStock] = useState();
-  const [imageIndex, setImageIndex] = useState(0);
+  const [imageIndex, setImageIndex] = useState(-1);
   const [reviews, setReviews] = useState(undefined)
   const [imageUrl, setImageUrl] = useState('')
 
