@@ -1,3 +1,4 @@
+import { setCart } from '@/js/redux/cart';
 import { setNotification } from '@/js/redux/notification';
 import { Button, Image, Result } from 'antd';
 import axios from 'axios';
@@ -60,7 +61,6 @@ function WishList() {
                               user_id: userInfo.id,
                               variant_products_id: item.variant_products_id
                             })
-                            console.log(statusText)
                             if (statusText === 'OK') {
                               dispatch(setNotification({
                                 type: 'success',
@@ -101,7 +101,34 @@ function WishList() {
                       </th>
                       <td className=" align-middle text-end pe-10">
                         <span className="me-6" style={{ color: item.variant_product.stock > 0 ? 'green' : 'red' }}>{item.variant_product.stock > 0 ? 'Còn hàng' : 'Hết hàng'}</span>
-                        <Button size='large' disabled={!item.variant_product.stock > 0}>Thêm vào giỏ hàng</Button>
+                        <Button
+                          size='large'
+                          disabled={!item.variant_product.stock > 0}
+                          onClick={async () => {
+                            try {
+                              let { data } = await axios.post('/api/cart/add', {
+                                user_id: userInfo.id,
+                                product_id: item.product.id,
+                                quantity: 1,
+                                price: Number(item.product?.price) + Number(item.variant_product.sale_price),
+                                color: item.variant_product.color,
+                                size: item.variant_product.size
+                              })
+                              dispatch(setNotification({
+                                type: 'success',
+                                message: 'Thành công',
+                                description: 'Thêm sản phẩm vào giỏ hàng thành công!',
+                              }));
+                              dispatch(setCart([...data]))
+                            } catch (error) {
+                              dispatch(setNotification({
+                                type: 'error',
+                                message: 'Lỗi',
+                                description: error.response?.data.error || 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
+                              }));
+                            }
+                          }}
+                        >Thêm vào giỏ hàng</Button>
                       </td>
                     </tr>
                   ))}
