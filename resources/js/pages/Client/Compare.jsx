@@ -75,7 +75,7 @@ const CompareProducts = () => {
                     <th scope="col" className="pb-9" key={product.id}>
                       <p className="fs-18px text-center mt-4 mb-6 text-body-emphasis fw-semibold">{product.name}</p>
                       <a href="#" className="text-center d-block">
-                        <Image src={`/storage/${product.image}`} className="lazy-image" alt="Priming Moisturize" style={{ objectFit: 'cover' }} width={150} height={150} />
+                        <Image src={`/storage/${product.image[0]}`} className="lazy-image" alt="Priming Moisturize" style={{ objectFit: 'cover' }} width={150} height={150} />
                       </a>
                     </th>
                   ))}
