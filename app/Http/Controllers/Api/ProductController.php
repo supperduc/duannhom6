@@ -367,12 +367,14 @@ class ProductController extends Controller
             ->take(10)
             // Tải thông tin sản phẩm liên quan thông qua quan hệ 'product' và tải cả biến thể (nếu có)
             ->with(['product' => function ($query) {
-                $query->with('variants')->withDefault();// Tải thông tin sản phẩm và biến thể nếu có
-            }])
-            // Tải thông tin sản phẩm liên quan
-            ->get(); // Kiểm tra và gán default null cho các sản phẩm không có biến thể
+                $query->with(['variants' => function ($variantQuery) {
+                    $variantQuery->withDefault(); // Đảm bảo lấy thông tin biến thể (nếu có)
+                }]);
+            }])->get(); // Đảm bảo rằng mỗi sản phẩm đều có mảng variants
         $topProducts->each(function ($orderItem) {
-            $orderItem->product->variants = $orderItem->product->variants ?? [];
+            if (!$orderItem->product->relationLoaded('variants') || $orderItem->product->variants === null) {
+                $orderItem->product->variants = [];
+            }
         });
 
         return response()->json($topProducts, 200);

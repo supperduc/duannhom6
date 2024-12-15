@@ -57,6 +57,7 @@ Route::prefix('vouchers')->group(function () {
     Route::delete('/delete/{id}', [VoucherController::class, 'delete'])->name('delete');
     Route::post('/apply-voucher', [VoucherController::class, 'applyVoucher'])->name('applyVoucher');
     Route::post('/trashed', [VoucherController::class, 'getTrashedVoucher'])->name('getTrashedVoucher');
+    Route::post('/{id}/addUser', [VoucherController::class, 'addUserToVoucher'])->name('addUserToVoucher');
 });
 
 
