@@ -272,6 +272,7 @@ function Brands() {
                         dataSource={brands}
                         loading={loading}
                         rowKey="id"
+                        pagination={{ pageSize: 5, showSizeChanger: false }}
                     />
                 </div>
             </div>

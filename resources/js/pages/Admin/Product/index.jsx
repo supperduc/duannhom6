@@ -247,7 +247,13 @@ function index() {
                 dataIndex: 'color',
                 key: 'color',
                 align: 'center',
-                render: (text) => <span>#{text}</span>,
+                render: (text) => <span style={{
+                    border: '1px solid black',
+                    width: '50px',
+                    display: 'inline-block',
+                    height: '15px',
+                    background: `#${text}`
+                }}></span>,
             },
             {
                 title: 'Kích thước',
@@ -423,9 +429,7 @@ function index() {
                         loading={loading}
                         columns={columns}
                         rowKey="id"
-                        pagination={{
-                            pageSize: 5,
-                        }}
+                        pagination={{ pageSize: 5, showSizeChanger: false }}
                         scroll={{
                             x: 'max-content',
                         }}

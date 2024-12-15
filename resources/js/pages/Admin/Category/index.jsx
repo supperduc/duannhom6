@@ -188,6 +188,7 @@ function index() {
                         loading={loading}
                         columns={columns}
                         rowKey="id"
+                        pagination={{ pageSize: 5, showSizeChanger: false }}
                     />
                 </div>
             </div>
