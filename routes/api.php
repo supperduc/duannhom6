@@ -135,6 +135,8 @@ Route::prefix('brands')->group(function () {
 });
 
 Route::prefix('orders')->group(function () {
+    Route::get('/new-users-this-week', [OrderController::class, 'getNewUsersThisWeek']);
+    Route::get('/top-spending-users', [OrderController::class, 'getTopSpendingUsers']);
     Route::get('/statistics', [OrderController::class, 'getStatistics']);
     Route::get('/statisticss', [OrderController::class, 'ProductStatisticss']);
     Route::get('/', [OrderController::class, 'index']); // Danh sách đơn hàng
@@ -149,8 +151,6 @@ Route::prefix('orders')->group(function () {
     Route::post('/getMonthlySpending', [OrderController::class, 'getMonthlySpending']);
     Route::post('/statistics/returning-customers', [OrderController::class, 'getReturningCustomersStatistics']);
     Route::post('/user-spending-detailed', [OrderController::class, 'getUserSpendingDetailed']);
-
-
 });
 
 // Route tính phí vận chuyển

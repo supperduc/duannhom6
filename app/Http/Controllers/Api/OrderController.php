@@ -691,4 +691,50 @@ class OrderController extends Controller
             'data' => $data,
         ], 200);
     }
+    public function getTopSpendingUsers()
+    {
+        $currentMonth = now()->month;
+        $currentYear = now()->year;
+
+        // Truy vấn lấy top 10 người dùng tiêu nhiều nhất trong tháng hiện tại
+        $topUsers = Order::selectRaw('user_id, SUM(order_price + shipping - discount) as total_spending')
+            ->whereYear('created_at', $currentYear)
+            ->whereMonth('created_at', $currentMonth)
+            ->groupBy('user_id')
+            ->orderByDesc('total_spending')
+            ->take(10)
+            ->with('user:id,name,email') // Gắn thông tin người dùng
+            ->get();
+
+        // Trả về kết quả
+        return response()->json([
+            'month' => $currentMonth,
+            'year' => $currentYear,
+            'top_users' => $topUsers,
+        ], 200);
+    }
+    public function getNewUsersThisWeek()
+    {
+        // Lấy ngày đầu tuần (Thứ Hai) và cuối tuần (Chủ Nhật) hiện tại
+        $startOfWeek = now()->startOfWeek(); // Mặc định là Thứ Hai
+        $endOfWeek = now()->endOfWeek(); // Mặc định là Chủ Nhật
+
+        // Lấy danh sách người dùng mới đăng ký trong tuần hiện tại
+        $newUsers = User::whereBetween('created_at', [$startOfWeek, $endOfWeek])
+            ->select('id', 'name', 'email', 'created_at')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Tổng số người dùng mới
+        $totalNewUsers = $newUsers->count();
+
+        // Trả về kết quả
+        return response()->json([
+            'week_start' => $startOfWeek->toDateString(),
+            'week_end' => $endOfWeek->toDateString(),
+            'total_new_users' => $totalNewUsers,
+            'new_users' => $newUsers,
+        ], 200);
+    }
+    
 }
