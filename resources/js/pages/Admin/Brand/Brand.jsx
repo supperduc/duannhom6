@@ -100,6 +100,7 @@ function Brands() {
                             try {
                                 await axios.delete(`/api/brands/${record.id}`);
                                 fetchBrands();
+                                dispatch(setNotification({ type: 'success', message: 'Thành công!', description: `Xóa thương hiệu thành công!` }));
                             } catch (error) {
                                 console.error("Lỗi khi xóa thương hiệu:", error);
                             }
@@ -214,6 +215,7 @@ function Brands() {
                                 name="image"
                                 label="Tải lên Logo"
                                 valuePropName="file"
+                                rules={[{ required: true }]}
                                 getValueFromEvent={(e) => e.file}
                             >
                                 <Upload

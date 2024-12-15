@@ -64,7 +64,10 @@ function index() {
                         onConfirm={async () => {
                             try {
                                 let { statusText } = await axios.delete(`/api/category/${cate.id}`);
-                                if (statusText === 'OK') fetchCate()
+                                if (statusText === 'OK') {
+                                    dispatch(setNotification({ type: 'success', message: 'Thành công!', description: `Xóa danh mục thành công!` }));
+                                    fetchCate(search)
+                                }
                             } catch (error) {
                                 console.log(error);
                             }
