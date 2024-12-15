@@ -75,6 +75,7 @@ class CartController extends Controller
             'quantity' => 'required|integer',
             'price' => 'required|numeric',
         ]);
+
         // Kiểm tra trạng thái sản phẩm trong bảng products
         $product = Product::find($validatedData['product_id']);
         if (!$product) {
@@ -124,8 +125,34 @@ class CartController extends Controller
         }
 
         $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
+        $response = $cartItems->map(function ($item) use (&$hasNotification) {
+            $data = $item->toArray(); // Chuyển đối tượng thành mảng
 
-        return response()->json($cartItems, 200);
+            // Kiểm tra trạng thái sản phẩm
+            if ($item->product && $item->product->status === 'deactive') {
+                $data['notification'] = 'Dừng hoạt động.';
+                $hasNotification = true; // Đánh dấu có thông báo
+            }
+
+            // Kiểm tra tồn kho của sản phẩm trong bảng variant_products
+            $variant = VariantProduct::where('product_id', $item->product_id)
+                ->where('color', $item->color)
+                ->where('size', $item->size)
+                ->first();
+
+            // Nếu có biến thể và số lượng lớn hơn tồn kho
+            if ($variant) {
+                if ($item->quantity > $variant->stock) {
+                    $data['notification'] = 'Hết hàng';
+                    $hasNotification = true; // Đánh dấu có thông báo
+                }
+            }
+
+            return $data;
+        });
+
+
+        return response()->json($response, 200);
     }
 
     /**
@@ -163,8 +190,32 @@ class CartController extends Controller
 
         // Lấy lại danh sách giỏ hàng đã cập nhật với thông tin sản phẩm liên quan
         $cartItems = Cart::with('product')->where('user_id', $validatedData['user_id'])->get();
+        $response = $cartItems->map(function ($item) use (&$hasNotification) {
+            $data = $item->toArray(); // Chuyển đối tượng thành mảng
 
-        return response()->json($cartItems, Response::HTTP_OK);
+            // Kiểm tra trạng thái sản phẩm
+            if ($item->product && $item->product->status === 'deactive') {
+                $data['notification'] = 'Dừng hoạt động.';
+                $hasNotification = true; // Đánh dấu có thông báo
+            }
+
+            // Kiểm tra tồn kho của sản phẩm trong bảng variant_products
+            $variant = VariantProduct::where('product_id', $item->product_id)
+                ->where('color', $item->color)
+                ->where('size', $item->size)
+                ->first();
+
+            // Nếu có biến thể và số lượng lớn hơn tồn kho
+            if ($variant) {
+                if ($item->quantity > $variant->stock) {
+                    $data['notification'] = 'Hết hàng';
+                    $hasNotification = true; // Đánh dấu có thông báo
+                }
+            }
+
+            return $data;
+        });
+        return response()->json($response, Response::HTTP_OK);
     }
 
 
