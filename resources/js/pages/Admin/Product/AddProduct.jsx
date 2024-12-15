@@ -1,10 +1,13 @@
+import { setNotification } from "@/js/redux/notification";
 import { UploadOutlined } from "@ant-design/icons";
 import { Button, Col, ColorPicker, Form, Input, InputNumber, Row, Select, Upload } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 function AddProduct() {
+    const dispatch = useDispatch();
     const [form] = Form.useForm();
     const [formVariant] = Form.useForm();
     const nav = useNavigate();
@@ -205,10 +208,20 @@ function AddProduct() {
                     });
                 }
 
+                dispatch(setNotification({
+                    type: 'success',
+                    message: 'Thành công',
+                    description: 'Thêm sản phẩm thành công!',
+                }));
+
                 nav('/admin/product');
             }
         } catch (error) {
-            console.log(error);
+            dispatch(setNotification({
+                type: 'error',
+                message: 'Lỗi',
+                description: error.response?.data.error || 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
+            }));
         }
     };
 
@@ -242,121 +255,121 @@ function AddProduct() {
                     <Col md={14}>
                         <div className="card mb-8 rounded-4" style={{ transform: 'none' }}>
                             <div className="card-body p-7">
-                                    <Form name="product" form={form} onFinish={handleProductSubmit} layout="vertical">
-                                        <Row gutter={[24, 24]}>
-                                            <Col md={8}>
-                                                <Form.Item
-                                                    name="name"
-                                                    label="Tên Sản Phẩm"
-                                                    rules={[{ required: true, message: 'Vui lòng nhập tên sản phẩm!' }]}
-                                                    size="large"
-                                                >
-                                                    <Input placeholder="Nhập vào đây" size="large" />
-                                                </Form.Item>
-                                            </Col>
-                                            <Col md={8}>
-                                                <Form.Item
-                                                    name="price"
-                                                    label="Giá"
-                                                    rules={[{ required: true, message: 'Vui lòng nhập giá sản phẩm!' }]}
-                                                    size="large"
-                                                >
-                                                    <InputNumber
-                                                        style={{ width: '100%' }}
-                                                        placeholder="Nhập giá"
-                                                        min={0}
-                                                        size="large"
-                                                    />
-                                                </Form.Item>
-                                            </Col>
-                                            <Col md={8}>
-                                                <Form.Item
-                                                    name="short_description"
-                                                    label="Mô Tả Ngắn"
-                                                    rules={[{ required: true, message: 'Vui lòng nhập mô tả ngắn cho sản phẩm!' }]}
-                                                    size="large"
-                                                >
-                                                    <Input
-                                                        style={{ width: '100%' }}
-                                                        placeholder="Nhập vào đây"
-                                                        size="large"
-                                                    />
-                                                </Form.Item>
-                                            </Col>
-                                        </Row>
-                                        <Row gutter={[24, 24]}>
-                                            <Col md={8}>
-                                                <Form.Item
-                                                    name="status"
-                                                    label="Trạng Thái"
-                                                    rules={[{ required: true, message: 'Vui lòng chọn trạng thái sản phẩm!' }]}
-                                                    size="large"
-                                                >
-                                                    <Select placeholder="Chọn trạng thái" options={[
-                                                        { value: 'active', label: 'Hoạt Động' },
-                                                        { value: 'deactive', label: 'Ngừng Hoạt Động' },
-                                                    ]} size="large" />
-                                                </Form.Item>
-                                            </Col>
-                                            <Col md={8}>
-                                                <Form.Item
-                                                    name="category_id"
-                                                    label="Danh Mục"
-                                                    rules={[{ required: true, message: 'Vui lòng chọn danh mục sản phẩm!' }]}
-                                                    size="large"
-                                                >
-                                                    <Select placeholder="Chọn danh mục" options={[
-                                                        ...cate.map(item => ({
-                                                            label: item.name,
-                                                            value: item.id,
-                                                        }))
-                                                    ]} size="large" />
-                                                </Form.Item>
-                                            </Col>
-                                            <Col md={8}>
-                                                <Form.Item
-                                                    name="brand_id"
-                                                    label="Thương Hiệu"
-                                                    rules={[{ required: true, message: 'Vui lòng chọn thương hiệu sản phẩm!' }]}
-                                                    size="large"
-                                                >
-                                                    <Select placeholder="Chọn thương hiệu" options={[
-                                                        ...brand.map(item => ({
-                                                            label: item.name,
-                                                            value: item.id,
-                                                        }))
-                                                    ]} size="large" />
-                                                </Form.Item>
-                                            </Col>
-                                        </Row>
-                                        <Form.Item
-                                            name="description"
-                                            label="Mô Tả"
-                                            rules={[{ required: true, message: 'Vui lòng nhập mô tả cho sản phẩm!' }]}
-                                            size="large"
-                                        >
-                                            <Input.TextArea rows={3} placeholder="Mô tả" style={{ resize: 'none' }} />
-                                        </Form.Item>
-                                        <Form.Item
-                                            rules={[{ required: true, message: 'Vui lòng tải lên ít nhất một hình ảnh!' }]}
-                                            name="image"
-                                            label="Tải Lên Hình Ảnh"
-                                            valuePropName="fileList"
-                                            getValueFromEvent={e => Array.isArray(e) ? e : e && e.fileList}
-                                            size="large"
-                                        >
-                                            <Upload
-                                                multiple
-                                                name="image"
-                                                listType="picture"
-                                                customRequest={async ({ file, onSuccess }) => {
-                                                    onSuccess(file);
-                                                }}
+                                <Form name="product" form={form} onFinish={handleProductSubmit} layout="vertical">
+                                    <Row gutter={[24, 24]}>
+                                        <Col md={8}>
+                                            <Form.Item
+                                                name="name"
+                                                label="Tên Sản Phẩm"
+                                                rules={[{ required: true, message: 'Vui lòng nhập tên sản phẩm!' }]}
+                                                size="large"
                                             >
-                                                <Button icon={<UploadOutlined />} size="large">Nhấn để tải lên</Button>
-                                            </Upload>
-                                        </Form.Item>
-                                    </Form>
+                                                <Input placeholder="Nhập vào đây" size="large" />
+                                            </Form.Item>
+                                        </Col>
+                                        <Col md={8}>
+                                            <Form.Item
+                                                name="price"
+                                                label="Giá"
+                                                rules={[{ required: true, message: 'Vui lòng nhập giá sản phẩm!' }]}
+                                                size="large"
+                                            >
+                                                <InputNumber
+                                                    style={{ width: '100%' }}
+                                                    placeholder="Nhập giá"
+                                                    min={0}
+                                                    size="large"
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                        <Col md={8}>
+                                            <Form.Item
+                                                name="short_description"
+                                                label="Mô Tả Ngắn"
+                                                rules={[{ required: true, message: 'Vui lòng nhập mô tả ngắn cho sản phẩm!' }]}
+                                                size="large"
+                                            >
+                                                <Input
+                                                    style={{ width: '100%' }}
+                                                    placeholder="Nhập vào đây"
+                                                    size="large"
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Row gutter={[24, 24]}>
+                                        <Col md={8}>
+                                            <Form.Item
+                                                name="status"
+                                                label="Trạng Thái"
+                                                rules={[{ required: true, message: 'Vui lòng chọn trạng thái sản phẩm!' }]}
+                                                size="large"
+                                            >
+                                                <Select placeholder="Chọn trạng thái" options={[
+                                                    { value: 'active', label: 'Hoạt Động' },
+                                                    { value: 'deactive', label: 'Ngừng Hoạt Động' },
+                                                ]} size="large" />
+                                            </Form.Item>
+                                        </Col>
+                                        <Col md={8}>
+                                            <Form.Item
+                                                name="category_id"
+                                                label="Danh Mục"
+                                                rules={[{ required: true, message: 'Vui lòng chọn danh mục sản phẩm!' }]}
+                                                size="large"
+                                            >
+                                                <Select placeholder="Chọn danh mục" options={[
+                                                    ...cate.map(item => ({
+                                                        label: item.name,
+                                                        value: item.id,
+                                                    }))
+                                                ]} size="large" />
+                                            </Form.Item>
+                                        </Col>
+                                        <Col md={8}>
+                                            <Form.Item
+                                                name="brand_id"
+                                                label="Thương Hiệu"
+                                                rules={[{ required: true, message: 'Vui lòng chọn thương hiệu sản phẩm!' }]}
+                                                size="large"
+                                            >
+                                                <Select placeholder="Chọn thương hiệu" options={[
+                                                    ...brand.map(item => ({
+                                                        label: item.name,
+                                                        value: item.id,
+                                                    }))
+                                                ]} size="large" />
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Form.Item
+                                        name="description"
+                                        label="Mô Tả"
+                                        rules={[{ required: true, message: 'Vui lòng nhập mô tả cho sản phẩm!' }]}
+                                        size="large"
+                                    >
+                                        <Input.TextArea rows={3} placeholder="Mô tả" style={{ resize: 'none' }} />
+                                    </Form.Item>
+                                    <Form.Item
+                                        rules={[{ required: true, message: 'Vui lòng tải lên ít nhất một hình ảnh!' }]}
+                                        name="image"
+                                        label="Tải Lên Hình Ảnh"
+                                        valuePropName="fileList"
+                                        getValueFromEvent={e => Array.isArray(e) ? e : e && e.fileList}
+                                        size="large"
+                                    >
+                                        <Upload
+                                            multiple
+                                            name="image"
+                                            listType="picture"
+                                            customRequest={async ({ file, onSuccess }) => {
+                                                onSuccess(file);
+                                            }}
+                                        >
+                                            <Button icon={<UploadOutlined />} size="large">Nhấn để tải lên</Button>
+                                        </Upload>
+                                    </Form.Item>
+                                </Form>
                             </div>
                         </div>
                     </Col>
@@ -364,14 +377,14 @@ function AddProduct() {
                         <div className="card mb-8 rounded-4" style={{ transform: 'none' }}>
                             <div className="card-body p-7 d-flex flex-column gap-5">
                                 <h5>Các Biến Thể</h5>
-                                    <Form name="variant" form={formVariant} layout="vertical">
-                                        {variants.map((_, index) => (
-                                            <VariantForm key={index} index={index} onRemove={removeVariant} />
-                                        ))}
-                                        <Button type="dashed" onClick={addVariant} style={{ width: '100%' }}>
-                                            Thêm Biến Thể
-                                        </Button>
-                                    </Form>
+                                <Form name="variant" form={formVariant} layout="vertical">
+                                    {variants.map((_, index) => (
+                                        <VariantForm key={index} index={index} onRemove={removeVariant} />
+                                    ))}
+                                    <Button type="dashed" onClick={addVariant} style={{ width: '100%' }}>
+                                        Thêm Biến Thể
+                                    </Button>
+                                </Form>
                             </div>
                         </div>
                     </Col>
