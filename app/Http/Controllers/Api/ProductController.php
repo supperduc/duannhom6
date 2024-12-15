@@ -365,10 +365,15 @@ class ProductController extends Controller
             ->orderBy('total_quantity', 'desc')
             // Giới hạn kết quả trả về là 10 sản phẩm
             ->take(10)
-            // Tải thông tin sản phẩm liên quan thông qua quan hệ 'product' và tải cả biến thể
-            ->with(['product.variants']) // Tải thông tin sản phẩm và biến thể
+            // Tải thông tin sản phẩm liên quan thông qua quan hệ 'product' và tải cả biến thể (nếu có)
+            ->with(['product' => function ($query) {
+                $query->with('variants')->withDefault();// Tải thông tin sản phẩm và biến thể nếu có
+            }])
             // Tải thông tin sản phẩm liên quan
-            ->get();
+            ->get(); // Kiểm tra và gán default null cho các sản phẩm không có biến thể
+        $topProducts->each(function ($orderItem) {
+            $orderItem->product->variants = $orderItem->product->variants ?? [];
+        });
 
         return response()->json($topProducts, 200);
     }
