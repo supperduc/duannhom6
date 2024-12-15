@@ -1,9 +1,9 @@
 import { clearCart, setCart } from '@/js/redux/cart';
 import { setNotification } from '@/js/redux/notification';
 import { logout } from '@/js/redux/user';
-import { Dropdown, InputNumber, Popconfirm } from 'antd';
+import { Dropdown, Image, Input, InputNumber, List, Popconfirm } from 'antd';
 import axios from 'axios';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AuthModal from './AuthModal';
@@ -19,6 +19,10 @@ const Header = React.memo(() => {
     const [cate, setCate] = useState();
     const [brand, setBrand] = useState();
     const [open, setOpen] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [searchProducts, setSearchProducts] = useState([]);
+    const [visible, setVisible] = useState(false);
+    const listRef = useRef(null);
 
     const items = [
         userInfo.role === 'admin' || userInfo.role === 'employee' ? {
@@ -91,6 +95,36 @@ const Header = React.memo(() => {
         },
     ];
 
+    const handleSearch = async (value) => {
+        if (!value) {
+            setSearchProducts([]);
+            return;
+        }
+        try {
+            setLoading(true);
+            const { data } = await axios.get(`/api/products?status=active&key=${value}`);
+            setSearchProducts(data);
+            setVisible(true);
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleClickOutside = (event) => {
+        if (listRef.current && !listRef.current.contains(event.target)) {
+            setVisible(false); // Ẩn danh sách khi nhấp ra ngoài
+        }
+    };
+
+    useEffect(() => {
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
     const fetchProducts = async () => {
         try {
             const productIds = cart?.map(item => item.product_id);
@@ -140,7 +174,7 @@ const Header = React.memo(() => {
                                     <span className="fs-24 toggle-icon" />
                                 </button>
                             </div>
-                            <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4 mx-auto">
+                            <span role='button' onClick={() => nav('/')} className="navbar-brand px-8 py-4">
                                 <img className="light-mode-img" src="/images/logo/logo-white.png" width={150} height={100} style={{
                                     objectFit: 'cover'
                                 }} />
@@ -148,15 +182,75 @@ const Header = React.memo(() => {
                                     objectFit: 'cover'
                                 }} />
                             </span>
-                            <div className="d-none d-xl-flex w-xl-50">
-                                <ul className="navbar-nav">
-                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                            <div className="d-none d-xl-flex" style={{ width: '60%', flexDirection: 'column', gap: 20 }}>
+                                <div style={{ position: 'relative' }}>
+                                    {/* <Select
+                                        showSearch
+                                        style={{ width: '80%' }}
+                                        size='large'
+                                        placeholder='Tìm kiếm sản phẩm'
+                                        options={[...searchProducts.map(product => ({
+                                            value: product.id,
+                                            label: product.name
+                                        }))]}
+                                        optionFilterProp='label'
+                                    /> */}
+                                    <Input.Search
+                                        onClick={() => setVisible(true)}
+                                        size='large'
+                                        placeholder="Tìm kiếm sản phẩm"
+                                        onSearch={handleSearch}
+                                        onChange={(event) => {
+                                            handleSearch(event.target.value)
+                                        }}
+                                        style={{ width: '60%' }}
+                                        loading={loading}
+                                    />
+                                    {visible && searchProducts.length > 0 && (
+                                        <div ref={listRef} style={{
+                                            position: 'absolute',
+                                            top: '100%', // Đặt dưới ô tìm kiếm
+                                            left: 0,
+                                            right: 0,
+                                            borderRadius: 10,
+                                            zIndex: 1000, // Đảm bảo danh sách hiển thị trên các phần tử khác
+                                            backgroundColor: 'white', // Màu nền
+                                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)', // Bóng đổ
+                                            width: '60%'
+                                        }}>
+                                            <List
+                                                bordered
+                                                dataSource={searchProducts}
+                                                renderItem={item => (
+                                                    <List.Item
+                                                        onClick={() => {
+                                                            nav(`/product/${item.id}`);
+                                                            setVisible(false); // Ẩn danh sách khi nhấp vào sản phẩm
+                                                        }}
+                                                        style={{ cursor: 'pointer', display: 'flex', gap: 20, justifyContent: 'start' }}
+                                                    >
+                                                        <Image
+                                                            src={`/storage/${item.image[0]}`} // Đường dẫn đến ảnh của sản phẩm
+                                                            alt='image' // Mô tả ảnh
+                                                            width={50} // Kích thước chiều rộng
+                                                            height={50} // Kích thước chiều cao
+                                                            preview={false} // Tắt chế độ xem trước
+                                                        />
+                                                        {item.name}
+                                                    </List.Item>
+                                                )}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                                <ul className="navbar-nav" style={{ alignItems: 'center', gap: 20 }}>
+                                    <li className="nav-item transition-all-xl-1 dropdown dropdown-hover dropdown-fullwidth">
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/')}>Trang chủ</a>
                                     </li>
-                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                                    <li className="nav-item transition-all-xl-1 dropdown dropdown-hover dropdown-fullwidth">
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button' onClick={() => nav('/allproduct')}>Tất cả sản phẩm</a>
                                     </li>
-                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                                    <li className="nav-item transition-all-xl-1 dropdown dropdown-hover dropdown-fullwidth">
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Danh mục</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {cate?.map(item => (
@@ -170,7 +264,7 @@ const Header = React.memo(() => {
                                             ))}
                                         </ul>
                                     </li>
-                                    <li className="nav-item transition-all-xl-1 py-11 me-xxl-12 me-xl-10 dropdown dropdown-hover dropdown-fullwidth">
+                                    <li className="nav-item transition-all-xl-1 dropdown dropdown-hover dropdown-fullwidth">
                                         <a className="nav-link d-flex justify-content-between position-relative py-0 px-0 text-uppercase fw-semibold ls-1 fs-14px" role='button'>Hãng</a>
                                         <ul className="dropdown-menu py-6" aria-labelledby="menu-item-pages">
                                             {brand?.map(item => (
@@ -185,8 +279,9 @@ const Header = React.memo(() => {
                                         </ul>
                                     </li>
                                 </ul>
+
                             </div>
-                            <div className="icons-actions d-flex justify-content-end w-xl-50 fs-28px text-body-emphasis">
+                            <div className="icons-actions d-flex justify-content-end fs-28px text-body-emphasis" style={{ width: '40% !important' }}>
                                 <div className="px-5 d-none d-xl-inline-block">
                                     {userInfo ? (<span style={{
                                         fontSize: 15,
