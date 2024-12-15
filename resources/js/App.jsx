@@ -28,6 +28,7 @@ import ProductDetailClient from './pages/Client/ProductDetal'
 import UserOrders from './pages/Client/UserOrders'
 import WishList from './pages/Client/WishList'
 import CompareProducts from './pages/Client/Compare'
+import UserVoucher from './pages/Client/UserVoucher'
 
 function App() {
     useEffect(() => {
@@ -49,6 +50,7 @@ function App() {
                     <Route path="address" element={<AddressProfile />} />
                     <Route path="change-password" element={<ChangePassword />} />
                     <Route path="orders" element={<UserOrders />} />
+                    <Route path="vouchers" element={<UserVoucher />} />
                 </Route>
                 <Route path='wishlist' element={<WishList />} />
                 <Route path='compare' element={<CompareProducts />} />
