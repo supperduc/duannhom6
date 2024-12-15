@@ -390,6 +390,7 @@ function index() {
                 dataSource={[...productStatistics?.category_statistics]}
                 pagination={{ pageSize: 5, showSizeChanger: false }}
                 rowKey="id"
+                bordered
               />
             </div>
           </div>
@@ -423,6 +424,7 @@ function index() {
                 dataSource={[...productStatistics?.brand_statistics]}
                 pagination={{ pageSize: 5, showSizeChanger: false }}
                 rowKey="id"
+                bordered
               />
             </div>
           </div>
