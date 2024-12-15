@@ -103,27 +103,27 @@ function Cart() {
                                                     style={{ width: 550 }}>
                                                     <div className="d-flex align-items-center">
                                                         <div className="ms-6 me-7">
-                                                            <img src={`/storage/${product?.image[0]}`}
+                                                            <img src={`/storage/${variant?.image}`}
                                                                 className="lazy-image" width="75" height="100"
                                                                 alt="Natural Coconut Cleansing Oil" />
                                                         </div>
                                                         <div>
-                                                            <p className="fw-500 mb-1" style={{ color: product?.status === 'deactive' ? 'gray' : 'black', cursor: product?.status === 'deactive' ? 'not-allowed' : 'pointer' }}
+                                                            <p className="fw-500 mb-1" style={{ color: item?.notification ? 'gray' : 'black', cursor: item?.notification ? 'not-allowed' : 'pointer' }}
                                                                 onClick={() => {
-                                                                    if (product?.status === 'active') {
+                                                                    if (!item?.notification) {
                                                                         nav(`/product/${product.id}`)
                                                                     }
                                                                 }}>{product?.name}</p>
                                                             <p className="card-text">
                                                                 <span
-                                                                    className="fs-15px fw-bold" style={{ color: product?.status === 'deactive' ? 'gray' : 'black' }}>{Number(item?.price).toLocaleString()} đ</span>
+                                                                    className="fs-15px fw-bold" style={{ color: item?.notification ? 'gray' : 'black' }}>{Number(item?.price).toLocaleString()} đ</span>
                                                             </p>
                                                         </div>
                                                     </div>
                                                 </th>
                                                 <td className='align-middle text-center'>
                                                     <Select
-                                                        disabled={product?.status === 'deactive'}
+                                                        disabled={item?.notification}
                                                         onChange={async (value) => {
                                                             try {
                                                                 let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
@@ -163,7 +163,7 @@ function Cart() {
                                                 </td>
                                                 <td className='align-middle text-center'>
                                                     <Select
-                                                        disabled={product?.status === 'deactive'}
+                                                        disabled={item?.notification}
                                                         onChange={async (value) => {
                                                             try {
                                                                 let { data } = await axios.put(`/api/cart/edit/${item.id}`, {
@@ -192,7 +192,7 @@ function Cart() {
                                                 </td>
                                                 <td className="align-middle text-center">
                                                     <InputNumber
-                                                        disabled={product?.status === 'deactive'}
+                                                        disabled={item?.notification}
                                                         onChange={async (value) => {
                                                             if (value > variant?.stock) {
                                                                 alert(`Số lượng không được vượt quá tồn kho (${product?.stock})`);
@@ -218,10 +218,10 @@ function Cart() {
                                                         max={variant?.stock} />
                                                 </td>
                                                 <td className="align-middle text-center">
-                                                    <p className="mb-0 fw-bold mr-xl-11" style={{ color: item?.notification ? 'red' : 'black' }}>{item?.notification ?? 'Còn hàng.'}</p>
+                                                    <p className="mb-0 fw-bold mr-xl-11" style={{ color: item?.notification ? 'red' : 'black' }}>{item?.notification ?? 'Còn hàng'}</p>
                                                 </td>
                                                 <td className="align-middle text-center">
-                                                    <p className="mb-0 fw-bold mr-xl-11" style={{ color: product?.status === 'deactive' ? 'gray' : 'black' }}>{Number(item?.price * item?.quantity).toLocaleString()} đ</p>
+                                                    <p className="mb-0 fw-bold mr-xl-11" style={{ color: item?.notification ? 'gray' : 'black' }}>{Number(item?.price * item?.quantity).toLocaleString()} đ</p>
                                                 </td>
                                                 <td className="align-middle text-end pe-8">
                                                     <span role='button' onClick={async () => {
@@ -286,11 +286,7 @@ function Cart() {
                                         </div>
                                         <span
                                             onClick={() => {
-                                                const hasDeactiveProduct = cart.some(item => {
-                                                    const product = products?.find(p => p.id === item.product_id);
-                                                    return product?.status === 'deactive';
-                                                });
-                                                if (hasDeactiveProduct) {
+                                                if (cart.find(item => item.notification)) {
                                                     // Nếu có sản phẩm deactive, hiển thị thông báo lỗi
                                                     dispatch(setNotification({
                                                         type: 'error',
