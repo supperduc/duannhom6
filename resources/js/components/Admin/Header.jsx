@@ -25,7 +25,7 @@ function Header() {
         {
             key: '1',
             label: (
-                <span onClick={() => nav('/my-account')} style={{ cursor: 'pointer', width: '100%' }}>
+                <span onClick={() => nav('/profile/my-account')} style={{ cursor: 'pointer', width: '100%' }}>
                     Tài khoản
                 </span>
             ),
@@ -94,8 +94,8 @@ function Header() {
                                     pointAtCenter: true
                                 }}
                             >
-                                <img src='https://templates.g5plus.net/glowing-bootstrap-5/assets/images/dashboard/avatar-2.png' alt="Ronald Hunter"
-                                    className="rounded-circle" width="40" />
+                                <img src={`/storage/${userInfo.image}`} alt="Ronald Hunter"
+                                    className="rounded-circle" width={40} height={40} />
                             </Dropdown>
                             {/* <a href="#"
                                 className="dropdown-toggle text-heading pr-3 pr-sm-6 d-flex align-items-center justify-content-end"
