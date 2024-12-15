@@ -24,8 +24,9 @@ const ProductDetail = () => {
   const [loading, setLoading] = useState(true);
   const [uniqueColors, setUniqueColors] = useState()
   const [stock, setStock] = useState();
-  const [imageIndex, setImageIndex] = useState(0);
+  const [imageIndex, setImageIndex] = useState(-1);
   const [reviews, setReviews] = useState(undefined)
+  const [imageUrl, setImageUrl] = useState('')
 
   let dragging = false
 
@@ -105,6 +106,7 @@ const ProductDetail = () => {
         setSelectedSize(minSize);
         const currentVariant = sizesForColor.find(item => item.size === minSize);
         if (currentVariant) {
+          setImageUrl(currentVariant.image)
           setStock(currentVariant.stock);
         }
       } else {
@@ -241,12 +243,17 @@ const ProductDetail = () => {
                               }
                             }
                           ]}
-                          slidesToShow={product.image.length}
+                          slidesToShow={product.image.length + 1}
                           vertical={true}
                           onClick={(event) => {
                             event.preventDefault(); // Ngăn chặn hành động click
                           }}
                         >
+                          <img
+                            onClick={() => setImageIndex(-1)}
+                            key={-1}
+                            src={`/storage/${imageUrl}`}
+                            className="cursor-pointer lazy-image mx-3 mx-xl-0 px-0 mb-xl-7" width={75} height={100} />
                           {product.image.map((img, index) => (
                             <img
                               onClick={() => setImageIndex(index)}
@@ -258,7 +265,7 @@ const ProductDetail = () => {
                       </div>
                       <div className="col-xl-10 ps-xl-8 pe-xl-0 order-0 order-xl-1">
                         <div id="vertical-slider-slides" className="slick-slider slick-slider-arrow-inside slick-slider-dots-inside slick-slider-dots-light g-0" data-slick-options="{&quot;arrows&quot;:false,&quot;asNavFor&quot;:&quot;#vertical-slider-thumb&quot;,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1,&quot;vertical&quot;:true}">
-                          <Image src={`/storage/${product.image[imageIndex]}`} width={540} className="h-auto lazy-image" />
+                          <Image src={`/storage/${imageIndex === -1 ? imageUrl : product.image[imageIndex]}`} width={540} className="h-auto lazy-image" />
                         </div>
                       </div>
                     </div>
@@ -388,6 +395,7 @@ const ProductDetail = () => {
                                         const currentVariant = sizesForColor.find(item => item.size === minSize);
 
                                         if (currentVariant) {
+                                          setImageUrl(currentVariant.image)
                                           setStock(currentVariant.stock);
                                         }
                                       }

@@ -469,9 +469,7 @@ function ListVoucher() {
                         loading={loading}
                         columns={columns}
                         rowKey="id"
-                        pagination={{
-                            pageSize: 5,
-                        }}
+                        pagination={{ pageSize: 5, showSizeChanger: false }}
                         scroll={{
                             x: 'max-content',
                         }}

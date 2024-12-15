@@ -1,16 +1,17 @@
 import axios from 'axios';
 import React, { useEffect, useState } from 'react'
 import { Pie, Column } from '@ant-design/charts';
-import { Skeleton } from 'antd';
+import { Skeleton, Table } from 'antd';
 import { DatePicker } from 'antd';
 import dayjs from 'dayjs';
 
 function index() {
   const [revenue, setRevenue] = useState();
-  const [year, setYear] = useState(new Date().getFullYear());
   const [yearChart, setYearChart] = useState();
   const [saleInfo, setSaleInfo] = useState();
+  const [colType, setColType] = useState('monthly');
   const [loading, setLoading] = useState(true);
+  const [productStatistics, setProductStatistics] = useState();
 
   const fetchStatic = async () => {
     try {
@@ -51,13 +52,22 @@ function index() {
     }
   }
 
-  const fetchChartByYear = async () => {
+  const fetchProductStatistics = async () => {
+    try {
+      const { data } = await axios.get('/api/orders/getProductStatistics');
+      setProductStatistics(data);
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  const fetchChartByYear = async (start_date = `${new Date().getFullYear()}-01-01`, end_date = `${new Date().getFullYear()}-12-31`, type = 'monthly') => {
     try {
       const { data } = await axios.post('/api/orders/RevenueByDate', {
-        start_date: `${year}-01-01`,
-        end_date: `${year}-12-31`
+        start_date,
+        end_date
       });
-      setYearChart(data.monthly_revenue);
+      setYearChart(data[`${type}_revenue`]);
     } catch (error) {
       console.log(error);
     } finally {
@@ -66,28 +76,11 @@ function index() {
   }
 
   useEffect(() => {
+    fetchProductStatistics();
     fetchStatic();
     fetchRevenue();
-  }, [])
-
-  useEffect(() => {
     fetchChartByYear();
-  }, [year]);
-
-  const formatMonth = (month) => {
-    const monthNames = [
-      'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4',
-      'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8',
-      'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12',
-    ];
-    return monthNames[month - 1]; // Convert month number to month name
-  };
-
-  // Format yearChart data for the chart
-  const formattedYearChart = yearChart?.map(item => ({
-    month: formatMonth(item.month),
-    total_revenue: item.total_revenue || 0,
-  }));
+  }, [])
 
   const config = (data) => {
     return ({
@@ -147,7 +140,7 @@ function index() {
                 <div className="media-body">
                   <h6 className="mb-4 card-title">Đơn hàng</h6>
                   <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.orders} đơn</span>
-                  <span className="fs-14px">Không tính các đơn hàng đang vận chuyển</span>
+                  <span className="fs-14px">Tổng tất cả các đơn hàng</span>
                 </div>
               </div>
             </div>
@@ -179,15 +172,95 @@ function index() {
               <div className="d-flex">
                 <div className="me-6">
                   <span
-                    className="square d-flex align-items-center justify-content-center fs-5 badge rounded-circle text-info bg-info-light"
+                    className="square d-flex align-items-center justify-content-center fs-5 badge rounded-circle text-danger bg-warning-light"
                     style={{ width: 48, height: 48 }}>
-                    <i className="fas fa-shopping-bag"></i>
+                    <i className="fa-solid fa-exclamation"></i>
+                  </span>
+                </div>
+                <div className="media-body">
+                  <h6 className="mb-4 card-title">Những đơn đang chưa xử lý</h6>
+                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.pending_orders} đơn</span>
+                  <span className="fs-14px">Bao gồm các đơn hàng đã đặt và đang trả hàng</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="col-sm-6 col-xxl-6 mb-7">
+          <div className="card rounded-4">
+            <div className="card-body p-7">
+              <div className="d-flex">
+                <div className="me-6">
+                  <span
+                    className="square d-flex align-items-center justify-content-center fs-5 badge rounded-circle text-success bg-success-light"
+                    style={{ width: 48, height: 48 }}>
+                    <i className="fa-solid fa-dollar-sign"></i>
                   </span>
                 </div>
                 <div className="media-body">
                   <h6 className="mb-4 card-title">Thu nhập hàng tháng</h6>
                   <span className="fs-4 d-block font-weight-500 text-primary lh-12">₫ {Number(revenue?.monthly_earning).toLocaleString()}</span>
                   <span className="fs-14px">Theo dữ liệu trong 1 tháng</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="col-sm-6 col-xxl-6 mb-7">
+          <div className="card rounded-4">
+            <div className="card-body p-7">
+              <div className="d-flex">
+                <div className="me-6">
+                  <span
+                    className="square d-flex align-items-center justify-content-center fs-5 badge rounded-circle text-warning bg-warning-light"
+                    style={{ width: 48, height: 48 }}>
+                    <i className="fas fa-truck-fast"></i>
+                  </span>
+                </div>
+                <div className="media-body">
+                  <h6 className="mb-4 card-title">Những đơn đang xử lý</h6>
+                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.processed_orders} đơn</span>
+                  <span className="fs-14px">Các đơn hàng đang được vận chuyển</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="col-sm-6 col-xxl-6 mb-7">
+          <div className="card rounded-4">
+            <div className="card-body p-7">
+              <div className="d-flex">
+                <div className="me-6">
+                  <span
+                    className="square d-flex align-items-center justify-content-center fs-5 badge rounded-circle text-success bg-success-light"
+                    style={{ width: 48, height: 48 }}>
+                    <i className="fa-solid fa-percent"></i>
+                  </span>
+                </div>
+                <div className="media-body">
+                  <h6 className="mb-4 card-title">Tỷ lệ đơn hàng thành công</h6>
+                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">{Number(revenue?.success_rate)}%</span>
+                  <span className="fs-14px">Số đơn hàng thành công trên tổng đơn hàng</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="col-sm-6 col-xxl-6 mb-7">
+          <div className="card rounded-4">
+            <div className="card-body p-7">
+              <div className="d-flex">
+                <div className="me-6">
+                  <span
+                    className="square d-flex align-items-center justify-content-center fs-5 badge rounded-circle text-success bg-success-light"
+                    style={{ width: 48, height: 48 }}>
+                    <i className="fa-solid fa-check"></i>
+                  </span>
+                </div>
+                <div className="media-body">
+                  <h6 className="mb-4 card-title">Những đơn đã hoàn thành</h6>
+                  <span className="fs-4 d-block font-weight-500 text-primary lh-12">{revenue?.successful_orders} đơn</span>
+                  <span className="fs-14px">Tổng số đơn đã giao thành công</span>
                 </div>
               </div>
             </div>
@@ -213,19 +286,36 @@ function index() {
       <div className="card rounded-4 p-7 mb-7">
         <h5 className="card-title fs-6 mb-8 d-flex justify-content-between">
           <span>
-            Tổng doanh thu theo tháng trong năm {year}
+            Tổng doanh thu theo {colType === 'daily' ? 'ngày' : colType === 'monthly' ? 'tháng' : 'năm'}
           </span>
-          <DatePicker
-            picker="year"
-            onChange={(value) => setYear(value.year())}
-            value={year ? dayjs(`${year}-01-01`) : null}
-            disabledDate={(current) => current > dayjs().endOf('year')}
+          <DatePicker.RangePicker
+            onChange={(value) => {
+              if (value) {
+                const startDate = dayjs(value[0]);
+                const endDate = dayjs(value[1]);
+                let type = '';
+
+                const formattedStartDate = startDate.format('YYYY-MM-DD');
+                const formattedEndDate = endDate.format('YYYY-MM-DD');
+
+                if (startDate.isSame(endDate, 'month') && startDate.isSame(endDate, 'year')) {
+                  type = 'daily'
+                } else if (startDate.isSame(endDate, 'year')) {
+                  type = 'monthly'
+                } else {
+                  type = 'yearly'
+                }
+                setColType(type)
+                fetchChartByYear(formattedStartDate, formattedEndDate, type)
+              }
+            }}
+            disabledDate={(current) => current > dayjs()}
           />
         </h5>
         <div className="card-body p-0">
           <Column
-            data={formattedYearChart}
-            xField='month'
+            data={yearChart}
+            xField={colType === 'daily' ? 'date' : colType === 'monthly' ? 'month' : 'year'}
             yField='total_revenue'
             label={{
               style: {
@@ -268,6 +358,76 @@ function index() {
               },
             }}
           />
+        </div>
+      </div>
+      <div className='row'>
+        <div className="col-6 mb-7">
+          <div className="card rounded-4">
+            <div className="card-body p-7">
+              <h5 className="card-title fs-6 mb-8">
+                Số lượng còn tồn kho theo danh mục
+              </h5>
+              <Table columns={[
+                {
+                  title: 'Tên danh mục',
+                  dataIndex: 'name',
+                  key: 'name',
+                  align: 'center'
+                },
+                {
+                  title: 'Số lượng sản phẩm',
+                  dataIndex: 'product_count',
+                  key: 'product_count',
+                  align: 'center'
+                },
+                {
+                  title: 'Tổng số lượng còn trong kho',
+                  dataIndex: 'total_stock',
+                  key: 'total_stock',
+                  align: 'center'
+                }
+              ]}
+                dataSource={[...productStatistics?.category_statistics]}
+                pagination={{ pageSize: 5, showSizeChanger: false }}
+                rowKey="id"
+                bordered
+              />
+            </div>
+          </div>
+        </div>
+        <div className="col-6 mb-7">
+          <div className="card rounded-4">
+            <div className="card-body p-7">
+              <h5 className="card-title fs-6 mb-8">
+                Số lượng còn tồn kho theo hãng
+              </h5>
+              <Table columns={[
+                {
+                  title: 'Tên hãng',
+                  dataIndex: 'name',
+                  key: 'name',
+                  align: 'center'
+                },
+                {
+                  title: 'Số lượng sản phẩm',
+                  dataIndex: 'product_count',
+                  key: 'product_count',
+                  align: 'center'
+                },
+                {
+                  title: 'Tổng số lượng còn trong kho',
+                  dataIndex: 'total_stock',
+                  key: 'total_stock',
+                  align: 'center'
+                }
+              ]}
+                dataSource={[...productStatistics?.brand_statistics]}
+                pagination={{ pageSize: 5, showSizeChanger: false }}
+                rowKey="id"
+                bordered
+              />
+            </div>
+          </div>
         </div>
       </div>
     </>

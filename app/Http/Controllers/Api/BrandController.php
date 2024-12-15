@@ -27,15 +27,6 @@ class BrandController extends Controller
     // Thêm mới thương hiệu
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Thêm quy định cho ảnh
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 400);
-        }
-
         $imagePath = null;
 
         if ($request->hasFile('image')) {
@@ -72,16 +63,6 @@ class BrandController extends Controller
         if (!$brand) {
             return response()->json(['message' => 'Thương hiệu không tồn tại'], 404);
         }
-
-        $validator = Validator::make($request->all(), [
-            'name' => 'sometimes|required|string|max:255',
-            'image' => 'sometimes|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Cập nhật quy định ảnh
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 400);
-        }
-
         // Kiểm tra nếu có file ảnh mới trong request
         if ($request->hasFile('image')) {
             // Xóa ảnh cũ nếu có
