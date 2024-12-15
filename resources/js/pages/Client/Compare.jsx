@@ -84,23 +84,27 @@ const CompareProducts = () => {
               <tbody>
                 <tr>
                   <th scope="col" className="text-center align-middle bg-body-tertiary p-5">
-                    <span className="fs-6 text-body-emphasis fw-500">Customer Rattings</span>
+                    <span className="fs-6 text-body-emphasis fw-500">Customer Ratings</span>
                   </th>
-                  {products?.map(product => (
-                    <th scope="col" className="px-6 px-lg-9 align-middle" key={product.id}>
-                      <div className="d-flex align-items-center">
-                        <span className="fw-semibold text-body-emphasis me-6 fs-15px">{product.average_rating}</span>
-                        <ul className="list-inline mb-0 lh-0 flex-shrink-0">
-                          <li className="list-inline-item fs-12px text-primary me-0"><i className="fas fa-star" /></li>
-                          <li className="list-inline-item fs-12px text-primary me-0"><i className="fas fa-star" /></li>
-                          <li className="list-inline-item fs-12px text-primary me-0"><i className="fas fa-star" /></li>
-                          <li className="list-inline-item fs-12px text-primary me-0"><i className="fas fa-star" /></li>
-                          <li className="list-inline-item fs-12px text-primary me-0"><i className="fas fa-star" /></li>
-                        </ul>
-                        <span className="ms-4 fs-14px ps-4 lh-1 text-body border-start me-4 pe-2 fw-500">{product.total_reviews} reviews</span>
-                      </div>
-                    </th>
-                  ))}
+                  {products?.map(product => {
+                    const rating = Number(product.average_rating).toFixed(2);
+                    const stars = Math.round(rating); // Làm tròn số sao
+                    return (
+                      <th scope="col" className="px-6 px-lg-9 align-middle" key={product.id}>
+                        <div className="d-flex align-items-center">
+                          <span className="fw-semibold text-body-emphasis me-6 fs-15px">{rating}</span>
+                          <ul className="list-inline mb-0 lh-0 flex-shrink-0">
+                            {[...Array(5)].map((_, index) => (
+                              <li className="list-inline-item fs-12px text-primary me-0" key={index}>
+                                <i className={`fas fa-star ${index < stars ? '' : 'text-muted'}`} />
+                              </li>
+                            ))}
+                          </ul>
+                          <span className="ms-4 fs-14px ps-4 lh-1 text-body border-start me-4 pe-2 fw-500">{product.total_reviews} reviews</span>
+                        </div>
+                      </th>
+                    )
+                  })}
                 </tr>
                 <tr>
                   <th scope="col" className="text-center align-middle bg-body-tertiary p-5">
