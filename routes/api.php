@@ -197,5 +197,5 @@ Route::prefix('address')->group(function () {
 Route::prefix('favourites')->group(function () {
     Route::post('/', [FavouriteProductController::class, 'store']); // Thêm yêu thích
     Route::get('/', [FavouriteProductController::class, 'index']); // Danh sách yêu thích
-    Route::delete('/', [FavouriteProductController::class, 'destroy']); // Xóa yêu thích
+    Route::post('/delete', [FavouriteProductController::class, 'destroy']); // Xóa yêu thích
 });

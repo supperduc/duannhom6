@@ -1,18 +1,20 @@
-import { Button, Result } from 'antd';
+import { setNotification } from '@/js/redux/notification';
+import { Button, Image, Result } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 function WishList() {
   const nav = useNavigate();
+  const dispatch = useDispatch();
   const userInfo = useSelector(state => state.user.user)
   const [wishList, setWistList] = useState();
 
   const fetchWishList = async () => {
     try {
       const { data } = await axios.get(`/api/favourites?user_id=${userInfo.id}`)
-      setWistList(data)
+      setWistList(data.data)
     } catch (error) {
       console.log(error)
     }
@@ -45,76 +47,68 @@ function WishList() {
             <form className="table-responsive-md">
               <table className="table" style={{ minWidth: 710 }}>
                 <tbody>
-                  <tr className="border">
-                    <th scope="row" className=" ps-xl-10 py-6 d-flex align-items-center border-0">
-                      <a href="#" className=" d-block text-muted fw-lighter"><i className="fas fa-times" /></a>
-                      <div className="d-flex align-items-center">
-                        <div className="ms-6 me-7">
-                          <img src="#" data-src="../assets/images/products/product-03-75x100.jpg" className="img-fluid lazy-image" height={100} width={75} />
+                  {wishList?.map(item => (
+                    <tr className="border" key={item.id}>
+                      <th scope="row" className="ps-xl-10 py-6 d-flex align-items-center border-0">
+                        <a className="d-block text-muted fw-lighter cursor-pointer" onClick={async () => {
+                          try {
+                            console.log({
+                              user_id: userInfo.id,
+                              variant_products_id: item.variant_products_id
+                            })
+                            const { statusText } = await axios.post('/api/favourites/delete', {
+                              user_id: userInfo.id,
+                              variant_products_id: item.variant_products_id
+                            })
+                            console.log(statusText)
+                            if (statusText === 'OK') {
+                              dispatch(setNotification({
+                                type: 'success',
+                                message: 'Thành công',
+                                description: 'Xóa sản phẩm khỏi mục yêu thích thành công!',
+                              }))
+                            }
+                          } catch (error) {
+                            dispatch(setNotification({
+                              type: 'error',
+                              message: 'Lỗi',
+                              description: error.response?.data.error || 'Lỗi khi xóa sản phẩm vào mục yêu thích!',
+                            }))
+                          }
+                        }}><i className="fas fa-times" /></a>
+                        <div className="d-flex align-items-center">
+                          <div className="ms-6 me-7">
+                            <Image src={`/storage/${item.product.image[0]}`} className="img-fluid lazy-image" height={100} width={100} />
+                          </div>
+                          <div>
+                            <p className=" text-body-emphasis fw-semibold mb-5">{item.product.name}</p>
+                            <p className="fw-bold fs-14px mb-4 text-body-emphasis">
+                              <span>₫ {Number(item.product.price).toLocaleString()}</span>
+                            </p>
+                            <p className=" mb-0 text-secondary fw-normal" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                              <span>Màu:</span>
+                              <span style={{
+                                border: '1px solid black',
+                                width: '50px',
+                                display: 'inline-block',
+                                height: '15px',
+                                background: `#${item?.variant_product.color}`
+                              }}></span>
+                            </p>
+                            <p className=" mb-0 text-secondary fw-normal">Cỡ: {item.variant_product.size}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className=" text-body-emphasis fw-semibold mb-5">Natural Coconut Cleansing Oil</p>
-                          <p className="fw-bold fs-14px mb-4 text-body-emphasis">
-                            <span className=" fw-normal fs-13px text-decoration-line-through text-secondary pe-3">$39.00</span>
-                            <span>$29.00</span>
-                          </p>
-                          <p className=" mb-0 text-secondary fw-normal">August 14, 2021</p>
-                        </div>
-                      </div>
-                    </th>
-                    <td className=" align-middle text-end pe-10">
-                      <span className="me-6">In stock</span>
-                      <a href="#" className="btn fs-15px px-9 lh-sm btn-outline-dark">Add To Cart</a>
-                    </td>
-                  </tr>
-                  <tr className="border">
-                    <th scope="row" className=" ps-xl-10 py-6 d-flex align-items-center border-0">
-                      <a href="#" className=" d-block text-muted fw-lighter"><i className="fas fa-times" /></a>
-                      <div className="d-flex align-items-center">
-                        <div className="ms-6 me-7">
-                          <img src="#" data-src="../assets/images/products/product-09-75x100.jpg" className="img-fluid lazy-image" height={100} width={75} />
-                        </div>
-                        <div>
-                          <p className=" text-body-emphasis fw-semibold mb-5">Cleansing Balm</p>
-                          <p className="fw-bold fs-14px mb-4 text-body-emphasis">
-                            <span className=" fw-normal fs-13px text-decoration-line-through text-secondary pe-3">$39.00</span>
-                            <span>$29.00</span>
-                          </p>
-                          <p className=" mb-0 text-secondary fw-normal">August 14, 2021</p>
-                        </div>
-                      </div>
-                    </th>
-                    <td className=" align-middle text-end pe-10">
-                      <span className="me-6">In stock</span>
-                      <a href="#" className="btn fs-15px px-9 lh-sm btn-outline-dark">Select Options</a>
-                    </td>
-                  </tr>
-                  <tr className="border">
-                    <th scope="row" className=" ps-xl-10 py-6 d-flex align-items-center border-0">
-                      <a href="#" className=" d-block text-muted fw-lighter"><i className="fas fa-times" /></a>
-                      <div className="d-flex align-items-center">
-                        <div className="ms-6 me-7">
-                          <img src="#" data-src="../assets/images/products/product-06-75x100.jpg" className="img-fluid lazy-image" height={100} width={75} />
-                        </div>
-                        <div>
-                          <p className=" text-body-emphasis fw-semibold mb-5">Super Pure</p>
-                          <p className="fw-bold fs-14px mb-4 text-body-emphasis">
-                            <span className=" fw-normal fs-13px text-decoration-line-through text-secondary pe-3">$39.00</span>
-                            <span>$29.00</span>
-                          </p>
-                          <p className=" mb-0 text-secondary fw-normal">August 14, 2021</p>
-                        </div>
-                      </div>
-                    </th>
-                    <td className=" align-middle text-end pe-10">
-                      <span className="me-6">In stock</span>
-                      <a href="#" className="btn fs-15px px-9 lh-sm btn-outline-dark">Add To Cart</a>
-                    </td>
-                  </tr>
+                      </th>
+                      <td className=" align-middle text-end pe-10">
+                        <span className="me-6" style={{ color: item.variant_product.stock > 0 ? 'green' : 'red' }}>{item.variant_product.stock > 0 ? 'Còn hàng' : 'Hết hàng'}</span>
+                        <Button size='large' disabled={!item.variant_product.stock > 0}>Thêm vào giỏ hàng</Button>
+                      </td>
+                    </tr>
+                  ))}
                   <tr>
                     <td className="border-0 py-8 px-0">
                       <button className="btn px-9 btn-outline-dark" onClick={() => nav('/')}>
-                        Countinue Shopping
+                        Về trang chủ
                       </button>
                     </td>
                   </tr>

@@ -21,6 +21,7 @@ const Header = React.memo(() => {
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [searchProducts, setSearchProducts] = useState([]);
+    const [favs, setFavs] = useState()
     const [visible, setVisible] = useState(false);
     const listRef = useRef(null);
 
@@ -125,6 +126,15 @@ const Header = React.memo(() => {
         };
     }, []);
 
+    const fetchFav = async () => {
+        try {
+            const { data } = await axios.get(`/api/favourites?user_id=${userInfo.id}`)
+            setFavs(data.data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
     const fetchProducts = async () => {
         try {
             const productIds = cart?.map(item => item.product_id);
@@ -157,6 +167,7 @@ const Header = React.memo(() => {
         fetchProducts();
         fetchCate();
         fetchBrand();
+        fetchFav();
     }, [cart]);
 
     const totalPrice = useMemo(() => {
@@ -184,17 +195,6 @@ const Header = React.memo(() => {
                             </span>
                             <div className="d-none d-xl-flex" style={{ width: '60%', flexDirection: 'column', gap: 20 }}>
                                 <div style={{ position: 'relative' }}>
-                                    {/* <Select
-                                        showSearch
-                                        style={{ width: '80%' }}
-                                        size='large'
-                                        placeholder='Tìm kiếm sản phẩm'
-                                        options={[...searchProducts.map(product => ({
-                                            value: product.id,
-                                            label: product.name
-                                        }))]}
-                                        optionFilterProp='label'
-                                    /> */}
                                     <Input.Search
                                         onClick={() => setVisible(true)}
                                         size='large'
@@ -328,7 +328,7 @@ const Header = React.memo(() => {
                                         </svg>
                                         <span
                                             className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square"
-                                            style={{ width: 18, height: 18 }}>3</span>
+                                            style={{ width: 18, height: 18 }}>{favs?.length}</span>
                                     </a>
                                 </div>
                                 <div className="px-5 d-none d-xl-inline-block">
