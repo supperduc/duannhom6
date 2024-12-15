@@ -226,7 +226,6 @@ function Reviews() {
                             expandedRowRender: expandedRowRender,
                             rowExpandable: (review) => review.name !== '',
                         }}
-                        pagination={false}
                     />
                 </div>
             </div>

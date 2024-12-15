@@ -180,7 +180,6 @@ function index() {
                         loading={loading}
                         columns={columns}
                         rowKey="id"
-                        pagination={false}
                     />
                 </div>
             </div>
