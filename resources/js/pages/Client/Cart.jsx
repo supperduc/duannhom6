@@ -94,9 +94,9 @@ function Cart() {
                                         const uniqueColors = [...new Set(product?.variants?.flatMap(variant => variant.color))];
                                         const availableSizes = product?.variants?.filter(variant => variant.color.includes(item.color)).map(variant => variant.size);
                                         const uniqueSizes = [...new Set(availableSizes)];
-                                        const variantStock = product?.variants.find(variant =>
+                                        const variant = product?.variants.find(variant =>
                                             variant.color === item.color && variant.size === item.size
-                                        )?.stock;
+                                        );
                                         return (
                                             <tr key={item.id} className="position-relative">
                                                 <th scope="row" className="pe-5 ps-8 py-7 shop-product"
@@ -194,7 +194,7 @@ function Cart() {
                                                     <InputNumber
                                                         disabled={product?.status === 'deactive'}
                                                         onChange={async (value) => {
-                                                            if (value > variantStock) {
+                                                            if (value > variant?.stock) {
                                                                 alert(`Số lượng không được vượt quá tồn kho (${product?.stock})`);
                                                                 return; // Ngừng xử lý nếu số lượng lớn hơn tồn kho
                                                             }
@@ -215,7 +215,7 @@ function Cart() {
                                                         value={item?.quantity}
                                                         size='large'
                                                         min={1}
-                                                        max={variantStock} />
+                                                        max={variant?.stock} />
                                                 </td>
                                                 <td className="align-middle text-center">
                                                     <p className="mb-0 fw-bold mr-xl-11" style={{ color: item?.notification ? 'red' : 'black' }}>{item?.notification ?? 'Còn hàng.'}</p>

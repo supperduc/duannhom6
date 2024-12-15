@@ -130,9 +130,9 @@ function Index() {
                                     status === 'danggiaohang' ? 'Đang giao hàng' :
                                         status === 'dagiaohang' ? 'Đã giao hàng' :
                                             status === 'danhan' ? 'Đã nhận' :
-                                                    status === 'dangtrahang' ? 'Đang trả hàng' :
-                                                        status === 'trahangthanhcong' ? 'Trả hàng thành công' :
-                                                            'Trạng thái không xác định'}
+                                                status === 'dangtrahang' ? 'Đang trả hàng' :
+                                                    status === 'trahangthanhcong' ? 'Trả hàng thành công' :
+                                                        'Trạng thái không xác định'}
                     </span>
                 )
             ),
@@ -190,7 +190,7 @@ function Index() {
                         loading={loading}
                         columns={columns}
                         rowKey="id"
-                        pagination={{ pageSize: 5 }}
+                        pagination={{ pageSize: 5, showSizeChanger: false }}
                         scroll={{ x: 'max-content' }}
                         rowClassName="editable-row"
                         components={{
