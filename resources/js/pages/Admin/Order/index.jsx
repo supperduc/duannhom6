@@ -118,7 +118,7 @@ function Index() {
                                 <Select.Option value="trahangthanhcong">Trả hàng thành công</Select.Option>
                             </Select>
                         </Form.Item>
-                    </Form>
+                    </Form >
                 ) : (
                     <span
                         onClick={() => handleEdit(record, 'status')}
@@ -138,6 +138,54 @@ function Index() {
             ),
         },
     ], [editingCell, form]);
+
+    const expandedRowRender = (record) => {
+        const expandedColumns = [
+            {
+                title: 'Tên',
+                dataIndex: ['product', 'name'],
+                align: 'center',
+            },
+            {
+                title: 'Hình ảnh',
+                dataIndex: ['product', 'image'],
+                align: 'center',
+                render: (image) => (
+                    <img src={`/storage/${image}`} alt="Sản phẩm" style={{ width: 50, height: 50 }} />
+                ),
+            },
+            {
+                title: 'Màu',
+                dataIndex: 'color',
+                align: 'center',
+                render: (color) => color.charAt(0).toUpperCase() + color.slice(1)
+            },
+            {
+                title: 'Kích thước',
+                dataIndex: 'size',
+                align: 'center',
+            },
+            {
+                title: 'Số lượng',
+                dataIndex: 'quantity',
+                align: 'center',
+            },
+            {
+                title: 'Giá',
+                dataIndex: 'price',
+                align: 'center',
+                render: (price) => `${Number(price).toLocaleString()} đ`
+            },
+            {
+                title: 'Tổng giá',
+                dataIndex: 'total_price',
+                align: 'center',
+                render: (totalPrice) => `${Number(totalPrice).toLocaleString()} đ`
+            },
+        ];
+
+        return <Table columns={expandedColumns} dataSource={record.order_items} pagination={false} />;
+    };
 
     return (
         <>
@@ -174,8 +222,7 @@ function Index() {
                                 { value: 'daxacnhanthongtintt', label: 'Đã xác nhận thông tin thanh toán' },
                                 { value: 'danggiaohang', label: 'Đang giao hàng' },
                                 { value: 'dagiaohang', label: 'Đã giao hàng' },
-                                { value: 'danhan ', label: 'Đã nhận' },
-                                { value: 'danhgia', label: 'Đang đánh giá' },
+                                { value: 'danhan', label: 'Đã nhận' },
                                 { value: 'dahuy', label: 'Đã hủy' },
                                 { value: 'dangtrahang', label: 'Đang trả hàng' },
                                 { value: 'trahangthanhcong', label: 'Trả hàng thành công' },
@@ -193,6 +240,10 @@ function Index() {
                         pagination={{ pageSize: 5, showSizeChanger: false }}
                         scroll={{ x: 'max-content' }}
                         rowClassName="editable-row"
+                        expandable={{
+                            expandedRowRender,
+                            rowExpandable: (record) => record.order_items && record.order_items.length > 0,
+                        }}
                         components={{
                             body: {
                                 cell: ({ title, editable, children, ...restProps }) => {
