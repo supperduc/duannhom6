@@ -220,7 +220,7 @@ function AddProduct() {
             dispatch(setNotification({
                 type: 'error',
                 message: 'Lỗi',
-                description: error.response?.data.error || 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
+                description: error.response?.data.error || error.response?.data.message || 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
             }));
         }
     };
