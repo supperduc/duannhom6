@@ -1,8 +1,8 @@
 import { setCart } from '@/js/redux/cart';
+import { setFavorites } from '@/js/redux/favourite';
 import { setNotification } from '@/js/redux/notification';
 import { Button, Image, Result } from 'antd';
 import axios from 'axios';
-import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,20 +10,7 @@ function WishList() {
   const nav = useNavigate();
   const dispatch = useDispatch();
   const userInfo = useSelector(state => state.user.user)
-  const [wishList, setWistList] = useState();
-
-  const fetchWishList = async () => {
-    try {
-      const { data } = await axios.get(`/api/favourites?user_id=${userInfo.id}`)
-      setWistList(data.data)
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
-  useEffect(() => {
-    fetchWishList()
-  }, [])
+  const wishList = useSelector(state => state.favourite.userFavorites);
 
   return (
     <>
@@ -53,15 +40,12 @@ function WishList() {
                       <th scope="row" className="ps-xl-10 py-6 d-flex align-items-center border-0">
                         <a className="d-block text-muted fw-lighter cursor-pointer" onClick={async () => {
                           try {
-                            console.log({
-                              user_id: userInfo.id,
-                              variant_products_id: item.variant_products_id
-                            })
                             const { statusText } = await axios.post('/api/favourites/delete', {
                               user_id: userInfo.id,
                               variant_products_id: item.variant_products_id
                             })
                             if (statusText === 'OK') {
+                              dispatch(setFavorites([...wishList.filter(fav => fav.variant_products_id != item.variant_products_id)]))
                               dispatch(setNotification({
                                 type: 'success',
                                 message: 'Thành công',

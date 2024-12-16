@@ -14,6 +14,7 @@ const Header = React.memo(() => {
     const cart = useSelector(state => state.cart.userCart);
     const accessToken = useSelector(state => state.user.accessToken);
     const compareItems = useSelector(state => state.compare.compareProducts);
+    const wishList = useSelector(state => state.favourite.userFavorites);
     const dispatch = useDispatch();
     const [products, setProducts] = useState();
     const [cate, setCate] = useState();
@@ -21,7 +22,6 @@ const Header = React.memo(() => {
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [searchProducts, setSearchProducts] = useState([]);
-    const [favs, setFavs] = useState()
     const [visible, setVisible] = useState(false);
     const listRef = useRef(null);
 
@@ -126,15 +126,6 @@ const Header = React.memo(() => {
         };
     }, []);
 
-    const fetchFav = async () => {
-        try {
-            const { data } = await axios.get(`/api/favourites?user_id=${userInfo.id}`)
-            setFavs(data.data)
-        } catch (error) {
-            console.log(error)
-        }
-    }
-
     const fetchProducts = async () => {
         try {
             const productIds = cart?.map(item => item.product_id);
@@ -167,7 +158,6 @@ const Header = React.memo(() => {
         fetchProducts();
         fetchCate();
         fetchBrand();
-        fetchFav();
     }, [cart]);
 
     const totalPrice = useMemo(() => {
@@ -328,7 +318,7 @@ const Header = React.memo(() => {
                                         </svg>
                                         <span
                                             className="badge bg-dark text-white position-absolute top-0 start-100 translate-middle mt-4 rounded-circle fs-13px p-0 square"
-                                            style={{ width: 18, height: 18 }}>{favs?.length}</span>
+                                            style={{ width: 18, height: 18 }}>{wishList?.length}</span>
                                     </a>
                                 </div>
                                 <div className="px-5 d-none d-xl-inline-block">

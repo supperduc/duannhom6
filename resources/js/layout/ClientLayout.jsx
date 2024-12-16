@@ -9,6 +9,7 @@ import Footer from '../components/Client/Footer';
 import Header from '../components/Client/Header';
 import { setCart } from '../redux/cart';
 import { setNotification } from '../redux/notification';
+import { setFavorites } from '../redux/favourite';
 
 function ClientLayout() {
   const dispatch = useDispatch();
@@ -26,8 +27,18 @@ function ClientLayout() {
     dispatch(setCart(data.cart))
   };
 
+  const fetchWishList = async (id) => {
+    try {
+      const { data } = await axios.get(`/api/favourites?user_id=${id}`)
+      dispatch(setFavorites(data.data))
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
   useEffect(() => {
-    fetchCart(user.id)
+    fetchCart(user.id);
+    fetchWishList(user.id);
   }, [])
 
   return (
