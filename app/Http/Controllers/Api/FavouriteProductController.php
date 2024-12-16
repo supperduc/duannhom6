@@ -48,10 +48,11 @@ class FavouriteProductController extends Controller
             'variant_products_id' => $request->variant_products_id,
         ]);
 
-        return response()->json([
-            'message' => 'Sản phẩm thêm vào mục yêu thích thành công',
-            'data' => $favourite,
-        ], 201);
+        $favourites = FavouriteProduct::where('user_id', $request->user_id)
+            ->with(['product', 'variantProduct']) // Load cả product và variantProduct
+            ->get();
+
+        return response()->json($favourites, 201);
     }
 
 

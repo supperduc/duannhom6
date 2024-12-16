@@ -1,5 +1,6 @@
 import { setCart } from '@/js/redux/cart';
 import { addCompareProductAction } from '@/js/redux/compare/compareActions';
+import { setFavorites } from '@/js/redux/favourite';
 import { setNotification } from '@/js/redux/notification';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Form, Image, InputNumber, Skeleton } from 'antd';
@@ -508,11 +509,12 @@ const ProductDetail = () => {
                       );
 
                       try {
-                        const { statusText } = await axios.post('/api/favourites', {
+                        const { data, statusText } = await axios.post('/api/favourites', {
                           user_id: userInfo.id,
                           variant_products_id: variant.id
                         })
                         if (statusText === 'Created') {
+                          dispatch(setFavorites(data));
                           dispatch(setNotification({
                             type: 'success',
                             message: 'Thành công',
