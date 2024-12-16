@@ -1,6 +1,6 @@
 import { setNotification } from "@/js/redux/notification";
-import { UploadOutlined } from "@ant-design/icons";
-import { Button, Col, ColorPicker, Form, Input, InputNumber, Row, Select, Upload } from "antd";
+import { LoadingOutlined, UploadOutlined } from "@ant-design/icons";
+import { Button, Col, ColorPicker, Form, Input, InputNumber, Row, Select, Spin, Upload } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
@@ -15,9 +15,8 @@ function AddProduct() {
     const [variants, setVariants] = useState([{ id: 0, newColor: false }]);
     const [brand, setBrand] = useState([]);
     const [selectedVariants, setSelectedVariants] = useState([]);
+    const [spinning, setSpinning] = useState(false)
     const sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
-
-    console.log(selectedVariants)
 
     const VariantForm = ({ index, onRemove }) => {
         const [color, setColor] = useState(null);
@@ -144,21 +143,21 @@ function AddProduct() {
     const removeVariant = (index) => {
         // Lưu dữ liệu hiện tại của form
         const variantFields = formVariant.getFieldsValue();
-        
+
         // Xóa biến thể
         setVariants(prevVariants => {
             const newVariants = prevVariants.filter((_, i) => i !== index);
-            
+
             // Cập nhật selectedVariants để xóa biến thể đã xóa
             setSelectedVariants(prev => {
                 const newSelectedVariants = [...prev];
                 newSelectedVariants.splice(index, 1);
                 return newSelectedVariants;
             });
-    
+
             // Reset các trường của form
             formVariant.resetFields();
-    
+
             // Tạo một đối tượng mới để lưu lại các trường không bị xóa
             const updatedFields = {};
             newVariants.forEach((_, i) => {
@@ -170,7 +169,7 @@ function AddProduct() {
                     image_variant: variantFields[`variant[${i}].image_variant`] || [],
                 };
             });
-    
+
             // Cập nhật lại các trường còn lại
             formVariant.setFieldsValue(updatedFields);
             return newVariants;
@@ -201,6 +200,7 @@ function AddProduct() {
     }, []);
 
     const handleProductSubmit = async (value) => {
+        setSpinning(true)
         const formData = new FormData();
         Object.keys(value).forEach((key) => {
             if (key === 'image') {
@@ -266,11 +266,25 @@ function AddProduct() {
                 message: 'Lỗi',
                 description: error.response?.data.error || error.response?.data.message || 'Lỗi khi thêm sản phẩm vào giỏ hàng!',
             }));
+        } finally {
+            setSpinning(false)
         }
     };
 
     return (
         <div>
+            <Spin
+                spinning={spinning}
+                fullscreen
+                indicator={
+                    <LoadingOutlined
+                        style={{
+                            fontSize: 48,
+                        }}
+                        spin
+                    />
+                }
+            />
             <div className="dashboard-page-content">
                 <div className="row mb-9 align-items-center">
                     <div className="row">

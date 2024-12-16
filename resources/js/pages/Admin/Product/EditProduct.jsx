@@ -1,6 +1,6 @@
 import { setNotification } from "@/js/redux/notification";
-import { UploadOutlined } from "@ant-design/icons";
-import { Button, Col, Form, Input, InputNumber, Row, Select, Upload } from "antd";
+import { LoadingOutlined, UploadOutlined } from "@ant-design/icons";
+import { Button, Col, Form, Input, InputNumber, Row, Select, Spin, Upload } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
@@ -14,6 +14,7 @@ function EditProduct() {
     const [cate, setCate] = useState([]);
     const [brand, setBrand] = useState([]);
     const [product, setProduct] = useState()
+    const [spinning, setSpinning] = useState(false)
 
     async function urlToFile(url, filename, mimeType) {
         const response = await fetch(url);
@@ -60,10 +61,13 @@ function EditProduct() {
             }
         } catch (error) {
             console.log(error);
+        } finally {
+            setSpinning(false)
         }
     };
 
     useEffect(() => {
+        setSpinning(true)
         fetchCate();
         fetchBrand();
         fetchProduct(); // Gọi hàm lấy thông tin sản phẩm
@@ -71,6 +75,18 @@ function EditProduct() {
 
     return (
         <div>
+            <Spin
+                spinning={spinning}
+                fullscreen
+                indicator={
+                    <LoadingOutlined
+                        style={{
+                            fontSize: 48,
+                        }}
+                        spin
+                    />
+                }
+            />
             <div className="dashboard-page-content">
                 <div className="row mb-9 align-items-center">
                     <div className="row">
