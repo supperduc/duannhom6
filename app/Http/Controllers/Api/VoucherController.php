@@ -500,9 +500,18 @@ class VoucherController extends Controller
             return response()->json(['error' => 'Dữ liệu user_ids không hợp lệ.'], 400);
         }
 
-
+        // Lấy các `user_ids` và từ request và đảm bảo rằng chúng là mảng
+        $user_ids = $request->input('user_ids', []);
+        
         // Lấy danh sách user_ids hiện tại từ voucher
         $userIds = $voucher->user_ids ?? [];
+
+        // Kiểm tra từng user_id có tồn tại
+        foreach ($user_ids as $user_id) {
+            if (!User::find($user_id)) {
+                return response()->json(['message' => "User ID {$user_id} ko ton"], 400);
+            }
+        }
 
         // Thêm các user_id mới vào danh sách nếu chưa tồn tại
         $existingUserIds = [];
