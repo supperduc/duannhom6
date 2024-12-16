@@ -87,10 +87,6 @@ function index() {
       data,
       angleField: 'Sản phẩm đã bán',
       colorField: 'name',
-      label: {
-        text: 'name',
-        position: 'outside',
-      },
       legend: {
         color: {
           title: false,
@@ -269,15 +265,21 @@ function index() {
       </div>
       <div className='row'>
         <div className="col-6 mb-7">
-          <div className="card rounded-4">
+          <div className="card rounded-4 mb-7">
             <div className="card-body p-7">
+              <h5 className="card-title fs-6 mb-8 d-flex justify-content-between">
+                Sản phẩm đã bán theo danh mục
+              </h5>
               <Pie {...config(saleInfo?.category_statistics)} />
             </div>
           </div>
         </div>
         <div className="col-6 mb-7">
-          <div className="card rounded-4">
+          <div className="card rounded-4 mb-7">
             <div className="card-body p-7">
+              <h5 className="card-title fs-6 mb-8 d-flex justify-content-between">
+                Sản phẩm đã bán theo hãng
+              </h5>
               <Pie {...config(saleInfo?.brand_statistics)} />
             </div>
           </div>

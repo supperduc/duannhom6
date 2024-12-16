@@ -30,8 +30,6 @@ const HomePage = () => {
         </li>
       </ul>
     ),
-    slidesToShow: 5,
-    slidesToScroll: 5,
     responsive: [
       {
         breakpoint: 1560,
@@ -88,12 +86,7 @@ const HomePage = () => {
   const fetchTopSell = async () => {
     try {
       const { data } = await axios.get('/api/products/top-selling'); // Thay thế bằng URL API thực tế
-      const filteredTopSell = data.filter(product => product.variants.some(variant => variant.stock > 0));
-
-      // Kiểm tra độ dài của filteredTopSell
-      if (filteredTopSell.length > 0) {
-        setTopSell(filteredTopSell);
-      }
+      setTopSell(data);
     } catch (error) {
       console.error('Error fetching top sell products:', error);
     }
@@ -267,7 +260,7 @@ const HomePage = () => {
                   </span>
                 </div>
               </div>
-              <Slider {...productSliderSettings}>
+              <Slider {...productSliderSettings} slidesToShow={topSell?.length}>
                 {topSell?.map((item, index) => {
                   if (index < 20) {
                     return (
@@ -289,12 +282,12 @@ const HomePage = () => {
                                 }
                               }}
                               className='hover-zoom-in d-block'
-                              title={item.name}
+                              title={item.product.name}
                             >
                               <img
-                                src={`/storage/${item?.image[0]}`}
+                                src={`/storage/${item?.product.image[0]}`}
                                 className='img-fluid w-100'
-                                alt={item.name}
+                                alt={item.product.name}
                                 style={{ width: 258, height: 258 }}
                                 loading='eager'
                               />
@@ -331,7 +324,7 @@ const HomePage = () => {
                           </figure>
                           <div className='card-body text-center p-0'>
                             <span className='d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6'>
-                              <ins className='text-decoration-none'>{Number(item.price.split('.')[0]).toLocaleString()}đ</ins>
+                              <ins className='text-decoration-none'>{Number(item.product.price.split('.')[0]).toLocaleString()}đ</ins>
                             </span>
                             <h4 className='product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3'>
                               <span className='text-decoration-none text-reset' role='button' onClick={() => nav(`/product/${item.id}`)}>
