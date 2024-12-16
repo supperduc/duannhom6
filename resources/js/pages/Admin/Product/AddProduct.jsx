@@ -7,22 +7,24 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 function AddProduct() {
+    const nav = useNavigate();
     const dispatch = useDispatch();
     const [form] = Form.useForm();
     const [formVariant] = Form.useForm();
-    const nav = useNavigate();
     const [cate, setCate] = useState([]);
     const [variants, setVariants] = useState([{ id: 0, newColor: false }]);
     const [brand, setBrand] = useState([]);
-    const sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
     const [selectedVariants, setSelectedVariants] = useState([]);
+    const sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
+
+    console.log(selectedVariants)
 
     const VariantForm = ({ index, onRemove }) => {
         const [color, setColor] = useState(null);
         const handleSizeChange = (value) => {
             setSelectedVariants(prev => {
                 const newVariants = [...prev];
-                newVariants[index] = { size: value };
+                newVariants[index] = { size: value, color: currentVariant.color }; // Cập nhật màu sắc cho biến thể
                 return newVariants;
             });
         };
@@ -36,12 +38,16 @@ function AddProduct() {
             });
         };
 
-        const currentVariant = variants[index];
-        const availableSizes = sizeOption.filter(size =>
-            !selectedVariants.some(variant =>
+        const currentVariant = variants[index] || { color: null, size: null, sale_price: null, stock: null, image_variant: [] };
+        const availableSizes = sizeOption.filter(size => {
+            // Kiểm tra xem có biến thể nào đã chọn cùng màu với biến thể hiện tại
+            const hasSameColor = selectedVariants.some(variant =>
                 variant.color === currentVariant.color && variant.size === size
-            ) || (currentVariant.size === size)
-        );
+            );
+
+            // Nếu không có biến thể nào đã chọn cùng màu với kích thước này, cho phép chọn
+            return !hasSameColor || (currentVariant.size === size);
+        });
 
         return (
             <>
@@ -50,6 +56,7 @@ function AddProduct() {
                         <Form.Item
                             name={`variant[${index}].sale_price`}
                             label='Giá Bán'
+                            initialValue={currentVariant.sale_price} // Sử dụng giá trị hiện tại
                             rules={[{ required: true }]}
                         >
                             <InputNumber size="large" min={1} className='w-100' />
@@ -59,6 +66,7 @@ function AddProduct() {
                         <Form.Item
                             name={`variant[${index}].stock`}
                             label='Tồn Kho'
+                            initialValue={currentVariant.stock} // Sử dụng giá trị hiện tại
                             rules={[{ required: true }]}
                         >
                             <InputNumber size="large" min={1} className='w-100' />
@@ -70,6 +78,7 @@ function AddProduct() {
                         <Form.Item
                             name={`variant[${index}].color`}
                             label='Màu Sắc'
+                            initialValue={currentVariant.color} // Sử dụng giá trị hiện tại
                             rules={[{ required: true }]}
                         >
                             <ColorPicker
@@ -78,7 +87,7 @@ function AddProduct() {
                                 size="large"
                                 onChange={(value) => {
                                     currentVariant.color = value.toHex();
-                                    setColor(value.toHex(0))
+                                    setColor(value.toHex(0));
                                 }}
                             />
                         </Form.Item>
@@ -87,6 +96,7 @@ function AddProduct() {
                         <Form.Item
                             name={`variant[${index}].sizes`}
                             label='Kích Thước'
+                            initialValue={currentVariant.size} // Sử dụng giá trị hiện tại
                             rules={[{ required: true }]}
                         >
                             <Select
@@ -107,9 +117,9 @@ function AddProduct() {
                     valuePropName="fileList"
                     getValueFromEvent={e => Array.isArray(e) ? e : e && e.fileList}
                     size="large"
+                    rules={[{ required: true, message: 'Vui lòng tải lên hình ảnh cho biến thể!' }]} // Thêm quy tắc required
                 >
-                    <Upload
-                        name={`image_variant[${index}]`}
+                    <Upload name={`image_variant[${index}]`}
                         maxCount={1}
                         listType="picture"
                         customRequest={async ({ file, onSuccess }) => {
@@ -118,19 +128,53 @@ function AddProduct() {
                     >
                         <Button icon={<UploadOutlined />} size="large">Nhấn để tải lên</Button>
                     </Upload>
-                </Form.Item >
+                </Form.Item>
                 <Button type="link" onClick={handleRemove}>Xóa Biến Thể</Button>
             </>
         );
     };
 
     const addVariant = () => {
-        setVariants([...variants, { id: variants.length, newColor: false }]);
+        setVariants(prevVariants => [
+            ...prevVariants,
+            { id: prevVariants.length, newColor: false, color: null, size: null, sale_price: null, stock: null, image_variant: [] } // Khởi tạo với giá trị mặc định
+        ]);
     };
 
     const removeVariant = (index) => {
-        const newVariants = variants.filter((_, i) => i !== index);
-        setVariants(newVariants);
+        // Lưu dữ liệu hiện tại của form
+        const variantFields = formVariant.getFieldsValue();
+        
+        // Xóa biến thể
+        setVariants(prevVariants => {
+            const newVariants = prevVariants.filter((_, i) => i !== index);
+            
+            // Cập nhật selectedVariants để xóa biến thể đã xóa
+            setSelectedVariants(prev => {
+                const newSelectedVariants = [...prev];
+                newSelectedVariants.splice(index, 1);
+                return newSelectedVariants;
+            });
+    
+            // Reset các trường của form
+            formVariant.resetFields();
+    
+            // Tạo một đối tượng mới để lưu lại các trường không bị xóa
+            const updatedFields = {};
+            newVariants.forEach((_, i) => {
+                updatedFields[`variant[${i}]`] = {
+                    sale_price: variantFields[`variant[${i}].sale_price`] || null,
+                    stock: variantFields[`variant[${i}].stock`] || null,
+                    color: variantFields[`variant[${i}].color`] || null, // Giữ lại màu sắc
+                    sizes: variantFields[`variant[${i}].sizes`] || null, // Giữ lại kích thước
+                    image_variant: variantFields[`variant[${i}].image_variant`] || [],
+                };
+            });
+    
+            // Cập nhật lại các trường còn lại
+            formVariant.setFieldsValue(updatedFields);
+            return newVariants;
+        });
     };
 
     const fetchCate = async () => {
@@ -380,7 +424,7 @@ function AddProduct() {
                                 <h5>Các Biến Thể</h5>
                                 <Form name="variant" form={formVariant} layout="vertical">
                                     {variants.map((_, index) => (
-                                        <VariantForm key={index} index={index} onRemove={removeVariant} />
+                                        <VariantForm key={index} index={index} onRemove={removeVariant} formVariant={formVariant} />
                                     ))}
                                     <Button type="dashed" onClick={addVariant} style={{ width: '100%' }}>
                                         Thêm Biến Thể
