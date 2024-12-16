@@ -240,6 +240,7 @@ function EditProduct() {
                                     multiple
                                     name="image"
                                     listType="picture"
+                                    maxCount={3}
                                     customRequest={({ file, onSuccess }) => {
                                         // Giả lập upload thành công
                                         onSuccess(file);

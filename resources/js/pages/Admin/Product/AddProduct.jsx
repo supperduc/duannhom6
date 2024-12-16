@@ -362,6 +362,7 @@ function AddProduct() {
                                             multiple
                                             name="image"
                                             listType="picture"
+                                            maxCount={3}
                                             customRequest={async ({ file, onSuccess }) => {
                                                 onSuccess(file);
                                             }}
