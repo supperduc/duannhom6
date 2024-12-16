@@ -500,11 +500,11 @@ class OrderController extends Controller
     {
         // Thống kê theo danh mục
         $categoryStatistics = Category::select('categories.id', 'categories.name')
-            ->leftJoin('products', 'categories.id', '=', 'products.category_id')  // Kiểm tra tên cột đúng
-            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')  // Kiểm tra tên cột đúng cho bảng brands
-            ->leftJoin('variant_products', 'products.id', '=', 'variant_products.product_id')
+            ->leftJoin('products', 'categories.id', '=', 'products.category_id') // Nối bảng categories và products
+            ->leftJoin('variant_products', 'products.id', '=', 'variant_products.product_id') // Nối với bảng variant_products
+            ->whereNull('products.deleted_at') // Loại trừ sản phẩm đã xóa mềm
             ->selectRaw('SUM(variant_products.stock) as total_stock, COUNT(DISTINCT products.id) as product_count')
-            ->groupBy('categories.id', 'categories.name')
+            ->groupBy('categories.id', 'categories.name') // Nhóm theo id và name của categories
             ->get()
             ->map(function ($category) {
                 return [
@@ -517,11 +517,11 @@ class OrderController extends Controller
 
         // Thống kê theo hãng
         $brandStatistics = Brand::select('brands.id', 'brands.name')
-            ->leftJoin('products', 'products.category_id', '=', 'category_id')  // Kiểm tra tên cột đúng
-            ->leftJoin('brands as b1', 'products.brand_id', '=', 'b1.id')  // Đặt alias cho bảng brands
+            ->leftJoin('products', 'products.brand_id', '=', 'brands.id') // Nối đúng trường brand_id
             ->leftJoin('variant_products', 'products.id', '=', 'variant_products.product_id')
+            ->whereNull('products.deleted_at') // Loại trừ sản phẩm đã xóa mềm
             ->selectRaw('SUM(variant_products.stock) as total_stock, COUNT(DISTINCT products.id) as product_count')
-            ->groupBy('brands.id', 'brands.name')
+            ->groupBy('brands.id', 'brands.name') // Nhóm theo đúng bảng `brands`
             ->get()
             ->map(function ($brand) {
                 return [
@@ -736,5 +736,4 @@ class OrderController extends Controller
             'new_users' => $newUsers,
         ], 200);
     }
-    
 }
