@@ -472,10 +472,13 @@ class VoucherController extends Controller
 
     //Add người dùng
 
-    public function addUserToVoucher(Request $request, $voucherId)
+    public function addUserToVoucher(Request $request)
     {
-        // Tìm voucher bằng ID
-        $voucher = Voucher::find($voucherId);
+        // Lấy voucher_code từ request
+        $voucherCode = $request->input('voucher_code');
+
+        // Tìm voucher bằng voucher_code
+        $voucher = Voucher::where('discount_code', $voucherCode)->first();
         if (!$voucher) {
             return response()->json(['error' => 'Voucher không tồn tại.'], 404);
         }
@@ -500,16 +503,13 @@ class VoucherController extends Controller
             return response()->json(['error' => 'Dữ liệu user_ids không hợp lệ.'], 400);
         }
 
-        // Lấy các `user_ids` và từ request và đảm bảo rằng chúng là mảng
-        $user_ids = $request->input('user_ids', []);
-        
         // Lấy danh sách user_ids hiện tại từ voucher
         $userIds = $voucher->user_ids ?? [];
 
         // Kiểm tra từng user_id có tồn tại
-        foreach ($user_ids as $user_id) {
+        foreach ($newUserIds as $user_id) {
             if (!User::find($user_id)) {
-                return response()->json(['message' => "User ID {$user_id} ko ton"], 400);
+                return response()->json(['message' => "User  ID {$user_id} ko ton"], 400);
             }
         }
 
@@ -535,6 +535,4 @@ class VoucherController extends Controller
 
         return response()->json(['message' => 'Người dùng đã được thêm vào voucher thành công.', 'voucher' => $voucher], 200);
     }
-
-
 }
