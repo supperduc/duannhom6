@@ -490,7 +490,6 @@ class VoucherController extends Controller
 
         // Kiểm tra điều kiện is_special và thao tác với trường limit nếu cần
         if (is_null($voucher->is_special) || $voucher->is_special == '0') {
-            // Nếu voucher không phải là special (is_special là null hoặc 0), thực hiện kiểm tra liên quan đến trường limit
             if ($voucher->limit <= 0) {
                 return response()->json(['error' => 'Voucher đã đạt đến giới hạn sử dụng.'], 400);
             }
@@ -506,26 +505,27 @@ class VoucherController extends Controller
         // Lấy danh sách user_ids hiện tại từ voucher
         $userIds = $voucher->user_ids ?? [];
 
+        // Mảng để lưu tên người dùng đã tồn tại
+        $existingUserNames = [];
+
         // Kiểm tra từng user_id có tồn tại
         foreach ($newUserIds as $user_id) {
-            if (!User::find($user_id)) {
-                return response()->json(['message' => "User  ID {$user_id} ko ton"], 400);
+            $user = User::find($user_id);
+            if (!$user) {
+                return response()->json(['message' => "User  ID {$user_id} không tồn tại."], 400);
             }
-        }
 
-        // Thêm các user_id mới vào danh sách nếu chưa tồn tại
-        $existingUserIds = [];
-        foreach ($newUserIds as $newUserId) {
-            if (in_array($newUserId, $userIds)) {
-                $existingUserIds[] = $newUserId;
+            // Kiểm tra nếu user_id đã tồn tại trong voucher
+            if (in_array($user_id, $userIds)) {
+                $existingUserNames[] = $user->name; // Lưu tên người dùng
             } else {
-                $userIds[] = $newUserId;
+                $userIds[] = $user_id; // Thêm user_id mới vào danh sách
             }
         }
 
-        // Nếu có user_id đã tồn tại, trả về thông báo lỗi
-        if (!empty($existingUserIds)) {
-            return response()->json(['error' => 'Người dùng với ID ' . implode(', ', $existingUserIds) . ' đã được thêm vào voucher.'], 400);
+        // Nếu có user_id đã tồn tại, trả về thông báo lỗi với tên người dùng
+        if (!empty($existingUserNames)) {
+            return response()->json(['error' => 'Người dùng ' . implode(', ', $existingUserNames) . ' đã được thêm vào voucher.'], 400);
         }
 
         // Cập nhật lại user_ids cho voucher

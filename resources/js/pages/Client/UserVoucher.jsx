@@ -8,6 +8,7 @@ function UserVoucher() {
   const dispatch = useDispatch();
   const userInfo = useSelector(state => state.user.user)
   const [vouchers, setVouchers] = useState();
+  const [voucherCode, setVoucherCode] = useState('');
 
   const columns = [
     {
@@ -111,28 +112,35 @@ function UserVoucher() {
         <div>
           <h5>Thêm mã giảm giá</h5>
           <div style={{ padding: 30, border: '1px solid #e9e7f7', background: '#fcfdfd', borderRadius: 10 }}>
-            <Input.Search size='large' enterButton='Thêm' placeholder='Nhập mã tại đây' onSearch={async (value) => {
-              try {
-                const { statusText } = await axios.post('/api/vouchers/addUser', {
-                  user_ids: [userInfo.id],
-                  voucher_code: value
-                })
-                if (statusText === 'OK') {
-                  fetchVouchers();
+            <Input.Search
+              size='large'
+              enterButton='Thêm'
+              placeholder='Nhập mã tại đây'
+              value={voucherCode}
+              onChange={(e) => setVoucherCode(e.target.value)}
+              onSearch={async (value) => {
+                try {
+                  const { statusText } = await axios.post('/api/vouchers/addUser', {
+                    user_ids: [userInfo.id],
+                    voucher_code: value
+                  })
+                  if (statusText === 'OK') {
+                    fetchVouchers();
+                    setVoucherCode('');
+                    dispatch(setNotification({
+                      type: 'success',
+                      message: 'Thành công',
+                      description: "Mã giảm giá đã được thêm vào kho của bạn!"
+                    }))
+                  }
+                } catch (error) {
                   dispatch(setNotification({
-                    type: 'success',
-                    message: 'Thành công',
-                    description: "Mã giảm giá đã được thêm vào kho của bạn!"
+                    type: 'error',
+                    message: 'Lỗi thêm mã giảm giá',
+                    description: error?.response.data.error || error?.response.data.message || 'Có lỗi đã xảy ra!'
                   }))
                 }
-              } catch (error) {
-                dispatch(setNotification({
-                  type: 'error',
-                  message: 'Lỗi thêm mã giảm giá',
-                  description: error?.response.data.error || error?.response.data.message || 'Có lỗi đã xảy ra!'
-                }))
-              }
-            }} />
+              }} />
           </div>
         </div>
         <Divider />
