@@ -313,7 +313,7 @@ class ProductController extends Controller
             $ids = $request->ids;
 
             // Lấy các sản phẩm theo ID
-            $products = Product::with('variants', 'category', 'brand','orderItems.reviews')
+            $products = Product::with('variants', 'category', 'brand', 'orderItems.reviews')
                 ->whereIn('id', $ids)
                 ->get();
 
@@ -341,8 +341,11 @@ class ProductController extends Controller
             ->orderBy('view', 'desc') // Xếp hạng theo lượt xem từ cao xuống thấp
             ->take(10) // Giới hạn kết quả trả về là 10 sản phẩm
             ->get();
-
-        return response()->json($topProducts, 200);
+        // Lọc các sản phẩm mà không có variants
+        $filteredTopProducts = $topProducts->filter(function ($product) {
+            return $product->relationLoaded('variants') && $product->variants->isNotEmpty();
+        });
+        return response()->json($filteredTopProducts->values(), 200);
     }
 
 
@@ -366,18 +369,13 @@ class ProductController extends Controller
             // Giới hạn kết quả trả về là 10 sản phẩm
             ->take(10)
             // Tải thông tin sản phẩm liên quan thông qua quan hệ 'product' và tải cả biến thể (nếu có)
-            ->with(['product' => function ($query) {
-                $query->with(['variants' => function ($variantQuery) {
-                    $variantQuery->withDefault(); // Đảm bảo lấy thông tin biến thể (nếu có)
-                }]);
-            }])->get(); // Đảm bảo rằng mỗi sản phẩm đều có mảng variants
-        $topProducts->each(function ($orderItem) {
-            if (!$orderItem->product->relationLoaded('variants') || $orderItem->product->variants === null) {
-                $orderItem->product->variants = [];
-            }
+            ->with(['product.variants'])
+            ->get();
+        // Lọc các sản phẩm có variants là null
+        $filteredTopProducts = $topProducts->filter(function ($orderItem) {
+            return $orderItem->product->relationLoaded('variants') && $orderItem->product->variants->isNotEmpty();
         });
-
-        return response()->json($topProducts, 200);
+        return response()->json($filteredTopProducts->values(), 200);
     }
     public function hotProducts()
     {
@@ -385,7 +383,10 @@ class ProductController extends Controller
         $hotProducts = Product::where('status', 'active')  // Lọc chỉ các sản phẩm có trạng thái "active"
             ->where('is_hot', 'yes')    // Lọc chỉ các sản phẩm có thuộc tính "is_hot" là "yes"
             ->get();                    // Lấy tất cả các sản phẩm phù hợp
-
-        return response()->json($hotProducts, 200);
+        // Lọc các sản phẩm mà không có variants
+        $filteredhotProducts = $hotProducts->filter(function ($product) {
+            return $product->relationLoaded('variants') && $product->variants->isNotEmpty();
+        });
+        return response()->json($filteredhotProducts->values(), 200);
     }
 }
