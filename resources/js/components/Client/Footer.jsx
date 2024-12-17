@@ -54,47 +54,7 @@ function Footer() {
                                 </li>
                             </ul>
                         </div>
-                        <div className="col-lg-5 col-12 mb-11 mb-lg-0">
-                            <h3 className="mb-4 ">Good emails.</h3>
-                            <p className="lh-2 ">Enter your email below to be the first to know about new collections and product
-                                launches.</p>
-                            <form className=" pt-8">
-                                <div className="input-group position-relative">
-                                    <input type="email" className="form-control bg-body rounded-left" placeholder="Enter your email address" />
-                                    <button type="submit" className="btn btn-dark btn-hover-bg-primary btn-hover-border-primary ms-0">
-                                        Subscribe
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    <div className="row align-items-center mt-0 mt-lg-20 pt-lg-4">
-                        <div className="col-sm-12 col-md-6 col-lg-4 d-flex align-items-center order-2 order-lg-1 fs-6 mt-8 mt-lg-0">
-                            <p className="mb-0">© Glowing 2023</p>
-                            <ul className="list-inline fs-18px ms-6 mb-0">
-                                <li className="list-inline-item me-8">
-                                    <a href="#"><i className="fab fa-twitter" /></a>
-                                </li>
-                                <li className="list-inline-item me-8">
-                                    <a href="#"><i className="fab fa-facebook-f" /></a>
-                                </li>
-                                <li className="list-inline-item me-8">
-                                    <a href="#"><i className="fab fa-instagram" /></a>
-                                </li>
-                                <li className="list-inline-item">
-                                    <a href="#"><i className="fab fa-youtube" /></a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div className="col-sm-12 col-lg-4 text-md-center order-1 order-lg-2 ">
-                            <a className="d-inline-block" href="index-2.html">
-                                <img className=" img-fluid light-mode-img" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
-                                <img className=" dark-mode-img img-fluid" src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/others/logo-white.png" width={179} height={26} alt="Glowing - Bootstrap 5 HTML Templates" />
-                            </a>
-                        </div>
-                        <div className="col-sm-12 col-md-6 col-lg-4 order-3 text-sm-start text-lg-end mt-8 mt-lg-0">
-                            <img src="https://templates.g5plus.net/glowing-bootstrap-5/assets/images/footer/img_1.png" width={313} height={28} alt="Paypal" className="img-fluid " />
-                        </div>
+                        <iframe className="col-lg-5 col-12 mb-11 mb-lg-0" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3723.8638060211506!2d105.74468151143319!3d21.038134787374556!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x313455e940879933%3A0xcf10b34e9f1a03df!2zVHLGsOG7nW5nIENhbyDEkeG6s25nIEZQVCBQb2x5dGVjaG5pYw!5e0!3m2!1svi!2s!4v1734462132460!5m2!1svi!2s" width="400" height="300" style={{ border: 0 }} allowFullScreen={false} loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
                     </div>
                 </div>
             </footer>
