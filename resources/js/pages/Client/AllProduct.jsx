@@ -1,5 +1,5 @@
 import { setNotification } from '@/js/redux/notification'; // Đường dẫn chính xác
-import { Input, Skeleton } from 'antd';
+import { Input, Pagination, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
@@ -15,6 +15,10 @@ function AllProduct() {
   const [loading, setLoading] = useState(false);
   const [priceRange, setPriceRange] = useState({ min: 0, max: 10000000 });
   const [color, setColor] = useState('')
+  const [page, setPage] = useState({
+    current: 1,
+    total: 1,
+  })
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -33,8 +37,10 @@ function AllProduct() {
       queryParams.push(`price_max=${priceRange.max}`);
 
       const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
-      const { data } = await axios.get(`/api/products${queryString}`);
-      const filteredProducts = data
+      const { data } = await axios.get(`/api/products${queryString}&page=${page.current}`);
+      console.log(data.data)
+      setPage({ current: data.current_page, total: data.last_page });
+      const filteredProducts = data.data
         .map(product => {
           // Lọc các variant có stock > 0
           const filteredVariants = product.variants.filter(variant => variant.stock > 0);
@@ -120,8 +126,11 @@ function AllProduct() {
                         <span role='button' onClick={() => nav(`/product/${product?.id}`)}
                           className="hover-zoom-in d-block" title="Shield Conditioner">
                           <img loading='lazy' src={`/storage/${product?.image[0]}`}
-                            className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330}
-                            height={440} />
+                            className="lazy-image" alt="Shield Conditioner" style={{
+                              width: '330px',
+                              height: '330px',
+                              objectFit: 'cover'
+                            }} />
                         </span>
                       </figure>
                       <div className="card-body text-center p-0">
@@ -141,9 +150,11 @@ function AllProduct() {
                 ))}
               </div>
             )}
+            <Pagination align="center" current={page.current} pageSize={12} showSizeChanger={false} total={Number(page.total) * 12} style={{ marginTop: 50 }} />
           </div>
           <AllProductSideBar searchParams={searchParams} setSearchParams={setSearchParams} priceRange={priceRange} setPriceRange={setPriceRange} color={color} setColor={setColor} />
         </div>
+
       </div>
     </>
   )
