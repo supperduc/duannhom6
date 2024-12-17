@@ -1,5 +1,6 @@
 import { setNotification } from "@/js/redux/notification";
 import { LoadingOutlined, UploadOutlined } from "@ant-design/icons";
+import { message } from "antd";
 import { Button, Col, ColorPicker, Form, Input, InputNumber, Row, Select, Spin, Upload } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
@@ -15,7 +16,9 @@ function AddProduct() {
     const [variants, setVariants] = useState([{ id: 0, newColor: false }]);
     const [brand, setBrand] = useState([]);
     const [selectedVariants, setSelectedVariants] = useState([]);
-    const [spinning, setSpinning] = useState(false)
+    const [spinning, setSpinning] = useState(false);
+    const [uploadErrorProduct, setUploadErrorProduct] = useState(false); // Upload error for product
+    const [uploadErrorsVariant, setUploadErrorsVariant] = useState([]); // Array to hold upload errors for each variant
     const sizeOption = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45];
 
     const VariantForm = ({ index, onRemove }) => {
@@ -47,6 +50,55 @@ function AddProduct() {
             // Nếu không có biến thể nào đã chọn cùng màu với kích thước này, cho phép chọn
             return !hasSameColor || (currentVariant.size === size);
         });
+
+        const handleUploadChange = (info) => {
+            const fileList = info.fileList;
+            let hasInvalidFile = false; // Biến cờ để theo dõi lỗi
+
+            // Kiểm tra từng file trong fileList
+            fileList.forEach(file => {
+                if (!(file.originFileObj instanceof Blob)) {
+                    hasInvalidFile = true; // Đánh dấu là có file không hợp lệ
+                }
+            });
+
+            if (hasInvalidFile) {
+                setUploadErrorsVariant(prev => {
+                    const newErrors = [...prev];
+                    newErrors[index] = true; // Set error for this variant
+                    return newErrors;
+                });
+            } else {
+                // Nếu tất cả file hợp lệ, kiểm tra từng file
+                fileList.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        const base64data = reader.result;
+                        const base64Index = base64data.indexOf(',');
+                        const hasNoExtraData = base64data.length !== base64Index + 1;
+
+                        if (base64data.startsWith('data:image/') && hasNoExtraData) {
+                            setUploadErrorsVariant(prev => {
+                                const newErrors = [...prev];
+                                newErrors[index] = false; // Clear error for this variant
+                                return newErrors;
+                            });
+                        } else {
+                            if (!hasInvalidFile) { // Chỉ hiển thị thông báo nếu chưa có thông báo nào
+                                // message.error('Có file không hợp lệ!'); // Chỉ hiển thị thông báo một lần
+                                hasInvalidFile = true; // Đánh dấu là có file không hợp lệ
+                            }
+                            setUploadErrorsVariant(prev => {
+                                const newErrors = [...prev];
+                                newErrors[index] = true; // Set error for this variant
+                                return newErrors;
+                            });
+                        }
+                    };
+                    reader.readAsDataURL(file.originFileObj); // Đảm bảo sử dụng originFileObj
+                });
+            }
+        };
 
         return (
             <>
@@ -118,12 +170,32 @@ function AddProduct() {
                     size="large"
                     rules={[{ required: true, message: 'Vui lòng tải lên hình ảnh cho biến thể!' }]} // Thêm quy tắc required
                 >
-                    <Upload name={`image_variant[${index}]`}
+                    <Upload
+                        name={`image_variant[${index}]`}
                         maxCount={1}
                         listType="picture"
-                        customRequest={async ({ file, onSuccess }) => {
-                            onSuccess(file);
+                        customRequest={async ({ file, onSuccess, onError }) => {
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                                const base64data = reader.result;
+
+                                // Tìm vị trí dấu phẩy
+                                const base64Index = base64data.indexOf(',');
+                                // Kiểm tra xem có dữ liệu nào sau "base64,"
+                                const hasNoExtraData = base64data.length !== base64Index + 1;
+
+                                if (base64data.startsWith('data:image/') && hasNoExtraData) {
+                                    onSuccess(file); // Gọi onSuccess nếu là hình ảnh hợp lệ và không có thêm dữ liệu
+                                    // setUploadErrorProduct(false);
+                                } else {
+                                    message.error('Có file không hợp lệ!');
+                                    // setUploadErrorProduct(true);
+                                    onError(new Error('File không hợp lệ'));
+                                }
+                            };
+                            reader.readAsDataURL(file); // Đọc file dưới dạng Base64
                         }}
+                        onChange={handleUploadChange}
                     >
                         <Button icon={<UploadOutlined />} size="large">Nhấn để tải lên</Button>
                     </Upload>
@@ -200,6 +272,17 @@ function AddProduct() {
     }, []);
 
     const handleProductSubmit = async (value) => {
+        if (uploadErrorProduct) {
+            message.error('Vui lòng sửa lỗi upload cho sản phẩm trước khi gửi!');
+            return; // Ngăn không cho gửi nếu có lỗi
+        }
+
+        // Kiểm tra lỗi upload cho các biến thể
+        const variantErrors = uploadErrorsVariant.some(error => error === true);
+        if (variantErrors) {
+            message.error('Vui lòng sửa lỗi upload cho các biến thể trước khi gửi!');
+            return; // Ngăn không cho gửi nếu có lỗi
+        }
         setSpinning(true)
         const formData = new FormData();
         Object.keys(value).forEach((key) => {
@@ -421,8 +504,26 @@ function AddProduct() {
                                             name="image"
                                             listType="picture"
                                             maxCount={3}
-                                            customRequest={async ({ file, onSuccess }) => {
-                                                onSuccess(file);
+                                            customRequest={async ({ file, onSuccess, onError }) => {
+                                                const reader = new FileReader();
+                                                reader.onloadend = () => {
+                                                    const base64data = reader.result;
+
+                                                    // Tìm vị trí dấu phẩy
+                                                    const base64Index = base64data.indexOf(',');
+                                                    // Kiểm tra xem có dữ liệu nào sau "base64,"
+                                                    const hasNoExtraData = base64data.length !== base64Index + 1;
+
+                                                    if (base64data.startsWith('data:image/') && hasNoExtraData) {
+                                                        onSuccess(file); // Gọi onSuccess nếu là hình ảnh hợp lệ và không có thêm dữ liệu
+                                                        setUploadErrorProduct(false);
+                                                    } else {
+                                                        message.error('Có file không hợp lệ!');
+                                                        setUploadErrorProduct(true);
+                                                        onError(new Error('File không hợp lệ'));
+                                                    }
+                                                };
+                                                reader.readAsDataURL(file); // Đọc file dưới dạng Base64
                                             }}
                                         >
                                             <Button icon={<UploadOutlined />} size="large">Nhấn để tải lên</Button>
