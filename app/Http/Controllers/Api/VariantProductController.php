@@ -132,7 +132,7 @@ class VariantProductController extends Controller
         if ($inCart || $inOrderItems) {
             // Trả về thông báo lỗi nếu biến thể có trong carts hoặc order_items
             return response()->json([
-                'message' => 'Không thể xóa biến thể vì nó đang được sử dụng trong giỏ hàng hoặc đơn hàng.'
+                'message' => 'Không thể sửa biến thể vì nó đang được sử dụng trong giỏ hàng hoặc đơn hàng.'
             ], 400); // 400 Bad Request
         }
 
