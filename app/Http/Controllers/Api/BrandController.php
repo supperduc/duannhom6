@@ -61,6 +61,11 @@ class BrandController extends Controller
     {
         $brand = Brand::find($id);
 
+        $hasProducts = Product::where('brand_id', $id)->exists();
+        if ($hasProducts) {
+            return response()->json(['message' => 'Không thể sửa thương hiệu vì có sản phẩm liên kết'], 400);
+        }
+
         if (!$brand) {
             return response()->json(['message' => 'Thương hiệu không tồn tại'], 404);
         }

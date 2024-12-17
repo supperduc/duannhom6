@@ -57,6 +57,12 @@ class CategoryController extends Controller
     {
 
         $category = Category::findOrFail($id);
+        if ($category->products()->exists()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không thể sửa danh mục vì nó vẫn còn sản phẩm liên kết'
+            ], 409);
+        }
 
         $request->validate([
             'name' => 'required',
