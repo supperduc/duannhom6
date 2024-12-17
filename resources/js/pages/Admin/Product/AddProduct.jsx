@@ -213,6 +213,10 @@ function AddProduct() {
     };
 
     const removeVariant = (index) => {
+        if (variants.length <= 1) {
+            message.error('Không thể xóa biến thể, ít nhất một biến thể phải tồn tại!');
+            return; // Ngăn không cho xóa nếu chỉ còn một biến thể
+        }
         // Lưu dữ liệu hiện tại của form
         const variantFields = formVariant.getFieldsValue();
 
@@ -270,6 +274,46 @@ function AddProduct() {
         fetchCate();
         fetchBrand();
     }, []);
+
+    const handleUploadProductChange = (info) => {
+        const fileList = info.fileList;
+        let hasInvalidFile = false; // Biến cờ để theo dõi lỗi
+        let error = false
+
+        // Kiểm tra từng file trong fileList
+        fileList.forEach(file => {
+            if (!(file.originFileObj instanceof Blob)) {
+                hasInvalidFile = true; // Đánh dấu là có file không hợp lệ
+            }
+        });
+
+        if (hasInvalidFile) {
+            error = true
+        } else {
+            // Nếu tất cả file hợp lệ, kiểm tra từng file
+            fileList.forEach(file => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const base64data = reader.result;
+                    const base64Index = base64data.indexOf(',');
+                    const hasNoExtraData = base64data.length !== base64Index + 1;
+
+                    if (!base64data.startsWith('data:image/') || !hasNoExtraData) {
+                        if (!hasInvalidFile) { // Chỉ hiển thị thông báo nếu chưa có thông báo nào
+                            // message.error('Có file không hợp lệ!'); // Chỉ hiển thị thông báo một lần
+                            hasInvalidFile = true; // Đánh dấu là có file không hợp lệ
+                            error = true
+                        }
+                        error = true
+                        console.log('true')
+                    }
+                };
+                reader.readAsDataURL(file.originFileObj); // Đảm bảo sử dụng originFileObj
+            });
+        }
+        setUploadErrorProduct(error)
+    };
+
 
     const handleProductSubmit = async (value) => {
         if (uploadErrorProduct) {
@@ -525,6 +569,7 @@ function AddProduct() {
                                                 };
                                                 reader.readAsDataURL(file); // Đọc file dưới dạng Base64
                                             }}
+                                            onChange={handleUploadProductChange}
                                         >
                                             <Button icon={<UploadOutlined />} size="large">Nhấn để tải lên</Button>
                                         </Upload>
