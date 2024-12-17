@@ -156,14 +156,22 @@ function Index() {
                 dataIndex: ['product', 'image'],
                 align: 'center',
                 render: (image) => (
-                    <img src={`/storage/${image}`} alt="Sản phẩm" style={{ width: 50, height: 50 }} />
+                    <img src={`/storage/${image[0]}`} alt="Sản phẩm" style={{ width: 50, height: 50 }} />
                 ),
             },
             {
                 title: 'Màu',
                 dataIndex: 'color',
                 align: 'center',
-                render: (color) => color.charAt(0).toUpperCase() + color.slice(1)
+                render: (color) => (
+                    <span style={{
+                        border: '1px solid black',
+                        width: '50px',
+                        display: 'inline-block',
+                        height: '15px',
+                        background: `#${color}`
+                    }}></span>
+                )
             },
             {
                 title: 'Kích thước',
