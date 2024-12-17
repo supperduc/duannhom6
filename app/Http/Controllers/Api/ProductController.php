@@ -73,7 +73,7 @@ class ProductController extends Controller
 
         // Xử lý phân trang hoặc lấy tất cả sản phẩm
         if ($request->has('page') && $request->page > 0) {
-            $listProduct = $query->paginate(1); // 12 sản phẩm mỗi trang
+            $listProduct = $query->paginate(12); // 12 sản phẩm mỗi trang
         } else {
             $listProduct = $query->get();
         }
@@ -145,7 +145,12 @@ class ProductController extends Controller
 
 
         $product = Product::find($id);
-
+        // Kiểm tra nếu sản phẩm có trong giỏ hàng hoặc đơn hàng
+        $inCart = Cart::where('product_id', $id)->exists();
+        $inOrderItems = OrderItem::where('product_id', $id)->exists();
+        if ($inCart || $inOrderItems) {
+            return response()->json(['error' => 'Không thể chỉnh sửa sản phẩm vì nó đang có trong giỏ hàng hoặc đơn hàng.'], 400);
+        }
         // Kiểm tra và chuyển đổi trường 'image' thành mảng nếu nó là chuỗi JSON
         if (is_string($product->image)) {
             $paths = json_decode($product->image, true);
