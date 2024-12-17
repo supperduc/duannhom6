@@ -72,14 +72,10 @@ class ProductController extends Controller
         }
 
         // Xử lý phân trang hoặc lấy tất cả sản phẩm
-        if (!$hasFilters) {
-            $listProduct = $query->get();
+        if ($request->has('page') && $request->page > 0) {
+            $listProduct = $query->paginate(1); // 12 sản phẩm mỗi trang
         } else {
-            if ($request->has('page') && $request->page > 0) {
-                $listProduct = $query->paginate(12);
-            } else {
-                $listProduct = $query->get();
-            }
+            $listProduct = $query->get();
         }
 
         return response()->json($listProduct, 200);
