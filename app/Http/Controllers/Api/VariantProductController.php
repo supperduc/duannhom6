@@ -117,15 +117,25 @@ class VariantProductController extends Controller
 
         $variant = VariantProduct::findOrFail($id);
         // Kiểm tra nếu biến thể có trong bảng carts hoặc order_items
-        $inCart = Cart::where('product_id', $variant->id)->exists();
-        $inOrderItems = OrderItem::where('product_id', $variant->id)->exists();
+        $inCart = Cart::where([
+            ['product_id', $variant->product_id],
+            ['color', $variant->color],
+            ['size', $variant->size]
+        ])->exists();
+
+        $inOrderItems = OrderItem::where([
+            ['product_id', $variant->product_id],
+            ['color', $variant->color],
+            ['size', $variant->size]
+        ])->exists();
 
         if ($inCart || $inOrderItems) {
             // Trả về thông báo lỗi nếu biến thể có trong carts hoặc order_items
             return response()->json([
-                'message' => 'Không thể sửa biến thể vì nó đang được sử dụng trong giỏ hàng hoặc đơn hàng.'
+                'message' => 'Không thể xóa biến thể vì nó đang được sử dụng trong giỏ hàng hoặc đơn hàng.'
             ], 400); // 400 Bad Request
         }
+
 
         // Kiểm tra nếu có file ảnh mới
         if ($request->hasFile('image')) {
@@ -163,8 +173,17 @@ class VariantProductController extends Controller
         $variant = VariantProduct::findOrFail($id);
 
         // Kiểm tra nếu biến thể có trong bảng carts hoặc order_items
-        $inCart = Cart::where('product_id', $variant->id)->exists();
-        $inOrderItems = OrderItem::where('product_id', $variant->id)->exists();
+        $inCart = Cart::where([
+            ['product_id', $variant->product_id],
+            ['color', $variant->color],
+            ['size', $variant->size]
+        ])->exists();
+
+        $inOrderItems = OrderItem::where([
+            ['product_id', $variant->product_id],
+            ['color', $variant->color],
+            ['size', $variant->size]
+        ])->exists();
 
         if ($inCart || $inOrderItems) {
             // Trả về thông báo lỗi nếu biến thể có trong carts hoặc order_items
