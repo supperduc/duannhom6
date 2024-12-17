@@ -369,31 +369,33 @@ function index() {
               <h5 className="card-title fs-6 mb-8">
                 Số lượng còn tồn kho theo danh mục
               </h5>
-              <Table columns={[
-                {
-                  title: 'Tên danh mục',
-                  dataIndex: 'name',
-                  key: 'name',
-                  align: 'center'
-                },
-                {
-                  title: 'Số lượng sản phẩm',
-                  dataIndex: 'product_count',
-                  key: 'product_count',
-                  align: 'center'
-                },
-                {
-                  title: 'Tổng số lượng còn trong kho',
-                  dataIndex: 'total_stock',
-                  key: 'total_stock',
-                  align: 'center'
-                }
-              ]}
-                dataSource={[...productStatistics?.category_statistics]}
-                pagination={{ pageSize: 5, showSizeChanger: false }}
-                rowKey="id"
-                bordered
-              />
+              {productStatistics?.category_statistics.length > 0 ? (
+                <Table columns={[
+                  {
+                    title: 'Tên danh mục',
+                    dataIndex: 'name',
+                    key: 'name',
+                    align: 'center'
+                  },
+                  {
+                    title: 'Số lượng sản phẩm',
+                    dataIndex: 'product_count',
+                    key: 'product_count',
+                    align: 'center'
+                  },
+                  {
+                    title: 'Tổng số lượng còn trong kho',
+                    dataIndex: 'total_stock',
+                    key: 'total_stock',
+                    align: 'center'
+                  }
+                ]}
+                  dataSource={[...productStatistics?.category_statistics]}
+                  pagination={{ pageSize: 5, showSizeChanger: false }}
+                  rowKey="id"
+                  bordered
+                />
+              ) : ''}
             </div>
           </div>
         </div>
@@ -403,31 +405,33 @@ function index() {
               <h5 className="card-title fs-6 mb-8">
                 Số lượng còn tồn kho theo hãng
               </h5>
-              <Table columns={[
-                {
-                  title: 'Tên hãng',
-                  dataIndex: 'name',
-                  key: 'name',
-                  align: 'center'
-                },
-                {
-                  title: 'Số lượng sản phẩm',
-                  dataIndex: 'product_count',
-                  key: 'product_count',
-                  align: 'center'
-                },
-                {
-                  title: 'Tổng số lượng còn trong kho',
-                  dataIndex: 'total_stock',
-                  key: 'total_stock',
-                  align: 'center'
-                }
-              ]}
-                dataSource={[...productStatistics?.brand_statistics]}
-                pagination={{ pageSize: 5, showSizeChanger: false }}
-                rowKey="id"
-                bordered
-              />
+              {productStatistics?.category_statistics.length > 0 ? (
+                <Table columns={[
+                  {
+                    title: 'Tên hãng',
+                    dataIndex: 'name',
+                    key: 'name',
+                    align: 'center'
+                  },
+                  {
+                    title: 'Số lượng sản phẩm',
+                    dataIndex: 'product_count',
+                    key: 'product_count',
+                    align: 'center'
+                  },
+                  {
+                    title: 'Tổng số lượng còn trong kho',
+                    dataIndex: 'total_stock',
+                    key: 'total_stock',
+                    align: 'center'
+                  }
+                ]}
+                  dataSource={[...productStatistics?.brand_statistics]}
+                  pagination={{ pageSize: 5, showSizeChanger: false }}
+                  rowKey="id"
+                  bordered
+                />
+              ) : ''}
             </div>
           </div>
         </div>

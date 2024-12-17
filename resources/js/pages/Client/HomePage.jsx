@@ -239,7 +239,7 @@ const HomePage = () => {
           </div>
         </Slider>
       </section>
-      {topSell ? (
+      {topSell && topSell?.length >= 5 ? (
         loading ? <Skeleton active /> : (
           <section style={{ marginBottom: '50px' }}>
             <div className='container container-xxl pt-14 pt-lg-18'>
@@ -260,7 +260,7 @@ const HomePage = () => {
                   </span>
                 </div>
               </div>
-              <Slider {...productSliderSettings} slidesToShow={topSell?.length}>
+              <Slider {...productSliderSettings}>
                 {topSell?.map((item, index) => {
                   if (index < 20) {
                     return (
@@ -348,7 +348,7 @@ const HomePage = () => {
           </section>
         )
       ) : ''}
-      {topView ? (
+      {topView && topView?.length >= 5 ? (
         loading ? <Skeleton active /> : (
           <section style={{ marginBottom: '50px' }}>
             <div className='container container-xxl pt-14 pt-lg-18'>
