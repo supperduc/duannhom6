@@ -200,4 +200,17 @@ class VariantProductController extends Controller
             'message' => 'Xóa thành công'
         ], 200);
     }
+    public function getUniqueColorsAndSizes()
+    {
+        // Lấy danh sách các `color` không trùng lặp
+        $colors = VariantProduct::select('color')->distinct()->pluck('color');
+
+        // Lấy danh sách các `size` không trùng lặp
+        $sizes = VariantProduct::select('size')->distinct()->pluck('size');
+
+        return response()->json([
+            'colors' => $colors,
+            'sizes' => $sizes,
+        ], 200);
+    }
 }
