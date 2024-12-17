@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cart;
 use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -201,34 +202,60 @@ class ProductController extends Controller
     //update-product
 
     public function delete($id, Request $request)
-    {
-        $product = Product::find($id);
-        if ($product) {
-            // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
-            if ($product->image && is_string($product->image)) {
-                // Trường hợp image là chuỗi JSON hợp lệ
-                $paths = json_decode($product->image, true);
-                if (json_last_error() === JSON_ERROR_NONE && is_array($paths)) {
-                    // Xóa tất cả các ảnh trong mảng
-                    foreach ($paths as $path) {
-                        if (Storage::disk('public')->exists($path)) {
-                            Storage::disk('public')->delete($path);
-                        }
-                    }
-                } else {
-                    // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
-                    if (Storage::disk('public')->exists($product->image)) {
-                        Storage::disk('public')->delete($product->image);
-                    }
-                }
-            }
-
-            // Xóa sản phẩm
-            $product->delete();
+{
+    $product = Product::find($id);
+    if ($product) {
+        // Kiểm tra nếu sản phẩm có trong giỏ hàng
+        $cartItems = Cart::where('product_id', $id)->exists();
+        if ($cartItems) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không thể xóa sản phẩm vì nó đang có trong giỏ hàng'
+            ], Response::HTTP_CONFLICT);
         }
 
-        return response()->json($product, 200);
+        // Kiểm tra nếu sản phẩm có trong đơn hàng
+        $orderItems = OrderItem::where('product_id', $id)->exists();
+        if ($orderItems) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không thể xóa sản phẩm vì nó đang có trong đơn hàng'
+            ], Response::HTTP_CONFLICT);
+        }
+
+        // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
+        if ($product->image && is_string($product->image)) {
+            // Trường hợp image là chuỗi JSON hợp lệ
+            $paths = json_decode($product->image, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($paths)) {
+                // Xóa tất cả các ảnh trong mảng
+                foreach ($paths as $path) {
+                    if (Storage::disk('public')->exists($path)) {
+                        Storage::disk('public')->delete($path);
+                    }
+                }
+            } else {
+                // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
+                if (Storage::disk('public')->exists($product->image)) {
+                    Storage::disk('public')->delete($product->image);
+                }
+            }
+        }
+
+        // Xóa sản phẩm
+        $product->delete();
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Xóa thành công !!!'
+        ], Response::HTTP_OK);
     }
+
+    return response()->json([
+        'status' => false,
+        'message' => 'Không tìm thấy bản ghi tương ứng'
+    ], Response::HTTP_NOT_FOUND);
+}
+
     // public function getAllProducts()
     // {
     //     // Lấy tất cả sản phẩm bao gồm cả những sản phẩm đã xóa mềm
