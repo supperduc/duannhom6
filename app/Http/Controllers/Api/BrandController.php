@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
+use App\Models\Product;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -85,15 +86,22 @@ class BrandController extends Controller
 
     // Xóa thương hiệu
     public function destroy($id)
-    {
-        $brand = Brand::find($id);
+{
+    $brand = Brand::find($id);
 
-        if (!$brand) {
-            return response()->json(['message' => 'Thương hiệu không tồn tại'], 404);
-        }
-
-        $brand->delete();
-
-        return response()->json(['message' => 'Xóa thương hiệu thành công'], 200);
+    if (!$brand) {
+        return response()->json(['message' => 'Thương hiệu không tồn tại'], 404);
     }
+
+    // Kiểm tra nếu thương hiệu có sản phẩm liên kết
+    $hasProducts = Product::where('brand_id', $id)->exists();
+    if ($hasProducts) {
+        return response()->json(['message' => 'Không thể xóa thương hiệu vì có sản phẩm liên kết'], 409);
+    }
+
+    $brand->delete();
+
+    return response()->json(['message' => 'Xóa thương hiệu thành công'], 200);
+}
+
 }

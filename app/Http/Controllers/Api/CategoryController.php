@@ -68,19 +68,31 @@ class CategoryController extends Controller
     }
 
     public function destroy($id)
-    {
-        $id = Category::query()->find($id);
-        if ($id) {
-            $id->delete();
+{
+    // Tìm danh mục theo ID
+    $category = Category::query()->find($id);
+
+    if ($category) {
+        // Kiểm tra xem danh mục có liên kết với sản phẩm nào không
+        if ($category->products()->exists()) {
             return response()->json([
-                'status' => 'success',
-                'message' => 'Xóa thành công !!!'
-            ], Response::HTTP_OK);
+                'status' => false,
+                'message' => 'Không thể xóa danh mục vì nó vẫn còn sản phẩm liên kết'
+            ], Response::HTTP_CONFLICT);
         }
 
+        // Xóa danh mục nếu không có sản phẩm liên kết
+        $category->delete();
         return response()->json([
-            'status' => false,
-            'message' => 'Không tìm thấy bản ghi tương ứng'
-        ], Response::HTTP_NOT_FOUND);
+            'status' => 'success',
+            'message' => 'Xóa thành công !!!'
+        ], Response::HTTP_OK);
     }
+
+    return response()->json([
+        'status' => false,
+        'message' => 'Không tìm thấy bản ghi tương ứng'
+    ], Response::HTTP_NOT_FOUND);
+}
+
 }
