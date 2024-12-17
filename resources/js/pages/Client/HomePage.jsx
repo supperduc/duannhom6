@@ -264,7 +264,7 @@ const HomePage = () => {
                 {topSell?.map((item, index) => {
                   if (index < 20) {
                     return (
-                      <div key={item?.id}>
+                      <div key={item?.product_id}>
                         <div className='card card-product grid-1 bg-transparent border-0'>
                           <figure className='card-img-top position-relative mb-7 overflow-hidden'>
                             <span
@@ -327,8 +327,8 @@ const HomePage = () => {
                               <ins className='text-decoration-none'>{Number(item.product.price.split('.')[0]).toLocaleString()}đ</ins>
                             </span>
                             <h4 className='product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3'>
-                              <span className='text-decoration-none text-reset' role='button' onClick={() => nav(`/product/${item.id}`)}>
-                                {item.name}
+                              <span className='text-decoration-none text-reset' role='button' onClick={() => nav(`/product/${item.product_id}`)}>
+                                {item.product.name}
                               </span>
                             </h4>
                             <div className='d-flex align-items-center fs-12px justify-content-center'>
