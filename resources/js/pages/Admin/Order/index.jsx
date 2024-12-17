@@ -98,7 +98,7 @@ function Index() {
             render: (value) => value === 'cod' ? 'Khi giao hàng' : 'VNPAY'
         },
         {
-            title: 'Lý do hủy',
+            title: 'Ghi chú',
             dataIndex: 'note',
             align: 'center',
         },
