@@ -39,8 +39,7 @@ class UserController extends Controller
             $query->where(function ($q) use ($key) {
                 $q->where('name', 'LIKE', "%{$key}%")
                     ->orWhere('email', 'LIKE', "%{$key}%")
-                    ->orWhere('phone', 'LIKE', "%{$key}%")
-                    ->orWhere('address', 'LIKE', "%{$key}%");
+                    ->orWhere('phone', 'LIKE', "%{$key}%");
             });
             $message .= "với từ khóa '{$key}' ";
         }
