@@ -244,7 +244,7 @@ function UserOrders() {
                         <div className='d-flex gap-4'>
                           <Image width={80} src={`/storage/${item?.product?.image[0]}`} />
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                            <span style={{ fontSize: '16px', fontWeight: 600, cursor: 'pointer' }} onClick={() => nav(`/product/${item?.product.id}`)}>{item?.product.name}</span>
+                            <span style={{ fontSize: '16px', fontWeight: 600, cursor: 'pointer' }} onClick={() => nav(`/product/${item?.product?.id}`)}>{item?.product?.name}</span>
                             <div className='d-flex align-items-center gap-4'>Màu: <span style={{
                               border: '1px solid black',
                               width: '50px',
