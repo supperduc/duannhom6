@@ -86,7 +86,7 @@ class PaymentController extends Controller
         $vnp_OrderInfo = "thanh toan hoa don";
         $vnp_OrderType = "Ban Giay";
         $vnp_Amount = $request->input('order_price') * 100;
-        $vnp_Locale = "VN";
+        $vnp_Locale = "vn";
         $vnp_BankCode = "NCB";
         $vnp_IpAddr = $_SERVER['REMOTE_ADDR'];
 
