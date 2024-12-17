@@ -63,8 +63,6 @@ class PaymentController extends Controller
                     'available_stock' => $variant->stock,
                 ], 400);
             }
-
-
         }
         $address_id = $request->input('address_id');
         $payment_method = $request->input('payment_method');

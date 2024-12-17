@@ -102,7 +102,7 @@ function Brands() {
                                 fetchBrands();
                                 dispatch(setNotification({ type: 'success', message: 'Thành công!', description: `Xóa thương hiệu thành công!` }));
                             } catch (error) {
-                                console.error("Lỗi khi xóa thương hiệu:", error);
+                                dispatch(setNotification({ type: 'error', message: 'Lỗi!', description: error?.response.data.error || error?.response.data.message || `Xóa thương hiệu thất bại!` }));
                             }
                         }}
                         okText="Có"
