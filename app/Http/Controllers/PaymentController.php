@@ -73,16 +73,17 @@ class PaymentController extends Controller
         $discount = $request->input('discount');
         $discountCode = $request->input('discountCode');
         $vnp_Url = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-        $vnp_Returnurl = "http://127.0.0.1:8000/checkout?isSuccess=" . urlencode('done') .
-            "&address_id=" . urlencode($address_id) .
-            "&payment_method=" . urlencode($payment_method) .
-            "&order_price=" . urlencode($price) .
-            "&shipping=" . urlencode($shipping) .
-            "&discount=" . urlencode($discount) .
-            "&discountCode=" . urlencode($discountCode);
-        $vnp_TmnCode = "CTTSFJPK"; //Mã website tại VNPAY 
-        $vnp_HashSecret = "L10CKFWNNLYA00ZO34VE3HOTY9CG8SLL"; //Chuỗi bí mật
+        // $vnp_Returnurl = "http://127.0.0.1:8000/checkout?isSuccess=" . urlencode('done') .
+        //     "&address_id=" . urlencode($address_id) .
+        //     "&payment_method=" . urlencode($payment_method) .
+        //     "&order_price=" . urlencode($price) .
+        //     "&shipping=" . urlencode($shipping) .
+        //     "&discount=" . urlencode($discount) .
+        //     "&discountCode=" . urlencode($discountCode);
 
+        $vnp_TmnCode = "CTTSFJPK"; //Mã website tại VNPAY
+        $vnp_HashSecret = "L10CKFWNNLYA00ZO34VE3HOTY9CG8SLL"; //Chuỗi bí mật
+        $vnp_Returnurl = route('vnpay.callback');
         $vnp_TxnRef = 'ORD-' . strtoupper(uniqid()); //Mã đơn hàng. Trong thực tế Merchant cần insert đơn hàng vào DB và gửi mã này sang vnpay
         $vnp_OrderInfo = "thanh toan hoa don";
         $vnp_OrderType = "Ban Giay";
@@ -104,6 +105,7 @@ class PaymentController extends Controller
             "vnp_OrderType" => $vnp_OrderType,
             "vnp_ReturnUrl" => $vnp_Returnurl,
             "vnp_TxnRef" => $vnp_TxnRef,
+
         );
 
         if (isset($vnp_BankCode) && $vnp_BankCode != "") {
@@ -131,7 +133,7 @@ class PaymentController extends Controller
         $vnp_Url = $vnp_Url . "?" . $query;
 
         if (isset($vnp_HashSecret)) {
-            $vnpSecureHash =   hash_hmac('sha512', $hashdata, $vnp_HashSecret); //  
+            $vnpSecureHash =   hash_hmac('sha512', $hashdata, $vnp_HashSecret); //
             $vnp_Url .= 'vnp_SecureHash=' . $vnpSecureHash;
         }
 
@@ -147,4 +149,43 @@ class PaymentController extends Controller
             echo json_encode($returnData);
         }
     }
+    public function vnpay_callback(Request $request)
+{
+    $vnp_HashSecret = "L10CKFWNNLYA00ZO34VE3HOTY9CG8SLL"; // Chuỗi bí mật
+
+    $inputData = $request->all();
+    $vnp_SecureHash = $inputData['vnp_SecureHash'];
+    unset($inputData['vnp_SecureHash']);
+    ksort($inputData);
+
+    $hashData = "";
+    foreach ($inputData as $key => $value) {
+        $hashData .= urlencode($key) . '=' . urlencode($value) . '&';
+    }
+    $hashData = rtrim($hashData, '&');
+
+    $secureHash = hash_hmac('sha512', $hashData, $vnp_HashSecret);
+
+    if ($secureHash === $vnp_SecureHash) {
+        if ($inputData['vnp_ResponseCode'] == '00') {
+            // Giao dịch thành công
+            // Cập nhật trạng thái đơn hàng ở đây, ví dụ:
+            // $order = Order::where('order_code', $inputData['vnp_TxnRef'])->first();
+            // $order->status = 'paid';
+            // $order->save();
+            return redirect('/checkout?isSuccess=true');
+        } else {
+            // Giao dịch thất bại
+            // Xử lý logic thất bại ở đây, ví dụ:
+            // $order = Order::where('order_code', $inputData['vnp_TxnRef'])->first();
+            // $order->status = 'failed';
+            // $order->save();
+            return redirect('/checkout?isSuccess=false');
+        }
+    } else {
+        // Hash không khớp, có thể là giả mạo
+        return redirect('/checkout?isSuccess=false');
+    }
+}
+
 }

@@ -185,6 +185,7 @@ Route::prefix('category')->group(function () {
 });
 //cong thanh toan
 Route::post('/vnpay_payment', [PaymentController::class, 'vnpay_payment']);
+Route::get('/vnpay/callback', [PaymentController::class, 'vnpay_callback'])->name('vnpay.callback');
 
 
 Route::prefix('address')->group(function () {
