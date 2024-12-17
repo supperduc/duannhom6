@@ -38530,3 +38530,13 @@ ul.single-product-meta li span:first-child {
   position: absolute;
   right: -.9375rem;
 }
+
+.page-content {
+  height: 100vh; /* Chiều cao toàn bộ viewport */
+  overflow: hidden; /* Ẩn cuộn cho phần này */
+}
+
+.main-content {
+  height: calc(100vh - 85.6px - 48px); /* Chiều cao còn lại cho nội dung */
+  overflow-y: auto; /* Cho phép cuộn dọc */
+}
