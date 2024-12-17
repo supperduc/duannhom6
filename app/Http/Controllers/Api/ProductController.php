@@ -211,7 +211,7 @@ class ProductController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => 'Không thể xóa sản phẩm vì nó đang có trong giỏ hàng'
-            ], Response::HTTP_CONFLICT);
+            ], 409);
         }
 
         // Kiểm tra nếu sản phẩm có trong đơn hàng
@@ -220,7 +220,7 @@ class ProductController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => 'Không thể xóa sản phẩm vì nó đang có trong đơn hàng'
-            ], Response::HTTP_CONFLICT);
+            ], 409);
         }
 
         // Kiểm tra nếu trường 'image' tồn tại và là chuỗi

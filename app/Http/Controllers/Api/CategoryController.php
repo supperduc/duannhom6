@@ -78,7 +78,7 @@ class CategoryController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => 'Không thể xóa danh mục vì nó vẫn còn sản phẩm liên kết'
-            ], Response::HTTP_CONFLICT);
+            ], 409);
         }
 
         // Xóa danh mục nếu không có sản phẩm liên kết
