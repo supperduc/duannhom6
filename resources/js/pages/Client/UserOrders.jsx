@@ -239,23 +239,23 @@ function UserOrders() {
                 >
                   <h4>Sản phẩm mua:</h4>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
-                    {order.order_items.map(item => (
-                      <div key={item.id} className='d-flex justify-content-between align-items-center'>
+                    {order?.order_items.map(item => (
+                      <div key={item?.id} className='d-flex justify-content-between align-items-center'>
                         <div className='d-flex gap-4'>
-                          <Image width={80} src={`/storage/${item.product.image[0]}`} />
+                          <Image width={80} src={`/storage/${item?.product.image[0]}`} />
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                            <span style={{ fontSize: '16px', fontWeight: 600, cursor: 'pointer' }} onClick={() => nav(`/product/${item.product.id}`)}>{item.product.name}</span>
+                            <span style={{ fontSize: '16px', fontWeight: 600, cursor: 'pointer' }} onClick={() => nav(`/product/${item?.product.id}`)}>{item?.product.name}</span>
                             <div className='d-flex align-items-center gap-4'>Màu: <span style={{
                               border: '1px solid black',
                               width: '50px',
                               display: 'inline-block',
                               height: '15px',
                               background: `#${item?.color}`
-                            }}></span> - Kích cỡ: {item.size}</div>
-                            <span>Số lượng: {item.quantity}</span>
+                            }}></span> - Kích cỡ: {item?.size}</div>
+                            <span>Số lượng: {item?.quantity}</span>
                           </div>
                         </div>
-                        <span style={{ color: 'red', fontSize: 18 }}>Giá: ₫ {item.price.toLocaleString()}</span>
+                        <span style={{ color: 'red', fontSize: 18 }}>Giá: ₫ {item?.price.toLocaleString()}</span>
                       </div>
                     ))}
                   </div>
