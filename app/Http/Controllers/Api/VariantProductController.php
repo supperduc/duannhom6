@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
 use App\Models\VariantProduct;
+use App\Models\OrderItem;
+use App\Models\Cart;
+
 use Illuminate\Http\Request;
 
 class VariantProductController extends Controller
@@ -113,6 +116,16 @@ class VariantProductController extends Controller
     {
 
         $variant = VariantProduct::findOrFail($id);
+        // Kiểm tra nếu biến thể có trong bảng carts hoặc order_items
+        $inCart = Cart::where('product_id', $variant->id)->exists();
+        $inOrderItems = OrderItem::where('product_id', $variant->id)->exists();
+
+        if ($inCart || $inOrderItems) {
+            // Trả về thông báo lỗi nếu biến thể có trong carts hoặc order_items
+            return response()->json([
+                'message' => 'Không thể sửa biến thể vì nó đang được sử dụng trong giỏ hàng hoặc đơn hàng.'
+            ], 400); // 400 Bad Request
+        }
 
         // Kiểm tra nếu có file ảnh mới
         if ($request->hasFile('image')) {
@@ -146,21 +159,26 @@ class VariantProductController extends Controller
     // Xóa biến thể theo ID
     public function destroy($id)
     {
+        // Tìm biến thể theo ID
         $variant = VariantProduct::findOrFail($id);
-        $variant->delete(); // Xóa biến thể
-        return response()->json("xóa thành công", 200); // Trả về mã trạng thái 204 No Content cùng thông báo thành công
-    }
-    public function getUniqueColorsAndSizes()
-    {
-        // Lấy danh sách các `color` không trùng lặp
-        $colors = VariantProduct::select('color')->distinct()->pluck('color');
 
-        // Lấy danh sách các `size` không trùng lặp
-        $sizes = VariantProduct::select('size')->distinct()->pluck('size');
+        // Kiểm tra nếu biến thể có trong bảng carts hoặc order_items
+        $inCart = Cart::where('product_id', $variant->id)->exists();
+        $inOrderItems = OrderItem::where('product_id', $variant->id)->exists();
 
+        if ($inCart || $inOrderItems) {
+            // Trả về thông báo lỗi nếu biến thể có trong carts hoặc order_items
+            return response()->json([
+                'message' => 'Không thể xóa biến thể vì nó đang được sử dụng trong giỏ hàng hoặc đơn hàng.'
+            ], 400); // 400 Bad Request
+        }
+
+        // Thực hiện xóa nếu không có ràng buộc
+        $variant->delete();
+
+        // Trả về thông báo thành công
         return response()->json([
-            'colors' => $colors,
-            'sizes' => $sizes,
+            'message' => 'Xóa thành công'
         ], 200);
     }
 }
