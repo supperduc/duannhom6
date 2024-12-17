@@ -52,9 +52,9 @@ const CompareProducts = () => {
           <div className="bg-body-secondary mb-3">
             <div className="container">
               <nav className="py-4 lh-30px" aria-label="breadcrumb">
-                <ol className="breadcrumb justify-content-center py-1 mb-0">
-                  <li className="breadcrumb-item"><a title="Home" href="https://templates.g5plus.net/glowing-bootstrap-5/index.html">Home</a></li>
-                  <li className="breadcrumb-item active" aria-current="page">Compare</li>
+                <ol className="breadcrumb justify-content-center py-1">
+                  <li className="breadcrumb-item"><span role='button' onClick={() => nav('/')}>Trang chủ</span></li>
+                  <li className="breadcrumb-item active" role='button' aria-current="page">So sánh sản phẩm</li>
                 </ol>
               </nav>
             </div>
@@ -62,14 +62,14 @@ const CompareProducts = () => {
         </section>
         <section className="container container-xxl pb-15 pb-lg-17">
           <div className="text-center">
-            <h2 className="my-12">Compare</h2>
+            <h2 className="my-12">So sánh sản phẩm</h2>
           </div>
           <div className="table-responsive-xl">
             <table className="table table-bordered">
               <thead>
                 <tr>
                   <th scope="col" className="text-center align-middle bg-body-tertiary p-5">
-                    <span className="fs-6 text-body-emphasis fw-500">Products</span>
+                    <span className="fs-6 text-body-emphasis fw-500">Sản phẩm</span>
                   </th>
                   {products?.map(product => (
                     <th scope="col" className="pb-9" key={product.id}>
@@ -84,7 +84,7 @@ const CompareProducts = () => {
               <tbody>
                 <tr>
                   <th scope="col" className="text-center align-middle bg-body-tertiary p-5">
-                    <span className="fs-6 text-body-emphasis fw-500">Customer Ratings</span>
+                    <span className="fs-6 text-body-emphasis fw-500">Đánh giá của người dùng</span>
                   </th>
                   {products?.map(product => {
                     const rating = Number(product.average_rating).toFixed(2);
@@ -100,7 +100,7 @@ const CompareProducts = () => {
                               </li>
                             ))}
                           </ul>
-                          <span className="ms-4 fs-14px ps-4 lh-1 text-body border-start me-4 pe-2 fw-500">{product.total_reviews} reviews</span>
+                          <span className="ms-4 fs-14px ps-4 lh-1 text-body border-start me-4 pe-2 fw-500">{product.total_reviews} lượt đánh giá</span>
                         </div>
                       </th>
                     )
@@ -108,7 +108,7 @@ const CompareProducts = () => {
                 </tr>
                 <tr>
                   <th scope="col" className="text-center align-middle bg-body-tertiary p-5">
-                    <span className="fs-6 text-body-emphasis fw-500">Price</span>
+                    <span className="fs-6 text-body-emphasis fw-500">Giá</span>
                   </th>
                   {products?.map(product => (
                     <th scope="col" className="px-6 px-lg-9 align-middle" key={product.id}>
@@ -118,7 +118,7 @@ const CompareProducts = () => {
                 </tr>
                 <tr>
                   <th scope="col" className="text-center align-middle bg-body-tertiary p-5">
-                    <span className="fs-6 text-body-emphasis fw-500">Stock Status</span>
+                    <span className="fs-6 text-body-emphasis fw-500">Trạng thái kho</span>
                   </th>
                   {products?.map(product => {
                     const totalStock = product.variants.reduce((acc, variant) => acc + variant.stock, 0);
@@ -131,7 +131,7 @@ const CompareProducts = () => {
                 </tr>
                 <tr>
                   <th scope="col" className="text-center align-middle bg-body-tertiary p-5">
-                    <span className="fs-6 text-body-emphasis fw-500">Sold</span>
+                    <span className="fs-6 text-body-emphasis fw-500">Đã bán</span>
                   </th>
                   {products?.map(product => {
                     const totalSell = product.order_items.reduce((acc, item) => acc + item.quantity, 0);
