@@ -20,15 +20,7 @@ const CheckOut = () => {
   const searchParams = new URLSearchParams(location.search);
   const [form] = Form.useForm();
   const isSuccess = searchParams.get('isSuccess');
-  const paramMethod = searchParams.get('payment_method');
-  const paramAddress = searchParams.get('address_id');
-  const paramOrderPrice = searchParams.get('order_price');
-  const paramOrderCode = searchParams.get('vnp_TxnRef');
-  const paramShipping = searchParams.get('shipping');
-  const paramDiscount = searchParams.get('discount');
-  const paramDiscountCode = searchParams.get('discountCode');
   const [paymentMethod, setPaymentMethod] = useState('');
-  const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const [hasCalledOrderApi, setHasCalledOrderApi] = useState(false);
   const [open, setOpen] = useState(false);
@@ -166,29 +158,25 @@ const CheckOut = () => {
   useEffect(() => {
     (async () => {
       if (userInfo) {
-        if (isSuccess === 'done' && !hasCalledOrderApi) {
-          setSpinning(true)
+        if (isSuccess === 'true' && !hasCalledOrderApi) {
+          const storedOrderData = JSON.parse(localStorage.getItem('orderData'));
+
+          setSpinning(true);
           const { data } = await axios.post('/api/orders/orders', {
             user_id: userInfo.id,
-            address_id: paramAddress,
-            payment_method: paramMethod,
-            order_price: paramOrderPrice + paramShipping - paramDiscount,
-            order_code: paramOrderCode,
-            shipping: paramShipping,
-            discount: paramDiscount
+            ...storedOrderData
           });
           setOrderId(data.order);
-          if (paramDiscount != 0) {
+          if (storedOrderData.discount != 0) {
             await axios.post('/api/vouchers/apply-voucher', {
-              discount_code: paramDiscountCode,
-              order_price: paramOrderPrice,
+              discount_code: storedOrderData.discount_code,
+              order_price: storedOrderData.order_price,
               user_id: userInfo.id,
               is_order: true
             });
           }
           dispatch(clearCart());
           setHasCalledOrderApi(true);
-          setOrderSuccess(true);
           setSpinning(false)
         }
       }
@@ -224,6 +212,7 @@ const CheckOut = () => {
         discount: voucherSale
       };
       if (paymentMethod === 'vnpay') {
+        localStorage.setItem('orderData', JSON.stringify({ ...orderData, discount_code: voucherCode }));
         vnpayment(orderData)
       } else if (paymentMethod === 'cod') {
         setSpinning(true);
@@ -237,7 +226,6 @@ const CheckOut = () => {
           });
         }
         setOrderId(data.order);
-        setOrderSuccess(true);
         setTimeout(() => {
           window.scrollTo(0, 0);
         }, 0);
@@ -275,11 +263,10 @@ const CheckOut = () => {
 
   return loading ? (<Skeleton active />) : (
     <div>
-      {orderSuccess ? (
+      {isSuccess === 'true' ? (
         <Result
           status="success"
           title="Đặt hàng thành công!"
-          // subTitle={`Cảm ơn bạn đã đặt hàng.Mã đơn hàng của bạn là: ${ orderId.order_code } `}
           extra={[
             <Button
               key="home"
@@ -293,6 +280,21 @@ const CheckOut = () => {
               onClick={() => nav(`/order/detail/${orderId.id} `)}
             >
               Xem chi tiết đơn hàng
+            </Button>,
+          ]}
+        />
+      ) : isSuccess === 'false' ? (
+        <Result
+          status="error"
+          title="Lỗi thanh toán"
+          subTitle="Thanh toán không thành công. Vui lòng kiểm tra lại thông tin và thử lại."
+          extra={[
+            <Button
+              key="home"
+              onClick={() => nav('/')}
+              style={{ backgroundColor: 'black', color: 'white' }}
+            >
+              Về trang chủ
             </Button>,
           ]}
         />
