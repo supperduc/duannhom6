@@ -1,5 +1,5 @@
 import { setNotification } from '@/js/redux/notification'; // Đường dẫn chính xác
-import { Input, Skeleton } from 'antd';
+import { Input, Pagination, Skeleton } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
@@ -120,8 +120,11 @@ function AllProduct() {
                         <span role='button' onClick={() => nav(`/product/${product?.id}`)}
                           className="hover-zoom-in d-block" title="Shield Conditioner">
                           <img loading='lazy' src={`/storage/${product?.image[0]}`}
-                            className="img-fluid lazy-image w-100" alt="Shield Conditioner" width={330}
-                            height={440} />
+                            className="lazy-image" alt="Shield Conditioner" style={{
+                              width: '330px',
+                              height: '330px',
+                              objectFit: 'cover'
+                            }} />
                         </span>
                       </figure>
                       <div className="card-body text-center p-0">
@@ -141,9 +144,11 @@ function AllProduct() {
                 ))}
               </div>
             )}
+            <Pagination align="center" defaultCurrent={1} pageSize={12} showSizeChanger={false} total={1000} style={{ marginTop: 50 }} />
           </div>
           <AllProductSideBar searchParams={searchParams} setSearchParams={setSearchParams} priceRange={priceRange} setPriceRange={setPriceRange} color={color} setColor={setColor} />
         </div>
+
       </div>
     </>
   )
