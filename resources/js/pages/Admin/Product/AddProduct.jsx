@@ -316,6 +316,11 @@ function AddProduct() {
 
 
     const handleProductSubmit = async (value) => {
+        if (variants.length === 0) {
+            message.error('Vui lòng thêm ít nhất một biến thể trước khi gửi!');
+            return; // Ngăn không cho gửi nếu không có biến thể
+        }
+
         if (uploadErrorProduct) {
             message.error('Vui lòng sửa lỗi upload cho sản phẩm trước khi gửi!');
             return; // Ngăn không cho gửi nếu có lỗi
@@ -327,6 +332,21 @@ function AddProduct() {
             message.error('Vui lòng sửa lỗi upload cho các biến thể trước khi gửi!');
             return; // Ngăn không cho gửi nếu có lỗi
         }
+
+        const variantFormErrors = variants.some((_, index) => {
+            const variantFields = formVariant.getFieldsValue();
+            return !variantFields[`variant[${index}].sale_price`] ||
+                !variantFields[`variant[${index}].stock`] ||
+                !variantFields[`variant[${index}].color`] ||
+                !variantFields[`variant[${index}].sizes`] ||
+                (uploadErrorsVariant[index] === true);
+        });
+
+        if (variantFormErrors) {
+            message.error('Vui lòng sửa lỗi trong các biến thể trước khi gửi!');
+            return; // Ngăn không cho gửi nếu có lỗi trong form variant
+        }
+
         setSpinning(true)
         const formData = new FormData();
         Object.keys(value).forEach((key) => {
