@@ -314,6 +314,7 @@ function index() {
                                     const { statusText } = await axios.delete(`/api/variants/${variantRecord.id}`);
                                     if (statusText === 'OK') fetchProducts(search);
                                 } catch (error) {
+                                    dispatch(setNotification({ type: 'error', message: 'Lỗi!', description: error?.response.data.error || error?.response.data.message || `Xóa sản phẩm thất bại!` }));
                                     console.log(error);
                                 }
                             }}
