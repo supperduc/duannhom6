@@ -43,7 +43,7 @@ function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPrice
   useEffect(() => {
     fetchCate();
     fetchBrand();
-    fetchFilterVariant();
+    // fetchFilterVariant();
   }, [])
 
   return (
@@ -120,7 +120,7 @@ function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPrice
               ) : ''}
             </ul>
           </div>
-          <div className="widget widget-product-category">
+          {/* <div className="widget widget-product-category">
             <h4 className="widget-title fs-5 mb-6">Theo màu sắc</h4>
             <div className='d-flex' style={{
               flexWrap: 'wrap',
@@ -160,7 +160,7 @@ function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPrice
                 </span>
               </span>
             ) : ''}
-          </div>
+          </div> */}
           <div className="widget widget-product-category">
             <h4 className="widget-title fs-5 mb-6">Theo khoảng giá</h4>
             <Slider
@@ -168,9 +168,9 @@ function AllProductSideBar({ searchParams, setSearchParams, priceRange, setPrice
               step={50000}
               max={10000000}
               marks={{
-                0: '₫ 0',
-                5000000: '₫ ' + (5000000).toLocaleString(),
-                10000000: '₫ ' + (10000000).toLocaleString()
+                0: '₫0',
+                5000000: '₫' + (5000000).toLocaleString(),
+                10000000: '₫' + (10000000).toLocaleString()
               }}
               value={[priceRange.min, priceRange.max]}
               tooltip={{ formatter: (value) => `₫ ${value.toLocaleString()}` }}
