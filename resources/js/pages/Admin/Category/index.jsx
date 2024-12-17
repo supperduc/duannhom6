@@ -69,7 +69,7 @@ function index() {
                                     fetchCate(search)
                                 }
                             } catch (error) {
-                                console.log(error);
+                                dispatch(setNotification({ type: 'error', message: 'Lỗi!', description: error?.response.data.error || error?.response.data.message || `Xóa danh mục thất bại!` }));
                             }
                         }}
                         okText="Có"
