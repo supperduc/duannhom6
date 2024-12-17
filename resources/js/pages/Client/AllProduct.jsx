@@ -38,25 +38,24 @@ function AllProduct() {
 
       const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
       const { data } = await axios.get(`/api/products${queryString}&page=${page.current}`);
-      console.log(data.data)
       setPage({ current: data.current_page, total: data.last_page });
-      const filteredProducts = data.data
-        .map(product => {
-          // Lọc các variant có stock > 0
-          const filteredVariants = product.variants.filter(variant => variant.stock > 0);
+      // const filteredProducts = data.data
+      //   .map(product => {
+      //     // Lọc các variant có stock > 0
+      //     const filteredVariants = product.variants.filter(variant => variant.stock > 0);
 
-          // Nếu còn variant nào thì giữ lại sản phẩm, ngược lại ẩn sản phẩm
-          if (filteredVariants.length > 0) {
-            return {
-              ...product,
-              variants: filteredVariants
-            };
-          }
-          return null; // Trả về null nếu sản phẩm không còn variant nào
-        })
-        .filter(product => product !== null);
+      //     // Nếu còn variant nào thì giữ lại sản phẩm, ngược lại ẩn sản phẩm
+      //     if (filteredVariants.length > 0) {
+      //       return {
+      //         ...product,
+      //         variants: filteredVariants
+      //       };
+      //     }
+      //     return null; // Trả về null nếu sản phẩm không còn variant nào
+      //   })
+      //   .filter(product => product !== null);
 
-      setProducts(filteredProducts);
+      setProducts(data.data);
     } catch (error) {
       console.log(error);
       dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra', description: 'Không thể tải sản phẩm. Vui lòng thử lại.', placement: 'topRight' }));
@@ -72,6 +71,10 @@ function AllProduct() {
 
     return () => clearTimeout(timeout);
   }, [searchParams, search, priceRange, color]);
+
+  useEffect(() => {
+    fetchProducts(searchParams, search);
+  }, [page.current]); // Gọi lại API khi page.current thay đổi
 
   return (
     <>
@@ -150,7 +153,7 @@ function AllProduct() {
                 ))}
               </div>
             )}
-            <Pagination align="center" current={page.current} pageSize={12} showSizeChanger={false} total={Number(page.total) * 12} style={{ marginTop: 50 }} />
+            <Pagination align="center" current={page.current} pageSize={12} showSizeChanger={false} total={Number(page.total) * 12} style={{ marginTop: 50 }} onChange={(value) => setPage(prev => ({ ...prev, current: value }))} />
           </div>
           <AllProductSideBar searchParams={searchParams} setSearchParams={setSearchParams} priceRange={priceRange} setPriceRange={setPriceRange} color={color} setColor={setColor} />
         </div>
