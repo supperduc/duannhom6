@@ -148,21 +148,20 @@ const HomePage = () => {
               <div className='hero-content text-start'>
                 <div>
                   <h1 className='mb-7 hero-title fs-1'>
-                    Reveal The
+                    Giày Thể Thao Đa Năng
                     <br />
-                    Beauty of Skin
+                    Cho Mọi Hoạt Động
                   </h1>
                   <p className='hero-desc fs-18px mb-11 text-body-calculate'>
-                    Made using clean, non-toxic ingredients, our products are designed for everyone.
+                    Tận hưởng sự thoải mái và phong cách với giày thể thao đa năng, hoàn hảo cho mọi hoạt động.
                   </p>
-                  <p className='fs-5 fw-semibold text-body-emphasis mb-7'>Starting at $7.99 </p>
+                  <p className='fs-5 fw-semibold text-body-emphasis mb-7'>Giá chỉ từ 999.000đ</p>
                 </div>
                 <a
-                  href='#'
-
-                  className='btn btn-dark rounded btn-hover-bg-primary btn-hover-border-primary'
+                  onClick={() => nav('/allproduct')}
+                  className='cursor-pointer btn btn-dark rounded btn-hover-bg-primary btn-hover-border-primary'
                 >
-                  Shop Now
+                  Mua Ngay
                 </a>
               </div>
             </div>
@@ -173,69 +172,69 @@ const HomePage = () => {
               className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 dark-mode-img'
               src="/images/banner/Banner1.webp" alt="" />
           </div>
+
           <div className='vh-100 d-flex align-items-center py-lg-21 px-0'>
             <div className='z-index-2 container container-xxl py-21 pt-xl-10 pb-xl-11 ps-lg-19 ps-6'>
               <div className='hero-content text-start'>
                 <div>
                   <h1 className='mb-7 hero-title fs-1'>
-                    Reveal The
+                    Giày Thể Thao Chạy Bộ
                     <br />
-                    Beauty of Skin
+                    Tăng Cường Hiệu Suất
                   </h1>
                   <p className='hero-desc fs-18px mb-11 text-body-calculate'>
-                    Made using clean, non-toxic ingredients, our products are designed for everyone.
+                    Được thiết kế đặc biệt để hỗ trợ bạn trong những buổi chạy bộ, mang lại cảm giác nhẹ nhàng và thoải mái.
                   </p>
-                  <p className='fs-5 fw-semibold text-body-emphasis mb-7'>Starting at $7.99 </p>
+                  <p className='fs-5 fw-semibold text-body-emphasis mb-7'>Giá chỉ từ 1.199.000đ</p>
                 </div>
                 <a
-                  href='#'
-
-                  className='btn btn-dark rounded btn-hover-bg-primary btn-hover-border-primary'
+                  onClick={() => nav('/allproduct')}
+                  className='cursor-pointer btn btn-dark rounded btn-hover-bg-primary btn-hover-border-primary'
                 >
-                  Shop Now
+                  Mua Ngay
                 </a>
               </div>
             </div>
             <img
-              className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
+              className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 light-mode-img'
               src='/images/banner/Banner2.webp'
-            />
+              alt="" />
             <img
-              className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
+              className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 dark-mode-img'
               src='/images/banner/Banner2.webp'
-            />
+              alt="" />
           </div>
+
           <div className='vh-100 d-flex align-items-center py-lg-21 px-0'>
             <div className='z-index-2 container container-xxl py-21 pt-xl-10 pb-xl-11 ps-lg-19 ps-6'>
               <div className='hero-content text-start'>
                 <div>
                   <h1 className='mb-7 hero-title fs-1'>
-                    Reveal The
+                    Giày Thể Thao Thoải Mái
                     <br />
-                    Beauty of Skin
+                    Dành Cho Mọi Ngày
                   </h1>
                   <p className='hero-desc fs-18px mb-11 text-body-calculate'>
-                    Made using clean, non-toxic ingredients, our products are designed for everyone.
+                    Lựa chọn hoàn hảo cho những ngày dài, mang lại sự thoải mái và phong cách cho bạn.
                   </p>
-                  <p className='fs-5 fw-semibold text-body-emphasis mb-7'>Starting at $7.99 </p>
+                  <p className='fs-5 fw-semibold text-body-emphasis mb-7'>Giá chỉ từ 799. 000đ</p>
                 </div>
                 <a
-                  href='#'
-
-                  className='btn btn-dark rounded btn-hover-bg-primary btn-hover-border-primary'
+                  onClick={() => nav('/allproduct')}
+                  className='cursor-pointer btn btn-dark rounded btn-hover-bg-primary btn-hover-border-primary'
                 >
-                  Shop Now
+                  Mua Ngay
                 </a>
               </div>
             </div>
             <img
-              className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100   light-mode-img'
+              className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 light-mode-img'
               src='/images/banner/Banner3.webp'
-            />
+              alt="" />
             <img
-              className='lazy-bg bg-overlay dark-mode-img position-absolute z-index-1 w-100 h-100'
+              className='lazy-bg bg-overlay position-absolute z-index-1 w-100 h-100 dark-mode-img'
               src='/images/banner/Banner3.webp'
-            />
+              alt="" />
           </div>
         </Slider>
       </section>
