@@ -239,10 +239,10 @@ function UserOrders() {
                 >
                   <h4>Sản phẩm mua:</h4>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
-                    {order?.order_items.map(item => (
+                    {order?.order_items?.map(item => (
                       <div key={item?.id} className='d-flex justify-content-between align-items-center'>
                         <div className='d-flex gap-4'>
-                          <Image width={80} src={`/storage/${item?.product.image[0]}`} />
+                          <Image width={80} src={`/storage/${item?.product?.image[0]}`} />
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                             <span style={{ fontSize: '16px', fontWeight: 600, cursor: 'pointer' }} onClick={() => nav(`/product/${item?.product.id}`)}>{item?.product.name}</span>
                             <div className='d-flex align-items-center gap-4'>Màu: <span style={{
