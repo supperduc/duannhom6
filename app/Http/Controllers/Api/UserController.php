@@ -161,7 +161,6 @@ class UserController extends Controller
             [
                 'name' => ['min:1', 'max:255'],
                 'email' => ['email'],
-                'phone' => ['min:10'],
                 'password' => ['min:4', 'max:255'],
                 'status' => ['in:active,deactive'],
                 'role' => ['in:admin,employee,user']
@@ -170,7 +169,6 @@ class UserController extends Controller
                 'name.min' => 'Tên người dùng phải có ít nhất 1 ký tự',
                 'name.max' => 'Tên người dùng không quá 255 ký tự',
                 'email.email' => 'Email không đúng định dạng',
-                'phone.min' => 'Số điện thoại ít nhất là 10 số',
                 'password.min' => 'Mật khẩu phải có ít nhất 4 ký tự',
                 'password.max' => 'Mật khẩu không quá 255 ký tự',
                 'status.in' => 'Trạng thái chỉ có thể là active hoặc deactive',
