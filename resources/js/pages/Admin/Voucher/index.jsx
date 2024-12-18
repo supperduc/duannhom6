@@ -299,7 +299,7 @@ function ListVoucher() {
                                     size='large'
                                     className='w-100'
                                     min={selectedType === 'percent' ? 1 : 10000}
-                                    max={selectedType === 'percent' ? 100 : null}
+                                    max={selectedType === 'percent' ? 90 : null}
                                     disabled={!selectedType}
                                     suffix={selectedType === 'percent' ? <PercentageOutlined /> : <DollarOutlined />}
                                     onKeyDown={(event) => {
