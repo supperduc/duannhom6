@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\Voucher;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -81,6 +82,11 @@ class VoucherController extends Controller
         }
         if ($request->type === 'percent' && $request->value > 90) {
             return response()->json(['message' => 'Giá trị phần trăm không được vượt quá 90%'], 400);
+        }
+        // Kiểm tra ngày kết thúc
+        $endDate = Carbon::parse($request->end_date);
+        if ($endDate < now()) {
+            return response()->json(['message' => 'Thời gian không hợp lệ'], 400);
         }
 
 
@@ -304,6 +310,11 @@ class VoucherController extends Controller
         }
         if ($request->type === 'percent' && $request->value > 90) {
             return response()->json(['message' => 'Giá trị phần trăm không được vượt quá 90%'], 400);
+        }
+        // Kiểm tra ngày kết thúc
+        $endDate = Carbon::parse($request->end_date);
+        if ($endDate < now()) {
+            return response()->json(['message' => 'Thời gian không hợp lệ'], 400);
         }
         // Tạo đối tượng Voucher với dữ liệu từ request
         $data = [
