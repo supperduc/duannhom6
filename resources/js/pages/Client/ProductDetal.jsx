@@ -111,6 +111,11 @@ const ProductDetail = () => {
           setStock(currentVariant.stock);
         }
       } else {
+        dispatch(setNotification({
+          type: 'error',
+          message: 'Lỗi',
+          description: 'Sản phẩm không có biến thể',
+        }))
         nav('/');
       }
 
