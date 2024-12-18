@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import AllProductSideBar from './AllProductSideBar';
+import { Image } from 'antd';
 
 function AllProduct() {
   const nav = useNavigate();
@@ -127,9 +128,9 @@ function AllProduct() {
                     <div className="card card-product grid-2 bg-transparent border-0">
                       <figure className="card-img-top position-relative mb-7 overflow-hidden">
                         <span role='button' onClick={() => nav(`/product/${product?.id}`)}
-                          className="hover-zoom-in d-block" title="Shield Conditioner">
-                          <img loading='lazy' src={`/storage/${product?.image[0]}`}
-                            className="lazy-image" alt="Shield Conditioner" style={{
+                          className="hover-zoom-in d-block" title={product?.name}>
+                          <Image loading='lazy' preview={false} src={`/storage/${product?.image[0]}`}
+                            className="lazy-image" alt="Product Image" style={{
                               width: '330px',
                               height: '330px',
                               objectFit: 'cover'
