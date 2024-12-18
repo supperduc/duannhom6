@@ -763,8 +763,8 @@ const ProductDetail = () => {
                   <div className="ps-lg-12 ps-auto col-xl-9 col-md-7">
                     {!reviews && reviews?.length <= 0 ? "" : (
                       <div className=" mt-12">
-                        <h3 className="fs-5">{reviews.length} bình luận</h3>
-                        {reviews.map(review => {
+                        <h3 className="fs-5">{reviews?.length} bình luận</h3>
+                        {reviews?.map(review => {
                           const targetDate = dayjs(review.created_at, 'DD/MM/YYYY HH:mm:ss');
                           const currentDate = dayjs();
 
