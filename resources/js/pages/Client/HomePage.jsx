@@ -219,7 +219,7 @@ const HomePage = () => {
                   <p className='hero-desc fs-18px mb-11 text-body-calculate'>
                     Lựa chọn hoàn hảo cho những ngày dài, mang lại sự thoải mái và phong cách cho bạn.
                   </p>
-                  <p className='fs-5 fw-semibold text-body-emphasis mb-7'>Giá chỉ từ 799. 000đ</p>
+                  <p className='fs-5 fw-semibold text-body-emphasis mb-7'>Giá chỉ từ 799.000đ</p>
                 </div>
                 <a
                   onClick={() => nav('/allproduct')}
