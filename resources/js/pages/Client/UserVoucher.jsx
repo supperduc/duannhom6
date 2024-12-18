@@ -119,26 +119,28 @@ function UserVoucher() {
               value={voucherCode}
               onChange={(e) => setVoucherCode(e.target.value)}
               onSearch={async (value) => {
-                try {
-                  const { statusText } = await axios.post('/api/vouchers/addUser', {
-                    user_ids: [userInfo.id],
-                    voucher_code: value
-                  })
-                  if (statusText === 'OK') {
-                    fetchVouchers();
-                    setVoucherCode('');
+                if (value !== '') {
+                  try {
+                    const { statusText } = await axios.post('/api/vouchers/addUser', {
+                      user_ids: [userInfo.id],
+                      voucher_code: value
+                    })
+                    if (statusText === 'OK') {
+                      fetchVouchers();
+                      setVoucherCode('');
+                      dispatch(setNotification({
+                        type: 'success',
+                        message: 'Thành công',
+                        description: "Mã giảm giá đã được thêm vào kho của bạn!"
+                      }))
+                    }
+                  } catch (error) {
                     dispatch(setNotification({
-                      type: 'success',
-                      message: 'Thành công',
-                      description: "Mã giảm giá đã được thêm vào kho của bạn!"
+                      type: 'error',
+                      message: 'Lỗi thêm mã giảm giá',
+                      description: error?.response.data.error || error?.response.data.message || 'Có lỗi đã xảy ra!'
                     }))
                   }
-                } catch (error) {
-                  dispatch(setNotification({
-                    type: 'error',
-                    message: 'Lỗi thêm mã giảm giá',
-                    description: error?.response.data.error || error?.response.data.message || 'Có lỗi đã xảy ra!'
-                  }))
                 }
               }} />
           </div>
