@@ -671,7 +671,7 @@ const ProductDetail = () => {
             {reviews?.length <= 0 ? '' : (
               <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
                 <div className="text-center">
-                  <h2 className="mb-16 fs-3">Customer Reviews</h2>
+                  <h2 className="mb-16 fs-3">Người dùng đánh giá</h2>
                 </div>
                 <div className="row">
                   <div className=" col-xl-3 col-md-5">
@@ -737,7 +737,7 @@ const ProductDetail = () => {
                               </div>
                             </div>
                           </div>
-                          <p className="card-text mb-5 mt-4">{reviews?.length} Review{reviews?.length > 1 ? "s" : ''}</p>
+                          <p className="card-text mb-5 mt-4">{reviews?.length} bình luận</p>
                           <div className="mb-8">
                             {Object.keys(starPercentages).map(star => (
                               <div key={star} className="d-flex align-items-center justify-content-center mb-5">
@@ -763,7 +763,7 @@ const ProductDetail = () => {
                   <div className="ps-lg-12 ps-auto col-xl-9 col-md-7">
                     {!reviews && reviews?.length <= 0 ? "" : (
                       <div className=" mt-12">
-                        <h3 className="fs-5">{reviews.length} Review{reviews.length > 1 ? 's' : ''}</h3>
+                        <h3 className="fs-5">{reviews.length} bình luận</h3>
                         {reviews.map(review => {
                           const targetDate = dayjs(review.created_at, 'DD/MM/YYYY HH:mm:ss');
                           const currentDate = dayjs();
@@ -834,7 +834,7 @@ const ProductDetail = () => {
                                   </div>
                                 </div>
                                 <span className="fs-3px mx-5"><i className="fas fa-circle" /></span>
-                                <span className="fs-14">{diffDays !== 0 ? `${diffDays} day${diffDays > 1 ? 's' : ''}` : diffHours !== 0 ? `${diffHours} hour${diffHours > 1 ? 's' : ''}` : `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''}`} ago</span>
+                                <span className="fs-14">{diffDays !== 0 ? `${diffDays} ngày` : diffHours !== 0 ? `${diffHours} tiếng` : `${diffMinutes} phút`} trước</span>
                               </div>
                               <div className="d-flex justify-content-start align-items-center mb-5">
                                 <img src={`/storage/${review.user.avatar ? review.user.avatar : '../images/blank-avatar-photo-place-holder-600nw-1114445501.webp'}`} className="me-6 lazy-image rounded-circle" width={60} height={60} alt="Avatar" />
