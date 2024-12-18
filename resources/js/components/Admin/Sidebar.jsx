@@ -103,9 +103,9 @@ function Sidebar() {
                         <span role='button' onClick={() => window.location.href = '/'} className="navbar-brand py-4">
                             <img
                                 className="light-mode-img"
-                                src='/images/logo/logo-light.png'
-                                width={200}
-                                height={50}
+                                src='/images/logo/logo-white.png'
+                                width={100}
+                                height={70}
                                 style={{
                                     objectFit: 'cover'
                                 }}

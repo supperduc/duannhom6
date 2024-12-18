@@ -222,7 +222,6 @@ function ListVoucher() {
                 fetchVoucher(search);
                 setIsEdit(undefined)
                 setOpen(false);
-                setConfimrLoading(false);
                 form.resetFields();
             }
         } catch (error) {
@@ -231,6 +230,8 @@ function ListVoucher() {
                 message: 'Lỗi',
                 description: error?.response.data.message || error?.response.data.error || 'Vui lòng thử lại sau',
             }))
+        } finally {
+            setConfimrLoading(false);
         }
     }
 
