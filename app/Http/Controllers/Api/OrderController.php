@@ -318,7 +318,18 @@ class OrderController extends Controller
 
             if ($cancelCount >= 5) {
                 return response()->json([
-                    'error' => 'User has reached the daily limit of 5 cancellations'
+                    'error' => 'Người dùng hiện tại đã hủy quá số lần (tối đa 5 lần)'
+                ], 400);
+            }
+
+            $trahangCount = Order::where('user_id', $order->user_id)
+                ->whereIn('status', ['trahangthanhcong', 'dangtrahang']) // Sử dụng whereIn để lọc theo nhiều trạng thái
+                ->whereDate('updated_at', now()->toDateString())
+                ->count();
+
+            if ($trahangCount >= 5) {
+                return response()->json([
+                    'error' => 'Người dùng hiện tại đã trả hàng quá số lần (tối đa 5 lần)'
                 ], 400);
             }
         }
