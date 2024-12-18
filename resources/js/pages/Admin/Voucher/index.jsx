@@ -1,11 +1,14 @@
+import { setNotification } from '@/js/redux/notification';
 import { DollarOutlined, PercentageOutlined } from '@ant-design/icons';
 import { Button, Col, DatePicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Switch, Table } from 'antd';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 
 function ListVoucher() {
+    const dispatch = useDispatch()
     const token = useSelector(state => state.user.accessToken)
     const [form] = Form.useForm();
     const [isEdit, setIsEdit] = useState(undefined);
@@ -223,7 +226,11 @@ function ListVoucher() {
                 form.resetFields();
             }
         } catch (error) {
-            console.log(error)
+            dispatch(setNotification({
+                type: 'error',
+                message: 'Lỗi',
+                description: error?.response.data.message || error?.response.data.error || 'Vui lòng thử lại sau',
+            }))
         }
     }
 
