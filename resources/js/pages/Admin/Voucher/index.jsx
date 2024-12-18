@@ -235,7 +235,8 @@ function ListVoucher() {
                 open={open}
                 onCancel={() => {
                     setIsEdit(undefined)
-                    setOpen(false)
+                    setOpen(false);
+                    setSelectedType(undefined)
                     form.resetFields();
                 }}
                 footer=""

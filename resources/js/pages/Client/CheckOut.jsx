@@ -246,14 +246,14 @@ const CheckOut = () => {
 
   useEffect(() => {
     if (userCart) {
-      const totalPriceValue = Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping;
+      const totalPriceValue = Math.max(0, Number(userCart.reduce((total, item) => total + Number(item.total_price), 0)) + shipping);
       setTotalPrice(totalPriceValue);
       fetchVoucher(totalPriceValue);
       setVoucherCode('');
       setVoucherSale(0);
       form.resetFields();
     }
-  }, [userCart, shipping]); // Không cần selectedAddress ở đây
+  }, [userCart, shipping]);
 
   useEffect(() => {
     if (selectedAddress && userCart.length > 0) {
