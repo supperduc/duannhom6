@@ -82,7 +82,7 @@ function Header() {
                     <div
                         className="col-md-6 d-flex flex-wrap justify-content-md-end align-items-center order-0 order-md-1">
                         <div className="pe-4">
-                            Hello {userInfo.name}!
+                            Xin chào {userInfo.name}!
                         </div>
                         <div className="dropdown pl-2 py-2 cursor-pointer">
                             <Dropdown

@@ -1,5 +1,5 @@
 import { setNotification } from '@/js/redux/notification';
-import { AppstoreFilled } from '@ant-design/icons';
+import { AppstoreFilled, UnorderedListOutlined } from '@ant-design/icons';
 import { Popconfirm } from 'antd';
 import { Dropdown } from 'antd';
 import axios from 'axios';
@@ -88,7 +88,9 @@ function Sidebar() {
                 document.getElementById('dashboard').classList.add('active');
             } else {
                 document.getElementById(active).classList.add('active');
-                document.getElementById('mobile-nav').click()
+                if (document.documentElement.scrollWidth < 1200) {
+                    document.getElementById('mobile-nav').click();
+                }
             };
         }
     }, [active, userInfo])
@@ -109,7 +111,7 @@ function Sidebar() {
                                 }}
                             />
                         </span>
-                        <div className="ml-auto d-flex align-items-center ">
+                        <div className="ml-auto d-flex align-items-center justify-content-between" style={{ width: 100 }}>
                             <div className="d-flex align-items-center d-xl-none">
                                 <div className="color-modes position-relative px-4 cursor-pointer">
                                     <Dropdown
@@ -146,11 +148,11 @@ function Sidebar() {
                                     </Dropdown>
                                 </div>
                             </div> */}
-                            <button id='mobile-nav' className="navbar-toggler border-0 px-0 py-0 shadow-none" type="button" data-bs-toggle="collapse"
+                            <UnorderedListOutlined id='mobile-nav' style={{ fontSize: 28 }} className="navbar-toggler border-0 px-0 py-0 shadow-none" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#primaryMenuSidebar" aria-controls="primaryMenuSidebar"
                                 aria-expanded="false" aria-label="Toggle navigation">
                                 <span className="navbar-toggler-icon"></span>
-                            </button>
+                            </UnorderedListOutlined>
                         </div>
                     </div>
                     <div className="collapse navbar-collapse bg-body position-relative z-index-5"
