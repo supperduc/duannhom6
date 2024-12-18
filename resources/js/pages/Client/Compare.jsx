@@ -26,7 +26,7 @@ const CompareProducts = () => {
   }
 
   useEffect(() => {
-    if (compareIds.length === 0 || compareIds.length === 1) {
+    if (compareIds.length === 0) {
       setShowError(true);
     } else {
       setShowError(false);
