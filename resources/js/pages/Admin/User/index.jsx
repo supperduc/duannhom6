@@ -43,6 +43,51 @@ function UserManagement() {
     const [open, setOpen] = useState(false);
     const [imageFile, setImageFile] = useState();
     const [imageUrl, setImageUrl] = useState();
+    const [editingKey, setEditingKey] = useState('');
+    const [editingStatus, setEditingStatus] = useState('');
+
+    const isEditing = (record) => record.id === editingKey;
+
+    const editStatus = (record) => {
+        setEditingKey(record.id);
+        setEditingStatus(record.status);
+    };
+
+    const saveStatus = async (key) => {
+        try {
+            const newData = [...users];
+            const index = newData.findIndex((item) => key === item.id);
+            if (index > -1) {
+                const item = newData[index];
+                const updatedRecord = { ...item, status: editingStatus }; // Cập nhật trạng thái
+                newData.splice(index, 1, updatedRecord);
+                setUsers(newData);
+                setEditingKey('');
+                if (updatedRecord.image) {
+                    await getBase64(updatedRecord.image, (dataUrl) => {
+                        const fileData = dataURLtoFile(dataUrl, "imageName.jpg");
+                        setImageFile(fileData);
+                    });
+                    setImageUrl(`/storage/${updatedRecord.image}`);
+                }
+                const formData = new FormData();
+                for (const key in updatedRecord) {
+                    formData.append(key, updatedRecord[key]);
+                }
+
+                if (imageFile) formData.append('image', imageFile);
+                // Gửi yêu cầu cập nhật đến server với tất cả thông tin
+                await axios.post(`/api/users/update/${key}`, formData, {
+                    headers: {
+                        Authorization: `Bearer ${token.split('|')[1]}`
+                    }
+                });
+            }
+        } catch (err) {
+            console.log('Error updating status:', err);
+        }
+    };
+
 
     useEffect(() => {
         if (user?.role !== 'admin') window.location.href = '/admin';
@@ -87,12 +132,12 @@ function UserManagement() {
             align: 'center',
             render: (text, record) => (
                 <div className="d-flex align-items-center flex-nowrap">
-                    <img
+                    <Image
                         src={record.image ? `/storage/${record.image}` : '/images/blank-avatar-photo-place-holder-600nw-1114445501.webp'}
                         alt={record.name}
-                        width="60"
-                        height="60"
                         className="lazy-image rounded-pill"
+                        style={{ width: 70, height: 70 }}
+                        preview={false}
                     />
                     <div className="ms-5">
                         <div role='button'>{text}</div>
@@ -130,56 +175,73 @@ function UserManagement() {
             title: 'Trạng thái',
             dataIndex: 'status',
             align: 'center',
-            render: (status) => (
-                <span className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${status !== 'active' ? 'alert-danger' : 'alert-success'} border-0 text-capitalize fs-12`}>
-                    {status !== 'active' ? 'Ngừng hoạt động' : 'Hoạt động'}
-                </span>
-            ),
-        },
-        {
-            title: 'Hành động',
-            fixed: 'right',
-            align: 'center',
-            render: (_, record) => (
-                <div className="d-flex flex-nowrap justify-content-center">
-                    <a role="button" onClick={async () => {
-                        if (record.image) {
-                            await getBase64(record.image, (dataUrl) => {
-                                const fileData = dataURLtoFile(dataUrl, "imageName.jpg");
-                                setImageFile(fileData);
-                            });
-                            setImageUrl(`/storage/${record.image}`);
-                        }
-                        form.setFieldsValue(record);
-                        setIsEdit(record.id);
-                        setOpen(true);
-                    }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
-                        <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
-                    </a>
-                    <Popconfirm
-                        title="Xóa người dùng"
-                        description="Bạn có chắc chắn muốn xóa người dùng này không?"
-                        onConfirm={async () => {
-                            try {
-                                const { statusText } = await axios.delete(`/api/users/${record.id}`);
-                                if (statusText === 'OK') {
-                                    fetchUsers(search);
-                                    dispatch(setNotification({ type: 'success', message: 'Thành công!', description: 'Người dùng đã được xóa thành công.' }));
-                                }
-                            } catch (error) {
-                                dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra khi xóa người dùng!', description: error.response?.data.message || 'Vui lòng thử lại sau.' }));
-                            }
-                        }}
-                        okText="Có"
-                        cancelText="Không"
+            render: (status, record) => {
+                const editable = isEditing(record);
+                return editable ? (
+                    <Select
+                        value={editingStatus}
+                        onChange={(value) => setEditingStatus(value)}
+                        onBlur={() => saveStatus(record.id)} // Gọi hàm lưu khi blur
+                        style={{ width: 120 }}
                     >
-                        <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
-                            <i className="fa-solid fa-trash me-2"></i> Xóa
-                        </button>
-                    </Popconfirm>
-                </div>
-            ),
+                        <Select.Option value="active">Hoạt động</Select.Option>
+                        <Select.Option value="deactive">Ngừng hoạt động</Select.Option>
+                    </Select>
+                ) : (
+                    <span
+                        onClick={() => editStatus(record)} // Chỉ cần gọi editStatus
+                        className={`badge rounded-lg rounded-pill alert py-3 px-4 mb-0 ${status !== 'active' ? 'alert-danger' : 'alert-success'} border-0 text-capitalize fs-12`}
+                        style={{ cursor: 'pointer' }}
+                    >
+                        {status !== 'active' ? 'Ngừng hoạt động' : 'Hoạt động'}
+                    </span>
+                );
+            },
         },
+        // {
+        //     title: 'Hành động',
+        //     fixed: 'right',
+        //     align: 'center',
+        //     render: (_, record) => (
+        //         <div className="d-flex flex-nowrap justify-content-center">
+        //             <a role="button" onClick={async () => {
+        //                 if (record.image) {
+        //                     await getBase64(record.image, (dataUrl) => {
+        //                         const fileData = dataURLtoFile(dataUrl, "imageName.jpg");
+        //                         setImageFile(fileData);
+        //                     });
+        //                     setImageUrl(`/storage/${record.image}`);
+        //                 }
+        //                 form.setFieldsValue(record);
+        //                 setIsEdit(record.id);
+        //                 setOpen(true);
+        //             }} className="btn btn-primary py-4 px-5 btn-xs fs-13px me-4">
+        //                 <i className="fa-solid fa-pen me-2"></i> Chỉnh sửa
+        //             </a>
+        //             <Popconfirm
+        //                 title="Xóa người dùng"
+        //                 description="Bạn có chắc chắn muốn xóa người dùng này không?"
+        //                 onConfirm={async () => {
+        //                     try {
+        //                         const { statusText } = await axios.delete(`/api/users/${record.id}`);
+        //                         if (statusText === 'OK') {
+        //                             fetchUsers(search);
+        //                             dispatch(setNotification({ type: 'success', message: 'Thành công!', description: 'Người dùng đã được xóa thành công.' }));
+        //                         }
+        //                     } catch (error) {
+        //                         dispatch(setNotification({ type: 'error', message: 'Có lỗi xảy ra khi xóa người dùng!', description: error.response?.data.message || 'Vui lòng thử lại sau.' }));
+        //                     }
+        //                 }}
+        //                 okText="Có"
+        //                 cancelText="Không"
+        //             >
+        //                 <button className="btn btn-outline-primary btn-hover-bg-danger btn-hover-border-danger btn-hover-text-light py-4 px-5 fs-13px btn-xs me-4">
+        //                     <i className="fa-solid fa-trash me-2"></i> Xóa
+        //                 </button>
+        //             </Popconfirm>
+        //         </div>
+        //     ),
+        // },
     ];
 
     return (
