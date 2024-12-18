@@ -24,6 +24,28 @@ class VoucherController extends Controller
         }
         return $randomString;
     }
+    // Xét voucher có phải đặc biệt không và hạn sử dụng
+    public function isDeactive($voucher)
+    {
+        if ($voucher->is_special) {
+            return $voucher->end_date < now();
+        } else {
+            return $voucher->end_date < now() || $voucher->limit <= 0;
+        }
+    }
+
+    //cập nhật giá trị voucher nếu áp dụng điều kiện
+    public function updateStatus($voucher)
+    {
+        //voucher lưu trạng thái
+        if ($this->isDeactive($voucher)) {
+            $voucher->status = 'deactive';
+            $voucher->product_ids = null;
+            $voucher->user_ids = null;
+        } else {
+            $voucher->status = 'active';
+        }
+    }
     //create-voucher
     public function createVoucher(Request $request)
     {
@@ -53,6 +75,13 @@ class VoucherController extends Controller
                 return response()->json(['message' => "Product ID {$product_id} ko ton"], 400);
             }
         }
+        // Kiểm tra giới hạn và loại phần trăm
+        if ($request->limit > 100) {
+            return response()->json(['message' => 'Giới hạn voucher không được vượt quá 100'], 400);
+        }
+        if ($request->type === 'percent' && $request->value > 90) {
+            return response()->json(['message' => 'Giá trị phần trăm không được vượt quá 90%'], 400);
+        }
 
 
         // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
@@ -74,6 +103,8 @@ class VoucherController extends Controller
 
         // Thêm dữ liệu vào bảng vouchers
         $voucher = Voucher::create($data);
+        // Tạo đối tượng Voucher và cập nhật trạng thái
+        $this->updateStatus($voucher);
 
         return response()->json($voucher, 200);
     }
@@ -244,6 +275,7 @@ class VoucherController extends Controller
                 // Trường hợp không có user_ids
             ];
         });
+
         return response()->json(['status' => 'success', 'data' => $response], 200);
     }
 
@@ -266,7 +298,13 @@ class VoucherController extends Controller
         // show user trước khi truyền hoặc không truyền dữ liệu vào
         $user_ids = $request->has('user_ids') ? $request->input('user_ids') : $voucher->user_ids;
         // $product_ids = $request->has('product_ids') ? $request->input('product_ids') : $voucher->product_ids;
-
+        // Kiểm tra giới hạn và loại phần trăm
+        if ($request->limit > 100) {
+            return response()->json(['message' => 'Giới hạn voucher không được vượt quá 100'], 400);
+        }
+        if ($request->type === 'percent' && $request->value > 90) {
+            return response()->json(['message' => 'Giá trị phần trăm không được vượt quá 90%'], 400);
+        }
         // Tạo đối tượng Voucher với dữ liệu từ request
         $data = [
             'condition' => $request->condition,
@@ -294,8 +332,12 @@ class VoucherController extends Controller
         // Kiểm tra dữ liệu trước khi cập nhật
         // dd($data);
 
+
+
         // Cập nhật voucher với dữ liệu đã chỉnh sửa
         $voucher->update($data);
+        // Tạo đối tượng Voucher và cập nhật trạng thái
+        $this->updateStatus($voucher);
 
         return response()->json($voucher, 200);
     }
@@ -350,28 +392,7 @@ class VoucherController extends Controller
         return response()->json($trashedVoucher);
     }
 
-    // Xét voucher có phải đặc biệt không và hạn sử dụng
-    public function isDeactive($voucher)
-    {
-        if ($voucher->is_special) {
-            return $voucher->end_date < now();
-        } else {
-            return $voucher->end_date < now() || $voucher->limit <= 0;
-        }
-    }
 
-    //cập nhật giá trị voucher nếu áp dụng điều kiện
-    public function updateStatus($voucher)
-    {
-        //voucher lưu trạng thái
-        if ($this->isDeactive($voucher)) {
-            $voucher->status = 'deactive';
-            $voucher->product_ids = null;
-            $voucher->user_ids = null;
-        } else {
-            $voucher->status = 'active';
-        }
-    }
 
     //áp dụng voucher
     public function applyDiscount($voucher, $orderTotal)
