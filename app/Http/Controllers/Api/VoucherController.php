@@ -75,6 +75,13 @@ class VoucherController extends Controller
                 return response()->json(['message' => "Product ID {$product_id} ko ton"], 400);
             }
         }
+        // Kiểm tra giới hạn và loại phần trăm
+        if ($request->limit > 100) {
+            return response()->json(['message' => 'Giới hạn voucher không được vượt quá 100'], 400);
+        }
+        if ($request->type === 'percent' && $request->value > 90) {
+            return response()->json(['message' => 'Giá trị phần trăm không được vượt quá 90%'], 400);
+        }
 
 
         // Tạo đối tượng Voucher với dữ liệu từ request và thêm discount_code
@@ -291,7 +298,13 @@ class VoucherController extends Controller
         // show user trước khi truyền hoặc không truyền dữ liệu vào
         $user_ids = $request->has('user_ids') ? $request->input('user_ids') : $voucher->user_ids;
         // $product_ids = $request->has('product_ids') ? $request->input('product_ids') : $voucher->product_ids;
-
+        // Kiểm tra giới hạn và loại phần trăm
+        if ($request->limit > 100) {
+            return response()->json(['message' => 'Giới hạn voucher không được vượt quá 100'], 400);
+        }
+        if ($request->type === 'percent' && $request->value > 90) {
+            return response()->json(['message' => 'Giá trị phần trăm không được vượt quá 90%'], 400);
+        }
         // Tạo đối tượng Voucher với dữ liệu từ request
         $data = [
             'condition' => $request->condition,
