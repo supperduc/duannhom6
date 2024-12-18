@@ -2,13 +2,12 @@ import AddressListModal from '@/js/components/Client/AddressListModal';
 import { clearCart } from '@/js/redux/cart';
 import { setNotification } from '@/js/redux/notification';
 import { LoadingOutlined } from '@ant-design/icons';
-import { Button, Radio, Result, Select, Skeleton, Spin } from 'antd';
+import { Button, Form, Radio, Result, Select, Skeleton, Spin } from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AddressModal from './AddressModal';
-import { Form } from 'antd';
 
 const CheckOut = () => {
   const nav = useNavigate();
@@ -34,6 +33,17 @@ const CheckOut = () => {
   const [voucherSale, setVoucherSale] = useState(0);
   const [voucherCode, setVoucherCode] = useState('');
   const [shipping, setShipping] = useState(0);
+
+  useEffect(() => {
+    if (!userInfo) {
+      dispatch(setNotification({
+        type: 'error',
+        message: 'Lỗi',
+        description: 'Bạn cần phải đăng nhập để thanh toán!'
+      }))
+      nav('/')
+    }
+  }, [location])
 
   useEffect(() => {
     if (userCart.find(item => item.notification)) {
