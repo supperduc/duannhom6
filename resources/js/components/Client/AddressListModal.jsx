@@ -32,6 +32,7 @@ const AddressListModal = ({open, onClose, addresses, onAdd, selectedAddress, set
                             backgroundColor: address.id === selectedAddress.id ? '#e6f7ff' : 'transparent', // Thay đổi màu nền nếu id trùng
                             borderRadius: '4px',
                             marginBottom: '8px',
+                            padding: 10,
                             cursor: 'pointer' // Thêm con trỏ để cho biết có thể nhấp
                         }}
                     >
