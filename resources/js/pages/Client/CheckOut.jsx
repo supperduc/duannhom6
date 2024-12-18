@@ -706,11 +706,7 @@ const CheckOut = () => {
                                             is_order: false
                                           })
                                           setVoucherSale(Number(data.discount))
-                                          if (basePrice - Number(data.discount) < 0) {
-                                            setTotalPrice(0)
-                                          } else {
-                                            setTotalPrice(basePrice - Number(data.discount))
-                                          }
+                                          setTotalPrice(basePrice - Number(data.discount))
                                         } catch (error) {
                                           console.log(error)
                                         } finally {
