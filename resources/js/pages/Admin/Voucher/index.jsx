@@ -223,6 +223,11 @@ function ListVoucher() {
                 setIsEdit(undefined)
                 setOpen(false);
                 form.resetFields();
+                dispatch(setNotification({
+                    type: 'success',
+                    message: 'Thành công',
+                    description: isEdit ? 'Cập nhật mã giảm giá thành công' : 'Thêm mã giảm giá thành công'
+                }))
             }
         } catch (error) {
             dispatch(setNotification({
