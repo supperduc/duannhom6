@@ -225,10 +225,12 @@ const CheckOut = () => {
             is_order: true
           });
         }
+
         setOrderId(data.order);
         setTimeout(() => {
           window.scrollTo(0, 0);
         }, 0);
+        nav('/checkout?isSuccess=true')
         dispatch(clearCart());
       }
     } catch (error) {
