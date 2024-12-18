@@ -56,9 +56,9 @@ function Reviews() {
 
     const columns = [
         {
-            title: 'ID',
-            dataIndex: 'id',
-            key: 'id',
+            title: 'SKU',
+            dataIndex: 'code',
+            key: 'code',
             align: 'center',
         },
         {
