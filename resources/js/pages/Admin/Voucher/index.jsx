@@ -259,9 +259,6 @@ function ListVoucher() {
                     <Form.Item
                         name='user_ids'
                         label='Người Dùng'
-                        rules={[
-                            { required: true, message: 'Vui lòng chọn người dùng' }
-                        ]}
                     >
                         <Select
                             showSearch
