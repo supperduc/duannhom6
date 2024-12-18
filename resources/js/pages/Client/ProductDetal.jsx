@@ -231,16 +231,17 @@ const ProductDetail = () => {
                 <div className="col-md-6 pe-lg-13">
                   <div className="position-sticky top-0">
                     <div className="row">
-                      <div className="col-xl-2 pe-xl-0 order-1 order-xl-0 mt-5 mt-xl-0">
+                      <div className="col-xl-2 pe-xl-0 order-1 order-xl-0 mt-5 mt-xl-0" style={{ gap: 10 }}>
                         <Slider
                           arrows={false}
                           dots={false}
                           draggable={false}
+                          infinite={false}
                           responsive={[
                             {
                               breakpoint: 1260,
                               settings: {
-                                vertical: false
+                                vertical: false,
                               }
                             }
                           ]}
@@ -250,23 +251,37 @@ const ProductDetail = () => {
                             event.preventDefault(); // Ngăn chặn hành động click
                           }}
                         >
-                          <img
-                            onClick={() => setImageIndex(-1)}
-                            key={-1}
-                            src={`/storage/${imageUrl}`}
-                            className="cursor-pointer lazy-image mx-3 mx-xl-0 px-0 mb-xl-7" width={75} height={100} style={{ objectFit: 'cover' }} />
+                          <div>
+                            <Image
+                              onClick={() => setImageIndex(-1)}
+                              key={-1}
+                              src={`/storage/${imageUrl}`}
+                              className="cursor-pointer lazy-image mx-3 mx-xl-0 px-0 mb-xl-7"
+                              width={100}
+                              height={100}
+                              style={{ objectFit: 'cover' }}
+                              preview={false}
+                            />
+                          </div>
                           {product.image.map((img, index) => (
-                            <img
-                              onClick={() => setImageIndex(index)}
-                              key={index}
-                              src={`/storage/${img}`}
-                              className="cursor-pointer lazy-image mx-3 mx-xl-0 px-0 mb-xl-7" width={75} height={100} style={{ objectFit: 'cover' }} />
+                            <div>
+                              <Image
+                                onClick={() => setImageIndex(index)}
+                                key={index}
+                                src={`/storage/${img}`}
+                                className="cursor-pointer lazy-image mx-3 mx-xl-0 px-0 mb-xl-7"
+                                width={100}
+                                height={100}
+                                style={{ objectFit: 'cover' }}
+                                preview={false}
+                              />
+                            </div>
                           ))}
                         </Slider>
                       </div>
                       <div className="col-xl-10 ps-xl-8 pe-xl-0 order-0 order-xl-1">
                         <div id="vertical-slider-slides" className="slick-slider slick-slider-arrow-inside slick-slider-dots-inside slick-slider-dots-light g-0" data-slick-options="{&quot;arrows&quot;:false,&quot;asNavFor&quot;:&quot;#vertical-slider-thumb&quot;,&quot;dots&quot;:false,&quot;slidesToShow&quot;:1,&quot;vertical&quot;:true}">
-                          <Image src={`/storage/${imageIndex === -1 ? imageUrl : product.image[imageIndex]}`} width={540} height={540} className="lazy-image" style={{ objectFit: 'cover' }} />
+                          <Image src={`/storage/${imageIndex === -1 ? imageUrl : product.image[imageIndex]}`} width={`100%`} height={`100%`} className="lazy-image" style={{ objectFit: 'cover' }} />
                         </div>
                       </div>
                     </div>
@@ -590,7 +605,7 @@ const ProductDetail = () => {
                                 nav(`/product/${item.id}`)
                               }
                             }} className="hover-zoom-in d-block" title="Shield Conditioner">
-                              <img src={`/storage/${item.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
+                              <img src={`/storage/${item.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px', objectFit: 'cover' }} />
                             </span>
                           </figure>
                           <div className="card-body text-center p-0">
