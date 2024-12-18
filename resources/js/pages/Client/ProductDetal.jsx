@@ -114,7 +114,7 @@ const ProductDetail = () => {
         dispatch(setNotification({
           type: 'error',
           message: 'Lỗi',
-          description: 'Sản phẩm không có biến thể',
+          description: 'Sản phẩm hiện tại đang chưa có màu và cỡ, vui lòng thử lại sau!',
         }))
         nav('/');
       }
