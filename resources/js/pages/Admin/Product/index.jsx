@@ -332,14 +332,17 @@ function index() {
         ];
 
         return (
-            <Table
-                bordered
-                columns={variantColumns}
-                dataSource={record.variants}
-                pagination={false}
-                rowKey="id"
-                style={{ textAlign: 'center' }}
-            />
+            <div style={{ overflowX: 'auto' }}>
+                <Table
+                    bordered
+                    columns={variantColumns}
+                    dataSource={record.variants}
+                    pagination={false}
+                    rowKey="id"
+                    style={{ textAlign: 'center' }}
+                    scroll={{ x: 'max-content' }}
+                />
+            </div>
         );
     }, []);
 
