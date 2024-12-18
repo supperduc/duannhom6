@@ -38540,3 +38540,17 @@ ul.single-product-meta li span:first-child {
   height: calc(100vh - 85.6px - 48px); /* Chiều cao còn lại cho nội dung */
   overflow-y: auto; /* Cho phép cuộn dọc */
 }
+
+/* CSS để ẩn div trên màn hình desktop */
+@media (min-width: 1200px) { /* Thay đổi kích thước theo nhu cầu */
+  .mobile-only {
+      display: none; /* Ẩn trên màn hình lớn */
+  }
+}
+
+/* CSS để hiện div trên màn hình mobile */
+@media (max-width: 1199px) {
+  .mobile-only {
+      display: flex; /* Hiện trên màn hình nhỏ */
+  }
+}

@@ -97,15 +97,6 @@ function Header() {
                                 <img src={`/storage/${userInfo.image}`} alt="Ronald Hunter"
                                     className="rounded-circle" width={40} height={40} />
                             </Dropdown>
-                            {/* <a href="#"
-                                className="dropdown-toggle text-heading pr-3 pr-sm-6 d-flex align-items-center justify-content-end"
-                                data-bs-toggle="dropdown">
-
-                            </a>
-                            <div className="dropdown-menu dropdown-menu-end w-100">
-                                <a className="dropdown-item" href="#">My Profile</a>
-                                <a className="dropdown-item" href="#">Logout</a>
-                            </div> */}
                         </div>
                     </div>
                 </nav>
