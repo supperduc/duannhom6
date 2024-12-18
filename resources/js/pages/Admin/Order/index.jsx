@@ -155,9 +155,11 @@ function Index() {
                 title: 'Hình ảnh',
                 dataIndex: ['product', 'image'],
                 align: 'center',
-                render: (image) => (
-                    <img src={`/storage/${image[0]}`} alt="Sản phẩm" style={{ width: 50, height: 50 }} />
-                ),
+                render: (image) => {
+                    if (image) {
+                        return <img src={`/storage/${image[0]}`} alt="Sản phẩm" style={{ width: 50, height: 50 }} />
+                    } else return ''
+                },
             },
             {
                 title: 'Màu',
@@ -197,7 +199,16 @@ function Index() {
             },
         ];
 
-        return <Table columns={expandedColumns} dataSource={record.order_items} pagination={false} />;
+        return (
+            <div style={{ overflowX: 'auto' }}>
+                <Table
+                    columns={expandedColumns}
+                    dataSource={record.order_items}
+                    pagination={false}
+                    scroll={{ x: 'max-content' }} // Thêm scroll ngang cho bảng mở rộng
+                />
+            </div>
+        )
     };
 
     return (
