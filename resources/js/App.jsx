@@ -29,8 +29,42 @@ import UserOrders from './pages/Client/UserOrders'
 import WishList from './pages/Client/WishList'
 import CompareProducts from './pages/Client/Compare'
 import UserVoucher from './pages/Client/UserVoucher'
+import { useLocation } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import axios from 'axios'
+import { useDispatch } from 'react-redux'
+import { setNotification } from './redux/notification'
+import { logout } from './redux/user'
 
 function App() {
+    const dispatch = useDispatch()
+    const userInfo = useSelector(state => state.user.user)
+    const location = useLocation();
+
+    useEffect(() => {
+        if (userInfo) {
+            (async () => {
+                try {
+                    const { data } = await axios.get(`/api/users/${userInfo.id}`);
+                    if (data.status === 'deactive') {
+                        dispatch(logout())
+                        dispatch(setNotification({
+                            type: 'error',
+                            message: 'Lỗi',
+                            description: 'Tài khoản đã bị vô hiệu hóa!'
+                        }))
+                    }
+                } catch (error) {
+                    dispatch(setNotification({
+                        type: 'error',
+                        message: 'Lỗi',
+                        description: error?.response.data.error || error?.response.data.message || 'Có lỗi đã xảy ra với tài khoản!'
+                    }))
+                }
+            })();
+        }
+    }, [location, userInfo])
+
     useEffect(() => {
         localStorage.setItem('theme', 'light'); // Gán theme mặc định
     }, []);

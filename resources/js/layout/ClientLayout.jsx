@@ -37,9 +37,11 @@ function ClientLayout() {
   }
 
   useEffect(() => {
-    fetchCart(user.id);
-    fetchWishList(user.id);
-  }, [])
+    if (user) {
+      fetchCart(user.id);
+      fetchWishList(user.id);
+    }
+  }, [user])
 
   return (
     <div>

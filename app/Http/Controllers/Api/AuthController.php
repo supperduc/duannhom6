@@ -147,15 +147,23 @@ class AuthController extends Controller
             ->latest('created_at')
             ->first();
 
-        // Kiểm tra nếu mật khẩu mới đã hết hạn
-        if ($passwordReset) {
-            $expiresAt = Carbon::parse($passwordReset->created_at)->addHour();  // Tồn tại 1h
-            if (Carbon::now()->greaterThan($expiresAt)) {
-                return response()->json([
-                    'message' => 'Mật khẩu mới đã hết hạn, vui lòng yêu cầu nhận lại mật khẩu.'
-                ], 403);
-            }
+        // Kiểm tra xem email đã được xác thực chưa
+        if (is_null($user->email_verified_at)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Lỗi. Email chưa xác thực',
+            ], 403);
         }
+
+        // Kiểm tra nếu mật khẩu mới đã hết hạn
+        // if ($passwordReset) {
+        //     $expiresAt = Carbon::parse($passwordReset->created_at)->addHour();  // Tồn tại 1h
+        //     if (Carbon::now()->greaterThan($expiresAt)) {
+        //         return response()->json([
+        //             'message' => 'Mật khẩu mới đã hết hạn, vui lòng yêu cầu nhận lại mật khẩu.'
+        //         ], 403);
+        //     }
+        // }
 
         // Kiểm tra nếu password sai thì báo lỗi
         if (!Hash::check($request->password, $user->password)) {
@@ -165,13 +173,7 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // Kiểm tra xem email đã được xác thực chưa
-        if (is_null($user->email_verified_at)) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Lỗi. Email chưa xác thực',
-            ], 403);
-        }
+
 
         // Kiểm tra nếu tài khoản ở trạng thái deactive thì không cho đăg nhập
         if ($user->status === 'deactive') {
