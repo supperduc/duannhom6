@@ -219,7 +219,7 @@ function Index() {
                             }}
                             style={{ width: '40%' }} defaultValue={''} size='large' options={[
                                 { value: '', label: 'Tất cả phương thức' },
-                                { value: 'cod', label: 'Khi giao hàng' },
+                                { value: 'cod', label: 'Khi nhận hàng' },
                                 { value: 'vnpay', label: 'VNPAY' },
                             ]} />
                         <Select
