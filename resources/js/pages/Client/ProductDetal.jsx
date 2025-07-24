@@ -250,7 +250,7 @@ const ProductDetail = () => {
                               }
                             }
                           ]}
-                          slidesToShow={product.image.length + 1}
+                          slidesToShow={(product.image?.length ?? 0) + 1}
                           vertical={true}
                           onClick={(event) => {
                             event.preventDefault(); // Ngăn chặn hành động click
@@ -268,11 +268,10 @@ const ProductDetail = () => {
                               preview={false}
                             />
                           </div>
-                          {product.image.map((img, index) => (
-                            <div>
+                          {(product.image ?? []).map((img, index) => (
+                            <div key={index}>
                               <Image
                                 onClick={() => setImageIndex(index)}
-                                key={index}
                                 src={`/storage/${img}`}
                                 className="cursor-pointer lazy-image mx-3 mx-xl-0 px-0 mb-xl-7"
                                 width={100}
@@ -604,14 +603,24 @@ const ProductDetail = () => {
                       <div key={item.id} className="mb-6">
                         <div className="card card-product grid-2 bg-transparent border-0">
                           <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                            <span role='button' onClick={() => {
-                              if (!dragging) {
-                                setLoading(true)
-                                nav(`/product/${item.id}`)
-                              }
-                            }} className="hover-zoom-in d-block" title="Shield Conditioner">
-                              <img src={`/storage/${item.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px', objectFit: 'cover' }} />
-                            </span>
+                            <span
+                                role="button"
+                                onClick={() => {
+                                  if (!dragging) {
+                                    setLoading(true);
+                                    nav(`/product/${item.id}`);
+                                  }
+                                }}
+                                className="hover-zoom-in d-block"
+                                title="Shield Conditioner"
+                              >
+                                <img
+                                  src={`/storage/${(item.image && item.image.length > 0) ? item.image[0] : 'default-image.jpg'}`}
+                                  className="img-fluid lazy-image w-100"
+                                  alt="Shield Spray"
+                                  style={{ width: '270px', height: '360px', objectFit: 'cover' }}
+                                />
+                              </span>
                           </figure>
                           <div className="card-body text-center p-0">
                             <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
@@ -630,48 +639,72 @@ const ProductDetail = () => {
                 </section>
               </>
             ) : ''}
-            {sameBrand?.length > 0 ? (
-              <>
-                <div className="border-top w-100 h-1px" />
-                <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
-                  <div className="text-center">
-                    <h2 className="mb-12">Sản phẩm có cùng hãng</h2>
-                  </div>
-                  <Slider
-                    centerMode={true}
-                    infinite={true}
-                    {...productSlider}
+            {(sameBrand ?? []).length > 0 ? (
+  <>
+    <div className="border-top w-100 h-1px" />
+    <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">
+      <div className="text-center">
+        <h2 className="mb-12">Sản phẩm có cùng hãng</h2>
+      </div>
+      <Slider centerMode infinite {...productSlider}>
+        {sameBrand.map(item => (
+          <div key={item?.id} className="mb-6">
+            <div className="card card-product grid-2 bg-transparent border-0">
+              <figure className="card-img-top position-relative mb-7 overflow-hidden">
+                <span
+                  role="button"
+                  onClick={() => {
+                    if (!dragging) {
+                      setLoading(true);
+                      nav(`/product/${item.id}`);
+                    }
+                  }}
+                  className="hover-zoom-in d-block"
+                  title={item.name}
+                >
+                  <img
+                    src={`/storage/${
+                      Array.isArray(item.image) && item.image.length > 0
+                        ? item.image[0]
+                        : 'default-image.jpg'
+                    }`}
+                    className="img-fluid lazy-image w-100"
+                    alt={item.name}
+                    style={{ width: '270px', height: '360px' }}
+                  />
+                </span>
+              </figure>
+              <div className="card-body text-center p-0">
+                <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
+                  <ins className="text-decoration-none">
+                    {Number(item.price).toLocaleString()} đ
+                  </ins>
+                </span>
+                <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3">
+                  <span
+                    role="button"
+                    className="text-decoration-none text-reset"
+                    onClick={() => {
+                      if (!dragging) {
+                        setLoading(true);
+                        nav(`/product/${item.id}`);
+                      }
+                    }}
                   >
-                    {sameBrand?.map(item => (
-                      <div key={item?.id} className="mb-6">
-                        <div className="card card-product grid-2 bg-transparent border-0">
-                          <figure className="card-img-top position-relative mb-7 overflow-hidden">
-                            <span role='button' onClick={() => {
-                              if (!dragging) {
-                                setLoading(true)
-                                nav(`/product/${item.id}`)
-                              }
-                            }} className="hover-zoom-in d-block" title="Shield Conditioner">
-                              <img src={`/storage/${item?.image[0]}`} className="img-fluid lazy-image w-100" alt="Shield Spray" style={{ width: '270px', height: '360px' }} />
-                            </span>
-                          </figure>
-                          <div className="card-body text-center p-0">
-                            <span className="d-flex align-items-center price text-body-emphasis fw-bold justify-content-center mb-3 fs-6">
-                              <ins className="text-decoration-none">{Number(item.price).toLocaleString()} đ</ins></span>
-                            <h4 className="product-title card-title text-primary-hover text-body-emphasis fs-15px fw-500 mb-3"><span role='button' className="text-decoration-none text-reset" onClick={() => {
-                              if (!dragging) {
-                                setLoading(true)
-                                nav(`/product/${item.id}`)
-                              }
-                            }}>{item.name}</span></h4>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </Slider>
-                </section>
-              </>
-            ) : ''}
+                    {item.name}
+                  </span>
+                </h4>
+              </div>
+            </div>
+          </div>
+        ))}
+      </Slider>
+    </section>
+  </>
+) : (
+  ''
+)}
+
             <div className="border-top w-100 h-1px" />
             {reviews?.length <= 0 ? '' : (
               <section className="container container-xxl pt-15 pb-15 pt-lg-17 pb-lg-20">

@@ -275,30 +275,35 @@ class ProductController extends Controller
 
     //details-product chi tiết chỉ 1 sản phẩm
     public function getProductDetails($id)
-    {
-        $product = Product::with('variants', 'category', 'brand')->find($id);
+{
+    $product = Product::with('variants', 'category', 'brand')->find($id);
 
-        if ($product) {
-            //tăng lượt view
-            $product->increment('view');
-            // Kiểm tra nếu trường 'image' tồn tại và là chuỗi
-            if ($product->image && is_string($product->image)) {
-                // Trường hợp image là chuỗi JSON hợp lệ
-                $images = json_decode($product->image, true);
-                if (json_last_error() === JSON_ERROR_NONE && is_array($images)) {
-                    $product->images = $images;
-                } else {
-                    // Trường hợp image không phải là chuỗi JSON hợp lệ, xử lý nó như một đường dẫn đơn lẻ
-                    $product->images = [$product->image];
-                }
+    if ($product) {
+        // tăng lượt view
+        $product->increment('view');
+
+        // xử lý trường 'image'
+        if ($product->image && is_string($product->image)) {
+            $images = json_decode($product->image, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($images)) {
+                $product->images = $images;
             } else {
-                // Trường hợp không có ảnh hoặc dữ liệu không hợp lệ
-                $product->images = []; // Gán mảng trống cho 'images'
+                $product->images = [$product->image];
             }
+        } else {
+            $product->images = [];
         }
 
-        return response()->json($product, 200);
+        // convert model sang array, thêm trường images
+        $productArray = $product->toArray();
+        $productArray['images'] = $product->images;
+
+        return response()->json($productArray, 200);
     }
+
+    return response()->json(['message' => 'Product not found'], 404);
+}
+
 
     // Phương thức để tính trung bình số sao
     public function getAverageRatingAttribute()

@@ -23,7 +23,7 @@ class OrdersHistoriesSeeder extends Seeder
                 'to_status' => $faker->word(),
                 'note' => $faker->optional()->text(),
                 'user_id' => $faker->optional()->numberBetween(1, 5),
-                'bill_id' => $faker->optional()->numberBetween(4, 10),
+                'bill_id' => $faker->optional()->numberBetween(1, 5),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

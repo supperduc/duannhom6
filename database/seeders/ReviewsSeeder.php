@@ -20,7 +20,7 @@ class ReviewsSeeder extends Seeder
                 'star' => $faker->randomElement(['1', '2', '3', '4', '5']),
                 'content' => $faker->text(),
                 'user_id' => $faker->numberBetween(1, 5),
-                'product_id' => $faker->numberBetween(1, 10),
+                'product_id' => $faker->numberBetween(2, 10),
                 'created_at' => now(),
                 'updated_at' => now()
             ]);

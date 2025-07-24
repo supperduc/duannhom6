@@ -20,8 +20,8 @@ class OrderItemSeeder extends Seeder
         $total_price = $price * $quantity;
         for ($i = 0; $i < 5; $i++) {
             DB::table('order_items')->insert([
-                'order_id' => $faker->numberBetween(1, 3),
-                'product_id' => $faker->numberBetween(1, 5),
+                'order_id' => $faker->numberBetween(2, 5),
+                'product_id' => $faker->numberBetween(2, 5),
                 'color' => implode(',', $faker->randomElements(['đen', 'trắng'], 1)),
                 'size' => implode(',', $faker->randomElements([36, 37, 38, 39, 40, 41, 42, 43, 44, 45], 1)),
                 'price' => $price,

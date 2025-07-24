@@ -503,13 +503,15 @@ const HomePage = () => {
                               className='hover-zoom-in d-block'
                               title={item.name}
                             >
-                              <img
-                                src={`/storage/${item?.image[0]}`}
-                                className='img-fluid w-100'
-                                alt={item.name}
-                                style={{ width: 258, height: 258 }}
-                                loading='eager'
-                              />
+                              {Array.isArray(item.image) && item.image.length > 0 && (
+                                <img
+                                  src={`/storage/${item.image[0]}`}
+                                  className='img-fluid w-100'
+                                  alt={item.name}
+                                  style={{ width: 258, height: 258 }}
+                                  loading='eager'
+                                />
+                              )}
                             </span>
                             <div className='position-absolute d-flex z-index-2 horizontal'>
                               <a

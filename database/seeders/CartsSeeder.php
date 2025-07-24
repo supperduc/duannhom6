@@ -20,7 +20,7 @@ class CartsSeeder extends Seeder
                 'user_id' => $faker->numberBetween(1, 5),
                 'product_id' => $faker->numberBetween(1, 10),
                 // Sử dụng optional() để trả về null trong trường hợp sản phẩm không có biến thể 
-                'variant_id' => $faker->optional()->numberBetween(18, 27),
+                'variant_id' => $faker->optional()->numberBetween(1, 10),
                 'quantity' => $faker->numberBetween(1, 10),
                 'price' => $faker->randomFloat(2, 100000, 10000000),
                 'total_price' => $faker->randomFloat(2, 100000, 10000000),

@@ -26,7 +26,7 @@ class VariantProductsSeeder extends Seeder
                 'stock' => $faker->numberBetween(1, 50),
                 'color' => implode(',', $faker->randomElements(['đen', 'trắng'], 1)), // Lấy một màu ngẫu nhiên và chuyển thành chuỗi
                 'sizes' => implode(',', $faker->randomElements([36, 37, 38, 39, 40, 41, 42, 43, 44, 45], 1)),
-                'product_id' => $faker->numberBetween(1, 5),
+                'product_id' => $faker->numberBetween(2, 6),
                 'created_at' => now(),
                 'updated_at' => now(),
                 'deleted_at' => null

@@ -23,10 +23,10 @@ class VoucherSeeder extends Seeder
                 'condition' => $faker->text(100),
                 'status' => 'active',
                 'start_date' => now(),  //Ngày bắt đầu mã giảm giá (Ngày hiện tại)
-                'end_date' => $faker->dateTimeBetween('+1 year', '+1 month'),   // Ngày kết thúc, ngẫu nhiên 1 tuần đến 1 tháng sau khi bắt đầu
+                'end_date' => now() -> addDays(7),   // Ngày kết thúc, ngẫu nhiên 1 tuần đến 1 tháng sau khi bắt đầu
                 'limit' => $faker->numberBetween(1, 10),
                 // Lấy 3 sản phẩm ngẫu nhiên trong số từ 1 -> 5
-                'product_ids' => implode(',', $faker->randomElements([1, 2, 3, 4, 5], $faker->numberBetween(1, 3))),
+                'product_ids' => implode(',', $faker->randomElements([2, 3, 4, 5, 6], $faker->numberBetween(1, 3))),
                 'user_id' => $faker->numberBetween(1, 5),
                 'created_at' => now(),
                 'updated_at' => now(),

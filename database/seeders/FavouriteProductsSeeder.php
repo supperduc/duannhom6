@@ -18,7 +18,7 @@ class FavouriteProductsSeeder extends Seeder
         for ($i = 0; $i < 10; $i++) {
             DB::table('favourite_products')->insert([
                 'user_id' => $faker->numberBetween(1, 5),
-                'product_id' => $faker->numberBetween(1, 10),
+                'product_id' => $faker->numberBetween(2, 10),
                 'created_at' => now(),
                 'updated_at' => now()
             ]);

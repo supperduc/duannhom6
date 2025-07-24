@@ -19,9 +19,9 @@ class PostsSeeder extends Seeder
         for ($i = 0; $i < 2; $i++) {
             DB::table('posts')->insert([
                 'user_id' => $faker->randomElement($user_ids),
-                'title' => $faker->sentence(),
+                'name' => $faker->sentence(),
                 'image' => "",
-                'content' => $faker->paragraphs(3, true),
+                'description' => $faker->paragraphs(3, true),
                 'posting_date' => $faker->dateTime(),
                 'created_at' => now(),
                 'updated_at' => now(),

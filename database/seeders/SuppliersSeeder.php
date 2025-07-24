@@ -20,7 +20,7 @@ class SuppliersSeeder extends Seeder
                 'name' => $faker->company(),    // Tên công ty
                 'image' => "",  // Hình ảnh
                 'email' => $faker->unique()->safeEmail,    // Email duy nhất
-                'phone' => $faker->phoneNumber(),   // Số điện thoại ngẫu nhiên
+                'phone' => null,   // Số điện thoại ngẫu nhiên
                 'address' => $faker->address(),     // Địa chỉ ngẫu nhiên
                 'description' => $faker->paragraph(3),  // Mô tả ngẫu nhiên trong 3 dòng
                 'created_at' => now(),

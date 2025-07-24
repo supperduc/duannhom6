@@ -20,7 +20,7 @@ class GalleriesSeeder extends Seeder
                 // Đường dẫn tới hình ảnh ngẫu nhiên trong bảng products
                 'path' => $faker->imageUrl(640, 480, 'products', true),
                 'type' => $faker->randomElement(['image', 'video']),
-                'product_id' => $faker->numberBetween(1, 10),
+                'product_id' => $faker->numberBetween(2, 10),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
